@@ -1,0 +1,212 @@
+# -*- coding: utf-8 -*-
+"""선행지표 발표 시각별 갱신 대상 · 미갱신 점검(2026-11-30 사용자).
+
+  사용자: 「달력에 나온 날짜·시간대에 맞춰 업데이트하고, 한국 기준 오후 4시 반에 매일 싹 점검해서
+           업데이트 안 한 거 있으면 알 수 있게」
+
+  지표마다
+    · 공표일 = 달력(lead_home)과 같은 규칙(lead_bt_q.avail_rule, 공용 통계는 파일의 next 날짜가 있으면 그 날)
+    · 공표 시각(KST = JST) = 출처 기관으로 대충 묶음(SLOTS) — 일본 정부 통계 오전 8:30~8:50, 국토교통성 14:00,
+      회사 월차·JNTO·협회는 오후~저녁
+    · 받아야 할 달(want) = 공표 시각이 지난 가장 최근 자료 달
+    · 원장의 마지막 달(last) < want 이면 「밀림」
+  월차(회사)·연금·구글트렌드는 다른 자동 작업이 채우므로 점검만(own=False).
+
+  python tools/lead_due.py                  지금 기준 밀린 것 전부(사람이 읽는 표)
+  python tools/lead_due.py --slot 14        그 회차까지(10·14·18시 회차 — 14면 10·14) 직접 갱신 담당인데 밀린 것만, 기업 수 많은 순
+  --limit 40                                 위에서 몇 개만(한 회차 작업량 제한)
+  python tools/lead_due.py --json           docs/data/jp/lead/due.json 도 씀(사이트·예약 작업용)
+  python tools/lead_due.py --tg             밀린 게 있으면 텔레그램(100억 봇)으로 요약을 보냄
+"""
+import argparse
+import json
+import os
+import re
+import subprocess
+import sys
+from datetime import date, datetime, timedelta, timezone
+
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import lead_bt as B      # noqa: E402
+import lead_bt_q as Q    # noqa: E402
+
+KST = timezone(timedelta(hours=9))
+ROOT, LEAD, MAC = B.ROOT, B.LEAD, B.MAC
+OUT = os.path.join(LEAD, "due.json")
+TG = [r"G:\다른 컴퓨터\회사컴\vantage-0910\send_telegram.py"]
+DRE = re.compile(r"(20\d\d)[-./년]\s*(\d{1,2})[-./월]\s*(\d{1,2})")
+
+# (회차, 공표 시각 KST, 출처 단서) — 위에서부터 처음 맞는 것. 회차 = 그 지표를 받으러 가는 예약 작업 시각.
+SLOTS = [
+    (10, "08:30", ("総務省", "総務", "統計局", "家計調査", "消費者物価", "労働力", "サービス産業動態", "厚生労働省", "厚労省", "職業安定", "一般職業紹介")),
+    (10, "08:50", ("財務省", "貿易統計", "日本銀行", "日銀", "企業物価", "サービス価格", "内閣府", "機械受注", "経済産業省", "経産省", "鉱工業",
+                   "商業動態", "生産動態", "特定サービス", "e-Stat", "法務省", "出入国")),
+    (10, "前夜", ("Census", "BLS", "FRED", "PPI", "US ", "미국", "Fed", "Wards", "BEA")),
+    (10, "09:00", ("관세청", "산업통상", "무역협회", "한국")),
+    (14, "14:00", ("国土交通省", "国交省", "建築着工", "住宅着工", "建設工事受注", "観光庁", "宿泊旅行", "百貨店協会", "チェーンストア",
+                   "MOPS", "대만", "TSMC", "臺灣", "台湾")),
+    (18, "16:15", ("JNTO", "政府観光局", "訪日外客")),
+]
+SLOT_DEFAULT = (18, "15:00~17:00")
+RUN_AT = {10: "10:00", 14: "15:00", 18: "18:00"}
+
+
+def slot_of(text):
+    for s, t, keys in SLOTS:
+        if any(k in text for k in keys):
+            return s, t
+    return SLOT_DEFAULT
+
+
+def first_date(s):
+    m = DRE.search(s or "")
+    if not m:
+        return None
+    try:
+        return date(int(m.group(1)), int(m.group(2)), int(m.group(3)))
+    except ValueError:
+        return None
+
+
+def last_month(pts):
+    ms = [str(p[0])[:7] for p in pts or [] if p and len(p) > 1 and p[1] is not None]
+    return max(ms) if ms else None
+
+
+def want_month(av, exact, now, slot):
+    """공표 시각이 지난 가장 최근 자료 달과 그 공표일. 오늘 공표분은 그 회차 시각이 지나야 셈."""
+    cur = B.mi(now.date().isoformat()[:7])
+    rel = []
+    for m in range(cur - 4, cur + 2):
+        try:
+            rel.append([date.fromisoformat(av(m)), m])
+        except ValueError:
+            pass
+    if exact and rel:   # 공표일이 정해진 달은 가장 가까운 추정을 바꿔 끼움(lead_home 과 같음)
+        k = min(range(len(rel)), key=lambda i: abs((rel[i][0] - exact).days))
+        if abs((rel[k][0] - exact).days) <= 20:
+            rel[k][0] = exact
+    hh, mm = map(int, RUN_AT[slot].split(":"))
+    best = None
+    for d, m in rel:
+        if d < now.date() or (d == now.date() and (now.hour, now.minute) >= (hh, mm)):
+            if best is None or m > best[1]:
+                best = (d, m)
+    nxt = min((d for d, m in rel if d > now.date() or (d == now.date() and (now.hour, now.minute) < (hh, mm))), default=None)
+    return best, nxt
+
+
+def collect(now):
+    ix = json.load(open(os.path.join(LEAD, "index.json"), encoding="utf-8"))
+    alias = json.load(open(os.path.join(MAC, "index.json"), encoding="utf-8"))["alias"]
+    rows = {}
+    macro_users = {}
+    for c in ix["cos"]:
+        try:
+            co = json.load(open(os.path.join(LEAD, c + ".json"), encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        L = co.get("lead") or {}
+        for it in L.get("items") or []:
+            kind = it.get("kind") or ""
+            name = it.get("t") or it.get("short") or ""
+            how = " ".join(str(s.get("how") or "") + " " + str(s.get("freq") or "") for s in it.get("src") or [])
+            rel = how.split("공표:")[-1] if "공표:" in how else how
+            doc = " ".join(str(s.get("doc") or "") for s in it.get("src") or [])
+            url = next((s.get("url") for s in it.get("src") or [] if s.get("url")), "")
+            if kind == "monthly" or name.startswith("월차"):
+                cat, own = "월차", False
+            elif kind == "trends" or name.startswith("구글트렌드"):
+                cat, own = "트렌드", False
+            elif kind == "pension":
+                cat, own = "연금", False
+            else:
+                cat, own = "원장", True
+            av, why = Q.avail_rule(kind, name, rel)
+            s, t = slot_of(doc + " " + name) if own else ((18, "15:00~") if cat == "월차" else (10, "자동"))
+            best, nxt = want_month(av, None, now, s)
+            if not best:
+                continue
+            last = last_month(it.get("pts"))
+            rows[f"i:{c}:{it.get('id')}"] = {"key": f"i:{c}:{it.get('id')}", "type": cat, "own": own, "n": name[:70], "cos": [c],
+                                             "file": f"docs/data/jp/lead/{c}.json", "item": it.get("id"), "src": doc[:120], "url": url,
+                                             "rule": why, "slot": s, "at": t, "rel": best[0].isoformat(), "want": B.ms(best[1]),
+                                             "last": last, "next": nxt.isoformat() if nxt else None}
+        for m in L.get("macro") or []:
+            a = alias.get(m.get("id"))
+            if a:
+                macro_users.setdefault(a["file"], set()).add(c)
+    for f, users in macro_users.items():
+        try:
+            md = json.load(open(os.path.join(MAC, f), encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        name = md.get("name") or f[:-5]
+        s, t = slot_of((md.get("src") or "") + " " + name)
+        av, why = Q.avail_rule("macro", name, md.get("release") or "")
+        best, nxt = want_month(av, first_date(md.get("next")), now, s)
+        if not best:
+            continue
+        last = max((x for x in (last_month(se.get("pts")) for se in md.get("series") or []) if x), default=None)
+        rows["m:" + f] = {"key": "m:" + f, "type": "공용", "own": True, "n": name[:70], "cos": sorted(users), "file": f"docs/data/jp/lead/macro/{f}",
+                          "src": (md.get("src") or "")[:120], "url": md.get("url") or "", "rule": why + (f" · next {md['next']}" if md.get("next") else ""),
+                          "slot": s, "at": t, "rel": best[0].isoformat(), "want": B.ms(best[1]), "last": last, "next": nxt.isoformat() if nxt else None}
+    for r in rows.values():
+        r["late"] = (r["last"] or "0000-00") < r["want"]
+        r["days"] = (now.date() - date.fromisoformat(r["rel"])).days
+    return list(rows.values())
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--slot", type=int)
+    ap.add_argument("--json", action="store_true")
+    ap.add_argument("--tg", action="store_true")
+    ap.add_argument("--all", action="store_true", help="밀리지 않은 것도 출력")
+    ap.add_argument("--limit", type=int)
+    a = ap.parse_args()
+    now = datetime.now(KST)
+    rows = collect(now)
+    late = [r for r in rows if r["late"]]
+    # 오래 밀린 건 원천이 끊긴 것일 수 있음(공표 중단·이력 없는 지표) — 120일 넘으면 따로
+    stale = [r for r in late if r["days"] > 120]
+    fresh = [r for r in late if r["days"] <= 120]
+    if a.slot:
+        sel = [r for r in fresh if r["own"] and r["slot"] <= a.slot]
+    else:
+        sel = rows if a.all else fresh
+    sel.sort(key=lambda r: (-len(r["cos"]), r["type"] != "공용", -r["days"], r["n"]))
+    if a.limit:
+        sel = sel[:a.limit]
+    for r in sel:
+        print(f"[{r['slot']}시·{r['at']}] {r['type']} {r['n']} | 받을 달 {r['want']}(공표 {r['rel']}) · 지금 {r['last']} · 기업 {len(r['cos'])} · {r['file']}")
+    by = {}
+    for r in fresh:
+        by.setdefault(r["type"], 0)
+        by[r["type"]] += 1
+    print(f"\n지표 {len(rows)} · 밀림 {len(fresh)} {by} · 120일 넘게 끊김 {len(stale)}")
+    if a.json:
+        json.dump({"updated": now.isoformat(timespec="minutes"), "n": len(rows), "late": len(fresh),
+                   "items": sorted(fresh, key=lambda r: (-r["days"], r["n"])),
+                   "stale": [{k: r[k] for k in ("key", "n", "file", "want", "last", "rel")} for r in stale]},
+                  open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
+    if a.tg and fresh:
+        own = [r for r in fresh if r["own"]]
+        lines = [f"📅 선행지표 점검 {now:%m-%d %H:%M} — 밀린 지표 {len(fresh)}개 (직접 갱신 대상 {len(own)})"]
+        for r in sorted(fresh, key=lambda r: (-len(r["cos"]), -r["days"]))[:15]:
+            lines.append(f"· {r['n'][:40]} — {r['want']} 미반영(공표 {r['rel'][5:]}, {r['last'] or '없음'}까지) · {len(r['cos'])}곳")
+        if len(fresh) > 15:
+            lines.append(f"…외 {len(fresh) - 15}개")
+        lines.append("https://minwook1011.github.io/zxczxc123/lead.html")
+        for p in TG:
+            if os.path.exists(p):
+                subprocess.run([sys.executable, p, "--text", "\n".join(lines)], cwd=os.path.dirname(p))
+                break
+        else:
+            print("텔레그램 보낼 스크립트 없음:", TG)
+
+
+if __name__ == "__main__":
+    main()
