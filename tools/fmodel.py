@@ -3,6 +3,14 @@
 (사용자 「재무모델링」 스킬의 scripts/build_model.py 사본 — 테크윙 양식 고정. 바꾼 곳 2개:
  meta.labels 로 기타이익·기타손실·금융수익·금융원가 이름을 바꿀 수 있음(일본 기준 = 특별이익·특별손실·영업외수익·영업외비용),
  build_bs 가 d["_bs_sheet"] 에 시트·열 정보를 남김(아래에 상세 표를 잇기 위해))
+ 2026-11-20 넓힌 곳(새 키가 없으면 예전과 똑같이 나온다):
+  - meta.segment_title / segment_note / segment_sum_note : '제품별 매출 분류' 섹션 제목·참고·매출액 MW 메모 바꾸기
+  - segments[i].op_quarterly / op_annual / op_consensus (+op_note) : 있으면 '{이름} 영업이익'·영업이익률·영업이익 YoY 행
+  - segments[i].op_half = {"2025.2Q": 상반기, "2025.4Q": 하반기} (+rev_half 같은 키, 앞 분기 열이 없을 때 이익률 분모)
+      : 있으면 '{이름} 영업이익(반기)'·반기 영업이익률 행 (분기 칸에만)
+  - cogs_detail / sga_detail = [{name, quarterly[], annual[], sign(+1/-1), sub(true=검산 제외 소계·내역),
+      pct_quarterly[](금액 없이 공표 비율만 있는 분기), note, pct_note}]
+      : 있으면 매출원가·판관비 섹션 아래 금액 + % of Sales 행, 끝에 검산 행(합계 − Σ sign×항목, meta.cogs_check_label·sga_check_label)
 
 시트 2개를 만든다.
   1) 연간      : 12분기 + 10개년 실적, 5개년 추정(MW) 칸, 컨센서스(E) 칸, 순이익 추정·목표주가·자산가치
@@ -315,15 +323,19 @@ def build_annual(wb, d):
     S.r += 1
     S.row("rev_yoy", "YoY", yoy("revenue"), "ratio", PCT)
 
-    S.section("제품별 매출 분류", "사업보고서 매출실적")
+    S.section(meta.get("segment_title", "제품별 매출 분류"), meta.get("segment_note", "사업보고서 매출실적"))
     if not segs:
         segs = [{"name": "(제품별 매출 미공시 — 직접 입력)"}]
+
+    def pad(vals, n):
+        return list(vals or []) + [None] * n
+
     for i, sg in enumerate(segs):
         k = f"seg{i}"
         seg_keys.append(k)
-        sq = list(sg.get("quarterly") or []) + [None] * len(qlab)
-        sy = list(sg.get("annual") or []) + [None] * len(ylab)
-        scs = list(sg.get("consensus") or []) + [None] * len(cslab)
+        sq = pad(sg.get("quarterly"), len(qlab))
+        sy = pad(sg.get("annual"), len(ylab))
+        scs = pad(sg.get("consensus"), len(cslab))
 
         def seg_fn(c, kind, l, sq=sq, sy=sy, scs=scs):
             if kind == "q":
@@ -338,17 +350,104 @@ def build_annual(wb, d):
             f"{S.ref(k, c)}/{S.ref('revenue', c)}", S.ref(k, c), S.ref("revenue", c)), "ratio", PCT)
         S.row(k + "_yoy", "YoY", yoy(k), "ratio", PCT)
 
+        # (선택) 부문·공장 영업이익 — op_quarterly/op_annual/op_consensus 가 있을 때만 행이 생긴다
+        oq, oy = sg.get("op_quarterly"), sg.get("op_annual")
+        if oq or oy:
+            oq, oy = pad(oq, len(qlab)), pad(oy, len(ylab))
+            ocs = pad(sg.get("op_consensus"), len(cslab))
+
+            def seg_op_fn(c, kind, l, oq=oq, oy=oy, ocs=ocs):
+                if kind == "q":
+                    return scaled(oq[qlab.index(l)], scale)
+                if kind == "y":
+                    return scaled(oy[[str(x) for x in ylab].index(l)], scale)
+                if kind == "cs":
+                    return scaled(ocs[cscols.index(c)], scale)
+                return None
+            S.row(k + "_op", f"{sg['name']} 영업이익", seg_op_fn, "detail", NUM,
+                  note=sg.get("op_note"), input_kinds=("mw",))
+            S.row(k + "_opm", "영업이익률", ratio(k + "_op", k), "ratio", PCT)
+            S.row(k + "_op_yoy", "영업이익 YoY", yoy_pos(k + "_op"), "ratio", PCT)
+
+        # (선택) 반기 영업이익 — op_half = {"2025.2Q": 상반기, "2025.4Q": 하반기} (분기 칸에만)
+        oh = sg.get("op_half") or {}
+        if oh:
+            rh = sg.get("rev_half") or {}
+
+            def seg_oh_fn(c, kind, l, oh=oh):
+                return scaled(oh.get(l), scale) if kind == "q" else None
+            S.row(k + "_oph", f"{sg['name']} 영업이익(반기)", seg_oh_fn, "detail", NUM,
+                  note=sg.get("op_half_note", "2Q칸=상반기, 4Q칸=하반기"))
+
+            def seg_ohm_fn(c, kind, l, k=k, oh=oh, rh=rh):
+                if kind != "q" or oh.get(l) is None:
+                    return None
+                o = S.ref(k + "_oph", c)
+                i = qcols.index(c)
+                if i >= 1:
+                    a, b = S.ref(k, qcols[i - 1]), S.ref(k, c)
+                    return blank_safe(f"{o}/({a}+{b})", o, a, b)
+                if rh.get(l) is not None:
+                    return f"=IFERROR({o}/{rh[l] / scale},\"\")"
+                return None
+            S.row(k + "_ohm", "반기 영업이익률", seg_ohm_fn, "ratio", PCT,
+                  note="÷ 해당 반기 두 분기 매출 합")
+
     # 매출액 행 채우기
     S.r, save_r = rev_row, S.r
     S.row("revenue", "매출액", rev_fn, "key", NUM,
-          note="MW = 제품 합계" if segs and segs[0].get("annual") else "MW 직접 입력",
+          note=meta.get("segment_sum_note", "MW = 제품 합계") if segs and segs[0].get("annual") else "MW 직접 입력",
           input_kinds=() if (segs and segs[0].get("annual")) else ("mw",))
     S.r = save_r
+
+    def detail_rows(prefix, items, total_key, check_label):
+        """(선택) 원가·판관비 세부 — items=[{name, quarterly[], annual[], sign(+1/-1), sub(합계 검산 제외),
+        pct_quarterly[](금액이 없을 때 매출 대비 % 칸에 넣는 공표 비율), note}].
+        각 항목: 금액 행 + 매출 대비 % 행. 끝에 검산 행 = 합계 − Σ(sign×항목, sub 제외)."""
+        keys = []
+        for j, it in enumerate(items):
+            kk = f"{prefix}{j}"
+            iq, iy = pad(it.get("quarterly"), len(qlab)), pad(it.get("annual"), len(ylab))
+            pq = pad(it.get("pct_quarterly"), len(qlab))
+
+            def it_fn(c, kind, l, iq=iq, iy=iy):
+                if kind == "q":
+                    return scaled(iq[qlab.index(l)], scale)
+                if kind == "y":
+                    return scaled(iy[[str(x) for x in ylab].index(l)], scale)
+                return None
+            S.row(kk, it["name"], it_fn, "detail", NUM, note=it.get("note"))
+
+            def pct_fn(c, kind, l, kk=kk, iq=iq, pq=pq):
+                if kind not in ("q", "y"):
+                    return None
+                if kind == "q":
+                    i = qlab.index(l)
+                    if iq[i] is None and pq[i] is not None:
+                        return pq[i]
+                a, b = S.ref(kk, c), S.ref("revenue", c)
+                return blank_safe(f"{a}/{b}", a, b)
+            S.row(kk + "_pct", "% of Sales", pct_fn, "ratio", PCT,
+                  note=it.get("pct_note"))
+            if not it.get("sub"):
+                keys.append((kk, -1 if it.get("sign", 1) < 0 else 1))
+
+        def chk_fn(c, kind, l):
+            if kind not in ("q", "y") or not keys:
+                return None
+            tot = S.ref(total_key, c)
+            refs = [S.ref(kk, c) for kk, _ in keys]
+            terms = "".join(f"{'-' if s > 0 else '+'}N({S.ref(kk, c)})" for kk, s in keys)
+            return f'=IF(OR({tot}="",COUNT({",".join(refs)})=0),"",{tot}{terms})'
+        S.row(prefix + "chk", check_label, chk_fn, "detail", NUM, note="합계 − 항목 합")
+        S.row(prefix + "chk_pct", "% of Sales", ratio(prefix + "chk", "revenue"), "ratio", PCT)
 
     # ── 매출원가 ────────────────────────────────────────────────────────
     S.section("매출원가")
     S.row("cogs", "전체 매출원가", actual("", "cogs"), "detail", NUM)
     S.row("cogs_yoy", "YoY", yoy_pos("cogs"), "ratio", PCT)
+    if d.get("cogs_detail"):
+        detail_rows("cogsd", d["cogs_detail"], "cogs", meta.get("cogs_check_label", "기타(계산)"))
 
     # 제품별 매출원가 — 공시가 매출과 같은 분류로 원가를 나눠 줄 때만 행이 생긴다
     for i, sg in enumerate(segs):
@@ -384,6 +483,8 @@ def build_annual(wb, d):
     S.section("판매관리비", sub=True)
     S.row("sga", "전체 판관비", actual("", "sga"), "detail", NUM)
     S.row("sga_yoy", "YoY", yoy_pos("sga"), "ratio", PCT)
+    if d.get("sga_detail"):
+        detail_rows("sgad", d["sga_detail"], "sga", meta.get("sga_check_label", "기타(계산)"))
     op_actual = actual("", "op")
     cs_op = cs_value("op")
     S.rows["opm"] = S.r + 1  # 영업이익 수식이 OPM 행을 참조
