@@ -5,7 +5,7 @@
  "url": "https://tradereport.moc.go.th/",
  "freq": "월",
  "release": "다음 달 23~27일께",
- "next": "2026-11-23~27(10월분)",
+ "next": "2026-12-23",
  "aliases": [
   "タイ HDD 輸出",
   "Thailand HDD exports",
@@ -16,7 +16,7 @@
    "key": "total",
    "name": "태국 저장장치(HDD) 수출",
    "unit": "百万USD",
-   "latest": "2026-09",
+   "latest": "2026-10",
    "pts": [
     [
      "2014-10",
@@ -593,10 +593,15 @@
     [
      "2026-09",
      1157.5
+    ],
+    [
+     "2026-10",
+     1165.6
     ]
    ],
    "ext_from": "2014-10 (_shared/th_ex_847170_world; 비 중앙 1.0000, 3%안 100% (n=12))"
   }
  ],
- "ext_long": "2026-11-25 관세청 trade_stats·산업부 속보·Census us_trade·태국 th_trade 장기 원장(_shared)"
+ "ext_long": "2026-11-25 관세청 trade_stats·산업부 속보·Census us_trade·태국 th_trade 장기 원장(_shared)",
+ "updated": "2026-11-30"
 }

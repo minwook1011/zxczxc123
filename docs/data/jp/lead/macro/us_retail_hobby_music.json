@@ -669,15 +669,20 @@
     ],
     [
      "2026-08",
-     8727
+     8734
     ],
     [
      "2026-09",
-     8681
+     8730
+    ],
+    [
+     "2026-10",
+     8670
     ]
    ],
    "ext_from": "2013-01 (FRED RSSGHBMS; 비 중앙 1.0000, 3%안 100% (n=45))"
   }
  ],
- "ext_long": "2026-11-25 FRED/Yahoo FRED RSSGHBMS"
+ "ext_long": "2026-11-25 FRED/Yahoo FRED RSSGHBMS",
+ "updated": "2026-11-30"
 }
