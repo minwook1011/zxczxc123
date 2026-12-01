@@ -78,7 +78,7 @@ def daily(day, ev, names):
     es = [e for e in ev if e["d"] == day.isoformat()]
     head = f"📅 {md(day)} 선행지표 발표 일정"
     if not es:
-        return head + "\n\n오늘은 예정된 지표 발표가 없어요.\n\n🔗 " + SITE
+        return head + "\n\n오늘은 예정된 지표 발표가 없어요.\n\n📅 달력 보기 " + SITE + "#cal/" + day.isoformat()
     by = collections.defaultdict(list)
     for e in es:
         by[slot(e)].append(e)
@@ -95,7 +95,7 @@ def daily(day, ev, names):
             cc = collections.Counter(e["cat"] for e in L[12:])
             lines.append(f"• 외 {len(L) - 12}개 (" + ", ".join(f"{k} {v}" for k, v in cc.most_common()) + ")")
         out.append("\n".join(lines))
-    out.append("🔗 " + SITE)
+    out.append("📅 달력 보기 " + SITE + "#cal/" + day.isoformat())
     return "\n\n".join(out)[:4000]
 
 
@@ -150,7 +150,7 @@ def weekly(days, ev, names, outp):
         cap.append(f"• 👥 연금 가입자 갱신: {md(date.fromisoformat(pen[0]['d']))} (베이커런트·노스샌드 먼저 알림)")
     if top:
         cap.append("• 기업 많이 걸린 지표: " + ", ".join(f"{e['n'][:16]}({md(date.fromisoformat(e['d']))}, {len(e['cos'])}곳)" for e in top[:3]))
-    cap.append("🔗 " + SITE)
+    cap.append("📅 달력 보기 " + SITE + "#cal/" + days[0].isoformat())
     return "\n\n".join(cap)[:1000]
 
 
