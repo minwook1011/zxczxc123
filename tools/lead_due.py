@@ -33,6 +33,7 @@ if hasattr(sys.stdout, "reconfigure"):
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import lead_bt as B      # noqa: E402
 import lead_bt_q as Q    # noqa: E402
+import lead_release as RL   # noqa: E402  출처별 공표일·시각 표(tools/lead_release_times.json, 2026-12-02 전수조사)
 
 KST = timezone(timedelta(hours=9))
 ROOT, LEAD, MAC = B.ROOT, B.LEAD, B.MAC
@@ -79,8 +80,24 @@ def last_month(pts):
     return max(ms) if ms else None
 
 
-def want_month(av, exact, now, slot):
-    """공표 시각이 지난 가장 최근 자료 달과 그 공표일. 오늘 공표분은 그 회차 시각이 지나야 셈."""
+def slot_of_time(hhmm):
+    h = int(hhmm[:2])
+    return 10 if h < 12 else 14 if h < 16 else 18
+
+
+def pub_rule(text, av, why, at):
+    """출처 문구로 간행물을 찾아 공표일 규칙·시각을 덮어씀 → (av, why, 시각, 간행물 id)"""
+    p = RL.match(text)
+    if not p:
+        return av, why, at, None
+    if p.get("day"):
+        av = (lambda e, p=p: RL.release_date(p, e).isoformat())
+        why = f"{p['name']} — {p['note']}" if p.get("note") else p["name"]
+    return av, why, p["time"], p["id"]
+
+
+def want_month(av, exact, now, hhmm):
+    """공표 시각이 지난 가장 최근 자료 달과 그 공표일. 오늘 공표분은 그 지표의 공표 시각(hhmm)이 지나야 셈."""
     cur = B.mi(now.date().isoformat()[:7])
     rel = []
     for m in range(cur - 4, cur + 2):
@@ -92,7 +109,7 @@ def want_month(av, exact, now, slot):
         k = min(range(len(rel)), key=lambda i: abs((rel[i][0] - exact).days))
         if abs((rel[k][0] - exact).days) <= 20:
             rel[k][0] = exact
-    hh, mm = map(int, RUN_AT[slot].split(":"))
+    hh, mm = map(int, hhmm.split(":"))
     best = None
     for d, m in rel:
         if d < now.date() or (d == now.date() and (now.hour, now.minute) >= (hh, mm)):
@@ -129,14 +146,16 @@ def collect(now):
             else:
                 cat, own = "원장", True
             av, why = Q.avail_rule(kind, name, rel)
-            s, t = slot_of(doc + " " + name) if own else ((18, "15:00~") if cat == "월차" else (10, "자동"))
-            best, nxt = want_month(av, None, now, s)
+            at0 = {"월차": "15:30", "트렌드": "09:00", "연금": "12:00"}.get(cat, "17:00")
+            av, why, t, pid = pub_rule(doc + " " + name, av, why, at0) if own or cat == "연금" else (av, why, at0, None)
+            s = slot_of_time(t)
+            best, nxt = want_month(av, None, now, t)
             if not best:
                 continue
             last = last_month(it.get("pts"))
             rows[f"i:{c}:{it.get('id')}"] = {"key": f"i:{c}:{it.get('id')}", "type": cat, "own": own, "n": name[:70], "cos": [c],
                                              "file": f"docs/data/jp/lead/{c}.json", "item": it.get("id"), "src": doc[:120], "url": url,
-                                             "rule": why, "slot": s, "at": t, "rel": best[0].isoformat(), "want": B.ms(best[1]),
+                                             "rule": why, "slot": s, "at": t, "pub": pid, "rel": best[0].isoformat(), "want": B.ms(best[1]),
                                              "last": last, "next": nxt.isoformat() if nxt else None}
         for m in L.get("macro") or []:
             a = alias.get(m.get("id"))
@@ -148,15 +167,16 @@ def collect(now):
         except (OSError, ValueError):
             continue
         name = md.get("name") or f[:-5]
-        s, t = slot_of((md.get("src") or "") + " " + name)
         av, why = Q.avail_rule("macro", name, md.get("release") or "")
-        best, nxt = want_month(av, first_date(md.get("next")), now, s)
+        av, why, t, pid = pub_rule((md.get("src") or "") + " " + name + " " + f, av, why, "17:00")
+        s = slot_of_time(t)
+        best, nxt = want_month(av, first_date(md.get("next")), now, t)
         if not best:
             continue
         last = max((x for x in (last_month(se.get("pts")) for se in md.get("series") or []) if x), default=None)
         rows["m:" + f] = {"key": "m:" + f, "type": "공용", "own": True, "n": name[:70], "cos": sorted(users), "file": f"docs/data/jp/lead/macro/{f}",
                           "src": (md.get("src") or "")[:120], "url": md.get("url") or "", "rule": why + (f" · next {md['next']}" if md.get("next") else ""),
-                          "slot": s, "at": t, "rel": best[0].isoformat(), "want": B.ms(best[1]), "last": last, "next": nxt.isoformat() if nxt else None}
+                          "slot": s, "at": t, "pub": pid, "rel": best[0].isoformat(), "want": B.ms(best[1]), "last": last, "next": nxt.isoformat() if nxt else None}
     for r in rows.values():
         r["late"] = (r["last"] or "0000-00") < r["want"]
         r["days"] = (now.date() - date.fromisoformat(r["rel"])).days

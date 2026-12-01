@@ -23,12 +23,11 @@ if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import lead_alert_send as S   # noqa: E402  (봇 토큰·보내기)
-import lead_due as D          # noqa: E402  (시간대)
+import lead_release as RL     # noqa: E402  (출처별 공표 시각, 2026-12-02 전수조사)
 
 LEAD = S.LEAD
 SITE = "https://minwook1011.github.io/zxczxc123/lead.html"
 WD = "월화수목금토일"
-SLOT_N = {0: "👥 연금 (시간 미정 · 9시부터 30분마다 확인, 뜨면 바로 알림)", 10: "🌅 아침 (08:30~09:00 · 정부 통계·무역)", 14: "🌤 오후 (14:00 무렵 · 국토교통성·대만 월매출)", 18: "🌙 저녁 (15:00~17:00 · 회사 월차·JNTO·협회)"}
 CAT_ICON = {"통계": "📊", "무역": "🚢", "월차": "🏪", "다른 회사 월차": "🏭", "트렌드": "🔎", "연금": "👥"}
 
 
@@ -67,11 +66,25 @@ def load():
 
 
 def slot(e):
+    """공표 시각 'HH:MM'(연금은 '연금') — 출처 표에 없으면 '시각 미정'"""
     if e["cat"] == "연금":
-        return 0
-    if e["cat"] in ("월차",):
-        return 18
-    return D.slot_of((e.get("src") or "") + " " + e["n"])[0]
+        return "연금"
+    if e["cat"] == "월차":
+        return "15:30"
+    p = RL.match((e.get("src") or "") + " " + e["n"] + " " + e.get("k", ""))
+    return p["time"] if p else "시각 미정"
+
+
+def slot_label(t):
+    if t == "연금":
+        return "👥 연금 (시간 미정 · 5분마다 확인, 뜨면 바로 알림)"
+    if t == "시각 미정":
+        return "⏰ 시각 미정"
+    return f"⏰ {t}"
+
+
+def slot_key(t):
+    return "00:00" if t == "연금" else "99:99" if t == "시각 미정" else t
 
 
 def daily(day, ev, names):
@@ -83,17 +96,17 @@ def daily(day, ev, names):
     for e in es:
         by[slot(e)].append(e)
     out = [head + f" — {len(es)}개" + (" (날짜 추정 포함)" if any(e["est"] for e in es) else "")]
-    for s in sorted(by):
+    for s in sorted(by, key=slot_key):
         L = sorted(by[s], key=lambda e: (e["cat"] != "연금", -len(e["cos"]), e["n"]))
-        out.append(SLOT_N.get(s, f"{s}시"))
+        out.append(slot_label(s))
         lines = []
-        for e in L[:12]:
+        for e in L[:8]:
             who = ", ".join(names.get(c, c) for c in e["cos"][:3]) + (f" 외 {len(e['cos']) - 3}곳" if len(e["cos"]) > 3 else "")
             mm = f" — {int(e['m'][5:])}월분" if e.get("m") else ""
             lines.append(f"• {CAT_ICON.get(e['cat'], '•')} {e['n'][:34]}{mm} · {who}")
-        if len(L) > 12:
-            cc = collections.Counter(e["cat"] for e in L[12:])
-            lines.append(f"• 외 {len(L) - 12}개 (" + ", ".join(f"{k} {v}" for k, v in cc.most_common()) + ")")
+        if len(L) > 8:
+            cc = collections.Counter(e["cat"] for e in L[8:])
+            lines.append(f"• 외 {len(L) - 8}개 (" + ", ".join(f"{k} {v}" for k, v in cc.most_common()) + ")")
         out.append("\n".join(lines))
     out.append("📅 달력 보기 " + SITE + "#cal/" + day.isoformat())
     return "\n\n".join(out)[:4000]

@@ -1,0 +1,1689 @@
+{
+ "updated": "2026-12-02",
+ "note": "선행지표 출처별 공표일·공표 시각(KST=JST). 2026-12-02 전수조사(e-Stat 공표 일정·TDnet 공시 시각·각 기관 일정). conf low = 날짜만 확실하고 시각은 추정",
+ "pubs": [
+  {
+   "id": "nenkin",
+   "name": "일본연금기구 適用事業所検索(후생연금 가입자)",
+   "match": [
+    "日本年金機構",
+    "適用事業所",
+    "연금 가입자",
+    "후생연금"
+   ],
+   "time": "12:00",
+   "day": {
+    "t": "nth_bday",
+    "off": 1,
+    "n": 2
+   },
+   "conf": "low",
+   "note": "공식 시각 없음 — 갱신일 낮~다음 날 아침 사이. 5분 감시(lead_pension_watch)가 따로 봄",
+   "url": "https://www.nenkin.go.jp/do/search_section/"
+  },
+  {
+   "id": "co_4666",
+   "name": "パーク24 월차",
+   "match": [
+    "パーク24"
+   ],
+   "time": "16:00",
+   "day": {
+    "t": "day",
+    "off": 1,
+    "d": 15,
+    "adj": "next"
+   },
+   "conf": "high",
+   "note": "TDnet 공시 시각(최근 6~8개월)",
+   "url": ""
+  },
+  {
+   "id": "co_3038",
+   "name": "神戸物産 월차",
+   "match": [
+    "神戸物産"
+   ],
+   "time": "15:30",
+   "day": {
+    "t": "day",
+    "off": 1,
+    "d": 20,
+    "adj": "next"
+   },
+   "conf": "high",
+   "note": "TDnet 공시 시각(최근 6~8개월)",
+   "url": ""
+  },
+  {
+   "id": "co_3093",
+   "name": "トレジャー・ファクトリー 월차",
+   "match": [
+    "トレジャー・ファクトリー"
+   ],
+   "time": "15:30",
+   "day": {
+    "t": "nth_bday",
+    "off": 1,
+    "n": 5
+   },
+   "conf": "high",
+   "note": "TDnet 공시 시각(최근 6~8개월)",
+   "url": ""
+  },
+  {
+   "id": "co_9843",
+   "name": "ニトリ 월차",
+   "match": [
+    "ニトリ"
+   ],
+   "time": "15:00",
+   "day": {
+    "t": "nth_bday",
+    "off": 1,
+    "n": 2
+   },
+   "conf": "low",
+   "note": "TDnet 공시 시각(최근 6~8개월)",
+   "url": ""
+  },
+  {
+   "id": "co_2782",
+   "name": "セリア 월차",
+   "match": [
+    "セリア",
+    "세리아"
+   ],
+   "time": "15:30",
+   "day": {
+    "t": "nth_bday",
+    "off": 1,
+    "n": 3
+   },
+   "conf": "high",
+   "note": "TDnet 공시 시각(최근 6~8개월)",
+   "url": ""
+  },
+  {
+   "id": "co_9832",
+   "name": "オートバックス 월차",
+   "match": [
+    "オートバックス"
+   ],
+   "time": "11:30",
+   "day": {
+    "t": "nth_bday",
+    "off": 1,
+    "n": 5
+   },
+   "conf": "high",
+   "note": "TDnet 공시 시각(최근 6~8개월)",
+   "url": ""
+  },
+  {
+   "id": "co_9830",
+   "name": "トラスコ中山 월차",
+   "match": [
+    "トラスコ"
+   ],
+   "time": "15:00",
+   "day": {
+    "t": "day",
+    "off": 1,
+    "d": 13,
+    "adj": "next"
+   },
+   "conf": "low",
+   "note": "TDnet 공시 시각(최근 6~8개월)",
+   "url": ""
+  },
+  {
+   "id": "co_2678",
+   "name": "アスクル 월차",
+   "match": [
+    "アスクル"
+   ],
+   "time": "15:30",
+   "day": {
+    "t": "last_bday",
+    "off": 0
+   },
+   "conf": "high",
+   "note": "TDnet 공시 시각(최근 6~8개월)",
+   "url": ""
+  },
+  {
+   "id": "co_8715",
+   "name": "アニコム 월차",
+   "match": [
+    "アニコム"
+   ],
+   "time": "15:30",
+   "day": {
+    "t": "day",
+    "off": 1,
+    "d": 15,
+    "adj": "next"
+   },
+   "conf": "high",
+   "note": "TDnet 공시 시각(최근 6~8개월)",
+   "url": ""
+  },
+  {
+   "id": "co_3058",
+   "name": "三洋堂 월차",
+   "match": [
+    "三洋堂"
+   ],
+   "time": "14:00",
+   "day": {
+    "t": "nth_bday",
+    "off": 1,
+    "n": 3
+   },
+   "conf": "high",
+   "note": "TDnet 공시 시각(최근 6~8개월)",
+   "url": ""
+  },
+  {
+   "id": "co_9278",
+   "name": "ブックオフ 월차",
+   "match": [
+    "ブックオフ"
+   ],
+   "time": "15:30",
+   "day": {
+    "t": "nth_bday",
+    "off": 1,
+    "n": 3
+   },
+   "conf": "high",
+   "note": "TDnet 공시 시각(최근 6~8개월)",
+   "url": ""
+  },
+  {
+   "id": "co_2674",
+   "name": "ハードオフ 월차",
+   "match": [
+    "ハードオフ"
+   ],
+   "time": "09:45",
+   "day": {
+    "t": "day",
+    "off": 1,
+    "d": 10,
+    "adj": "next"
+   },
+   "conf": "medium",
+   "note": "TDnet 공시 시각(최근 6~8개월)",
+   "url": ""
+  },
+  {
+   "id": "co_2698",
+   "name": "キャンドゥ 월차",
+   "match": [
+    "キャンドゥ",
+    "캔두"
+   ],
+   "time": "14:00",
+   "day": {
+    "t": "nth_bday",
+    "off": 1,
+    "n": 5
+   },
+   "conf": "high",
+   "note": "TDnet 공시 시각(최근 6~8개월)",
+   "url": ""
+  },
+  {
+   "id": "co_2730",
+   "name": "エディオン 월차",
+   "match": [
+    "エディオン"
+   ],
+   "time": "15:00",
+   "day": {
+    "t": "nth_bday",
+    "off": 1,
+    "n": 3
+   },
+   "conf": "low",
+   "note": "TDnet 공시 시각(최근 6~8개월)",
+   "url": ""
+  },
+  {
+   "id": "co_4343",
+   "name": "イオンファンタジー 월차",
+   "match": [
+    "イオンファンタジー"
+   ],
+   "time": "15:30",
+   "day": {
+    "t": "day",
+    "off": 1,
+    "d": 15,
+    "adj": "next"
+   },
+   "conf": "high",
+   "note": "TDnet 공시 시각(최근 6~8개월)",
+   "url": ""
+  },
+  {
+   "id": "co_7453",
+   "name": "良品計画 월차",
+   "match": [
+    "良品計画"
+   ],
+   "time": "15:00",
+   "day": {
+    "t": "nth_bday",
+    "off": 1,
+    "n": 2
+   },
+   "conf": "low",
+   "note": "TDnet 공시 시각(최근 6~8개월)",
+   "url": ""
+  },
+  {
+   "id": "co_7564",
+   "name": "ワークマン 월차",
+   "match": [
+    "ワークマン"
+   ],
+   "time": "15:30",
+   "day": {
+    "t": "nth_bday",
+    "off": 1,
+    "n": 1
+   },
+   "conf": "high",
+   "note": "TDnet 공시 시각(최근 6~8개월)",
+   "url": ""
+  },
+  {
+   "id": "co_2670",
+   "name": "ABCマート 월차",
+   "match": [
+    "ABCマート",
+    "ABC-MART"
+   ],
+   "time": "15:30",
+   "day": {
+    "t": "nth_bday",
+    "off": 1,
+    "n": 2
+   },
+   "conf": "high",
+   "note": "TDnet 공시 시각(최근 6~8개월)",
+   "url": ""
+  },
+  {
+   "id": "co_8227",
+   "name": "しまむら 월차",
+   "match": [
+    "しまむら"
+   ],
+   "time": "15:00",
+   "day": {
+    "t": "nth_bday",
+    "off": 1,
+    "n": 1
+   },
+   "conf": "low",
+   "note": "TDnet 공시 시각(최근 6~8개월)",
+   "url": ""
+  },
+  {
+   "id": "co_9983",
+   "name": "ユニクロ 월차",
+   "match": [
+    "ファーストリテイリング",
+    "ユニクロ"
+   ],
+   "time": "15:00",
+   "day": {
+    "t": "nth_bday",
+    "off": 1,
+    "n": 2
+   },
+   "conf": "medium",
+   "note": "TDnet 공시 시각(최근 6~8개월)",
+   "url": ""
+  },
+  {
+   "id": "nissan",
+   "name": "日産 生産・販売・輸出実績",
+   "match": [
+    "日産自動車"
+   ],
+   "time": "13:30",
+   "day": {
+    "t": "day",
+    "off": 1,
+    "d": 28,
+    "adj": "prev"
+   },
+   "conf": "low",
+   "note": "11월분만 12/25 무렵",
+   "url": ""
+  },
+  {
+   "id": "trade_9",
+   "name": "財務省 貿易統計 品別国別(9桁)",
+   "match": [
+    "品別国別",
+    "9桁",
+    "jp_trade",
+    "貿易統計",
+    "財務省",
+    "税関",
+    "概況品",
+    "trade_ex",
+    "trade_im",
+    "trade_stats"
+   ],
+   "time": "09:30",
+   "day": {
+    "t": "day",
+    "off": 1,
+    "d": 26,
+    "adj": "prev"
+   },
+   "conf": "high",
+   "note": "확보(수출)·9자리 속보(수입) 다음 달 말 09:30 — 국가별 HS는 이때 e-Stat에 들어옴(전체 속보는 중순 08:50)",
+   "url": "https://www.customs.go.jp/toukei/info/"
+  },
+  {
+   "id": "svc",
+   "name": "総務省 サービス産業動態統計 速報",
+   "match": [
+    "サービス産業動態",
+    "特定サービス",
+    "mic_service",
+    "meti_service"
+   ],
+   "time": "08:30",
+   "day": {
+    "t": "day",
+    "off": 2,
+    "d": 25,
+    "adj": "prev"
+   },
+   "conf": "high",
+   "note": "두 달 뒤 하순 08:30",
+   "url": "https://www.e-stat.go.jp/release-calendar"
+  },
+  {
+   "id": "kakei",
+   "name": "総務省 家計調査·家計消費状況調査",
+   "match": [
+    "家計調査",
+    "家計消費状況",
+    "家計収支",
+    "mic_kakei",
+    "mic_net",
+    "インターネットを利用した"
+   ],
+   "time": "08:30",
+   "day": {
+    "t": "nth_bday",
+    "off": 2,
+    "n": 6
+   },
+   "conf": "high",
+   "note": "두 달 뒤 초순 08:30",
+   "url": ""
+  },
+  {
+   "id": "cpi",
+   "name": "総務省 消費者物価指数 全国",
+   "match": [
+    "消費者物価",
+    "mic_cpi"
+   ],
+   "time": "08:30",
+   "day": {
+    "t": "nth_wd",
+    "off": 1,
+    "wd": 4,
+    "n": 3
+   },
+   "conf": "high",
+   "note": "다음 달 셋째~넷째 금요일 08:30",
+   "url": ""
+  },
+  {
+   "id": "lfs",
+   "name": "総務省 労働力調査",
+   "match": [
+    "労働力調査",
+    "mic_lfs"
+   ],
+   "time": "08:30",
+   "day": {
+    "t": "day",
+    "off": 1,
+    "d": 27,
+    "adj": "prev"
+   },
+   "conf": "high",
+   "note": "다음 달 말 08:30",
+   "url": ""
+  },
+  {
+   "id": "jobs",
+   "name": "厚労省 一般職業紹介状況",
+   "match": [
+    "一般職業紹介",
+    "職業別有効求人",
+    "新規求人",
+    "mhlw_job",
+    "mhlw_new_openings",
+    "mhlw_occ",
+    "mhlw_koyo"
+   ],
+   "time": "08:30",
+   "day": {
+    "t": "day",
+    "off": 1,
+    "d": 27,
+    "adj": "prev"
+   },
+   "conf": "high",
+   "note": "다음 달 말 08:30(노동력조사와 같은 날)",
+   "url": ""
+  },
+  {
+   "id": "maikin",
+   "name": "厚労省 毎月勤労統計 速報",
+   "match": [
+    "毎月勤労"
+   ],
+   "time": "08:30",
+   "day": {
+    "t": "nth_bday",
+    "off": 2,
+    "n": 5
+   },
+   "conf": "high",
+   "note": "두 달 뒤 초순 08:30",
+   "url": ""
+  },
+  {
+   "id": "vital",
+   "name": "厚労省 人口動態統計速報",
+   "match": [
+    "人口動態",
+    "mhlw_vital"
+   ],
+   "time": "15:00",
+   "day": {
+    "t": "day",
+    "off": 2,
+    "d": 25,
+    "adj": "prev"
+   },
+   "conf": "high",
+   "note": "두 달 뒤 하순 15:00",
+   "url": ""
+  },
+  {
+   "id": "kaigo",
+   "name": "厚労省 介護給付費等実態統計",
+   "match": [
+    "介護給付費",
+    "mhlw_kaigo"
+   ],
+   "time": "14:00",
+   "day": {
+    "t": "last_bday",
+    "off": 3
+   },
+   "conf": "low",
+   "note": "심사월 3~4개월 뒤 월말, 시각 없음",
+   "url": ""
+  },
+  {
+   "id": "iryo",
+   "name": "厚労省 医療施設動態調査",
+   "match": [
+    "医療施設動態"
+   ],
+   "time": "14:00",
+   "day": {
+    "t": "last_bday",
+    "off": 2
+   },
+   "conf": "low",
+   "note": "두 달 뒤 말, 시각 없음",
+   "url": ""
+  },
+  {
+   "id": "shogai",
+   "name": "厚労省 障害福祉サービス利用状況",
+   "match": [
+    "障害福祉サービス"
+   ],
+   "time": "14:00",
+   "day": null,
+   "conf": "low",
+   "note": "일정 못 찾음",
+   "url": ""
+  },
+  {
+   "id": "iip",
+   "name": "経産省 鉱工業指数·生産動態·商業動態 速報",
+   "match": [
+    "鉱工業",
+    "生産動態",
+    "商業動態",
+    "機械統計",
+    "化粧品月報",
+    "meti_"
+   ],
+   "time": "08:50",
+   "day": {
+    "t": "last_bday",
+    "off": 1
+   },
+   "conf": "high",
+   "note": "다음 달 마지막 영업일 무렵 08:50(확보는 두 달 뒤 중순 13:30)",
+   "url": ""
+  },
+  {
+   "id": "kikai",
+   "name": "内閣府 機械受注",
+   "match": [
+    "機械受注",
+    "cao_"
+   ],
+   "time": "08:50",
+   "day": {
+    "t": "day",
+    "off": 2,
+    "d": 15,
+    "adj": "next"
+   },
+   "conf": "high",
+   "note": "두 달 뒤 중순 08:50",
+   "url": ""
+  },
+  {
+   "id": "cgpi",
+   "name": "日銀 企業物価指数",
+   "match": [
+    "企業物価",
+    "boj_cgpi"
+   ],
+   "time": "08:50",
+   "day": {
+    "t": "nth_bday",
+    "off": 1,
+    "n": 8
+   },
+   "conf": "high",
+   "note": "다음 달 8번째 영업일 무렵 08:50",
+   "url": ""
+  },
+  {
+   "id": "sppi",
+   "name": "日銀 企業向けサービス価格指数",
+   "match": [
+    "企業向けサービス価格",
+    "boj_sppi"
+   ],
+   "time": "08:50",
+   "day": {
+    "t": "nth_bday",
+    "off": 1,
+    "n": 17
+   },
+   "conf": "high",
+   "note": "다음 달 17~18번째 영업일 08:50",
+   "url": ""
+  },
+  {
+   "id": "emoney",
+   "name": "日銀 電子マネー",
+   "match": [
+    "boj_emoney",
+    "電子マネー"
+   ],
+   "time": "08:50",
+   "day": {
+    "t": "nth_bday",
+    "off": 2,
+    "n": 6
+   },
+   "conf": "low",
+   "note": "",
+   "url": ""
+  },
+  {
+   "id": "chakko",
+   "name": "国交省 建築着工·建設工事受注(大手50社)",
+   "match": [
+    "建築着工",
+    "住宅着工",
+    "mlit_housing",
+    "mlit_starts",
+    "大手50社",
+    "mlit_orders_big50",
+    "mlit_construction_orders"
+   ],
+   "time": "14:00",
+   "day": {
+    "t": "last_bday",
+    "off": 1
+   },
+   "conf": "high",
+   "note": "다음 달 말 14:00",
+   "url": ""
+  },
+  {
+   "id": "juchu_all",
+   "name": "国交省 建設工事受注動態 全体",
+   "match": [
+    "建設工事受注動態",
+    "mlit_public_civil"
+   ],
+   "time": "14:00",
+   "day": {
+    "t": "day",
+    "off": 2,
+    "d": 10,
+    "adj": "next"
+   },
+   "conf": "high",
+   "note": "두 달 뒤 10일 무렵 14:00",
+   "url": ""
+  },
+  {
+   "id": "hotel",
+   "name": "観光庁 宿泊旅行統計",
+   "match": [
+    "宿泊旅行統計",
+    "mlit_hotel",
+    "mlit_bizhotel",
+    "mlit_foreign_guests",
+    "mlit_guests"
+   ],
+   "time": "15:00",
+   "day": {
+    "t": "last_bday",
+    "off": 1
+   },
+   "conf": "low",
+   "note": "1차 속보 다음 달 말, 시각 미공표(14~16시 추정)",
+   "url": ""
+  },
+  {
+   "id": "travel",
+   "name": "観光庁 主要旅行業者 取扱状況",
+   "match": [
+    "主要旅行業者",
+    "kanko_travel"
+   ],
+   "time": "15:00",
+   "day": {
+    "t": "day",
+    "off": 2,
+    "d": 25,
+    "adj": "prev"
+   },
+   "conf": "low",
+   "note": "두 달 뒤 하순 금요일 무렵",
+   "url": ""
+  },
+  {
+   "id": "transport",
+   "name": "国交省 航空·鉄道·自動車輸送統計",
+   "match": [
+    "航空輸送",
+    "鉄道輸送",
+    "自動車輸送",
+    "mlit_air",
+    "mlit_rail",
+    "mlit_truck"
+   ],
+   "time": "14:00",
+   "day": {
+    "t": "day",
+    "off": 2,
+    "d": 25,
+    "adj": "prev"
+   },
+   "conf": "medium",
+   "note": "두 달 뒤 하순, 시각 미공표",
+   "url": ""
+  },
+  {
+   "id": "immig",
+   "name": "出入国在留管理庁 出入国管理統計",
+   "match": [
+    "出入国",
+    "moj_haneda",
+    "moj_japanese",
+    "入国審査"
+   ],
+   "time": "10:00",
+   "day": {
+    "t": "day",
+    "off": 1,
+    "d": 15,
+    "adj": "next"
+   },
+   "conf": "high",
+   "note": "속보 다음 달 15일 무렵 10:00(월보는 두 달 뒤 25일 무렵)",
+   "url": ""
+  },
+  {
+   "id": "touki",
+   "name": "法務省 登記統計",
+   "match": [
+    "登記",
+    "moj_company",
+    "moj_land"
+   ],
+   "time": "14:00",
+   "day": {
+    "t": "day",
+    "off": 2,
+    "d": 25,
+    "adj": "prev"
+   },
+   "conf": "medium",
+   "note": "두 달 뒤 하순, 시각 미공표",
+   "url": ""
+  },
+  {
+   "id": "milk",
+   "name": "農水省 牛乳乳製品統計",
+   "match": [
+    "牛乳乳製品"
+   ],
+   "time": "15:00",
+   "day": {
+    "t": "day",
+    "off": 1,
+    "d": 25,
+    "adj": "prev"
+   },
+   "conf": "low",
+   "note": "",
+   "url": ""
+  },
+  {
+   "id": "jma",
+   "name": "気象庁 過去の気象データ(월값)",
+   "match": [
+    "気象庁",
+    "jma_"
+   ],
+   "time": "14:00",
+   "day": {
+    "t": "day",
+    "off": 1,
+    "d": 1,
+    "adj": "next"
+   },
+   "conf": "medium",
+   "note": "다음 달 1일(확정값 14:00 무렵)",
+   "url": ""
+  },
+  {
+   "id": "jnto",
+   "name": "JNTO 訪日外客数",
+   "match": [
+    "JNTO",
+    "訪日外客",
+    "政府観光局",
+    "jnto_"
+   ],
+   "time": "16:15",
+   "day": {
+    "t": "nth_wd",
+    "off": 1,
+    "wd": 2,
+    "n": 3
+   },
+   "conf": "high",
+   "note": "다음 달 셋째 수요일 무렵 16:15",
+   "url": ""
+  },
+  {
+   "id": "mynumber",
+   "name": "総務省 マイナンバーカード交付状況",
+   "match": [
+    "マイナンバー",
+    "soumu_mynumber"
+   ],
+   "time": "14:00",
+   "day": null,
+   "conf": "low",
+   "note": "비정기",
+   "url": ""
+  },
+  {
+   "id": "jf",
+   "name": "日本フードサービス協会 外食",
+   "match": [
+    "フードサービス協会",
+    "外食産業市場動向",
+    "jf_dining"
+   ],
+   "time": "14:00",
+   "day": {
+    "t": "day",
+    "off": 1,
+    "d": 25,
+    "adj": "next"
+   },
+   "conf": "low",
+   "note": "다음 달 25일(휴일이면 다음 영업일), 시각 추정",
+   "url": ""
+  },
+  {
+   "id": "depart",
+   "name": "日本百貨店協会 売上高概況",
+   "match": [
+    "百貨店協会",
+    "百貨店売上",
+    "jdsa_dept"
+   ],
+   "time": "14:30",
+   "day": {
+    "t": "day",
+    "off": 1,
+    "d": 23,
+    "adj": "next"
+   },
+   "conf": "medium",
+   "note": "다음 달 20~25일 기자회견일 14:30",
+   "url": ""
+  },
+  {
+   "id": "cvs",
+   "name": "フランチャイズチェーン協会 コンビニ",
+   "match": [
+    "フランチャイズチェーン協会",
+    "コンビニ",
+    "편의점"
+   ],
+   "time": "14:00",
+   "day": {
+    "t": "day",
+    "off": 1,
+    "d": 20,
+    "adj": "next"
+   },
+   "conf": "low",
+   "note": "다음 달 20일",
+   "url": ""
+  },
+  {
+   "id": "chain",
+   "name": "日本チェーンストア協会",
+   "match": [
+    "チェーンストア協会",
+    "jcsc"
+   ],
+   "time": "14:00",
+   "day": {
+    "t": "day",
+    "off": 1,
+    "d": 23,
+    "adj": "next"
+   },
+   "conf": "low",
+   "note": "",
+   "url": ""
+  },
+  {
+   "id": "super",
+   "name": "スーパーマーケット販売統計",
+   "match": [
+    "スーパーマーケット"
+   ],
+   "time": "14:00",
+   "day": {
+    "t": "day",
+    "off": 1,
+    "d": 22,
+    "adj": "next"
+   },
+   "conf": "low",
+   "note": "",
+   "url": ""
+  },
+  {
+   "id": "jmtba",
+   "name": "日本工作機械工業会 受注 速報",
+   "match": [
+    "工作機械",
+    "JMTBA",
+    "jmtba"
+   ],
+   "time": "15:00",
+   "day": {
+    "t": "nth_bday",
+    "off": 1,
+    "n": 8
+   },
+   "conf": "medium",
+   "note": "속보 8번째 영업일 무렵(확보는 하순)",
+   "url": ""
+  },
+  {
+   "id": "seaj",
+   "name": "日本半導体製造装置協会",
+   "match": [
+    "SEAJ",
+    "半導体製造装置協会",
+    "seaj_"
+   ],
+   "time": "15:00",
+   "day": {
+    "t": "day",
+    "off": 1,
+    "d": 23,
+    "adj": "next"
+   },
+   "conf": "low",
+   "note": "",
+   "url": ""
+  },
+  {
+   "id": "jada",
+   "name": "自販連·全軽自協 新車販売",
+   "match": [
+    "自販連",
+    "全軽自協",
+    "新車販売",
+    "jp_new_car",
+    "zenkeijikyo"
+   ],
+   "time": "14:00",
+   "day": {
+    "t": "nth_bday",
+    "off": 1,
+    "n": 1
+   },
+   "conf": "medium",
+   "note": "다음 달 첫 영업일",
+   "url": ""
+  },
+  {
+   "id": "jraia",
+   "name": "日本冷凍空調工業会",
+   "match": [
+    "JRAIA",
+    "冷凍空調",
+    "jraia"
+   ],
+   "time": "14:00",
+   "day": {
+    "t": "day",
+    "off": 1,
+    "d": 28,
+    "adj": "prev"
+   },
+   "conf": "low",
+   "note": "",
+   "url": ""
+  },
+  {
+   "id": "densen",
+   "name": "日本電線工業会",
+   "match": [
+    "電線工業会",
+    "jcma_densen"
+   ],
+   "time": "14:00",
+   "day": {
+    "t": "day",
+    "off": 1,
+    "d": 23,
+    "adj": "next"
+   },
+   "conf": "low",
+   "note": "",
+   "url": ""
+  },
+  {
+   "id": "cema",
+   "name": "日本建設機械工業会",
+   "match": [
+    "CEMA",
+    "建設機械工業会",
+    "cema_"
+   ],
+   "time": "14:00",
+   "day": {
+    "t": "last_bday",
+    "off": 1
+   },
+   "conf": "low",
+   "note": "",
+   "url": ""
+  },
+  {
+   "id": "reins",
+   "name": "東日本不動産流通機構 REINS",
+   "match": [
+    "不動産流通機構",
+    "REINS",
+    "reins_"
+   ],
+   "time": "14:00",
+   "day": {
+    "t": "day",
+    "off": 1,
+    "d": 11,
+    "adj": "next"
+   },
+   "conf": "low",
+   "note": "",
+   "url": ""
+  },
+  {
+   "id": "miki",
+   "name": "三鬼商事 オフィス",
+   "match": [
+    "三鬼",
+    "miki_"
+   ],
+   "time": "11:00",
+   "day": {
+    "t": "nth_bday",
+    "off": 1,
+    "n": 5
+   },
+   "conf": "low",
+   "note": "",
+   "url": ""
+  },
+  {
+   "id": "fkeizai",
+   "name": "不動産経済研究所 マンション",
+   "match": [
+    "不動産経済研究所",
+    "fk_condo"
+   ],
+   "time": "14:00",
+   "day": {
+    "t": "day",
+    "off": 1,
+    "d": 19,
+    "adj": "next"
+   },
+   "conf": "low",
+   "note": "",
+   "url": ""
+  },
+  {
+   "id": "credit",
+   "name": "日本クレジット協会",
+   "match": [
+    "クレジット協会",
+    "クレジットカード動態"
+   ],
+   "time": "15:00",
+   "day": {
+    "t": "day",
+    "off": 2,
+    "d": 20,
+    "adj": "next"
+   },
+   "conf": "low",
+   "note": "약 두 달 늦음",
+   "url": ""
+  },
+  {
+   "id": "jvcea",
+   "name": "JVCEA 暗号資産",
+   "match": [
+    "JVCEA",
+    "暗号資産"
+   ],
+   "time": "15:00",
+   "day": {
+    "t": "day",
+    "off": 1,
+    "d": 18,
+    "adj": "next"
+   },
+   "conf": "low",
+   "note": "",
+   "url": ""
+  },
+  {
+   "id": "toushin",
+   "name": "投資信託協会 概況",
+   "match": [
+    "投資信託協会",
+    "投資信託の概況",
+    "toushin"
+   ],
+   "time": "16:00",
+   "day": {
+    "t": "nth_bday",
+    "off": 1,
+    "n": 9
+   },
+   "conf": "high",
+   "note": "다음 달 9번째 영업일 16:00",
+   "url": ""
+  },
+  {
+   "id": "lease",
+   "name": "リース事業協会",
+   "match": [
+    "リース事業協会",
+    "リース統計",
+    "lease_"
+   ],
+   "time": "15:00",
+   "day": {
+    "t": "day",
+    "off": 1,
+    "d": 25,
+    "adj": "next"
+   },
+   "conf": "low",
+   "note": "",
+   "url": ""
+  },
+  {
+   "id": "jfc",
+   "name": "日本政策金融公庫 中小企業景況",
+   "match": [
+    "政策金融公庫",
+    "中小企業景況",
+    "jfc_"
+   ],
+   "time": "15:00",
+   "day": {
+    "t": "last_bday",
+    "off": 0
+   },
+   "conf": "low",
+   "note": "조사 달 마지막 영업일",
+   "url": ""
+  },
+  {
+   "id": "tsr",
+   "name": "東京商工リサーチ 倒産",
+   "match": [
+    "東京商工リサーチ",
+    "倒産",
+    "tsr_"
+   ],
+   "time": "13:30",
+   "day": {
+    "t": "nth_bday",
+    "off": 1,
+    "n": 6
+   },
+   "conf": "high",
+   "note": "다음 달 6번째 영업일 무렵 13:30",
+   "url": ""
+  },
+  {
+   "id": "jepx",
+   "name": "JEPX スポット",
+   "match": [
+    "JEPX",
+    "jepx"
+   ],
+   "time": "10:00",
+   "day": {
+    "t": "day",
+    "off": 0,
+    "d": 31,
+    "adj": "prev"
+   },
+   "conf": "medium",
+   "note": "매일 10시, 월평균은 그 달 마지막 날",
+   "url": ""
+  },
+  {
+   "id": "kyoto",
+   "name": "京都市観光協会",
+   "match": [
+    "京都市観光協会",
+    "kyokanko"
+   ],
+   "time": "14:00",
+   "day": {
+    "t": "day",
+    "off": 1,
+    "d": 27,
+    "adj": "prev"
+   },
+   "conf": "low",
+   "note": "",
+   "url": ""
+  },
+  {
+   "id": "phish",
+   "name": "フィッシング対策協議会",
+   "match": [
+    "フィッシング",
+    "antiphishing"
+   ],
+   "time": "14:00",
+   "day": {
+    "t": "day",
+    "off": 1,
+    "d": 10,
+    "adj": "next"
+   },
+   "conf": "low",
+   "note": "",
+   "url": ""
+  },
+  {
+   "id": "ares",
+   "name": "ARES 不動産証券化協会",
+   "match": [
+    "ARES",
+    "ares_"
+   ],
+   "time": "15:00",
+   "day": {
+    "t": "day",
+    "off": 1,
+    "d": 12,
+    "adj": "next"
+   },
+   "conf": "low",
+   "note": "",
+   "url": ""
+  },
+  {
+   "id": "mops",
+   "name": "대만 MOPS 월매출",
+   "match": [
+    "MOPS",
+    "월매출",
+    "tw_monthly_revenue",
+    "tw_",
+    "台湾",
+    "臺灣",
+    "대만"
+   ],
+   "time": "15:30",
+   "day": {
+    "t": "day",
+    "off": 1,
+    "d": 10,
+    "adj": "prev"
+   },
+   "conf": "medium",
+   "note": "10일 마감 — 대부분 대만 장 마감 13:30 뒤 공시(한국 14:30~18:30)",
+   "url": ""
+  },
+  {
+   "id": "kr_flash",
+   "name": "한국 수출(산업부·관세청)",
+   "match": [
+    "산업통상",
+    "월간 수출입",
+    "관세청",
+    "kr_ex",
+    "kr_im"
+   ],
+   "time": "09:00",
+   "day": {
+    "t": "day",
+    "off": 1,
+    "d": 1,
+    "adj": "next"
+   },
+   "conf": "high",
+   "note": "산업부 1일 09:00, 관세청 확정 15일 무렵",
+   "url": ""
+  },
+  {
+   "id": "us_trade",
+   "name": "US Census 무역",
+   "match": [
+    "Census 수입",
+    "Census Bureau 무역",
+    "US Census Bureau",
+    "us_im",
+    "USA Trade",
+    "HTS"
+   ],
+   "time": "21:30",
+   "day": {
+    "t": "nth_bday",
+    "off": 2,
+    "n": 4
+   },
+   "conf": "high",
+   "note": "두 달 뒤 첫 주 08:30 ET(서머타임 21:30·겨울 22:30 KST)",
+   "url": ""
+  },
+  {
+   "id": "us_retail",
+   "name": "US Census 소매판매",
+   "match": [
+    "소매판매",
+    "Retail",
+    "us_retail"
+   ],
+   "time": "21:30",
+   "day": {
+    "t": "day",
+    "off": 1,
+    "d": 15,
+    "adj": "next"
+   },
+   "conf": "high",
+   "note": "다음 달 13~17일 08:30 ET",
+   "url": ""
+  },
+  {
+   "id": "us_constr",
+   "name": "US Census 건설지출",
+   "match": [
+    "Construction",
+    "건설지출",
+    "us_census_construction",
+    "us_census_private"
+   ],
+   "time": "23:00",
+   "day": {
+    "t": "nth_bday",
+    "off": 2,
+    "n": 1
+   },
+   "conf": "high",
+   "note": "두 달 뒤 첫 영업일 10:00 ET",
+   "url": ""
+  },
+  {
+   "id": "bls",
+   "name": "US BLS CES·JOLTS·PPI",
+   "match": [
+    "BLS",
+    "CES",
+    "JOLTS",
+    "JTSJOL",
+    "PPI",
+    "us_ppi"
+   ],
+   "time": "21:30",
+   "day": {
+    "t": "nth_wd",
+    "off": 1,
+    "wd": 4,
+    "n": 1
+   },
+   "conf": "high",
+   "note": "고용 첫 금요일 08:30 ET, JOLTS 10:00 ET, PPI 중순",
+   "url": ""
+  },
+  {
+   "id": "g17",
+   "name": "Fed G.17 산업생산",
+   "match": [
+    "G.17",
+    "us_ip"
+   ],
+   "time": "22:15",
+   "day": {
+    "t": "day",
+    "off": 1,
+    "d": 16,
+    "adj": "next"
+   },
+   "conf": "high",
+   "note": "",
+   "url": ""
+  },
+  {
+   "id": "us_cars",
+   "name": "미국 신차 판매",
+   "match": [
+    "us_light_vehicle",
+    "LTOTALNSA",
+    "Wards"
+   ],
+   "time": "09:00",
+   "day": {
+    "t": "nth_bday",
+    "off": 1,
+    "n": 3
+   },
+   "conf": "low",
+   "note": "1~3영업일, FRED는 며칠 늦음",
+   "url": ""
+  },
+  {
+   "id": "fred_imf",
+   "name": "IMF 원자재(FRED)",
+   "match": [
+    "PCOPPUSDM",
+    "POILBREUSDM",
+    "PNGASJPUSDM",
+    "IMF Primary",
+    "px_copper",
+    "px_brent",
+    "px_aluminum",
+    "px_tin",
+    "px_silver"
+   ],
+   "time": "09:00",
+   "day": {
+    "t": "nth_bday",
+    "off": 1,
+    "n": 5
+   },
+   "conf": "low",
+   "note": "FRED 반영이 불규칙 — 몇 주 늦을 수 있음",
+   "url": ""
+  },
+  {
+   "id": "henry",
+   "name": "Henry Hub(EIA)",
+   "match": [
+    "MHHNGSP",
+    "Henry Hub",
+    "px_henryhub"
+   ],
+   "time": "07:00",
+   "day": {
+    "t": "nth_wd",
+    "off": 1,
+    "wd": 3,
+    "n": 1
+   },
+   "conf": "medium",
+   "note": "EIA 주간 수요일 갱신 → 다음 달 첫 목요일 아침",
+   "url": ""
+  },
+  {
+   "id": "indeed",
+   "name": "Indeed 구인공고 지수",
+   "match": [
+    "Indeed",
+    "IHLIDXUS",
+    "job_postings"
+   ],
+   "time": "09:00",
+   "day": {
+    "t": "day",
+    "off": 1,
+    "d": 7,
+    "adj": "next"
+   },
+   "conf": "medium",
+   "note": "주 1회 갱신(요일 불규칙)",
+   "url": ""
+  },
+  {
+   "id": "eurostat",
+   "name": "Eurostat Comext",
+   "match": [
+    "Eurostat",
+    "Comext"
+   ],
+   "time": "18:00",
+   "day": {
+    "t": "day",
+    "off": 2,
+    "d": 16,
+    "adj": "next"
+   },
+   "conf": "medium",
+   "note": "두 달 뒤 15~18일 11:00 CET",
+   "url": ""
+  },
+  {
+   "id": "comtrade",
+   "name": "UN Comtrade",
+   "match": [
+    "Comtrade"
+   ],
+   "time": "09:00",
+   "day": null,
+   "conf": "low",
+   "note": "2~4개월 늦음, 날짜 없음",
+   "url": ""
+  },
+  {
+   "id": "thai",
+   "name": "태국 상무부 무역",
+   "match": [
+    "태국 상무부",
+    "TPSO",
+    "th_ex"
+   ],
+   "time": "12:30",
+   "day": {
+    "t": "day",
+    "off": 1,
+    "d": 25,
+    "adj": "next"
+   },
+   "conf": "low",
+   "note": "",
+   "url": ""
+  },
+  {
+   "id": "hawaii",
+   "name": "Hawaii DBEDT",
+   "match": [
+    "Hawaii",
+    "DBEDT"
+   ],
+   "time": "05:00",
+   "day": {
+    "t": "last_bday",
+    "off": 1
+   },
+   "conf": "low",
+   "note": "",
+   "url": ""
+  },
+  {
+   "id": "siam",
+   "name": "인도 SIAM",
+   "match": [
+    "SIAM",
+    "in_siam",
+    "aisi"
+   ],
+   "time": "14:00",
+   "day": {
+    "t": "day",
+    "off": 1,
+    "d": 12,
+    "adj": "next"
+   },
+   "conf": "low",
+   "note": "",
+   "url": ""
+  },
+  {
+   "id": "singstat",
+   "name": "SingStat F&B",
+   "match": [
+    "SingStat",
+    "sg_fnb"
+   ],
+   "time": "14:00",
+   "day": {
+    "t": "day",
+    "off": 2,
+    "d": 5,
+    "adj": "next"
+   },
+   "conf": "high",
+   "note": "",
+   "url": ""
+  },
+  {
+   "id": "dram",
+   "name": "TrendForce DRAM 계약가",
+   "match": [
+    "DRAM",
+    "TrendForce",
+    "px_dram",
+    "mkt_memory"
+   ],
+   "time": "15:00",
+   "day": {
+    "t": "last_bday",
+    "off": 0
+   },
+   "conf": "medium",
+   "note": "그 달 마지막 영업일",
+   "url": ""
+  },
+  {
+   "id": "trends",
+   "name": "구글트렌드·웹트래픽 등 상시 데이터",
+   "match": [
+    "Google Trends",
+    "구글트렌드",
+    "TickerTrends",
+    "SteamCharts",
+    "네이버",
+    "ClinicalTrials",
+    "Steam"
+   ],
+   "time": "09:00",
+   "day": {
+    "t": "day",
+    "off": 1,
+    "d": 3,
+    "adj": "next"
+   },
+   "conf": "medium",
+   "note": "상시 — 지난달 값은 3일 무렵 확정",
+   "url": ""
+  },
+  {
+   "id": "co_monthly",
+   "name": "회사 월차(일반)",
+   "match": [
+    "月次",
+    "월차",
+    "jp_monthly"
+   ],
+   "time": "15:30",
+   "day": {
+    "t": "nth_bday",
+    "off": 1,
+    "n": 3
+   },
+   "conf": "medium",
+   "note": "상장사 월차 대부분 15:30(장 마감 뒤), 1~5영업일",
+   "url": ""
+  }
+ ]
+}

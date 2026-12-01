@@ -18,6 +18,7 @@ from datetime import date, timedelta
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import lead_bt as B  # noqa: E402
 import lead_bt_q as Q  # noqa: E402
+import lead_release as RL  # noqa: E402  출처별 공표일 규칙(2026-12-02 전수조사)
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -38,9 +39,14 @@ def first_date(s):
         return None
 
 
-def releases(kind, name, rel, exact=None):
-    """[(공표일, 자료 달 'YYYY-MM', 추정 여부)]"""
+def releases(kind, name, rel, exact=None, text=""):
+    """[(공표일, 자료 달 'YYYY-MM', 추정 여부)] — 출처가 공표일 표(lead_release_times.json)에 있으면 그 규칙(신뢰도 high 면 확정 표시)"""
     av, _ = Q.avail_rule(kind, name, rel)
+    p = RL.match(text) if text else None
+    sure = False
+    if p and p.get("day"):
+        av = (lambda e, p=p: RL.release_date(p, e).isoformat())
+        sure = p.get("conf") == "high"
     out = []
     cur = B.mi(TODAY.isoformat()[:7])
     for m in range(cur - 4, cur + 3):
@@ -49,7 +55,7 @@ def releases(kind, name, rel, exact=None):
         except ValueError:
             continue
         if LO <= d <= HI:
-            out.append([d, B.ms(m), True])
+            out.append([d, B.ms(m), not sure])
     if exact and LO <= exact <= HI:   # 공표일이 정해진 달은 그 날로(가장 가까운 추정을 바꿔 끼움)
         if out:
             k = min(range(len(out)), key=lambda i: abs((out[i][0] - exact).days))
@@ -125,7 +131,7 @@ def main():
                 key, nm = "pension", "후생연금 가입자 수"
             else:
                 key, nm = "i:" + re.sub(r"\s+", "", name), name
-            for d, dm, est in releases(kind, name, rel):
+            for d, dm, est in releases(kind, name, rel, text=src + " " + name if cat not in ("월차", "트렌드") else ""):
                 add(d, key, nm, cat, est, dm, c, bool(it.get("bt")), src if key.startswith("i:") else "")
         for m in L.get("macro") or []:
             a = alias.get(m.get("id"))
@@ -138,7 +144,7 @@ def main():
                     macf[a["file"]] = {}
             md = macf[a["file"]]
             nm = m.get("name") or md.get("name") or m["id"]
-            for d, dm, est in releases("macro", nm, md.get("release") or "", first_date(md.get("next"))):
+            for d, dm, est in releases("macro", nm, md.get("release") or "", first_date(md.get("next")), (md.get("src") or "") + " " + nm + " " + a["file"]):
                 add(d, "m:" + a["file"][:-5], md.get("name_ko") or nm if False else nm, cat_of("macro", nm, md.get("src")), est, dm, c, bool(m.get("bt")), (md.get("src") or "")[:80])
         # 카드
         rows = []
