@@ -13,3 +13,5 @@ tools/ir_seen.json
 tools/lead_bt_px/
 tools/lead_due_tries.json
 tools/lead_cal.log
+tools/lead_pension_seen.json
+tools/lead_pension_watch.log

@@ -407,6 +407,7 @@ def main():
     ap.add_argument("--max", type=int, default=10, help="한 번에 보낼 최대 개수(점수 순)")
     ap.add_argument("--chat-id", action="store_true")
     ap.add_argument("--test", action="store_true")
+    ap.add_argument("--pension-only", action="store_true", help="연금 가입자 알림만(lead_pension_watch)")
     a = ap.parse_args()
     tok, chat, d = secret()
     if a.chat_id:
@@ -461,6 +462,8 @@ def main():
                     for x in rest:
                         sent[f"pen|{x['c']}|{x['m']}"] = now
             json.dump(sent, open(SENT, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
+    if a.pension_only:
+        return
     # ② 기준에 걸린 지표
     al = find(a.rule, a.only)
     if not a.only:

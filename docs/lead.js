@@ -242,7 +242,7 @@
     document.body.classList.add("home-wide");
     main.innerHTML = '<div class="boot"><i></i><i></i><i></i></div>';
     Promise.all([S.cal || getJSON("data/jp/lead/calendar.json").then(function (d) { return (S.cal = d); }), S.cards || getJSON("data/jp/lead/cards.json").then(function (d) { return (S.cards = d); })]).then(function () {
-      if (location.hash.replace(/^#\/?/, "")) return;
+      if (location.hash.replace(/^#\/?/, "") && !/^#cal/.test(location.hash)) return;
       var byD = {}; S.cal.ev.forEach(function (e) { (byD[e.d] = byD[e.d] || []).push(e); });
       S.hm = S.hm || { ym: new Date().toISOString().slice(0, 7), day: null, q: "", ss: [], sort: "mc", n: 120, view: "card" };
       if (!S.hm.day) { var t0 = new Date().toISOString().slice(0, 10); S.hm.day = Object.keys(byD).sort().filter(function (d) { return d >= t0; })[0] || t0; }
@@ -1682,6 +1682,12 @@
     if (p[0] === "c" && p[1] && S.idx.cos[p[1]]) { renderTree({ sec: S.idx.cos[p[1]].sec, c: p[1] }); main.innerHTML = '<div class="boot"><i></i><i></i><i></i></div>'; ensureCo([p[1]], true).then(function () { return attachMacro(S.co[p[1]]); }).then(function () { if (cur() === p[1]) viewCompany(p[1]); }); }
     else if (p[0] === "all") { renderTree(null); viewAll(); }
     else if (p[0] === "spike") { renderTree(null); viewSpike(); }
+    else if (p[0] === "cal") {   // #cal 또는 #cal/YYYY-MM-DD = 기업 카드 대신 달력을 바로(텔레그램 일정 알림 링크, 2026-12-02 사용자)
+      S.hm = S.hm || { ym: new Date().toISOString().slice(0, 7), day: null, q: "", ss: [], sort: "mc", n: 120, view: "card" };
+      S.hm.showCal = true; S.hm.cpRet = null;
+      if (/^\d{4}-\d{2}-\d{2}$/.test(p[1] || "")) { S.hm.day = p[1]; S.hm.ym = p[1].slice(0, 7); }
+      renderTree(null); viewHome();
+    }
     else if (p[0] === "s" && p[2]) { renderTree({ sec: p[1] + "/" + p[2] }); viewSector(p[1], p[2]); }
     else { renderTree(null); viewHome(); }
     window.scrollTo(0, 0);
