@@ -15,6 +15,8 @@
   python tools/lead_due.py                  지금 기준 밀린 것 전부(사람이 읽는 표)
   python tools/lead_due.py --slot 14        그 회차까지(10·14·18시 회차 — 14면 10·14) 직접 갱신 담당인데 밀린 것만, 기업 수 많은 순
   --limit 40                                 위에서 몇 개만(한 회차 작업량 제한)
+  python tools/lead_due.py --now            30분 루프용: 공표 시각이 지났는데 안 들어온 직접 갱신 대상 중 25분 안에 안 본 것
+  python tools/lead_due.py --tried K1 K2    받으러 가 봤는데 원천에 아직 없던 지표 키 기록(--now 가 25분 동안 건너뜀)
   python tools/lead_due.py --json           docs/data/jp/lead/due.json 도 씀(사이트·예약 작업용)
   python tools/lead_due.py --tg             밀린 게 있으면 텔레그램(100억 봇)으로 요약을 보냄
 """
@@ -50,7 +52,9 @@ SLOTS = [
     (18, "16:15", ("JNTO", "政府観光局", "訪日外客")),
 ]
 SLOT_DEFAULT = (18, "15:00~17:00")
-RUN_AT = {10: "10:00", 14: "15:00", 18: "18:00"}
+RUN_AT = {10: "09:00", 14: "14:30", 18: "17:00"}   # 이 시각부터 「나왔어야 함」으로 보고 30분마다 다시 확인(2026-12-01 사용자)
+TRIES = os.path.join(ROOT, "tools", "lead_due_tries.json")   # 받으러 가 봤는데 아직 없던 기록 {키|받을 달: [횟수, 마지막 시각]}
+RETRY_MIN, MAX_TRIES = 25, 24   # 25분 안에 본 건 건너뜀 · 같은 달을 24번(30분 간격 약 이틀 근무시간) 못 찾으면 하루 한 번으로 늦추고 점검 알림에 표시
 
 
 def slot_of(text):
@@ -166,14 +170,37 @@ def main():
     ap.add_argument("--tg", action="store_true")
     ap.add_argument("--all", action="store_true", help="밀리지 않은 것도 출력")
     ap.add_argument("--limit", type=int)
+    ap.add_argument("--now", action="store_true")
+    ap.add_argument("--tried", nargs="*")
     a = ap.parse_args()
     now = datetime.now(KST)
+    try:
+        tries = json.load(open(TRIES, encoding="utf-8"))
+    except (OSError, ValueError):
+        tries = {}
     rows = collect(now)
+    if a.tried is not None:
+        want = {r["key"]: r["want"] for r in rows}
+        for k in a.tried:
+            t = tries.get(f"{k}|{want.get(k, '')}") or [0, ""]
+            tries[f"{k}|{want.get(k, '')}"] = [t[0] + 1, now.isoformat(timespec="minutes")]
+        json.dump(tries, open(TRIES, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
+        print("기록", len(a.tried))
+        return
     late = [r for r in rows if r["late"]]
     # 오래 밀린 건 원천이 끊긴 것일 수 있음(공표 중단·이력 없는 지표) — 120일 넘으면 따로
     stale = [r for r in late if r["days"] > 120]
     fresh = [r for r in late if r["days"] <= 120]
-    if a.slot:
+    def skip(r):
+        t = tries.get(f"{r['key']}|{r['want']}")
+        if not t:
+            return False
+        age = (now - datetime.fromisoformat(t[1])).total_seconds() if t[1] else 1e9
+        # 24번(약 이틀)까진 30분마다, 그 뒤엔 공표일 추정이 틀린 것 — 버리지 않고 하루 한 번(20시간 간격)만 다시 봄
+        return age < (RETRY_MIN * 60 if t[0] < MAX_TRIES else 20 * 3600)
+    if a.now:
+        sel = [r for r in fresh if r["own"] and not skip(r)]
+    elif a.slot:
         sel = [r for r in fresh if r["own"] and r["slot"] <= a.slot]
     else:
         sel = rows if a.all else fresh
@@ -181,7 +208,7 @@ def main():
     if a.limit:
         sel = sel[:a.limit]
     for r in sel:
-        print(f"[{r['slot']}시·{r['at']}] {r['type']} {r['n']} | 받을 달 {r['want']}(공표 {r['rel']}) · 지금 {r['last']} · 기업 {len(r['cos'])} · {r['file']}")
+        print(f"[{r['slot']}시·{r['at']}] {r['type']} {r['key']} {r['n']} | 받을 달 {r['want']}(공표 {r['rel']}) · 지금 {r['last']} · 기업 {len(r['cos'])} · {r['file']}")
     by = {}
     for r in fresh:
         by.setdefault(r["type"], 0)

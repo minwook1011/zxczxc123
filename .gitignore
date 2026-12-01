@@ -11,3 +11,5 @@ tools/req.json
 tools/req_raw.json
 tools/ir_seen.json
 tools/lead_bt_px/
+tools/lead_due_tries.json
+tools/lead_cal.log
