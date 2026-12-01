@@ -1,205 +1,8 @@
 {
-"updated": "2026-11-30T17:40+09:00",
+"updated": "2026-12-01T15:27+09:00",
 "n": 1460,
-"late": 135,
+"late": 163,
 "items": [
-{
-"key": "i:2264:r8",
-"type": "원장",
-"own": true,
-"n": "독일 유청 단백질 수출 단가",
-"cos": [
-"2264"
-],
-"file": "docs/data/jp/lead/2264.json",
-"item": "r8",
-"src": "Eurostat Comext 독일 수출 HS 3502.20 (상대 WORLD, 금액÷kg)",
-"url": "",
-"rule": "공표일 모름 → 다음 달 말",
-"slot": 18,
-"at": "15:00~17:00",
-"rel": "2026-10-31",
-"want": "2026-09",
-"last": "2026-08",
-"next": "2026-11-30",
-"late": true,
-"days": 30
-},
-{
-"key": "i:2264:r10",
-"type": "원장",
-"own": true,
-"n": "독일 유청 수출 단가",
-"cos": [
-"2264"
-],
-"file": "docs/data/jp/lead/2264.json",
-"item": "r10",
-"src": "Eurostat Comext 독일 수출 HS 0404.10 (상대 WORLD, 금액÷kg)",
-"url": "",
-"rule": "공표일 모름 → 다음 달 말",
-"slot": 18,
-"at": "15:00~17:00",
-"rel": "2026-10-31",
-"want": "2026-09",
-"last": "2026-08",
-"next": "2026-11-30",
-"late": true,
-"days": 30
-},
-{
-"key": "i:7309:r6",
-"type": "원장",
-"own": true,
-"n": "독일(전세계발)",
-"cos": [
-"7309"
-],
-"file": "docs/data/jp/lead/7309.json",
-"item": "r6",
-"src": "Eurostat Comext 독일 수입 HS 8711.60(전기자전거) 전세계(역내 포함)",
-"url": "",
-"rule": "공표일 모름 → 다음 달 말",
-"slot": 18,
-"at": "15:00~17:00",
-"rel": "2026-10-31",
-"want": "2026-09",
-"last": "2026-08",
-"next": "2026-11-30",
-"late": true,
-"days": 30
-},
-{
-"key": "i:7309:r8",
-"type": "원장",
-"own": true,
-"n": "독일(전세계발)",
-"cos": [
-"7309"
-],
-"file": "docs/data/jp/lead/7309.json",
-"item": "r8",
-"src": "Eurostat Comext 독일 수입 HS 8711.60 전세계(역내 포함), 대수는 HS6에 없어 중량",
-"url": "",
-"rule": "공표일 모름 → 다음 달 말",
-"slot": 18,
-"at": "15:00~17:00",
-"rel": "2026-10-31",
-"want": "2026-09",
-"last": "2026-08",
-"next": "2026-11-30",
-"late": true,
-"days": 30
-},
-{
-"key": "i:7309:r10",
-"type": "원장",
-"own": true,
-"n": "독일(전세계발)",
-"cos": [
-"7309"
-],
-"file": "docs/data/jp/lead/7309.json",
-"item": "r10",
-"src": "Eurostat Comext 독일 수입 HS 8712(무동력 자전거) 전세계(역내 포함)",
-"url": "",
-"rule": "공표일 모름 → 다음 달 말",
-"slot": 18,
-"at": "15:00~17:00",
-"rel": "2026-10-31",
-"want": "2026-09",
-"last": "2026-08",
-"next": "2026-11-30",
-"late": true,
-"days": 30
-},
-{
-"key": "i:6284:r0",
-"type": "원장",
-"own": true,
-"n": "블로 성형기 수출액(인도 전체)",
-"cos": [
-"6284"
-],
-"file": "docs/data/jp/lead/6284.json",
-"item": "r0",
-"src": "UN Comtrade 인도 신고 HS 847730",
-"url": "",
-"rule": "공표일 모름 → 다음 달 말",
-"slot": 18,
-"at": "15:00~17:00",
-"rel": "2026-10-31",
-"want": "2026-09",
-"last": "2026-08",
-"next": "2026-11-30",
-"late": true,
-"days": 30
-},
-{
-"key": "m:jraia_pac.json",
-"type": "공용",
-"own": true,
-"n": "업무용 에어컨 국내 출하",
-"cos": [
-"4192"
-],
-"file": "docs/data/jp/lead/macro/jraia_pac.json",
-"src": "一般社団法人日本冷凍空調工業会 自主統計「業務用エアコン（パッケージエアコン）国内出荷実績」",
-"url": "https://www.jraia.or.jp/statistic/detail.html?ca=1&ca2=3",
-"rule": "공표 「매월 하순, 전월분 — 2026-11 현재 협회 사이트 정지, 웹 아카이브 사본에서 수집(결측월 있음)」 → 다음 달 말 · next 사이트 재개 후",
-"slot": 18,
-"at": "15:00~17:00",
-"rel": "2026-10-31",
-"want": "2026-09",
-"last": "2026-06",
-"next": "2026-11-30",
-"late": true,
-"days": 30
-},
-{
-"key": "i:5258:r3",
-"type": "원장",
-"own": true,
-"n": "코드 결제 실점포 결제 건수(일본)",
-"cos": [
-"5258"
-],
-"file": "docs/data/jp/lead/5258.json",
-"item": "r3",
-"src": "キャッシュレス推進協議会「コード決済利用動向調査」공표 엑셀(2023~2026년 1~6월 월간, 実店舗における決済件数)",
-"url": "",
-"rule": "공표일 모름 → 다음 달 말",
-"slot": 18,
-"at": "15:00~17:00",
-"rel": "2026-10-31",
-"want": "2026-09",
-"last": "2026-06",
-"next": "2026-11-30",
-"late": true,
-"days": 30
-},
-{
-"key": "i:6284:r4",
-"type": "원장",
-"own": true,
-"n": "플라스틱 사출·압축 금형 수출액(인도)",
-"cos": [
-"6284"
-],
-"file": "docs/data/jp/lead/6284.json",
-"item": "r4",
-"src": "UN Comtrade 인도 신고 HS 848071",
-"url": "",
-"rule": "공표일 모름 → 다음 달 말",
-"slot": 18,
-"at": "15:00~17:00",
-"rel": "2026-10-31",
-"want": "2026-09",
-"last": "2026-08",
-"next": "2026-11-30",
-"late": true,
-"days": 30
-},
 {
 "key": "i:7782:r2",
 "type": "트렌드",
@@ -220,7 +23,7 @@
 "last": "2026-08",
 "next": "2026-12-03",
 "late": true,
-"days": 27
+"days": 28
 },
 {
 "key": "m:px_brent.json",
@@ -242,7 +45,7 @@
 "last": "2026-09",
 "next": "2026-12-10",
 "late": true,
-"days": 20
+"days": 21
 },
 {
 "key": "m:mic_net_shopping_items.json",
@@ -263,7 +66,7 @@
 "last": "2026-09",
 "next": "2026-12-10",
 "late": true,
-"days": 20
+"days": 21
 },
 {
 "key": "i:9336:bt_copper",
@@ -285,7 +88,7 @@
 "last": "2026-09",
 "next": "2026-12-20",
 "late": true,
-"days": 10
+"days": 11
 },
 {
 "key": "i:5802:bt_copper",
@@ -307,7 +110,7 @@
 "last": "2026-09",
 "next": "2026-12-20",
 "late": true,
-"days": 10
+"days": 11
 },
 {
 "key": "m:px_copper.json",
@@ -335,7 +138,7 @@
 "last": "2026-09",
 "next": "2026-12-20",
 "late": true,
-"days": 10
+"days": 11
 },
 {
 "key": "m:jcma_densen.json",
@@ -356,7 +159,7 @@
 "last": "2026-09",
 "next": "2026-12-17",
 "late": true,
-"days": 10
+"days": 11
 },
 {
 "key": "m:us_retail_auto_parts.json",
@@ -377,7 +180,7 @@
 "last": "2026-09",
 "next": "2026-12-20",
 "late": true,
-"days": 10
+"days": 11
 },
 {
 "key": "m:us_ip_motor_vehicles.json",
@@ -398,7 +201,7 @@
 "last": "2026-09",
 "next": "2026-12-20",
 "late": true,
-"days": 10
+"days": 11
 },
 {
 "key": "i:7134:mo",
@@ -420,7 +223,7 @@
 "last": "2026-09",
 "next": "2026-12-20",
 "late": true,
-"days": 10
+"days": 11
 },
 {
 "key": "i:9831:mo",
@@ -442,7 +245,7 @@
 "last": "2026-09",
 "next": "2026-12-20",
 "late": true,
-"days": 10
+"days": 11
 },
 {
 "key": "i:9045:mo",
@@ -464,7 +267,7 @@
 "last": "2026-09",
 "next": "2026-12-20",
 "late": true,
-"days": 10
+"days": 11
 },
 {
 "key": "i:9204:mo",
@@ -486,7 +289,7 @@
 "last": "2026-09",
 "next": "2026-12-20",
 "late": true,
-"days": 10
+"days": 11
 },
 {
 "key": "i:9706:mo",
@@ -508,7 +311,7 @@
 "last": "2026-08",
 "next": "2026-12-20",
 "late": true,
-"days": 10
+"days": 11
 },
 {
 "key": "i:9206:mo",
@@ -530,7 +333,7 @@
 "last": "2026-09",
 "next": "2026-12-20",
 "late": true,
-"days": 10
+"days": 11
 },
 {
 "key": "i:3563:mo",
@@ -552,7 +355,7 @@
 "last": "2026-09",
 "next": "2026-12-20",
 "late": true,
-"days": 10
+"days": 11
 },
 {
 "key": "i:2674:mo",
@@ -574,7 +377,7 @@
 "last": "2026-09",
 "next": "2026-12-20",
 "late": true,
-"days": 10
+"days": 11
 },
 {
 "key": "i:2705:mo",
@@ -596,7 +399,7 @@
 "last": "2026-09",
 "next": "2026-12-20",
 "late": true,
-"days": 10
+"days": 11
 },
 {
 "key": "i:6036:mo",
@@ -618,7 +421,7 @@
 "last": "2026-09",
 "next": "2026-12-20",
 "late": true,
-"days": 10
+"days": 11
 },
 {
 "key": "i:7043:mo",
@@ -640,7 +443,7 @@
 "last": "2026-09",
 "next": "2026-12-20",
 "late": true,
-"days": 10
+"days": 11
 },
 {
 "key": "i:3461:mo",
@@ -662,7 +465,7 @@
 "last": "2026-09",
 "next": "2026-12-20",
 "late": true,
-"days": 10
+"days": 11
 },
 {
 "key": "i:9519:mo",
@@ -684,7 +487,7 @@
 "last": "2026-09",
 "next": "2026-12-20",
 "late": true,
-"days": 10
+"days": 11
 },
 {
 "key": "i:9513:mo",
@@ -706,7 +509,7 @@
 "last": "2026-09",
 "next": "2026-12-20",
 "late": true,
-"days": 10
+"days": 11
 },
 {
 "key": "i:9616:mo",
@@ -728,7 +531,7 @@
 "last": "2026-09",
 "next": "2026-12-20",
 "late": true,
-"days": 10
+"days": 11
 },
 {
 "key": "i:6627:mo",
@@ -750,7 +553,7 @@
 "last": "2026-09",
 "next": "2026-12-20",
 "late": true,
-"days": 10
+"days": 11
 },
 {
 "key": "i:7480:mo",
@@ -772,7 +575,7 @@
 "last": "2026-09",
 "next": "2026-12-20",
 "late": true,
-"days": 10
+"days": 11
 },
 {
 "key": "i:6768:mo",
@@ -794,7 +597,7 @@
 "last": "2026-09",
 "next": "2026-12-20",
 "late": true,
-"days": 10
+"days": 11
 },
 {
 "key": "i:4015:mo",
@@ -816,7 +619,7 @@
 "last": "2026-09",
 "next": "2026-12-20",
 "late": true,
-"days": 10
+"days": 11
 },
 {
 "key": "i:2791:mo",
@@ -838,7 +641,7 @@
 "last": "2026-09",
 "next": "2026-12-20",
 "late": true,
-"days": 10
+"days": 11
 },
 {
 "key": "m:jcsc_sc_sales.json",
@@ -862,7 +665,7 @@
 "last": "2026-09",
 "next": "2026-12-25",
 "late": true,
-"days": 5
+"days": 6
 },
 {
 "key": "m:jdsa_dept_sales.json",
@@ -886,7 +689,7 @@
 "last": "2026-06",
 "next": "2026-12-25",
 "late": true,
-"days": 5
+"days": 6
 },
 {
 "key": "m:mic_service_prof.json",
@@ -910,7 +713,7 @@
 "last": "2026-09",
 "next": "2026-12-31",
 "late": true,
-"days": 3
+"days": 4
 },
 {
 "key": "m:mic_service_dining.json",
@@ -932,7 +735,7 @@
 "last": "2026-09",
 "next": "2026-12-31",
 "late": true,
-"days": 3
+"days": 4
 },
 {
 "key": "m:meti_service.json",
@@ -969,7 +772,7 @@
 "last": "2026-09",
 "next": "2026-12-31",
 "late": true,
-"days": 3
+"days": 4
 },
 {
 "key": "m:mlit_hotel_occ_city_pref.json",
@@ -990,7 +793,7 @@
 "last": "2026-09",
 "next": "2026-12-31",
 "late": true,
-"days": 2
+"days": 3
 },
 {
 "key": "i:2819:r3",
@@ -1012,7 +815,7 @@
 "last": "2026-09",
 "next": "2026-12-31",
 "late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "i:4919:r1",
@@ -1034,7 +837,7 @@
 "last": "2026-09",
 "next": "2026-12-31",
 "late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "i:4919:r3",
@@ -1056,7 +859,7 @@
 "last": "2026-09",
 "next": "2026-12-31",
 "late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "i:556A:r5",
@@ -1078,7 +881,7 @@
 "last": "2026-09",
 "next": "2026-12-31",
 "late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "i:556A:r7",
@@ -1100,7 +903,7 @@
 "last": "2026-09",
 "next": "2026-12-31",
 "late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "i:9950:x0",
@@ -1122,7 +925,7 @@
 "last": "2026-09",
 "next": "2026-12-31",
 "late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "i:9900:x1",
@@ -1144,7 +947,7 @@
 "last": "2026-09",
 "next": "2026-12-31",
 "late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "i:8163:x0",
@@ -1166,7 +969,7 @@
 "last": "2026-09",
 "next": "2026-12-31",
 "late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "i:7554:x0",
@@ -1188,7 +991,7 @@
 "last": "2026-09",
 "next": "2026-12-31",
 "late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "i:8207:x0",
@@ -1210,7 +1013,7 @@
 "last": "2026-09",
 "next": "2026-12-31",
 "late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "i:7585:x0",
@@ -1232,7 +1035,7 @@
 "last": "2026-09",
 "next": "2026-12-31",
 "late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "i:2795:x0",
@@ -1254,7 +1057,29 @@
 "last": "2026-09",
 "next": "2026-12-31",
 "late": true,
-"days": 0
+"days": 1
+},
+{
+"key": "i:3064:r8",
+"type": "원장",
+"own": true,
+"n": "e비즈니스 루트 매출 전년비",
+"cos": [
+"3064"
+],
+"file": "docs/data/jp/lead/3064.json",
+"item": "r8",
+"src": "トラスコ中山(9830) 月次売上 eビジネスルート(금액으로 계산)",
+"url": "",
+"rule": "공표일 모름 → 다음 달 말",
+"slot": 18,
+"at": "15:00~17:00",
+"rel": "2026-11-30",
+"want": "2026-10",
+"last": "2026-09",
+"next": "2026-12-31",
+"late": true,
+"days": 1
 },
 {
 "key": "i:556A:x0",
@@ -1276,7 +1101,7 @@
 "last": "2026-09",
 "next": "2026-12-31",
 "late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "i:2669:x1",
@@ -1298,7 +1123,7 @@
 "last": "2026-09",
 "next": "2026-12-31",
 "late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "m:mlit_rail_kanto.json",
@@ -1320,7 +1145,7 @@
 "last": "2026-06",
 "next": "2026-12-31",
 "late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "m:mhlw_kaigo_monthly.json",
@@ -1342,7 +1167,7 @@
 "last": "2026-07",
 "next": "2026-12-31",
 "late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "i:5038:x0",
@@ -1364,7 +1189,7 @@
 "last": "2026-06",
 "next": "2026-12-31",
 "late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "i:5038:r1",
@@ -1386,7 +1211,29 @@
 "last": "2026-07",
 "next": "2026-12-31",
 "late": true,
-"days": 0
+"days": 1
+},
+{
+"key": "i:8291:r14",
+"type": "원장",
+"own": true,
+"n": "경차 YoY",
+"cos": [
+"8291"
+],
+"file": "docs/data/jp/lead/8291.json",
+"item": "r14",
+"src": "日産自動車 生産・販売・輸出実績(월간, 회사 IR PDF) — Japan 小売販売",
+"url": "",
+"rule": "공표일 모름 → 다음 달 말",
+"slot": 18,
+"at": "15:00~17:00",
+"rel": "2026-11-30",
+"want": "2026-10",
+"last": "2026-09",
+"next": "2026-12-31",
+"late": true,
+"days": 1
 },
 {
 "key": "m:us_im_851762_th.json",
@@ -1409,7 +1256,117 @@
 "last": "2026-09",
 "next": "2026-12-31",
 "late": true,
-"days": 0
+"days": 1
+},
+{
+"key": "i:9045:r2",
+"type": "원장",
+"own": true,
+"n": "교토시 주요 호텔",
+"cos": [
+"9045"
+],
+"file": "docs/data/jp/lead/9045.json",
+"item": "r2",
+"src": "京都市観光協会 データ月報(ホテル統計) https://www.kyokanko.or.jp/report/hotelYYYYMM",
+"url": "",
+"rule": "공표일 모름 → 다음 달 말",
+"slot": 18,
+"at": "15:00~17:00",
+"rel": "2026-11-30",
+"want": "2026-10",
+"last": "2026-09",
+"next": "2026-12-31",
+"late": true,
+"days": 1
+},
+{
+"key": "i:9045:r4",
+"type": "원장",
+"own": true,
+"n": "교토시 주요 호텔",
+"cos": [
+"9045"
+],
+"file": "docs/data/jp/lead/9045.json",
+"item": "r4",
+"src": "京都市観光協会 データ月報(ホテル統計) https://www.kyokanko.or.jp/report/hotelYYYYMM",
+"url": "",
+"rule": "공표일 모름 → 다음 달 말",
+"slot": 18,
+"at": "15:00~17:00",
+"rel": "2026-11-30",
+"want": "2026-10",
+"last": "2026-09",
+"next": "2026-12-31",
+"late": true,
+"days": 1
+},
+{
+"key": "i:9045:r6",
+"type": "원장",
+"own": true,
+"n": "교토시 주요 호텔 숙박",
+"cos": [
+"9045"
+],
+"file": "docs/data/jp/lead/9045.json",
+"item": "r6",
+"src": "京都市観光協会 データ月報(ホテル統計) https://www.kyokanko.or.jp/report/hotelYYYYMM",
+"url": "",
+"rule": "공표일 모름 → 다음 달 말",
+"slot": 18,
+"at": "15:00~17:00",
+"rel": "2026-11-30",
+"want": "2026-10",
+"last": "2026-09",
+"next": "2026-12-31",
+"late": true,
+"days": 1
+},
+{
+"key": "i:9278:r6",
+"type": "원장",
+"own": true,
+"n": "기존점 매출 전년비",
+"cos": [
+"9278"
+],
+"file": "docs/data/jp/lead/9278.json",
+"item": "r6",
+"src": "ハードオフコーポレーション(2674) 月次(TDnet)",
+"url": "",
+"rule": "공표일 모름 → 다음 달 말",
+"slot": 18,
+"at": "15:00~17:00",
+"rel": "2026-11-30",
+"want": "2026-10",
+"last": "2026-09",
+"next": "2026-12-31",
+"late": true,
+"days": 1
+},
+{
+"key": "i:5363:r2",
+"type": "원장",
+"own": true,
+"n": "기초 철강·합금철(NACE C241)",
+"cos": [
+"5363"
+],
+"file": "docs/data/jp/lead/5363.json",
+"item": "r2",
+"src": "Eurostat sts_inpr_m (계절·영업일 조정)",
+"url": "",
+"rule": "공표일 모름 → 다음 달 말",
+"slot": 18,
+"at": "15:00~17:00",
+"rel": "2026-11-30",
+"want": "2026-10",
+"last": "2026-09",
+"next": "2026-12-31",
+"late": true,
+"days": 1
 },
 {
 "key": "m:mlit_rail_kinki.json",
@@ -1431,7 +1388,28 @@
 "last": "2026-06",
 "next": "2026-12-31",
 "late": true,
-"days": 0
+"days": 1
+},
+{
+"key": "m:nv_gaming_revenue.json",
+"type": "공용",
+"own": true,
+"n": "네바다 게이밍 매출(슬롯 윈)",
+"cos": [
+"9766"
+],
+"file": "docs/data/jp/lead/macro/nv_gaming_revenue.json",
+"src": "Nevada Gaming Control Board, Monthly Revenue Report (Gaming Revenue Report) — Statewide, All Nonrestricted Locations, Sl",
+"url": "https://gaming.nv.gov/about-us/gaming-revenue-information-gri/",
+"rule": "공표 「매월 하순(약 4주 지연), 전월분」 → 다음 달 말 · next 2026-11 하순(2026-10분)",
+"slot": 18,
+"at": "15:00~17:00",
+"rel": "2026-11-30",
+"want": "2026-10",
+"last": "2026-09",
+"next": "2026-12-31",
+"late": true,
+"days": 1
 },
 {
 "key": "i:4218:r2",
@@ -1453,7 +1431,95 @@
 "last": "2026-09",
 "next": "2026-12-31",
 "late": true,
-"days": 0
+"days": 1
+},
+{
+"key": "i:8291:r12",
+"type": "원장",
+"own": true,
+"n": "닛산 일본 국내 판매 대수(경차)",
+"cos": [
+"8291"
+],
+"file": "docs/data/jp/lead/8291.json",
+"item": "r12",
+"src": "日産自動車 生産・販売・輸出実績(월간, 회사 IR PDF) — Japan 小売販売",
+"url": "",
+"rule": "공표일 모름 → 다음 달 말",
+"slot": 18,
+"at": "15:00~17:00",
+"rel": "2026-11-30",
+"want": "2026-10",
+"last": "2026-09",
+"next": "2026-12-31",
+"late": true,
+"days": 1
+},
+{
+"key": "i:8291:r8",
+"type": "원장",
+"own": true,
+"n": "닛산 일본 국내 판매 대수(등록차)",
+"cos": [
+"8291"
+],
+"file": "docs/data/jp/lead/8291.json",
+"item": "r8",
+"src": "日産自動車 生産・販売・輸出実績(월간, 회사 IR PDF) — Japan 小売販売",
+"url": "",
+"rule": "공표일 모름 → 다음 달 말",
+"slot": 18,
+"at": "15:00~17:00",
+"rel": "2026-11-30",
+"want": "2026-10",
+"last": "2026-09",
+"next": "2026-12-31",
+"late": true,
+"days": 1
+},
+{
+"key": "i:8291:r4",
+"type": "원장",
+"own": true,
+"n": "닛산 일본 국내 판매 대수(소매)",
+"cos": [
+"8291"
+],
+"file": "docs/data/jp/lead/8291.json",
+"item": "r4",
+"src": "日産自動車 生産・販売・輸出実績(월간, 회사 IR PDF) — Japan 小売販売",
+"url": "",
+"rule": "공표일 모름 → 다음 달 말",
+"slot": 18,
+"at": "15:00~17:00",
+"rel": "2026-11-30",
+"want": "2026-10",
+"last": "2026-09",
+"next": "2026-12-31",
+"late": true,
+"days": 1
+},
+{
+"key": "i:8291:r6",
+"type": "원장",
+"own": true,
+"n": "닛산 일본 국내 판매 대수(소매) YoY",
+"cos": [
+"8291"
+],
+"file": "docs/data/jp/lead/8291.json",
+"item": "r6",
+"src": "日産自動車 生産・販売・輸出実績(월간, 회사 IR PDF) — Japan 小売販売",
+"url": "",
+"rule": "공표일 모름 → 다음 달 말",
+"slot": 18,
+"at": "15:00~17:00",
+"rel": "2026-11-30",
+"want": "2026-10",
+"last": "2026-09",
+"next": "2026-12-31",
+"late": true,
+"days": 1
 },
 {
 "key": "i:9699:x1",
@@ -1475,7 +1541,7 @@
 "last": "2026-09",
 "next": "2026-12-31",
 "late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "i:9699:x0",
@@ -1497,7 +1563,7 @@
 "last": "2026-09",
 "next": "2026-12-31",
 "late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "m:mlit_bizhotel_occ_pref.json",
@@ -1519,7 +1585,7 @@
 "last": "2026-09",
 "next": "2026-12-31",
 "late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "i:8252:x0",
@@ -1541,7 +1607,183 @@
 "last": "2026-09",
 "next": "2026-12-31",
 "late": true,
-"days": 0
+"days": 1
+},
+{
+"key": "i:2264:r8",
+"type": "원장",
+"own": true,
+"n": "독일 유청 단백질 수출 단가",
+"cos": [
+"2264"
+],
+"file": "docs/data/jp/lead/2264.json",
+"item": "r8",
+"src": "Eurostat Comext 독일 수출 HS 3502.20 (상대 WORLD, 금액÷kg)",
+"url": "",
+"rule": "공표일 모름 → 다음 달 말",
+"slot": 18,
+"at": "15:00~17:00",
+"rel": "2026-11-30",
+"want": "2026-10",
+"last": "2026-08",
+"next": "2026-12-31",
+"late": true,
+"days": 1
+},
+{
+"key": "i:2264:r10",
+"type": "원장",
+"own": true,
+"n": "독일 유청 수출 단가",
+"cos": [
+"2264"
+],
+"file": "docs/data/jp/lead/2264.json",
+"item": "r10",
+"src": "Eurostat Comext 독일 수출 HS 0404.10 (상대 WORLD, 금액÷kg)",
+"url": "",
+"rule": "공표일 모름 → 다음 달 말",
+"slot": 18,
+"at": "15:00~17:00",
+"rel": "2026-11-30",
+"want": "2026-10",
+"last": "2026-08",
+"next": "2026-12-31",
+"late": true,
+"days": 1
+},
+{
+"key": "i:7309:r6",
+"type": "원장",
+"own": true,
+"n": "독일(전세계발)",
+"cos": [
+"7309"
+],
+"file": "docs/data/jp/lead/7309.json",
+"item": "r6",
+"src": "Eurostat Comext 독일 수입 HS 8711.60(전기자전거) 전세계(역내 포함)",
+"url": "",
+"rule": "공표일 모름 → 다음 달 말",
+"slot": 18,
+"at": "15:00~17:00",
+"rel": "2026-11-30",
+"want": "2026-10",
+"last": "2026-08",
+"next": "2026-12-31",
+"late": true,
+"days": 1
+},
+{
+"key": "i:7309:r8",
+"type": "원장",
+"own": true,
+"n": "독일(전세계발)",
+"cos": [
+"7309"
+],
+"file": "docs/data/jp/lead/7309.json",
+"item": "r8",
+"src": "Eurostat Comext 독일 수입 HS 8711.60 전세계(역내 포함), 대수는 HS6에 없어 중량",
+"url": "",
+"rule": "공표일 모름 → 다음 달 말",
+"slot": 18,
+"at": "15:00~17:00",
+"rel": "2026-11-30",
+"want": "2026-10",
+"last": "2026-08",
+"next": "2026-12-31",
+"late": true,
+"days": 1
+},
+{
+"key": "i:7309:r10",
+"type": "원장",
+"own": true,
+"n": "독일(전세계발)",
+"cos": [
+"7309"
+],
+"file": "docs/data/jp/lead/7309.json",
+"item": "r10",
+"src": "Eurostat Comext 독일 수입 HS 8712(무동력 자전거) 전세계(역내 포함)",
+"url": "",
+"rule": "공표일 모름 → 다음 달 말",
+"slot": 18,
+"at": "15:00~17:00",
+"rel": "2026-11-30",
+"want": "2026-10",
+"last": "2026-08",
+"next": "2026-12-31",
+"late": true,
+"days": 1
+},
+{
+"key": "i:8291:r10",
+"type": "원장",
+"own": true,
+"n": "등록차 YoY",
+"cos": [
+"8291"
+],
+"file": "docs/data/jp/lead/8291.json",
+"item": "r10",
+"src": "日産自動車 生産・販売・輸出実績(월간, 회사 IR PDF) — Japan 小売販売",
+"url": "",
+"rule": "공표일 모름 → 다음 달 말",
+"slot": 18,
+"at": "15:00~17:00",
+"rel": "2026-11-30",
+"want": "2026-10",
+"last": "2026-09",
+"next": "2026-12-31",
+"late": true,
+"days": 1
+},
+{
+"key": "i:7309:x0",
+"type": "원장",
+"own": true,
+"n": "말레이시아 자전거·이륜 부품 수출",
+"cos": [
+"7309"
+],
+"file": "docs/data/jp/lead/7309.json",
+"item": "x0",
+"src": "DOSM 말레이시아 통관(malaysia_trade export hs=8714 전세계)",
+"url": "",
+"rule": "공표 「조사 시점 수집 — 월 1회 클로드 예약 작업으로 갱신 예정 · 긴 이력 교체 2026-11-25: DOSM 말레이시아 통관(malaysia_trade 사내 원장, 2019-01~) export 8714 전세계 value_usd (_shared/my_ex_8714_world_usd.json) 월」 → 다음 달 말",
+"slot": 18,
+"at": "15:00~17:00",
+"rel": "2026-11-30",
+"want": "2026-10",
+"last": "2026-09",
+"next": "2026-12-31",
+"late": true,
+"days": 1
+},
+{
+"key": "i:7803:r1",
+"type": "원장",
+"own": true,
+"n": "말레이시아(전세계향)",
+"cos": [
+"7803"
+],
+"file": "docs/data/jp/lead/7803.json",
+"item": "r1",
+"src": "DOSM 말레이시아 총수출 HS 9504.40(플레잉·트레이딩 카드) 전세계",
+"url": "",
+"rule": "공표 「월 1회 다시 받기 · 긴 이력 교체 2026-11-25: DOSM 말레이시아 통관(malaysia_trade 사내 원장, 2019-01~) export 950440 전세계 value_myr (_shared/my_ex_950440_world.json) 월」 → 다음 달 말",
+"slot": 18,
+"at": "15:00~17:00",
+"rel": "2026-11-30",
+"want": "2026-10",
+"last": "2026-09",
+"next": "2026-12-31",
+"late": true,
+"days": 1
 },
 {
 "key": "m:us_im_854470_mx.json",
@@ -1562,7 +1804,7 @@
 "last": "2026-09",
 "next": "2026-12-31",
 "late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "i:6098:x1",
@@ -1584,7 +1826,7 @@
 "last": "2026-09",
 "next": "2026-12-31",
 "late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "i:7952:r6",
@@ -1606,7 +1848,7 @@
 "last": "2026-09",
 "next": "2026-12-31",
 "late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "i:7952:r8",
@@ -1628,7 +1870,7 @@
 "last": "2026-09",
 "next": "2026-12-31",
 "late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "i:7952:r10",
@@ -1650,7 +1892,7 @@
 "last": "2026-09",
 "next": "2026-12-31",
 "late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "i:7952:r12",
@@ -1672,7 +1914,7 @@
 "last": "2026-09",
 "next": "2026-12-31",
 "late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "i:4216:r3",
@@ -1694,7 +1936,7 @@
 "last": "2026-09",
 "next": "2026-12-31",
 "late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "i:7219:x0",
@@ -1716,7 +1958,7 @@
 "last": "2026-09",
 "next": "2026-12-31",
 "late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "i:7990:r4",
@@ -1738,7 +1980,7 @@
 "last": "2026-09",
 "next": "2026-12-31",
 "late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "i:7990:r6",
@@ -1760,7 +2002,7 @@
 "last": "2026-09",
 "next": "2026-12-31",
 "late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "i:2395:r6",
@@ -1782,7 +2024,7 @@
 "last": "2026-09",
 "next": "2026-12-31",
 "late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "i:6547:x0",
@@ -1804,7 +2046,29 @@
 "last": "2026-09",
 "next": "2026-12-31",
 "late": true,
-"days": 0
+"days": 1
+},
+{
+"key": "i:6143:r0",
+"type": "원장",
+"own": true,
+"n": "방전가공기 수출액(태국→중국)",
+"cos": [
+"6143"
+],
+"file": "docs/data/jp/lead/6143.json",
+"item": "r0",
+"src": "태국 상무부 무역통계(MOC) HS 845630 중국",
+"url": "",
+"rule": "공표일 모름 → 다음 달 말",
+"slot": 18,
+"at": "15:00~17:00",
+"rel": "2026-11-30",
+"want": "2026-10",
+"last": "2026-09",
+"next": "2026-12-31",
+"late": true,
+"days": 1
 },
 {
 "key": "i:2481:r2",
@@ -1826,7 +2090,7 @@
 "last": "2026-09",
 "next": "2026-12-31",
 "late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "i:2481:r0",
@@ -1848,7 +2112,7 @@
 "last": "2026-09",
 "next": "2026-12-31",
 "late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "i:7792:x1",
@@ -1870,7 +2134,7 @@
 "last": "2026-09",
 "next": "2026-12-31",
 "late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "i:8002:bt_brent",
@@ -1892,7 +2156,7 @@
 "last": "2026-09",
 "next": "2026-12-31",
 "late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "i:8088:bt_brent",
@@ -1914,7 +2178,29 @@
 "last": "2026-09",
 "next": "2026-12-31",
 "late": true,
-"days": 0
+"days": 1
+},
+{
+"key": "i:6284:r0",
+"type": "원장",
+"own": true,
+"n": "블로 성형기 수출액(인도 전체)",
+"cos": [
+"6284"
+],
+"file": "docs/data/jp/lead/6284.json",
+"item": "r0",
+"src": "UN Comtrade 인도 신고 HS 847730",
+"url": "",
+"rule": "공표일 모름 → 다음 달 말",
+"slot": 18,
+"at": "15:00~17:00",
+"rel": "2026-11-30",
+"want": "2026-10",
+"last": "2026-08",
+"next": "2026-12-31",
+"late": true,
+"days": 1
 },
 {
 "key": "i:6284:r2",
@@ -1936,7 +2222,7 @@
 "last": "2026-08",
 "next": "2026-12-31",
 "late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "i:9823:x0",
@@ -1958,7 +2244,7 @@
 "last": "2026-09",
 "next": "2026-12-31",
 "late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "m:mic_service_industry_detail.json",
@@ -1985,7 +2271,7 @@
 "last": "2026-09",
 "next": "2026-12-31",
 "late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "i:2938:s2",
@@ -2007,7 +2293,29 @@
 "last": "2026-06",
 "next": "2026-12-31",
 "late": true,
-"days": 0
+"days": 1
+},
+{
+"key": "i:6405:r2",
+"type": "원장",
+"own": true,
+"n": "스시로 국내 전점 매출 YoY",
+"cos": [
+"6405"
+],
+"file": "docs/data/jp/lead/6405.json",
+"item": "r2",
+"src": "FOOD & LIFE COMPANIES 月次(3563)",
+"url": "",
+"rule": "공표일 모름 → 다음 달 말",
+"slot": 18,
+"at": "15:00~17:00",
+"rel": "2026-11-30",
+"want": "2026-10",
+"last": "2026-09",
+"next": "2026-12-31",
+"late": true,
+"days": 1
 },
 {
 "key": "i:3850:bt_new_openings",
@@ -2029,7 +2337,7 @@
 "last": "2026-09",
 "next": "2026-12-31",
 "late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "i:3963:bt_new_open",
@@ -2051,7 +2359,7 @@
 "last": "2026-09",
 "next": "2026-12-31",
 "late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "i:4476:bt_new_open",
@@ -2073,7 +2381,29 @@
 "last": "2026-09",
 "next": "2026-12-31",
 "late": true,
-"days": 0
+"days": 1
+},
+{
+"key": "i:194A:r0",
+"type": "원장",
+"own": true,
+"n": "아니콤 보유 계약 건수(월차)",
+"cos": [
+"194A"
+],
+"file": "docs/data/jp/lead/194A.json",
+"item": "r0",
+"src": "アニコムHD 月次(TDnet)",
+"url": "",
+"rule": "공표일 모름 → 다음 달 말",
+"slot": 18,
+"at": "15:00~17:00",
+"rel": "2026-11-30",
+"want": "2026-10",
+"last": "2026-09",
+"next": "2026-12-31",
+"late": true,
+"days": 1
 },
 {
 "key": "i:6366:x0",
@@ -2095,7 +2425,29 @@
 "last": "2026-09",
 "next": "2026-12-31",
 "late": true,
-"days": 0
+"days": 1
+},
+{
+"key": "i:2872:r0",
+"type": "원장",
+"own": true,
+"n": "아이스크림 생산량(일본)",
+"cos": [
+"2872"
+],
+"file": "docs/data/jp/lead/2872.json",
+"item": "r0",
+"src": "農林水産省 牛乳乳製品統計 乳製品生産量(全国) 「乳脂肪分８％以上のアイスクリーム」 — 2025년은 確報(令和7年 統計表15), 2026년은 月報 概数値. 2023~24년 월별 表는 이번에 확보 못 해 2025-01부터(",
+"url": "",
+"rule": "공표일 모름 → 다음 달 말",
+"slot": 18,
+"at": "15:00~17:00",
+"rel": "2026-11-30",
+"want": "2026-10",
+"last": "2026-09",
+"next": "2026-12-31",
+"late": true,
+"days": 1
 },
 {
 "key": "i:8920:x0",
@@ -2117,7 +2469,7 @@
 "last": "2026-09",
 "next": "2026-12-31",
 "late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "i:3437:x0",
@@ -2139,7 +2491,50 @@
 "last": "2026-09",
 "next": "2026-12-31",
 "late": true,
-"days": 0
+"days": 1
+},
+{
+"key": "i:7272:r4",
+"type": "원장",
+"own": true,
+"n": "야마하(인도)",
+"cos": [
+"7272"
+],
+"file": "docs/data/jp/lead/7272.json",
+"item": "r4",
+"src": "Rushlane 월간 'Yamaha Sales Breakup' 기사(SIAM 집계 제조사 국내 출하 기준) — https://www.rushlane.com/tag/yamaha-sales",
+"url": "",
+"rule": "공표일 모름 → 다음 달 말",
+"slot": 18,
+"at": "15:00~17:00",
+"rel": "2026-11-30",
+"want": "2026-10",
+"last": "2026-09",
+"next": "2026-12-31",
+"late": true,
+"days": 1
+},
+{
+"key": "m:jraia_pac.json",
+"type": "공용",
+"own": true,
+"n": "업무용 에어컨 국내 출하",
+"cos": [
+"4192"
+],
+"file": "docs/data/jp/lead/macro/jraia_pac.json",
+"src": "一般社団法人日本冷凍空調工業会 自主統計「業務用エアコン（パッケージエアコン）国内出荷実績」",
+"url": "https://www.jraia.or.jp/statistic/detail.html?ca=1&ca2=3",
+"rule": "공표 「매월 하순, 전월분 — 2026-11 현재 협회 사이트 정지, 웹 아카이브 사본에서 수집(결측월 있음)」 → 다음 달 말 · next 사이트 재개 후",
+"slot": 18,
+"at": "15:00~17:00",
+"rel": "2026-11-30",
+"want": "2026-10",
+"last": "2026-06",
+"next": "2026-12-31",
+"late": true,
+"days": 1
 },
 {
 "key": "i:2395:x2",
@@ -2161,7 +2556,7 @@
 "last": "2026-09",
 "next": "2026-12-31",
 "late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "i:8260:x0",
@@ -2183,7 +2578,7 @@
 "last": "2026-09",
 "next": "2026-12-31",
 "late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "i:9271:x0",
@@ -2205,7 +2600,7 @@
 "last": "2026-09",
 "next": "2026-12-31",
 "late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "i:245A:x0",
@@ -2227,7 +2622,7 @@
 "last": "2026-09",
 "next": "2026-12-31",
 "late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "i:3178:x0",
@@ -2249,7 +2644,73 @@
 "last": "2026-09",
 "next": "2026-12-31",
 "late": true,
-"days": 0
+"days": 1
+},
+{
+"key": "i:4680:r3",
+"type": "월차",
+"own": false,
+"n": "월차(요일조정 전)",
+"cos": [
+"4680"
+],
+"file": "docs/data/jp/lead/4680.json",
+"item": "r3",
+"src": "GENDA 月次(TDnet)",
+"url": "",
+"rule": "공표일 모름 → 다음 달 말",
+"slot": 18,
+"at": "15:00~",
+"rel": "2026-11-30",
+"want": "2026-10",
+"last": "2026-09",
+"next": "2026-12-31",
+"late": true,
+"days": 1
+},
+{
+"key": "i:4343:r2",
+"type": "월차",
+"own": false,
+"n": "월차(요일조정 전)",
+"cos": [
+"4343"
+],
+"file": "docs/data/jp/lead/4343.json",
+"item": "r2",
+"src": "GENDA 月次(TDnet)",
+"url": "",
+"rule": "공표일 모름 → 다음 달 말",
+"slot": 18,
+"at": "15:00~",
+"rel": "2026-11-30",
+"want": "2026-10",
+"last": "2026-09",
+"next": "2026-12-31",
+"late": true,
+"days": 1
+},
+{
+"key": "i:6238:r3",
+"type": "월차",
+"own": false,
+"n": "월차(요일조정 전)",
+"cos": [
+"6238"
+],
+"file": "docs/data/jp/lead/6238.json",
+"item": "r3",
+"src": "GENDA 月次(TDnet)",
+"url": "",
+"rule": "공표일 모름 → 다음 달 말",
+"slot": 18,
+"at": "15:00~",
+"rel": "2026-11-30",
+"want": "2026-10",
+"last": "2026-09",
+"next": "2026-12-31",
+"late": true,
+"days": 1
 },
 {
 "key": "i:4650:r2",
@@ -2271,7 +2732,7 @@
 "last": "2026-09",
 "next": "2026-12-31",
 "late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "i:3091:x0",
@@ -2293,7 +2754,7 @@
 "last": "2026-09",
 "next": "2026-12-31",
 "late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "i:2789:x0",
@@ -2315,7 +2776,7 @@
 "last": "2026-09",
 "next": "2026-12-31",
 "late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "i:3317:x0",
@@ -2337,7 +2798,7 @@
 "last": "2026-09",
 "next": "2026-12-31",
 "late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "i:4439:bt_lng_jp",
@@ -2359,7 +2820,7 @@
 "last": "2026-09",
 "next": "2026-12-31",
 "late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "i:3825:bt_lng_jp",
@@ -2381,7 +2842,7 @@
 "last": "2026-09",
 "next": "2026-12-31",
 "late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "i:3064:r2",
@@ -2403,7 +2864,7 @@
 "last": "2026-09",
 "next": "2026-12-31",
 "late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "i:6099:r4",
@@ -2425,7 +2886,7 @@
 "last": "2026-09",
 "next": "2026-12-31",
 "late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "i:6099:r6",
@@ -2447,7 +2908,29 @@
 "last": "2026-09",
 "next": "2026-12-31",
 "late": true,
-"days": 0
+"days": 1
+},
+{
+"key": "i:5246:x0",
+"type": "원장",
+"own": true,
+"n": "일본 전체(설정 계좌, 월말)",
+"cos": [
+"5246"
+],
+"file": "docs/data/jp/lead/5246.json",
+"item": "x0",
+"src": "JVCEA 暗号資産取引月次データ(利用者口座数 全体 設定口座)",
+"url": "",
+"rule": "공표일 모름 → 다음 달 말",
+"slot": 18,
+"at": "15:00~17:00",
+"rel": "2026-11-30",
+"want": "2026-10",
+"last": "2026-09",
+"next": "2026-12-31",
+"late": true,
+"days": 1
 },
 {
 "key": "i:6229:r4",
@@ -2469,7 +2952,7 @@
 "last": "2025-06",
 "next": "2026-12-31",
 "late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "i:6229:r6",
@@ -2491,7 +2974,7 @@
 "last": "2025-06",
 "next": "2026-12-31",
 "late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "i:6571:r2",
@@ -2513,7 +2996,7 @@
 "last": "2026-09",
 "next": "2026-12-31",
 "late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "i:6140:r3",
@@ -2535,7 +3018,29 @@
 "last": "2026-09",
 "next": "2026-12-31",
 "late": true,
-"days": 0
+"days": 1
+},
+{
+"key": "i:7048:r5",
+"type": "원장",
+"own": true,
+"n": "일본발(항공)",
+"cos": [
+"7048"
+],
+"file": "docs/data/jp/lead/7048.json",
+"item": "r5",
+"src": "Hawaii DBEDT Monthly Visitor Statistics — Market Highlights 「Japan」 TOTAL VISITORS(2026P 잠정, 2025·2024 확정)",
+"url": "",
+"rule": "공표일 모름 → 다음 달 말",
+"slot": 18,
+"at": "15:00~17:00",
+"rel": "2026-11-30",
+"want": "2026-10",
+"last": "2026-09",
+"next": "2026-12-31",
+"late": true,
+"days": 1
 },
 {
 "key": "i:5121:x0",
@@ -2557,7 +3062,30 @@
 "last": "2026-09",
 "next": "2026-12-31",
 "late": true,
-"days": 0
+"days": 1
+},
+{
+"key": "m:seaj_billings.json",
+"type": "공용",
+"own": true,
+"n": "일본제 반도체 제조장비 판매액(SEAJ)",
+"cos": [
+"1961",
+"3106",
+"7480"
+],
+"file": "docs/data/jp/lead/macro/seaj_billings.json",
+"src": "日本半導体製造装置協会(SEAJ) 販売高速報値 半導体製造装置(日本製装置) 3ヶ月移動平均 販売額",
+"url": "https://www.seaj.or.jp/statistics/",
+"rule": "공표 「매월 하순(전달분 — 9월분 10/23)」 → 다음 달 말 · next 2026-11-下旬(10월분)",
+"slot": 18,
+"at": "15:00~17:00",
+"rel": "2026-11-30",
+"want": "2026-10",
+"last": "2026-09",
+"next": "2026-12-31",
+"late": true,
+"days": 1
 },
 {
 "key": "i:5888:r7",
@@ -2579,7 +3107,7 @@
 "last": "2026-09",
 "next": "2026-12-31",
 "late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "i:6943:x2",
@@ -2601,7 +3129,7 @@
 "last": "2026-09",
 "next": "2026-12-31",
 "late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "i:4421:x1",
@@ -2623,7 +3151,73 @@
 "last": "2026-09",
 "next": "2026-12-31",
 "late": true,
-"days": 0
+"days": 1
+},
+{
+"key": "i:4847:r1",
+"type": "원장",
+"own": true,
+"n": "주요 26사",
+"cos": [
+"4847"
+],
+"file": "docs/data/jp/lead/4847.json",
+"item": "r1",
+"src": "日本クレジット協会 クレジットカード動態調査(月次, dynamicsurvey_creditcard_list.xlsx). 2023년은 2024년 값÷(1+전년동월비)로 역산",
+"url": "",
+"rule": "공표일 모름 → 다음 달 말",
+"slot": 18,
+"at": "15:00~17:00",
+"rel": "2026-11-30",
+"want": "2026-10",
+"last": "2026-09",
+"next": "2026-12-31",
+"late": true,
+"days": 1
+},
+{
+"key": "i:4755:r6",
+"type": "원장",
+"own": true,
+"n": "주요 26사",
+"cos": [
+"4755"
+],
+"file": "docs/data/jp/lead/4755.json",
+"item": "r6",
+"src": "日本クレジット協会「クレジットカード動態調査」(주요 26사) 월차 — dynamicsurvey_creditcard_list.xlsx",
+"url": "",
+"rule": "공표일 모름 → 다음 달 말",
+"slot": 18,
+"at": "15:00~17:00",
+"rel": "2026-11-30",
+"want": "2026-10",
+"last": "2026-09",
+"next": "2026-12-31",
+"late": true,
+"days": 1
+},
+{
+"key": "i:4755:r8",
+"type": "원장",
+"own": true,
+"n": "주요 26사",
+"cos": [
+"4755"
+],
+"file": "docs/data/jp/lead/4755.json",
+"item": "r8",
+"src": "日本クレジット協会「クレジットカード動態調査」(주요 26사) 월차 — dynamicsurvey_creditcard_list.xlsx",
+"url": "",
+"rule": "공표일 모름 → 다음 달 말",
+"slot": 18,
+"at": "15:00~17:00",
+"rel": "2026-11-30",
+"want": "2026-10",
+"last": "2026-09",
+"next": "2026-12-31",
+"late": true,
+"days": 1
 },
 {
 "key": "m:kanko_travel_agency.json",
@@ -2644,7 +3238,7 @@
 "last": "2026-09",
 "next": "2026-12-31",
 "late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "i:8002:x0",
@@ -2666,99 +3260,7 @@
 "last": "2026-09",
 "next": "2026-12-31",
 "late": true,
-"days": 0
-},
-{
-"key": "m:mhlw_occ_detail.json",
-"type": "공용",
-"own": true,
-"n": "직업별 구인 세부",
-"cos": [
-"150A",
-"160A",
-"2475",
-"4848",
-"7087"
-],
-"file": "docs/data/jp/lead/macro/mhlw_occ_detail.json",
-"src": "厚生労働省 一般職業紹介状況 長期時系列表 第21表(職業別労働市場関係指標・実数, 原数値) — 21-1 新規求人(パート含む)·21-7 有効求人倍率(パート含む)·21-8 新規求人(パート除く)·21-14 有効求人倍率(パート除",
-"url": "https://www.e-stat.go.jp/stat-search/files?toukei=00450222",
-"rule": "공표 「매월 말 무렵(전달분)」 → 다음 달 말 · next 2026-12 초(2026-10분)",
-"slot": 10,
-"at": "08:30",
-"rel": "2026-11-30",
-"want": "2026-10",
-"last": "2026-09",
-"next": "2026-12-31",
-"late": true,
-"days": 0
-},
-{
-"key": "m:mhlw_occ_care_civil.json",
-"type": "공용",
-"own": true,
-"n": "직업별 구인(개호·사회복지·건설기술)",
-"cos": [
-"6059",
-"7087"
-],
-"file": "docs/data/jp/lead/macro/mhlw_occ_care_civil.json",
-"src": "厚生労働省 一般職業紹介状況 長期時系列表 第21表(職業別, 原数値) — 21-1 新規求人(パート含む常用)·21-7 有効求人倍率(パート含む常用)",
-"url": "https://www.e-stat.go.jp/stat-search/files?toukei=00450222",
-"rule": "공표 「매월 말 무렵(전달분)」 → 다음 달 말 · next 2026-12 초(2026-10분)",
-"slot": 10,
-"at": "08:30",
-"rel": "2026-11-30",
-"want": "2026-10",
-"last": "2026-09",
-"next": "2026-12-31",
-"late": true,
-"days": 0
-},
-{
-"key": "m:mhlw_new_openings_occ.json",
-"type": "공용",
-"own": true,
-"n": "직업별 신규 구인",
-"cos": [
-"241A",
-"291A",
-"3697",
-"3850"
-],
-"file": "docs/data/jp/lead/macro/mhlw_new_openings_occ.json",
-"src": "厚生労働省 一般職業紹介状況 長期時系列表 第21表-1 職業別新規求人数(パート含む常用, 原数値)",
-"url": "https://www.e-stat.go.jp/stat-search/file-download?&statInfId=000040519001&fileKind=0",
-"rule": "공표 「매월 말일 전후(전월 값)」 → 다음 달 말 · next 2026-11-下旬(10월분)",
-"slot": 10,
-"at": "08:30",
-"rel": "2026-11-30",
-"want": "2026-10",
-"last": "2026-09",
-"next": "2026-12-31",
-"late": true,
-"days": 0
-},
-{
-"key": "m:mhlw_new_openings_occ2.json",
-"type": "공용",
-"own": true,
-"n": "직업별 신규 구인(판매·생산공정·운반청소포장)",
-"cos": [
-"241A"
-],
-"file": "docs/data/jp/lead/macro/mhlw_new_openings_occ2.json",
-"src": "厚生労働省 一般職業紹介状況 長期時系列表 第21表-1 職業別新規求人数(パート含む常用, 原数値) — e-Stat statInfId 000040519001",
-"url": "https://www.e-stat.go.jp/stat-search/file-download?&statInfId=000040519001&fileKind=0",
-"rule": "공표 「매월 말 무렵(전달분)」 → 다음 달 말 · next 2026-12 초(2026-10분)",
-"slot": 10,
-"at": "08:30",
-"rel": "2026-11-30",
-"want": "2026-10",
-"last": "2026-09",
-"next": "2026-12-31",
-"late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "i:4650:r0",
@@ -2780,7 +3282,29 @@
 "last": "2026-07",
 "next": "2026-12-31",
 "late": true,
-"days": 0
+"days": 1
+},
+{
+"key": "i:5258:r3",
+"type": "원장",
+"own": true,
+"n": "코드 결제 실점포 결제 건수(일본)",
+"cos": [
+"5258"
+],
+"file": "docs/data/jp/lead/5258.json",
+"item": "r3",
+"src": "キャッシュレス推進協議会「コード決済利用動向調査」공표 엑셀(2023~2026년 1~6월 월간, 実店舗における決済件数)",
+"url": "",
+"rule": "공표일 모름 → 다음 달 말",
+"slot": 18,
+"at": "15:00~17:00",
+"rel": "2026-11-30",
+"want": "2026-10",
+"last": "2026-06",
+"next": "2026-12-31",
+"late": true,
+"days": 1
 },
 {
 "key": "i:7048:r3",
@@ -2802,7 +3326,7 @@
 "last": "2026-09",
 "next": "2026-12-31",
 "late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "i:5257:x1",
@@ -2824,7 +3348,7 @@
 "last": "2026-09",
 "next": "2026-12-31",
 "late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "i:5621:x0",
@@ -2846,7 +3370,99 @@
 "last": "2026-09",
 "next": "2026-12-31",
 "late": true,
-"days": 0
+"days": 1
+},
+{
+"key": "i:3064:r6",
+"type": "원장",
+"own": true,
+"n": "팩토리 루트 매출 전년비",
+"cos": [
+"3064"
+],
+"file": "docs/data/jp/lead/3064.json",
+"item": "r6",
+"src": "トラスコ中山(9830) 月次売上 ファクトリールート(금액으로 계산)",
+"url": "",
+"rule": "공표일 모름 → 다음 달 말",
+"slot": 18,
+"at": "15:00~17:00",
+"rel": "2026-11-30",
+"want": "2026-10",
+"last": "2026-09",
+"next": "2026-12-31",
+"late": true,
+"days": 1
+},
+{
+"key": "i:6284:r4",
+"type": "원장",
+"own": true,
+"n": "플라스틱 사출·압축 금형 수출액(인도)",
+"cos": [
+"6284"
+],
+"file": "docs/data/jp/lead/6284.json",
+"item": "r4",
+"src": "UN Comtrade 인도 신고 HS 848071",
+"url": "",
+"rule": "공표일 모름 → 다음 달 말",
+"slot": 18,
+"at": "15:00~17:00",
+"rel": "2026-11-30",
+"want": "2026-10",
+"last": "2026-08",
+"next": "2026-12-31",
+"late": true,
+"days": 1
+},
+{
+"key": "m:antiphishing_reports.json",
+"type": "공용",
+"own": true,
+"n": "피싱 신고 건수",
+"cos": [
+"153A",
+"2326",
+"4258",
+"4475",
+"4476",
+"4847"
+],
+"file": "docs/data/jp/lead/macro/antiphishing_reports.json",
+"src": "フィッシング対策協議会 月次報告書 フィッシング報告件数",
+"url": "https://www.antiphishing.jp/report/monthly/",
+"rule": "공표 「매월 중~하순(전월 값)」 → 다음 달 말 · next 2026-11-中旬(10월분)",
+"slot": 18,
+"at": "15:00~17:00",
+"rel": "2026-11-30",
+"want": "2026-10",
+"last": "2026-09",
+"next": "2026-12-31",
+"late": true,
+"days": 1
+},
+{
+"key": "i:3068:r4",
+"type": "원장",
+"own": true,
+"n": "하와이 방문객 수(일본발)",
+"cos": [
+"3068"
+],
+"file": "docs/data/jp/lead/3068.json",
+"item": "r4",
+"src": "Hawaii DBEDT Monthly Visitor Statistics — Japan market TOTAL VISITORS (2026은 잠정)",
+"url": "",
+"rule": "공표일 모름 → 다음 달 말",
+"slot": 18,
+"at": "15:00~17:00",
+"rel": "2026-11-30",
+"want": "2026-10",
+"last": "2026-09",
+"next": "2026-12-31",
+"late": true,
+"days": 1
 },
 {
 "key": "i:7352:bt_gappei",
@@ -2868,7 +3484,7 @@
 "last": "2026-09",
 "next": "2026-12-31",
 "late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "m:px_jetfuel.json",
@@ -2891,7 +3507,7 @@
 "last": "2026-08",
 "next": "2026-12-31",
 "late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "i:7506:r5",
@@ -2913,7 +3529,7 @@
 "last": "2026-09",
 "next": "2026-12-31",
 "late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "i:3452:x0",
@@ -2935,7 +3551,7 @@
 "last": "2026-09",
 "next": "2026-12-31",
 "late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "i:4918:x0",
@@ -2957,7 +3573,7 @@
 "last": "2026-09",
 "next": "2026-12-31",
 "late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "i:476A:x1",
@@ -2979,7 +3595,7 @@
 "last": "2026-09",
 "next": "2026-12-31",
 "late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "m:moj_company_registrations.json",
@@ -3001,7 +3617,7 @@
 "last": "2026-09",
 "next": "2026-12-31",
 "late": true,
-"days": 0
+"days": 1
 }
 ],
 "stale": []
