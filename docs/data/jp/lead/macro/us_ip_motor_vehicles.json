@@ -5,7 +5,7 @@
  "url": "https://fred.stlouisfed.org/series/IPG3361T3S",
  "freq": "월",
  "release": "다음 달 중순",
- "next": "2026-11-中旬(10월분)",
+ "next": "2026-12-中旬(11월분)",
  "aliases": [
   "IPG3361T3S",
   "US motor vehicle production"
@@ -675,9 +675,13 @@
     [
      "2026-09",
      107.6
+    ],
+    [
+     "2026-10",
+     112.0
     ]
    ],
-   "latest": "2026-09",
+   "latest": "2026-10",
    "ext_from": "2013-01 (FRED IPG3361T3S; 접속비 1.0525(처음 12달), YoY차 중앙 1.17p (n=69))"
   }
  ],
