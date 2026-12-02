@@ -465,8 +465,14 @@
     return Promise.all(codes.map(function (c) { return S.co[c] ? null : getJSON("data/jp/lead/" + c + ".json").then(function (d) { S.co[c] = d; }).catch(function () {}); }))
       .then(function () { return Promise.all(codes.map(function (c) { return attachMacro(S.co[c]); })); })
       .then(function () { return px ? Promise.all(codes.map(loadPx)) : null; })
-      .then(function () { return px && codes.length === 1 ? loadFin(codes[0]) : null; });
+      .then(function () { return px && codes.length === 1 ? Promise.all([loadFin(codes[0]), loadFpe(codes[0])]) : null; });
   }
+  function loadFpe(c) {   // Forward PER 원장 — 회사 통기 예상 EPS 이력(tools/lead_fpe.py, 2026-12-02 사용자)
+    S.fpe = S.fpe || {};
+    if (S.fpe[c] !== undefined) return Promise.resolve(S.fpe[c]);
+    return getJSON("data/jp/lead/fpe/" + c + ".json").then(function (d) { return (S.fpe[c] = (d.eps || []).map(function (e) { return { t: tOf(e[0]), d: e[0], eps: e[1], fy: e[2] }; })); }).catch(function () { return (S.fpe[c] = []); });
+  }
+  function fpeAt(c, t) { var L = (S.fpe && S.fpe[c]) || [], r = null; for (var i = 0; i < L.length && L[i].t <= t; i++) r = L[i]; return r; }
   function loadFin(c) {   // 분기 실적 20개 + 분기별 실제 결산 발표일(2026-11-18 사용자)
     S.fin = S.fin || {};
     if (S.fin[c]) return Promise.resolve(S.fin[c]);
@@ -585,7 +591,7 @@
       '<div class="seg"><button id="zin" aria-label="확대" title="확대">＋</button><button id="zout" aria-label="축소" title="축소">－</button></div>' +
       '<div class="seg"><button data-v="rel" id="prel" aria-pressed="' + st.rel + '">발표일</button></div></div></div>' +
       '<div class="card-b"><div class="chart-wrap pan" id="cw"></div><div class="nav-wrap" id="nw"></div>' +
-      '<div class="legend"><span><i class="lg-up"></i>상승</span><span><i class="lg-dn"></i>하락</span><span><i class="lg-ind"></i><b id="lgname"></b> (월, 띠 안 막대)</span><span><i class="lg-ghost"></i>다음 지표 발표 자리</span><span><i class="lg-rel"></i>실적 발표일</span><span class="lg-fs">╌● 매출 YoY</span><span class="lg-fo">╌● 영업이익 YoY</span><span class="hint">(6개월 넘는 기간에서 표시)</span></div>' +
+      '<div class="legend"><span><i class="lg-up"></i>상승</span><span><i class="lg-dn"></i>하락</span><span><i class="lg-ind"></i><b id="lgname"></b> (월, 띠 안 막대)</span><span><i class="lg-ghost"></i>다음 지표 발표 자리</span><span><i class="lg-rel"></i>실적 발표일</span><span class="lg-fs">╌● 매출 YoY</span><span class="lg-fo">╌● 영업이익 YoY</span><span class="lg-fpe">╌● Forward PER(회사 예상 EPS, 자체 눈금)</span><span class="hint">(6개월 넘는 기간에서 표시)</span></div>' +
       '<p class="hint">차트 위에서 <b>마우스 휠</b> = 확대·축소, <b>끌기</b> = 앞뒤 이동, <b>두 번 클릭</b> = 1년으로. 아래 작은 차트는 아무 데나 누르면 그 자리로, 보라 상자는 끌어서 이동, 양 끝을 잡으면 넓히기·좁히기. 1년 넘는 기간은 주봉.</p></div></section>';
 
     var ref = '<div class="sec-t rv"><span class="n">04</span><h2>참고 — 회사 발표 숫자</h2><p>결과 확인용 · 선행지표 아님</p></div>' + refTable(co);
@@ -679,21 +685,53 @@
     if (sy.length > 1) el("path", { d: sy.map(function (d, i) { return (i ? "L" : "M") + d.x.toFixed(1) + "," + Yy(d.v).toFixed(1); }).join(""), fill: "none", stroke: "var(--gold)", "stroke-width": 1.8, "stroke-dasharray": "5 4", "class": "draw" }, gy);
     var sk = Math.ceil(sy.length / 12);
     sy.forEach(function (d, j) { el("circle", { cx: d.x, cy: Yy(d.v), r: 3.6, fill: "var(--gold)", stroke: "var(--panel)", "stroke-width": 1.5, "class": "fade" }, gy); if ((sy.length - 1 - j) % sk === 0) txt(gy, d.x, Yy(d.v) - 8, pct(d.v, 0), "ibar-lab cs fade", "middle"); });
+    // 주 단위로 나오는 지표(it.wk = [[YYYY-MM-DD, 값]…])는 주 점으로 — 마우스를 올리면 그 주 값(2026-12-02 사용자: 월별은 월별, 주별은 주별로)
+    var wks = [];
+    if (it.wk && it.wk.length && !ymode) it.wk.forEach(function (p) { var ym = String(p[0]).slice(0, 7), mi = mIdx[ym]; if (mi == null || p[1] == null) return; var d = +String(p[0]).slice(8, 10) || 1, dim = new Date(Date.UTC(+ym.slice(0, 4), +ym.slice(5, 7), 0)).getUTCDate(); wks.push({ x: pL + bw * (mi + (d - 0.5) / dim), v: p[1], d: String(p[0]) }); });
+    var Yi = Yy;
     // 선행지표 — 굵은 꺾은선(있는 곳부터)
     if (ind.length) {
-      var Yi = Yy;
-      if (!ymode) { var iv = ind.map(function (d) { return d.v; }), ilo = Math.min.apply(null, iv), ihi = Math.max.apply(null, iv), ip = (ihi - ilo) * 0.12 || Math.abs(ihi) * 0.05 || 1; Yi = function (v) { return top + 8 + (1 - (v - (ilo - ip)) / ((ihi - ilo + 2 * ip) || 1)) * (h1 - 16); }; }
+      if (!ymode) { var iv = ind.map(function (d) { return d.v; }).concat(wks.map(function (d) { return d.v; })), ilo = Math.min.apply(null, iv), ihi = Math.max.apply(null, iv), ip = (ihi - ilo) * 0.12 || Math.abs(ihi) * 0.05 || 1; Yi = function (v) { return top + 8 + (1 - (v - (ilo - ip)) / ((ihi - ilo + 2 * ip) || 1)) * (h1 - 16); }; }
       var seg = [], cur2 = [];
       ind.forEach(function (d, i) { if (i && mIdx[d.m] - mIdx[ind[i - 1].m] > 2) { seg.push(cur2); cur2 = []; } cur2.push(d); }); seg.push(cur2);
       var gi = el("g", {}, svg);
       seg.forEach(function (sg) { if (sg.length > 1) el("path", { d: sg.map(function (d, i) { return (i ? "L" : "M") + d.x.toFixed(1) + "," + Yi(d.v).toFixed(1); }).join(""), fill: "none", stroke: "var(--b1)", "stroke-width": 3, "stroke-linejoin": "round", "stroke-linecap": "round", "class": "draw" }, gi); });
+      if (wks.length > 1) el("path", { d: wks.map(function (d, i) { return (i ? "L" : "M") + d.x.toFixed(1) + "," + Yi(d.v).toFixed(1); }).join(""), fill: "none", stroke: "var(--b1)", "stroke-width": 1.2, opacity: ".55", "class": "draw" }, gi);
       var la = ind[ind.length - 1]; el("circle", { cx: la.x, cy: Yi(la.v), r: 5, fill: "var(--b1)", stroke: "var(--panel)", "stroke-width": 2 }, gi);
       txt(gi, la.x - 6, Yi(la.v) - 9, (ymode ? pct(la.v, 1) : nf(la.v, DG(it)) + U(it)) + " · " + ymLab(la.m), "ibar-lab ind-lab", "end");
       if (!ymode) { var mx = ind.reduce(function (a, b) { return b.v > a.v ? b : a; }), mn = ind.reduce(function (a, b) { return b.v < a.v ? b : a; }); [mx, mn].forEach(function (d) { if (d !== la) txt(gi, d.x, Yi(d.v) + (d === mx ? -8 : 15), nf(d.v, DG(it)), "ibar-lab ind-lab", "middle"); }); }
       txt(gT, ind[0].x, top - 12, "▸ " + NM(it) + (ymode ? " YoY(오른쪽 축)" : " 값(자체 눈금)") + " " + ymLab(ind[0].m) + "부터", "ibar-lab ind-lab", "start");
     } else txt(gT, pL + 8, top + 12, NM(it) + ": 이 기간에 값 없음", "apr", "start");
     var hl = el("rect", { fill: "var(--ink)", opacity: 0, rx: 6 }, gB);
-    hits.forEach(function (h) { var r = el("rect", { x: h.a, y: top - 6, width: h.w, height: h1 + 10, fill: "transparent" }, svg); r.addEventListener("mousemove", function (ev) { hl.setAttribute("x", h.a); hl.setAttribute("y", top - 6); hl.setAttribute("width", h.w); hl.setAttribute("height", h1 + 10); hl.setAttribute("opacity", ".05"); showTip(h.h, ev); }); r.addEventListener("mouseleave", function () { hl.setAttribute("opacity", 0); hideTip(); }); });
+    // 마우스 위치에서 가장 가까운 달(주 단위 지표면 주) 점에 동그라미 + 그 값을 툴팁 맨 위에(2026-12-02 사용자: 분기 평균 말고 월별로)
+    var hv = el("line", { y1: top - 4, y2: base, stroke: "var(--b1)", "stroke-dasharray": "2 3", opacity: 0 }, svg);
+    var hc = el("circle", { r: 6, fill: "var(--b1)", stroke: "var(--panel)", "stroke-width": 2.5, opacity: 0, "pointer-events": "none" }, svg);
+    var near = function (mx) {
+      var L = wks.length ? wks : ind, best = null;
+      L.forEach(function (d) { if (!best || Math.abs(d.x - mx) < Math.abs(best.x - mx)) best = d; });
+      return best && Math.abs(best.x - mx) <= (wks.length ? bw * 0.6 : bw * 1.5) ? best : null;
+    };
+    var ptRows = function (d) {
+      if (d.d) {   // 주 단위
+        var j = wks.indexOf(d), pw = j > 0 ? wks[j - 1] : null, yw = null;
+        wks.forEach(function (w) { var dd = (Date.parse(d.d) - Date.parse(w.d)) / DAY; if (dd >= 358 && dd <= 372) yw = w; });
+        return "<h5>" + d.d.slice(2).replace(/-/g, ".") + " 주<span>" + esc(it.short) + "</span></h5>" + row(NM(it), nf(d.v, DG(it) || 1) + U(it), "ind") + (pw ? row("전주 대비", sgn(d.v - pw.v) + U(it)) : "") + (yw && yw.v ? row("전년 같은 주 대비", pct((d.v / yw.v - 1) * 100)) : "");
+      }
+      var p = mm(it)[d.m], prev = mm(it)[ymAdd(d.m, -1)], yy = mm(it)[ymAdd(d.m, -12)];
+      return "<h5>" + ymLab(d.m) + "월<span>" + esc(it.short) + "</span></h5>" + row(NM(it), nf(p[1], DG(it)) + U(it), "ind") + (prev ? row("전월 대비", sgn(p[1] - prev[1]) + U(it)) : "") + (yy && yy[1] ? row("전년 대비", pct((p[1] / yy[1] - 1) * 100)) : "");
+    };
+    hits.forEach(function (h) {
+      var r = el("rect", { x: h.a, y: top - 6, width: h.w, height: h1 + 10, fill: "transparent" }, svg);
+      r.addEventListener("mousemove", function (ev) {
+        hl.setAttribute("x", h.a); hl.setAttribute("y", top - 6); hl.setAttribute("width", h.w); hl.setAttribute("height", h1 + 10); hl.setAttribute("opacity", ".05");
+        var rc = svg.getBoundingClientRect(), mx = (ev.clientX - rc.left) * W / rc.width, d = near(mx);
+        if (d) { hc.setAttribute("cx", d.x); hc.setAttribute("cy", Yi(d.v)); hc.setAttribute("opacity", 1); hv.setAttribute("x1", d.x); hv.setAttribute("x2", d.x); hv.setAttribute("opacity", ".5"); }
+        else { hc.setAttribute("opacity", 0); hv.setAttribute("opacity", 0); }
+        showTip((d ? ptRows(d) + "<hr>" : "") + h.h, ev);
+      });
+      r.addEventListener("mouseleave", function () { hl.setAttribute("opacity", 0); hc.setAttribute("opacity", 0); hv.setAttribute("opacity", 0); hideTip(); });
+    });
+    svg.appendChild(hc);
     host.innerHTML = ""; host.appendChild(svg);
     if (anim) animate(svg);
     document.getElementById("llg").innerHTML = '<span><i class="lg-sales"></i>분기 매출(회사 발표)</span><span><i class="lg-syoy"></i>매출 YoY(점선, 오른쪽 축)</span><span><i class="lg-ind2"></i>' + esc(it.short) + (ymode ? " YoY(오른쪽 축)" : " (월, 자체 눈금)") + "</span>" + (main1 && s.est ? '<span><i class="lg-est2"></i>이번 분기 매출 추정</span>' : "") + '<span class="hint">' + Qs[0] + "~" + Qs[Qs.length - 1] + " · " + Qs.length + "분기</span>";
@@ -1250,6 +1288,22 @@
         } else el("path", { d: "M" + cx + "," + y(b.h) + "V" + y(b.l) + "M" + (cx - bw2 / 2) + "," + y(b.o) + "H" + cx + "M" + cx + "," + y(b.c) + "H" + (cx + bw2 / 2), "class": c + "-h", "stroke-width": bw2 > 4 ? 1.6 : 1.1 }, L.price);
       });
     }
+    // Forward PER(회사 통기 예상 EPS 기준) — 주가 칸 위에 자체 눈금 꺾은선(2026-12-02 사용자)
+    var fp = bars.map(function (b) { var e = fpeAt(co.c, b.t); return e && e.eps > 0 ? { x: x(wk ? b.t + 2 * DAY : b.t), v: b.c / e.eps } : null; });
+    var fpv = fp.filter(Boolean);
+    if (fpv.length > 1) {
+      var flo = Math.min.apply(null, fpv.map(function (d) { return d.v; })), fhi = Math.max.apply(null, fpv.map(function (d) { return d.v; })), fr = (fhi - flo) || fhi * 0.1 || 1;
+      flo -= fr * 0.1; fhi += fr * 0.1;
+      var yF = function (v) { return pTop + 6 + (1 - (v - flo) / (fhi - flo)) * (pBot - pTop - 12); };
+      var dF = "", pen = false;
+      fp.forEach(function (d) { if (!d) { pen = false; return; } dF += (pen ? "L" : "M") + d.x.toFixed(1) + "," + yF(d.v).toFixed(1); pen = true; });
+      el("path", { d: dF, fill: "none", stroke: "#38bdf8", "stroke-width": 1.8, "stroke-dasharray": "6 3", opacity: ".95" }, L.lab);
+      var fl = fpv[fpv.length - 1], fmx = fpv.reduce(function (a, b) { return b.v > a.v ? b : a; }), fmn = fpv.reduce(function (a, b) { return b.v < a.v ? b : a; });
+      el("circle", { cx: fl.x, cy: yF(fl.v), r: 3.5, fill: "#38bdf8", stroke: "var(--panel)", "stroke-width": 1.5 }, L.lab);
+      txt(L.lab, fl.x - 6, yF(fl.v) - 7, "PER " + nf(fl.v, 1) + "배", "ibar-lab fpe", "end");
+      [fmx, fmn].forEach(function (d) { if (d !== fl && Math.abs(d.x - fl.x) > 60) txt(L.lab, d.x, yF(d.v) + (d === fmx ? -7 : 14), nf(d.v, 1) + "배", "ibar-lab fpe", "middle"); });
+    }
+    PC.fpeOn = fpv.length > 1;
     var lb = bars[bars.length - 1], ly = y(lb.c);
     el("line", { x1: x(lb.t), x2: pL + IW, y1: ly, y2: ly }, L.last); el("rect", { x: W - pR + 3, y: ly - 9, width: pR - 6, height: 18, rx: 4 }, L.last); txt(L.last, W - pR + 8, ly + 4, nf(lb.c));
 
@@ -1273,6 +1327,8 @@
     L.pr.setAttribute("y", my - 9); L.pt.setAttribute("y", my + 4); L.pt.setAttribute("x", PC.W - M.pR / 2); L.pt.setAttribute("text-anchor", "middle"); L.pt.textContent = my <= M.pBot ? nf(pv) : "";
     var prev = M.bars[i - 1], chg = prev ? (b.c / prev.c - 1) * 100 : null;
     var h = "<h5>" + md(b.t) + (M.wk ? " 주" : "") + "<span>" + esc(co.n) + "</span></h5>" + row("시가", nf(b.o)) + row("고가", nf(b.h)) + row("저가", nf(b.l)) + row("종가", nf(b.c) + (chg != null ? ' <small class="' + ud(chg) + '">' + pct(chg) + "</small>" : ""));
+    var fe = fpeAt(co.c, b.t);
+    if (fe) h += "<hr>" + (fe.eps > 0 ? row("Forward PER", nf(b.c / fe.eps, 1) + "배", "fpe") : row("Forward PER", "적자 예상")) + row("회사 예상 EPS", nf(fe.eps, 1) + "엔 (" + esc(fe.fy || "") + " · " + fe.d.slice(2).replace(/-/g, ".") + " 공시)");
     if (M.it) { var known = null; M.it.pts.forEach(function (p) { if (ymT(ymAdd(p[0], 1)) - 18 * DAY <= b.t) known = p; }); h += "<hr>" + (known ? row("그때 공개된 " + M.it.short, nf(known[1], DG(M.it)) + U(M.it) + " (" + ymLab(known[0]) + ")", "ind") : row(M.it.short, "기록 전")); }
     showTip(h, ev);
   }
