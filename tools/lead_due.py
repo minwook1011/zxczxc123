@@ -146,7 +146,7 @@ def collect(now):
             else:
                 cat, own = "원장", True
             av, why = Q.avail_rule(kind, name, rel)
-            at0 = {"월차": "15:30", "트렌드": "09:00", "연금": "12:00"}.get(cat, "17:00")
+            at0 = {"월차": "15:30", "트렌드": "09:00", "연금": "07:00"}.get(cat, "17:00")
             av, why, t, pid = pub_rule(doc + " " + name, av, why, at0) if own or cat == "연금" else (av, why, at0, None)
             s = slot_of_time(t)
             best, nxt = want_month(av, None, now, t)
