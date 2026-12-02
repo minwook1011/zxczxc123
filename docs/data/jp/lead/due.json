@@ -1,7 +1,7 @@
 {
-"updated": "2026-12-02T10:40+09:00",
+"updated": "2026-12-02T15:54+09:00",
 "n": 1460,
-"late": 185,
+"late": 179,
 "items": [
 {
 "key": "i:7782:r2",
@@ -2324,52 +2324,6 @@
 "days": 2
 },
 {
-"key": "m:meti_prod_molds.json",
-"type": "공용",
-"own": true,
-"n": "금형 생산액",
-"cos": [
-"6165",
-"6633"
-],
-"file": "docs/data/jp/lead/macro/meti_prod_molds.json",
-"src": "経済産業省 生産動態統計(確報·時系列表)",
-"url": "https://www.meti.go.jp/statistics/tyo/seidou/result/ichiran/08_seidou.html",
-"rule": "経産省 鉱工業指数·生産動態·商業動態 速報 — 다음 달 마지막 영업일 무렵 08:50(확보는 두 달 뒤 중순 13:30) · next 2026-11-末(10월분 속보)",
-"slot": 10,
-"at": "08:50",
-"pub": "iip",
-"rel": "2026-11-30",
-"want": "2026-10",
-"last": "2026-09",
-"next": "2026-12-28",
-"late": true,
-"days": 2
-},
-{
-"key": "m:meti_refractory.json",
-"type": "공용",
-"own": true,
-"n": "내화물 판매액",
-"cos": [
-"5356",
-"5363"
-],
-"file": "docs/data/jp/lead/macro/meti_refractory.json",
-"src": "経済産業省 生産動態統計(耐火れんが・不定形耐火物月報)",
-"url": "https://www.meti.go.jp/statistics/tyo/seidou/",
-"rule": "経産省 鉱工業指数·生産動態·商業動態 速報 — 다음 달 마지막 영업일 무렵 08:50(확보는 두 달 뒤 중순 13:30) · next 2026-11-下旬(10월 속보)·12월 중순(10월 확보)",
-"slot": 10,
-"at": "08:50",
-"pub": "iip",
-"rel": "2026-11-30",
-"want": "2026-10",
-"last": "2026-09",
-"next": "2026-12-28",
-"late": true,
-"days": 2
-},
-{
 "key": "m:nv_gaming_revenue.json",
 "type": "공용",
 "own": true,
@@ -3469,52 +3423,6 @@
 "days": 2
 },
 {
-"key": "m:meti_prod_electronics.json",
-"type": "공용",
-"own": true,
-"n": "전자부품·통신·금융단말 생산액",
-"cos": [
-"4062",
-"6703"
-],
-"file": "docs/data/jp/lead/macro/meti_prod_electronics.json",
-"src": "経済産業省 生産動態統計(確報·時系列表)",
-"url": "https://www.meti.go.jp/statistics/tyo/seidou/result/ichiran/08_seidou.html",
-"rule": "経産省 鉱工業指数·生産動態·商業動態 速報 — 다음 달 마지막 영업일 무렵 08:50(확보는 두 달 뒤 중순 13:30) · next 2026-11-末(10월분 속보)",
-"slot": 10,
-"at": "08:50",
-"pub": "iip",
-"rel": "2026-11-30",
-"want": "2026-10",
-"last": "2026-09",
-"next": "2026-12-28",
-"late": true,
-"days": 2
-},
-{
-"key": "m:jfc_sme_keikyo.json",
-"type": "공용",
-"own": true,
-"n": "중소기업 경황조사(일본정책금융공고)",
-"cos": [
-"6176",
-"9757"
-],
-"file": "docs/data/jp/lead/macro/jfc_sme_keikyo.json",
-"src": "日本政策金融公庫 総合研究所 中小企業景況調査(月次, 三大都市圏 取引先 中小企業 900社) 主要DIの推移 CSV",
-"url": "https://www.jfc.go.jp/n/findings/csv/kdi_2610.csv",
-"rule": "日本政策金融公庫 中小企業景況 — 조사 달 마지막 영업일 · next 2026-11 下旬(11월 조사)",
-"slot": 14,
-"at": "15:00",
-"pub": "jfc",
-"rel": "2026-11-30",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2026-12-28",
-"late": true,
-"days": 2
-},
-{
 "key": "i:4475:bt_sme_di",
 "type": "원장",
 "own": true,
@@ -3602,29 +3510,6 @@
 "want": "2026-10",
 "last": "2026-06",
 "next": "2026-12-31",
-"late": true,
-"days": 2
-},
-{
-"key": "m:meti_prod_construction.json",
-"type": "공용",
-"own": true,
-"n": "크레인·콘크리트 기계(생산동태)",
-"cos": [
-"6306",
-"6395"
-],
-"file": "docs/data/jp/lead/macro/meti_prod_construction.json",
-"src": "経済産業省 生産動態統計(機械統計)",
-"url": "https://www.meti.go.jp/statistics/tyo/seidou/",
-"rule": "経産省 鉱工業指数·生産動態·商業動態 速報 — 다음 달 마지막 영업일 무렵 08:50(확보는 두 달 뒤 중순 13:30) · next 2026-11 하순 속보(10월분)·2026-12 중순 확보(9월분)",
-"slot": 10,
-"at": "08:50",
-"pub": "iip",
-"rel": "2026-11-30",
-"want": "2026-10",
-"last": "2026-09",
-"next": "2026-12-28",
 "late": true,
 "days": 2
 },
@@ -3837,31 +3722,6 @@
 "days": 2
 },
 {
-"key": "m:jepx_spot.json",
-"type": "공용",
-"own": true,
-"n": "JEPX 스팟 전력 가격(시스템·에리어 프라이스)",
-"cos": [
-"3150",
-"3825",
-"4439",
-"9513"
-],
-"file": "docs/data/jp/lead/macro/jepx_spot.json",
-"src": "日本卸電力取引所(JEPX) スポット市場 取引結果 spot_summary CSV(30분 코마별 약정가격의 월 단순평균)",
-"url": "https://www.jepx.jp/electricpower/market-data/spot/",
-"rule": "JEPX スポット — 매일 10시, 월평균은 그 달 마지막 날 · next 2026-12-01(11월분)",
-"slot": 10,
-"at": "10:00",
-"pub": "jepx",
-"rel": "2026-12-01",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2026-12-28",
-"late": true,
-"days": 1
-},
-{
 "key": "i:6976:r6",
 "type": "원장",
 "own": true,
@@ -3966,78 +3826,6 @@
 "src": "気象庁 過去の気象データ 仙台(47590) 月ごとの値 降水量≧1.0mm日数",
 "url": "",
 "rule": "気象庁 過去の気象データ(월값) — 다음 달 1일(확정값 14:00 무렵)",
-"slot": 14,
-"at": "14:00",
-"pub": "jma",
-"rel": "2026-12-01",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-04",
-"late": true,
-"days": 1
-},
-{
-"key": "m:jma_weather_heat.json",
-"type": "공용",
-"own": true,
-"n": "기상청 도쿄·오사카 기온 평년차·폭염일·강수일",
-"cos": [
-"6073",
-"6571"
-],
-"file": "docs/data/jp/lead/macro/jma_weather_heat.json",
-"src": "気象庁 過去の気象データ 月ごとの値 詳細(monthly_s1 view=a2 気温: 日平均 平均·日最高≧35℃ 日数 / view=a1 降水量 ≧1.0mm 日数) + 平年値(1991～2020, nml_sfc_ym) — 東",
-"url": "https://www.data.jma.go.jp/stats/etrn/index.php",
-"rule": "気象庁 過去の気象データ(월값) — 다음 달 1일(확정값 14:00 무렵) · next 2026-12-01(11월분)",
-"slot": 14,
-"at": "14:00",
-"pub": "jma",
-"rel": "2026-12-01",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-04",
-"late": true,
-"days": 1
-},
-{
-"key": "m:jma_weather_extra.json",
-"type": "공용",
-"own": true,
-"n": "기상청 월간 관측(최심적설·강수일수·일조·구마모토 강수)",
-"cos": [
-"6571",
-"7134",
-"9656"
-],
-"file": "docs/data/jp/lead/macro/jma_weather_extra.json",
-"src": "気象庁 過去の気象データ 月ごとの値(monthly_s1: 降水量合計·日照時間·降雪合計·最深積雪) + 日ごとの値(daily_s1: 日降水量 1mm 이상 일수 집계) — 札幌·仙台·新潟·東京·熊本 관서",
-"url": "https://www.data.jma.go.jp/stats/etrn/index.php",
-"rule": "気象庁 過去の気象データ(월값) — 다음 달 1일(확정값 14:00 무렵) · next 2026-12-01(11월분)",
-"slot": 14,
-"at": "14:00",
-"pub": "jma",
-"rel": "2026-12-01",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-04",
-"late": true,
-"days": 1
-},
-{
-"key": "m:jma_weather_monthly.json",
-"type": "공용",
-"own": true,
-"n": "기상청 주요 도시 월간 날씨",
-"cos": [
-"2872",
-"5888",
-"7134",
-"9832"
-],
-"file": "docs/data/jp/lead/macro/jma_weather_monthly.json",
-"src": "気象庁 過去の気象データ 観測開始からの毎月の値(monthly_s3)",
-"url": "https://www.data.jma.go.jp/stats/etrn/",
-"rule": "気象庁 過去の気象データ(월값) — 다음 달 1일(확정값 14:00 무렵) · next 2026-12-上旬(11월분)",
 "slot": 14,
 "at": "14:00",
 "pub": "jma",
@@ -4251,6 +4039,75 @@
 "next": "2027-01-04",
 "late": true,
 "days": 1
+},
+{
+"key": "i:3542:r6",
+"type": "원장",
+"own": true,
+"n": "니토리 기존점 매출 YoY(월차)",
+"cos": [
+"3542"
+],
+"file": "docs/data/jp/lead/3542.json",
+"item": "r6",
+"src": "ニトリHD 月次(회사 IR)",
+"url": "",
+"rule": "ニトリ 월차 — TDnet 공시 시각(최근 6~8개월)",
+"slot": 14,
+"at": "15:00",
+"pub": "co_9843",
+"rel": "2026-12-02",
+"want": "2026-11",
+"last": "2026-10",
+"next": "2027-01-05",
+"late": true,
+"days": 0
+},
+{
+"key": "i:3542:r8",
+"type": "원장",
+"own": true,
+"n": "니토리 전점 매출 YoY(월차)",
+"cos": [
+"3542"
+],
+"file": "docs/data/jp/lead/3542.json",
+"item": "r8",
+"src": "ニトリHD 月次(회사 IR)",
+"url": "",
+"rule": "ニトリ 월차 — TDnet 공시 시각(최근 6~8개월)",
+"slot": 14,
+"at": "15:00",
+"pub": "co_9843",
+"rel": "2026-12-02",
+"want": "2026-11",
+"last": "2026-10",
+"next": "2027-01-05",
+"late": true,
+"days": 0
+},
+{
+"key": "i:8119:r1",
+"type": "원장",
+"own": true,
+"n": "무인양품 국내 기존점+EC 매출 YoY",
+"cos": [
+"8119"
+],
+"file": "docs/data/jp/lead/8119.json",
+"item": "r1",
+"src": "良品計画 月次概況(국내 직영 기존점+온라인스토어 売上 前年比, FY2024~FY2027 월별 PDF·IR 페이지)",
+"url": "",
+"rule": "良品計画 월차 — TDnet 공시 시각(최근 6~8개월)",
+"slot": 14,
+"at": "15:00",
+"pub": "co_7453",
+"rel": "2026-12-02",
+"want": "2026-11",
+"last": "2026-10",
+"next": "2027-01-05",
+"late": true,
+"days": 0
 }
 ],
 "stale": []
