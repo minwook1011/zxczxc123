@@ -923,16 +923,21 @@
     var pts = bars.map(function (b) { var e = fpeAt(co.c, b.t); return { t: b.t, c: b.c, eps: e ? e.eps : null, fy: e ? e.fy : "", d: e ? e.d : "" }; });
     var ok = pts.filter(function (p) { return p.eps > 0; });
     if (ok.length < 4) { host.innerHTML = '<p class="hint">회사 예상 EPS 가 적자이거나 이력이 짧아 밴드를 그리지 않습니다.</p>'; if (lgd) lgd.innerHTML = ""; return; }
-    var per = ok.map(function (p) { return p.c / p.eps; }).sort(function (a, b) { return a - b; }), qf = function (f) { return per[Math.min(per.length - 1, Math.max(0, Math.round(f * (per.length - 1))))]; };
+    var per = ok.map(function (p) { return p.c / p.eps; }).filter(function (v) { return v <= 150; }).sort(function (a, b) { return a - b; });
+    if (per.length < 4) { host.innerHTML = '<p class="hint">이 기간 Forward PER 가 대부분 150배를 넘어(예상 이익이 아주 작음) 밴드가 의미 없어 그리지 않습니다.</p>'; if (lgd) lgd.innerHTML = ""; return; }
+    var qf = function (f) { return per[Math.min(per.length - 1, Math.max(0, Math.round(f * (per.length - 1))))]; };
     var lo = qf(0.03), hi = qf(0.97), raw = Math.max(0.5, (hi - lo) / 4), mag = Math.pow(10, Math.floor(Math.log10(raw))), step = [1, 2, 2.5, 5, 10].map(function (k) { return k * mag; }).filter(function (v) { return v >= raw; })[0] || 10 * mag;
     var mults = []; for (var m = Math.max(step, Math.floor(lo / step) * step); m <= Math.ceil(hi / step) * step + 1e-9 && mults.length < 7; m += step) mults.push(+m.toFixed(2));
     if (mults.length < 2) mults = [Math.max(1, Math.floor(lo)), Math.ceil(hi) + 1];
     var W = Math.max(320, host.clientWidth), H = W < 600 ? 280 : 360, pL = 56, pR = 56, pT = 16, pB = 26, IW = W - pL - pR, PH = H - pT - pB;
     var tA = pts[0].t, tB = pts[pts.length - 1].t, X = function (t) { return pL + (t - tA) / ((tB - tA) || 1) * IW; };
-    var vmax = Math.max.apply(null, pts.map(function (p) { return p.c; }).concat(ok.map(function (p) { return p.eps * mults[mults.length - 1]; }))) * 1.04;
-    var vmin = Math.min.apply(null, pts.map(function (p) { return p.c; }).concat(ok.map(function (p) { return p.eps * mults[0]; }))) * 0.96;
+    var pmax = Math.max.apply(null, pts.map(function (p) { return p.c; })), pmin = Math.min.apply(null, pts.map(function (p) { return p.c; }));
+    // 예상 이익이 아주 작았던 때 배수 선이 치솟아 주가가 바닥에 깔리지 않게 — 세로 범위는 주가의 0.4~1.8배 안으로 묶고 넘는 선은 잘라 그림
+    var vmax = Math.min(pmax * 1.8, Math.max.apply(null, [pmax].concat(ok.map(function (p) { return p.eps * mults[mults.length - 1]; })))) * 1.04;
+    var vmin = Math.max(pmin * 0.4, Math.min.apply(null, [pmin].concat(ok.map(function (p) { return p.eps * mults[0]; })))) * 0.96;
     var Y = function (v) { return pT + (1 - (v - vmin) / ((vmax - vmin) || 1)) * PH; };
     var svg = el("svg", { viewBox: "0 0 " + W + " " + H, width: W, height: H }), gg = el("g", { "class": "g-grid" }, svg), ga = el("g", { "class": "g-ax" }, svg), gb = el("g", {}, svg), gp = el("g", {}, svg);
+    var cid = "fpbc" + co.c, cp = el("clipPath", { id: cid }, el("defs", {}, svg)); el("rect", { x: pL, y: pT, width: IW, height: PH }, cp); gb.setAttribute("clip-path", "url(#" + cid + ")");
     nice(vmin, vmax, 5).forEach(function (v) { if (v < vmin || v > vmax) return; el("line", { x1: pL, x2: pL + IW, y1: Y(v), y2: Y(v) }, gg); txt(ga, pL - 6, Y(v) + 3.5, nf(v), null, "end"); });
     var d0 = new Date(tA), mt = Date.UTC(d0.getUTCFullYear(), d0.getUTCMonth() + 1, 1), span = (tB - tA) / DAY, stepM = span > 1500 ? 6 : span > 700 ? 3 : span > 300 ? 2 : 1;
     for (; mt < tB;) { var dm = new Date(mt), mo = dm.getUTCMonth(); if (mo % stepM === 0) { el("line", { x1: X(mt), x2: X(mt), y1: pT, y2: pT + PH }, gg); txt(ga, X(mt), H - 8, mo === 0 ? String(dm.getUTCFullYear()) : String(dm.getUTCFullYear()).slice(2) + "." + pad(mo + 1), null, "middle"); } mt = Date.UTC(dm.getUTCFullYear(), mo + 1, 1); }
@@ -946,7 +951,7 @@
         el("path", { d: "M" + up.join("L") + "L" + dn.join("L") + "Z", fill: cols[j % cols.length], opacity: ".07", stroke: "none" }, gb);
       }
       el("path", { d: seg(m), fill: "none", stroke: cols[j % cols.length], "stroke-width": 1.4, "stroke-dasharray": "5 3", opacity: ".9" }, gb);
-      var lp = ok[ok.length - 1]; txt(gb, W - pR + 6, Y(lp.eps * m) + 3.5, nf(m, m % 1 ? 1 : 0) + "배", "ibar-lab", "start").setAttribute("fill", cols[j % cols.length]);
+      var lp = ok[ok.length - 1], ly2 = Y(lp.eps * m); if (ly2 >= pT && ly2 <= pT + PH) txt(gp, W - pR + 6, ly2 + 3.5, nf(m, m % 1 ? 1 : 0) + "배", "ibar-lab", "start").setAttribute("fill", cols[j % cols.length]);
     });
     el("path", { d: pts.map(function (p, i) { return (i ? "L" : "M") + X(p.t).toFixed(1) + "," + Y(p.c).toFixed(1); }).join(""), fill: "none", stroke: "var(--ink)", "stroke-width": 2, "stroke-linejoin": "round" }, gp);
     var la = pts[pts.length - 1]; el("circle", { cx: X(la.t), cy: Y(la.c), r: 4, fill: "var(--ink)", stroke: "var(--panel)", "stroke-width": 2 }, gp);
