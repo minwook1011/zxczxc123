@@ -156,7 +156,7 @@ def main():
                 else:
                     put(it["pts"], ym, sum(parts.values()), "nk")
         d["lead"]["next"] = {"date": nxt.isoformat(), "basis": f"{nxt.year if nxt.month > 1 else nxt.year - 1}-{(nxt.month - 2) % 12 + 1:02d}-20",
-                             "note": "일본연금기구 데이터 갱신일(매달 둘째 영업일 무렵) — 그 전달 20일 무렵 기준 값이 나옴"}
+                             "note": "일본연금기구 데이터 갱신일(매달 둘째 영업일 새벽, 드물게 셋째 영업일) — 그 전달 20일 무렵 기준 값이 나옴"}
         d.setdefault("refs", {})["nk"] = {"date": upd.isoformat(), "t": "일본연금기구 厚生年金保険・健康保険 適用事業所検索(법인번호 직접 조회)", "url": "https://www.nenkin.go.jp/do/search_section/"}
         d["updated"] = dt.date.today().isoformat()
         json.dump(d, open(p, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
