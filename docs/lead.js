@@ -652,6 +652,7 @@
     document.getElementById("lnote").innerHTML = it.why || it.note ? "<b>" + esc(it.short) + "</b> — " + esc(it.why || it.note) : "";
     var sq = qsOf(co, "sales").filter(function (q) { return sv(co, "sales", q) != null && qi(q) != null; }).sort(function (a, b) { return qi(a) - qi(b); });
     var pq = co.next.q, i0 = sq.length ? qi(sq[0]) : (qi(pq) || 0) - 8, i1 = Math.max(sq.length ? qi(sq[sq.length - 1]) : i0, qi(pq) || i0);
+    if (it.pts && it.pts.length) { var lq = qi(qOfYm(co, it.pts[it.pts.length - 1][0])); if (lq != null && lq > i1) i1 = lq; }   // 최신 달이 다음 분기 첫 달이어도 보이게(2026-12-02 노스샌드 11월)
     var lr = st.lr || "ALL"; if (lr === "5Y") i0 = Math.max(i0, i1 - 19); else if (lr === "3Y") i0 = Math.max(i0, i1 - 11);
     var Qs = []; for (var k = i0; k <= i1; k++) Qs.push(qs(k));
     var months = []; Qs.forEach(function (q) { months = months.concat(qMonthsList(co, q)); });
