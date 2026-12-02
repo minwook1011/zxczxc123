@@ -956,7 +956,14 @@
     el("path", { d: pts.map(function (p, i) { return (i ? "L" : "M") + X(p.t).toFixed(1) + "," + Y(p.c).toFixed(1); }).join(""), fill: "none", stroke: "var(--ink)", "stroke-width": 2, "stroke-linejoin": "round" }, gp);
     var la = pts[pts.length - 1]; el("circle", { cx: X(la.t), cy: Y(la.c), r: 4, fill: "var(--ink)", stroke: "var(--panel)", "stroke-width": 2 }, gp);
     if (la.eps > 0) txt(gp, X(la.t) - 8, Y(la.c) - 9, nf(la.c) + "엔 · PER " + nf(la.c / la.eps, 1) + "배", "ibar-lab fpe", "end");
-    E.forEach(function (e, i) { if (i && e.eps === E[i - 1].eps) return; if (e.t < tA || e.t > tB) return; el("line", { x1: X(e.t), x2: X(e.t), y1: pT, y2: pT + PH, stroke: "var(--ink-4)", "stroke-dasharray": "1 3", opacity: ".6" }, gg); });
+    // 예상 EPS 바뀐 자리 — 같은 결산기 안 수정은 상향(빨강)·하향(파랑) 표시, 결산기가 바뀐 건 「새 기」(2026-12-02 사용자: 가이던스 상향·실적발표 연결)
+    E.forEach(function (e, i) {
+      if (!i || e.eps === E[i - 1].eps || e.t < tA || e.t > tB) return;
+      var pv = E[i - 1], same = e.fy && pv.fy && e.fy === pv.fy && e.fy !== "리포트", ch = pv.eps > 0 ? (e.eps / pv.eps - 1) * 100 : null, up = e.eps > pv.eps;
+      var col = same ? (up ? "var(--up)" : "var(--down)") : "var(--ink-4)";
+      el("line", { x1: X(e.t), x2: X(e.t), y1: pT, y2: pT + PH, stroke: col, "stroke-dasharray": same ? "3 3" : "1 3", opacity: same ? ".85" : ".6" }, gg);
+      if (same) txt(gp, X(e.t) + 3, pT + 10, (up ? "▲" : "▼") + (ch != null ? (ch > 0 ? "+" : "") + nf(ch, 0) + "%" : ""), "ibar-lab", "start").setAttribute("fill", up ? "var(--up)" : "var(--down)");
+    });
     var vl = el("line", { y1: pT, y2: pT + PH, stroke: "var(--ink-3)", "stroke-dasharray": "2 3", opacity: 0 }, svg), dot = el("circle", { r: 5, fill: "var(--ink)", stroke: "var(--panel)", "stroke-width": 2, opacity: 0 }, svg);
     var ov = el("rect", { x: pL, y: pT, width: IW, height: PH, fill: "transparent" }, svg);
     ov.addEventListener("mousemove", function (ev) {
@@ -964,14 +971,14 @@
       pts.forEach(function (p) { if (Math.abs(X(p.t) - mx) < Math.abs(X(best.t) - mx)) best = p; });
       vl.setAttribute("x1", X(best.t)); vl.setAttribute("x2", X(best.t)); vl.setAttribute("opacity", ".6"); dot.setAttribute("cx", X(best.t)); dot.setAttribute("cy", Y(best.c)); dot.setAttribute("opacity", 1);
       var h = "<h5>" + md(best.t) + " 주<span>" + esc(co.n) + "</span></h5>" + row("주가(주말 종가)", nf(best.c) + "엔");
-      if (best.eps > 0) h += row("Forward PER", nf(best.c / best.eps, 1) + "배", "fpe") + row("회사 예상 EPS", nf(best.eps, 1) + "엔 (" + esc(best.fy) + ")") + "<hr>" + mults.slice().reverse().map(function (m) { return row(nf(m, m % 1 ? 1 : 0) + "배", nf(best.eps * m) + "엔"); }).join("");
+      if (best.eps > 0) h += row("Forward PER", nf(best.c / best.eps, 1) + "배", "fpe") + row("회사 예상 EPS", nf(best.eps, 1) + "엔 (" + esc(best.fy) + " · " + best.d.slice(2).replace(/-/g, ".") + " 공시)") + "<hr>" + mults.slice().reverse().map(function (m) { return row(nf(m, m % 1 ? 1 : 0) + "배", nf(best.eps * m) + "엔"); }).join("");
       else h += row("Forward PER", best.eps == null ? "예상 없음" : "적자 예상");
       showTip(h, ev);
     });
     ov.addEventListener("mouseleave", function () { vl.setAttribute("opacity", 0); dot.setAttribute("opacity", 0); hideTip(); });
     host.innerHTML = ""; host.appendChild(svg);
     if (lgd) lgd.innerHTML = '<span style="color:var(--ink)">━ 주가(주봉 종가, 왼쪽 눈금 엔)</span>' + mults.map(function (m, j) { return '<span style="color:' + cols[j % cols.length] + '">╌ ' + nf(m, m % 1 ? 1 : 0) + "배</span>"; }).join("") +
-      '<span class="hint">배수 = 이 기간 Forward PER 의 하위 3%~상위 97% 구간 · 점선 세로줄 = 회사 예상 EPS 변경 · ' + E.length + "번 공시(" + E[0].d.slice(2).replace(/-/g, ".") + "~)</span>";
+      '<span class="hint">배수 = 이 기간 Forward PER 의 하위 3%~상위 97% 구간 · 세로줄 = 회사 예상 EPS 변경(▲빨강 상향 · ▼파랑 하향 = 같은 결산기 안 수정, 회색 = 새 결산기 예상) · ' + E.length + "번 공시(" + E[0].d.slice(2).replace(/-/g, ".") + "~)</span>";
   }
   function refTable(co) {
     var qq = qsOf(co, "sales").slice(-8), hasSga = !!co.series.sga;
