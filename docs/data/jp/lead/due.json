@@ -1,7 +1,7 @@
 {
-"updated": "2026-12-02T10:28+09:00",
+"updated": "2026-12-02T10:40+09:00",
 "n": 1460,
-"late": 190,
+"late": 185,
 "items": [
 {
 "key": "i:7782:r2",
@@ -129,52 +129,6 @@
 "file": "docs/data/jp/lead/5802.json",
 "item": "bt_copper",
 "src": "FRED PCOPPUSDM(IMF Primary Commodity Prices, Global price of Copper, 2013-01~)",
-"url": "",
-"rule": "IMF 원자재(FRED) — FRED 반영이 불규칙 — 몇 주 늦을 수 있음",
-"slot": 10,
-"at": "09:00",
-"pub": "fred_imf",
-"rel": "2026-11-09",
-"want": "2026-10",
-"last": "2026-09",
-"next": "2026-12-07",
-"late": true,
-"days": 23
-},
-{
-"key": "i:8002:bt_brent",
-"type": "원장",
-"own": true,
-"n": "브렌트유(달러/배럴, 월평균)",
-"cos": [
-"8002"
-],
-"file": "docs/data/jp/lead/8002.json",
-"item": "bt_brent",
-"src": "FRED POILBREUSDM(IMF 1차산품 가격, 1992~, 2013-01~ 사용)",
-"url": "",
-"rule": "IMF 원자재(FRED) — FRED 반영이 불규칙 — 몇 주 늦을 수 있음",
-"slot": 10,
-"at": "09:00",
-"pub": "fred_imf",
-"rel": "2026-11-09",
-"want": "2026-10",
-"last": "2026-09",
-"next": "2026-12-07",
-"late": true,
-"days": 23
-},
-{
-"key": "i:8088:bt_brent",
-"type": "원장",
-"own": true,
-"n": "브렌트유(달러/배럴, 월평균)",
-"cos": [
-"8088"
-],
-"file": "docs/data/jp/lead/8088.json",
-"item": "bt_brent",
-"src": "FRED POILBREUSDM(IMF 1차산품 가격, 1992~, 2013-01~ 사용)",
 "url": "",
 "rule": "IMF 원자재(FRED) — FRED 반영이 불규칙 — 몇 주 늦을 수 있음",
 "slot": 10,
@@ -2967,29 +2921,6 @@
 "days": 2
 },
 {
-"key": "m:meti_tire_pc.json",
-"type": "공용",
-"own": true,
-"n": "승용차 타이어 판매 본수(생산동태)",
-"cos": [
-"9832",
-"9882"
-],
-"file": "docs/data/jp/lead/macro/meti_tire_pc.json",
-"src": "経済産業省 生産動態統計 ゴム製品月報 乗用車用タイヤ 販売数量",
-"url": "https://www.meti.go.jp/statistics/tyo/seidou/",
-"rule": "経産省 鉱工業指数·生産動態·商業動態 速報 — 다음 달 마지막 영업일 무렵 08:50(확보는 두 달 뒤 중순 13:30) · next 2027-01-中旬(11월분)",
-"slot": 10,
-"at": "08:50",
-"pub": "iip",
-"rel": "2026-11-30",
-"want": "2026-10",
-"last": "2026-09",
-"next": "2026-12-28",
-"late": true,
-"days": 2
-},
-{
 "key": "i:2916:bt_w_food",
 "type": "원장",
 "own": true,
@@ -3048,28 +2979,6 @@
 "src": "経済産業省 生産動態統計(jp_production) 鉄鋼用ロール(鋳鉄・鋳鋼製+鍛鋼製)",
 "url": "",
 "rule": "経産省 鉱工業指数·生産動態·商業動態 速報 — 다음 달 마지막 영업일 무렵 08:50(확보는 두 달 뒤 중순 13:30)",
-"slot": 10,
-"at": "08:50",
-"pub": "iip",
-"rel": "2026-11-30",
-"want": "2026-10",
-"last": "2026-09",
-"next": "2026-12-28",
-"late": true,
-"days": 2
-},
-{
-"key": "m:meti_ethylene.json",
-"type": "공용",
-"own": true,
-"n": "에틸렌 생산",
-"cos": [
-"7995"
-],
-"file": "docs/data/jp/lead/macro/meti_ethylene.json",
-"src": "経済産業省 生産動態統計(石油化学製品月報)",
-"url": "https://www.meti.go.jp/statistics/tyo/seidou/",
-"rule": "経産省 鉱工業指数·生産動態·商業動態 速報 — 다음 달 마지막 영업일 무렵 08:50(확보는 두 달 뒤 중순 13:30) · next 2026-11-下旬(10월 속보)·12월 중순(10월 확보)",
 "slot": 10,
 "at": "08:50",
 "pub": "iip",
@@ -3648,29 +3557,6 @@
 "want": "2026-10",
 "last": "2026-07",
 "next": "2026-12-31",
-"late": true,
-"days": 2
-},
-{
-"key": "m:meti_prod_connector.json",
-"type": "공용",
-"own": true,
-"n": "커넥터 생산액(생산동태)",
-"cos": [
-"6806",
-"6908"
-],
-"file": "docs/data/jp/lead/macro/meti_prod_connector.json",
-"src": "経済産業省 生産動態統計(機械器具月報 その35 電子部品 — 커넥터 5품목 합)",
-"url": "https://www.meti.go.jp/statistics/tyo/seidou/",
-"rule": "経産省 鉱工業指数·生産動態·商業動態 速報 — 다음 달 마지막 영업일 무렵 08:50(확보는 두 달 뒤 중순 13:30) · next 2026-11-下旬(10월 속보)",
-"slot": 10,
-"at": "08:50",
-"pub": "iip",
-"rel": "2026-11-30",
-"want": "2026-10",
-"last": "2026-09",
-"next": "2026-12-28",
 "late": true,
 "days": 2
 },
