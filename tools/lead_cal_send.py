@@ -77,7 +77,7 @@ def slot(e):
 
 def slot_label(t):
     if t == "연금":
-        return "👥 연금 (둘째 영업일 새벽 반영 · 06시부터 5분마다 확인, 안 뜨면 다음 날 새벽)"
+        return "👥 연금 (16:30 무렵 · 5분마다 확인, 뜨면 바로 알림)"
     if t == "시각 미정":
         return "⏰ 시각 미정"
     return f"⏰ {t}"
