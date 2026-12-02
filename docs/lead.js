@@ -594,7 +594,8 @@
       '<div class="legend"><span><i class="lg-up"></i>상승</span><span><i class="lg-dn"></i>하락</span><span><i class="lg-ind"></i><b id="lgname"></b> (월, 띠 안 막대)</span><span><i class="lg-ghost"></i>다음 지표 발표 자리</span><span><i class="lg-rel"></i>실적 발표일</span><span class="lg-fs">╌● 매출 YoY</span><span class="lg-fo">╌● 영업이익 YoY</span><span class="lg-fpe">╌● Forward PER(회사 예상 EPS, 자체 눈금)</span><span class="hint">(6개월 넘는 기간에서 표시)</span></div>' +
       '<p class="hint">차트 위에서 <b>마우스 휠</b> = 확대·축소, <b>끌기</b> = 앞뒤 이동, <b>두 번 클릭</b> = 1년으로. 아래 작은 차트는 아무 데나 누르면 그 자리로, 보라 상자는 끌어서 이동, 양 끝을 잡으면 넓히기·좁히기. 1년 넘는 기간은 주봉.</p></div></section>';
 
-    var ref = '<div class="sec-t rv"><span class="n">04</span><h2>참고 — 회사 발표 숫자</h2><p>결과 확인용 · 선행지표 아님</p></div>' + refTable(co);
+    var band = '<div class="sec-t rv"><span class="n">PER</span><h2>Forward PER 밴드</h2><p>주가(주봉)와 「회사 예상 EPS × 배수」 선 · 회사가 예상을 바꿀 때마다 계단처럼 움직임</p></div><div class="card rv"><div class="card-b"><div id="fpb" class="fpb"></div><div class="legend" id="fpbl"></div></div></div>';
+    var ref = band + '<div class="sec-t rv"><span class="n">04</span><h2>참고 — 회사 발표 숫자</h2><p>결과 확인용 · 선행지표 아님</p></div>' + refTable(co);
     var rep = '<div class="sec-t rv"><span class="n">05</span><h2>2단계 리포트</h2><p>기업 분석 원본</p></div>' + (co.report ?
       '<a class="card rep rv" href="' + esc(co.report.html) + '" target="_blank" rel="noopener"><span class="ic">2단계</span><div><h3>' + esc(co.report.title) + ' <small class="mono">' + esc(co.report.written) + "</small></h3><p>" + esc(co.report.verdict) + '</p></div><span class="go">리포트 열기 ↗</span></a>' :
       '<div class="card rep rv none"><span class="ic">2단계</span><div><h3>아직 없음</h3><p>2단계 리포트를 쓰면 여기에 연결됩니다.</p></div></div>');
@@ -607,6 +608,7 @@
     var fin = '<div class="sec-t rv"><span class="n">03</span><h2>재무제표 · 최근 20분기</h2><p>결산단신 분기 단독 · 억 엔 · 오른쪽이 최신 · 빨간 칸 = 가장 최근 발표</p></div><section class="card rv" id="fin"><div class="card-b"><div class="empty">불러오는 중…</div></div></section>';
     main.innerHTML = hero + lead + price + fin + ref + rep + ir + map;
     finSection(co);
+    drawFpeBand(co);
     if (q) setTimeout(function () { var r = document.getElementById("r52"); if (r) r.style.left = ((q.last - q.lo) / (q.hi - q.lo || 1) * 100).toFixed(1) + "%"; }, 120);
     setTimeout(function () { var f = document.getElementById("ringfg"); if (f) f.style.strokeDashoffset = (ringC * (1 - ringP)).toFixed(1); }, 200);
     countUp(main);
@@ -912,6 +914,60 @@
     setTimeout(function () { box.querySelectorAll(".rbar i").forEach(function (i) { i.style.width = i.getAttribute("data-w") + "%"; }); }, 150);
   }
 
+  // Forward PER 밴드(2026-12-02 사용자: 참고 — 회사 발표 숫자 위에) — 주봉 종가 + 회사 통기 예상 EPS × 배수 선들
+  function drawFpeBand(co) {
+    var host = document.getElementById("fpb"), lgd = document.getElementById("fpbl"); if (!host) return;
+    var E = (S.fpe && S.fpe[co.c]) || [], px = S.px[co.c] || [];
+    if (!E.length || !px.length) { host.innerHTML = '<p class="hint">회사 예상 EPS 이력이 아직 없습니다(결산단신 XBRL 에 예상 EPS 가 있는 공시부터 쌓임).</p>'; if (lgd) lgd.innerHTML = ""; return; }
+    var t0 = E[0].t, bars = weekly(px.filter(function (r) { return r.t >= t0; }));
+    var pts = bars.map(function (b) { var e = fpeAt(co.c, b.t); return { t: b.t, c: b.c, eps: e ? e.eps : null, fy: e ? e.fy : "", d: e ? e.d : "" }; });
+    var ok = pts.filter(function (p) { return p.eps > 0; });
+    if (ok.length < 4) { host.innerHTML = '<p class="hint">회사 예상 EPS 가 적자이거나 이력이 짧아 밴드를 그리지 않습니다.</p>'; if (lgd) lgd.innerHTML = ""; return; }
+    var per = ok.map(function (p) { return p.c / p.eps; }).sort(function (a, b) { return a - b; }), qf = function (f) { return per[Math.min(per.length - 1, Math.max(0, Math.round(f * (per.length - 1))))]; };
+    var lo = qf(0.03), hi = qf(0.97), raw = Math.max(0.5, (hi - lo) / 4), mag = Math.pow(10, Math.floor(Math.log10(raw))), step = [1, 2, 2.5, 5, 10].map(function (k) { return k * mag; }).filter(function (v) { return v >= raw; })[0] || 10 * mag;
+    var mults = []; for (var m = Math.max(step, Math.floor(lo / step) * step); m <= Math.ceil(hi / step) * step + 1e-9 && mults.length < 7; m += step) mults.push(+m.toFixed(2));
+    if (mults.length < 2) mults = [Math.max(1, Math.floor(lo)), Math.ceil(hi) + 1];
+    var W = Math.max(320, host.clientWidth), H = W < 600 ? 280 : 360, pL = 56, pR = 56, pT = 16, pB = 26, IW = W - pL - pR, PH = H - pT - pB;
+    var tA = pts[0].t, tB = pts[pts.length - 1].t, X = function (t) { return pL + (t - tA) / ((tB - tA) || 1) * IW; };
+    var vmax = Math.max.apply(null, pts.map(function (p) { return p.c; }).concat(ok.map(function (p) { return p.eps * mults[mults.length - 1]; }))) * 1.04;
+    var vmin = Math.min.apply(null, pts.map(function (p) { return p.c; }).concat(ok.map(function (p) { return p.eps * mults[0]; }))) * 0.96;
+    var Y = function (v) { return pT + (1 - (v - vmin) / ((vmax - vmin) || 1)) * PH; };
+    var svg = el("svg", { viewBox: "0 0 " + W + " " + H, width: W, height: H }), gg = el("g", { "class": "g-grid" }, svg), ga = el("g", { "class": "g-ax" }, svg), gb = el("g", {}, svg), gp = el("g", {}, svg);
+    nice(vmin, vmax, 5).forEach(function (v) { if (v < vmin || v > vmax) return; el("line", { x1: pL, x2: pL + IW, y1: Y(v), y2: Y(v) }, gg); txt(ga, pL - 6, Y(v) + 3.5, nf(v), null, "end"); });
+    var d0 = new Date(tA), mt = Date.UTC(d0.getUTCFullYear(), d0.getUTCMonth() + 1, 1), span = (tB - tA) / DAY, stepM = span > 1500 ? 6 : span > 700 ? 3 : span > 300 ? 2 : 1;
+    for (; mt < tB;) { var dm = new Date(mt), mo = dm.getUTCMonth(); if (mo % stepM === 0) { el("line", { x1: X(mt), x2: X(mt), y1: pT, y2: pT + PH }, gg); txt(ga, X(mt), H - 8, mo === 0 ? String(dm.getUTCFullYear()) : String(dm.getUTCFullYear()).slice(2) + "." + pad(mo + 1), null, "middle"); } mt = Date.UTC(dm.getUTCFullYear(), mo + 1, 1); }
+    // 배수 선 — 낮은 배수(파랑) → 높은 배수(빨강), 사이는 옅게 채움
+    var cols = ["#60a5fa", "#38bdf8", "#34d399", "#facc15", "#fb923c", "#f87171", "#e879f9"];
+    var seg = function (m) { var dd = "", pen = false, last = null; pts.forEach(function (p) { if (!(p.eps > 0)) { pen = false; return; } var x = X(p.t), y = Y(p.eps * m); if (pen && last != null && Math.abs(last - y) > 0.5) dd += "L" + x.toFixed(1) + "," + last.toFixed(1); dd += (pen ? "L" : "M") + x.toFixed(1) + "," + y.toFixed(1); pen = true; last = y; }); return dd; };
+    mults.forEach(function (m, j) {
+      if (j < mults.length - 1) {
+        var up = [], dn = [];
+        ok.forEach(function (p) { up.push(X(p.t).toFixed(1) + "," + Y(p.eps * mults[j + 1]).toFixed(1)); dn.unshift(X(p.t).toFixed(1) + "," + Y(p.eps * m).toFixed(1)); });
+        el("path", { d: "M" + up.join("L") + "L" + dn.join("L") + "Z", fill: cols[j % cols.length], opacity: ".07", stroke: "none" }, gb);
+      }
+      el("path", { d: seg(m), fill: "none", stroke: cols[j % cols.length], "stroke-width": 1.4, "stroke-dasharray": "5 3", opacity: ".9" }, gb);
+      var lp = ok[ok.length - 1]; txt(gb, W - pR + 6, Y(lp.eps * m) + 3.5, nf(m, m % 1 ? 1 : 0) + "배", "ibar-lab", "start").setAttribute("fill", cols[j % cols.length]);
+    });
+    el("path", { d: pts.map(function (p, i) { return (i ? "L" : "M") + X(p.t).toFixed(1) + "," + Y(p.c).toFixed(1); }).join(""), fill: "none", stroke: "var(--ink)", "stroke-width": 2, "stroke-linejoin": "round" }, gp);
+    var la = pts[pts.length - 1]; el("circle", { cx: X(la.t), cy: Y(la.c), r: 4, fill: "var(--ink)", stroke: "var(--panel)", "stroke-width": 2 }, gp);
+    if (la.eps > 0) txt(gp, X(la.t) - 8, Y(la.c) - 9, nf(la.c) + "엔 · PER " + nf(la.c / la.eps, 1) + "배", "ibar-lab fpe", "end");
+    E.forEach(function (e, i) { if (i && e.eps === E[i - 1].eps) return; if (e.t < tA || e.t > tB) return; el("line", { x1: X(e.t), x2: X(e.t), y1: pT, y2: pT + PH, stroke: "var(--ink-4)", "stroke-dasharray": "1 3", opacity: ".6" }, gg); });
+    var vl = el("line", { y1: pT, y2: pT + PH, stroke: "var(--ink-3)", "stroke-dasharray": "2 3", opacity: 0 }, svg), dot = el("circle", { r: 5, fill: "var(--ink)", stroke: "var(--panel)", "stroke-width": 2, opacity: 0 }, svg);
+    var ov = el("rect", { x: pL, y: pT, width: IW, height: PH, fill: "transparent" }, svg);
+    ov.addEventListener("mousemove", function (ev) {
+      var rc = svg.getBoundingClientRect(), mx = (ev.clientX - rc.left) * W / rc.width, best = pts[0];
+      pts.forEach(function (p) { if (Math.abs(X(p.t) - mx) < Math.abs(X(best.t) - mx)) best = p; });
+      vl.setAttribute("x1", X(best.t)); vl.setAttribute("x2", X(best.t)); vl.setAttribute("opacity", ".6"); dot.setAttribute("cx", X(best.t)); dot.setAttribute("cy", Y(best.c)); dot.setAttribute("opacity", 1);
+      var h = "<h5>" + md(best.t) + " 주<span>" + esc(co.n) + "</span></h5>" + row("주가(주말 종가)", nf(best.c) + "엔");
+      if (best.eps > 0) h += row("Forward PER", nf(best.c / best.eps, 1) + "배", "fpe") + row("회사 예상 EPS", nf(best.eps, 1) + "엔 (" + esc(best.fy) + ")") + "<hr>" + mults.slice().reverse().map(function (m) { return row(nf(m, m % 1 ? 1 : 0) + "배", nf(best.eps * m) + "엔"); }).join("");
+      else h += row("Forward PER", best.eps == null ? "예상 없음" : "적자 예상");
+      showTip(h, ev);
+    });
+    ov.addEventListener("mouseleave", function () { vl.setAttribute("opacity", 0); dot.setAttribute("opacity", 0); hideTip(); });
+    host.innerHTML = ""; host.appendChild(svg);
+    if (lgd) lgd.innerHTML = '<span style="color:var(--ink)">━ 주가(주봉 종가, 왼쪽 눈금 엔)</span>' + mults.map(function (m, j) { return '<span style="color:' + cols[j % cols.length] + '">╌ ' + nf(m, m % 1 ? 1 : 0) + "배</span>"; }).join("") +
+      '<span class="hint">배수 = 이 기간 Forward PER 의 하위 3%~상위 97% 구간 · 점선 세로줄 = 회사 예상 EPS 변경 · ' + E.length + "번 공시(" + E[0].d.slice(2).replace(/-/g, ".") + "~)</span>";
+  }
   function refTable(co) {
     var qq = qsOf(co, "sales").slice(-8), hasSga = !!co.series.sga;
     return '<div class="card rv"><div class="card-b"><div class="tw"><table class="kt"><thead><tr><th>분기</th>' + qq.map(function (q) { return "<th>" + q + "</th>"; }).join("") + "</tr></thead><tbody>" +
@@ -1760,7 +1816,7 @@
     if (S.prevH !== undefined) history.back(); else location.hash = "";
   }, true);
   var rT = null;
-  window.addEventListener("resize", function () { clearTimeout(rT); rT = setTimeout(function () { var c = cur(); if (!c || !S.co[c]) return; drawLead(S.co[c], false); drawMain(S.co[c], false); }, 150); });
+  window.addEventListener("resize", function () { clearTimeout(rT); rT = setTimeout(function () { var c = cur(); if (!c || !S.co[c]) return; drawLead(S.co[c], false); drawMain(S.co[c], false); drawFpeBand(S.co[c]); }, 150); });
   document.getElementById("sideTg").onclick = function () { var sd = document.getElementById("side"), o = sd.classList.toggle("open"); this.setAttribute("aria-expanded", o); };
   document.getElementById("tree").addEventListener("click", function (e) { if (e.target.closest("a") && !e.defaultPrevented) { document.getElementById("side").classList.remove("open"); document.getElementById("sideTg").setAttribute("aria-expanded", false); } });
   document.getElementById("q").addEventListener("input", function () { var c = cur(), h = location.hash.split("/"); renderTree(c ? { sec: S.idx.cos[c].sec, c: c } : h[0] === "#s" ? { sec: h[1] + "/" + h[2] } : null); });

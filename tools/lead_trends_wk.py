@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """구글트렌드 주별 원값 넣기(2026-12-02 사용자: 주 단위로 나오는 데이터는 주 단위로 보이게)
 
-  입력 {코드: {검색어: [[YYYY-MM-DD(주 시작 일요일), 값]…]}} — google_trends(period=5y) rows 그대로
+  입력 {코드: {검색어 또는 항목 id: [[YYYY-MM-DD(주 시작 일요일), 값]…]}} — google_trends(period=5y) rows 그대로
   - 그 회사 원장의 trends 항목(term 이 같은 것)에 wk(주별 원값)를 넣고,
     pts(월값)는 주별 값을 「주 시작일이 속한 달」로 묶은 평균으로 다시 계산한다(차트·R·신호는 계속 월값을 씀).
   - 화면(lead.js)은 wk 가 있으면 꺾은선에 주 점을 깔고, 마우스를 올리면 그 주 값을 보여 준다.
@@ -29,7 +29,7 @@ for f in sys.argv[1:]:
             if not rows:
                 continue
             for it in co["lead"]["items"]:
-                if it.get("kind") != "trends" or (it.get("term") or it.get("nm")) != term:
+                if it.get("id") != term and (it.get("kind") != "trends" or (it.get("term") or it.get("nm")) != term):
                     continue
                 it["wk"] = rows
                 tag = (it.get("pts") or [[None, None, "gt"]])[-1][2] if it.get("pts") else "gt"
