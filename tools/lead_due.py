@@ -131,6 +131,8 @@ def collect(now):
             continue
         L = co.get("lead") or {}
         for it in L.get("items") or []:
+            if it.get("annual"):   # 연 1회 공표(두붓집 수 등) — 월 단위 밀림 점검 대상 아님(2026-12-02)
+                continue
             kind = it.get("kind") or ""
             name = it.get("t") or it.get("short") or ""
             how = " ".join(str(s.get("how") or "") + " " + str(s.get("freq") or "") for s in it.get("src") or [])
