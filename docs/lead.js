@@ -470,7 +470,22 @@
   function loadFpe(c) {   // Forward PER 원장 — 회사 통기 예상 EPS 이력(tools/lead_fpe.py, 2026-12-02 사용자)
     S.fpe = S.fpe || {};
     if (S.fpe[c] !== undefined) return Promise.resolve(S.fpe[c]);
-    return getJSON("data/jp/lead/fpe/" + c + ".json").then(function (d) { return (S.fpe[c] = (d.eps || []).map(function (e) { return { t: tOf(e[0]), d: e[0], eps: e[1], fy: e[2] }; })); }).catch(function () { return (S.fpe[c] = []); });
+    return getJSON("data/jp/lead/fpe/" + c + ".json").then(function (d) { return (S.fpe[c] = fpeAdj((d.eps || []).map(function (e) { return { t: tOf(e[0]), d: e[0], eps: e[1], raw: e[1], fy: e[2] }; }), d.splits || [])); }).catch(function () { return (S.fpe[c] = []); });
+  }
+  // 주식분할 맞추기(2026-12-02 야마미) — 주가는 분할을 과거까지 소급 조정해 오지만 예상 EPS 원장은 공시 당시 숫자라,
+  // 같은 결산기 안에서 예상 EPS 가 정확히 1/2·1/3·1/4·1/5·1/10(±0.3%)로 줄면 분할로 보고 그 앞 값을 분할 후 기준으로 나눈다.
+  // 효력 전 분할(splits[].eff 가 오늘 뒤)은 주가가 아직 분할 전 가격이라 반대로 그 뒤 값을 분할 전 기준으로 곱한다.
+  function fpeAdj(E, splits) {
+    var today = Date.now(), pend = {};
+    splits.forEach(function (x) { if (x.eff && tOf(x.eff) > today) pend[x.d] = x.r; });
+    for (var k = 1; k < E.length; k++) {
+      var a = E[k - 1], b = E[k]; if (!(a.raw > 0 && b.raw > 0) || a.fy !== b.fy || a.fy === "리포트") continue;
+      var r = a.raw / b.raw, R = [2, 3, 4, 5, 10].filter(function (q) { return Math.abs(r / q - 1) < 0.003; })[0];
+      if (!R) continue;
+      if (pend[b.d]) { for (var j = k; j < E.length; j++) { E[j].eps *= R; E[j].split = (E[j].split || "") + "효력 전 1→" + R + " 분할(분할 전 기준으로 환산) "; } }
+      else { for (var i = 0; i < k; i++) { E[i].eps /= R; E[i].split = (E[i].split || "") + "1→" + R + " 분할 반영 "; } }
+    }
+    return E;
   }
   function fpeAt(c, t) { var L = (S.fpe && S.fpe[c]) || [], r = null; for (var i = 0; i < L.length && L[i].t <= t; i++) r = L[i]; return r; }
   function loadFin(c) {   // 분기 실적 20개 + 분기별 실제 결산 발표일(2026-11-18 사용자)
@@ -920,7 +935,7 @@
     var E = (S.fpe && S.fpe[co.c]) || [], px = S.px[co.c] || [];
     if (!E.length || !px.length) { host.innerHTML = '<p class="hint">회사 예상 EPS 이력이 아직 없습니다(결산단신 XBRL 에 예상 EPS 가 있는 공시부터 쌓임).</p>'; if (lgd) lgd.innerHTML = ""; return; }
     var t0 = E[0].t, bars = weekly(px.filter(function (r) { return r.t >= t0; }));
-    var pts = bars.map(function (b) { var e = fpeAt(co.c, b.t); return { t: b.t, c: b.c, eps: e ? e.eps : null, fy: e ? e.fy : "", d: e ? e.d : "" }; });
+    var pts = bars.map(function (b) { var e = fpeAt(co.c, b.t); return { t: b.t, c: b.c, eps: e ? e.eps : null, raw: e ? e.raw : null, split: e ? e.split : "", fy: e ? e.fy : "", d: e ? e.d : "" }; });
     var ok = pts.filter(function (p) { return p.eps > 0; });
     if (ok.length < 4) { host.innerHTML = '<p class="hint">회사 예상 EPS 가 적자이거나 이력이 짧아 밴드를 그리지 않습니다.</p>'; if (lgd) lgd.innerHTML = ""; return; }
     var per = ok.map(function (p) { return p.c / p.eps; }).filter(function (v) { return v <= 150; }).sort(function (a, b) { return a - b; });
@@ -958,7 +973,7 @@
     if (la.eps > 0) txt(gp, X(la.t) - 8, Y(la.c) - 9, nf(la.c) + "엔 · PER " + nf(la.c / la.eps, 1) + "배", "ibar-lab fpe", "end");
     // 예상 EPS 바뀐 자리 — 같은 결산기 안 수정은 상향(빨강)·하향(파랑) 표시, 결산기가 바뀐 건 「새 기」(2026-12-02 사용자: 가이던스 상향·실적발표 연결)
     E.forEach(function (e, i) {
-      if (!i || e.eps === E[i - 1].eps || e.t < tA || e.t > tB) return;
+      if (!i || Math.abs(e.eps / E[i - 1].eps - 1) < 0.003 || e.t < tA || e.t > tB) return;   // 분할로 맞춘 뒤 같은 값이면 변경 아님
       var pv = E[i - 1], same = e.fy && pv.fy && e.fy === pv.fy && e.fy !== "리포트", ch = pv.eps > 0 ? (e.eps / pv.eps - 1) * 100 : null, up = e.eps > pv.eps;
       var col = same ? (up ? "var(--up)" : "var(--down)") : "var(--ink-4)";
       el("line", { x1: X(e.t), x2: X(e.t), y1: pT, y2: pT + PH, stroke: col, "stroke-dasharray": same ? "3 3" : "1 3", opacity: same ? ".85" : ".6" }, gg);
@@ -971,7 +986,7 @@
       pts.forEach(function (p) { if (Math.abs(X(p.t) - mx) < Math.abs(X(best.t) - mx)) best = p; });
       vl.setAttribute("x1", X(best.t)); vl.setAttribute("x2", X(best.t)); vl.setAttribute("opacity", ".6"); dot.setAttribute("cx", X(best.t)); dot.setAttribute("cy", Y(best.c)); dot.setAttribute("opacity", 1);
       var h = "<h5>" + md(best.t) + " 주<span>" + esc(co.n) + "</span></h5>" + row("주가(주말 종가)", nf(best.c) + "엔");
-      if (best.eps > 0) h += row("Forward PER", nf(best.c / best.eps, 1) + "배", "fpe") + row("회사 예상 EPS", nf(best.eps, 1) + "엔 (" + esc(best.fy) + " · " + best.d.slice(2).replace(/-/g, ".") + " 공시)") + "<hr>" + mults.slice().reverse().map(function (m) { return row(nf(m, m % 1 ? 1 : 0) + "배", nf(best.eps * m) + "엔"); }).join("");
+      if (best.eps > 0) h += row("Forward PER", nf(best.c / best.eps, 1) + "배", "fpe") + row("회사 예상 EPS", nf(best.eps, 1) + "엔 (" + esc(best.fy) + " · " + best.d.slice(2).replace(/-/g, ".") + " 공시)") + (best.split ? row("주식분할", esc(best.split.trim()) + " · 공시값 " + nf(best.raw, 2) + "엔") : "") + "<hr>" + mults.slice().reverse().map(function (m) { return row(nf(m, m % 1 ? 1 : 0) + "배", nf(best.eps * m) + "엔"); }).join("");
       else h += row("Forward PER", best.eps == null ? "예상 없음" : "적자 예상");
       showTip(h, ev);
     });
@@ -1396,7 +1411,7 @@
     var prev = M.bars[i - 1], chg = prev ? (b.c / prev.c - 1) * 100 : null;
     var h = "<h5>" + md(b.t) + (M.wk ? " 주" : "") + "<span>" + esc(co.n) + "</span></h5>" + row("시가", nf(b.o)) + row("고가", nf(b.h)) + row("저가", nf(b.l)) + row("종가", nf(b.c) + (chg != null ? ' <small class="' + ud(chg) + '">' + pct(chg) + "</small>" : ""));
     var fe = fpeAt(co.c, b.t);
-    if (fe) h += "<hr>" + (fe.eps > 0 ? row("Forward PER", nf(b.c / fe.eps, 1) + "배", "fpe") : row("Forward PER", "적자 예상")) + row("회사 예상 EPS", nf(fe.eps, 1) + "엔 (" + esc(fe.fy || "") + " · " + fe.d.slice(2).replace(/-/g, ".") + " 공시)");
+    if (fe) h += "<hr>" + (fe.eps > 0 ? row("Forward PER", nf(b.c / fe.eps, 1) + "배", "fpe") : row("Forward PER", "적자 예상")) + row("회사 예상 EPS", nf(fe.eps, 1) + "엔 (" + esc(fe.fy || "") + " · " + fe.d.slice(2).replace(/-/g, ".") + " 공시)") + (fe.split ? row("주식분할", esc(fe.split.trim())) : "");
     if (M.it) { var known = null; M.it.pts.forEach(function (p) { if (ymT(ymAdd(p[0], 1)) - 18 * DAY <= b.t) known = p; }); h += "<hr>" + (known ? row("그때 공개된 " + M.it.short, nf(known[1], DG(M.it)) + U(M.it) + " (" + ymLab(known[0]) + ")", "ind") : row(M.it.short, "기록 전")); }
     showTip(h, ev);
   }
