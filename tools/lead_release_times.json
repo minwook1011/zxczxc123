@@ -3,6 +3,25 @@
  "note": "선행지표 출처별 공표일·공표 시각(KST=JST). 2026-12-02 전수조사(e-Stat 공표 일정·TDnet 공시 시각·각 기관 일정). conf low = 날짜만 확실하고 시각은 추정",
  "pubs": [
   {
+   "id": "brent_daily",
+   "name": "브렌트유 일별 시세 → 월평균(Yahoo BZ=F)",
+   "match": [
+    "BZ=F",
+    "px_brent",
+    "브렌트유"
+   ],
+   "time": "10:00",
+   "day": {
+    "t": "day",
+    "off": 1,
+    "d": 1,
+    "adj": "next"
+   },
+   "conf": "high",
+   "note": "일별 시세라 매일 바뀜 — 달이 끝난 다음 영업일 아침(작업 스케줄러 10:00 lead_update→lead_brent) 그 달 월평균 확정",
+   "url": "https://finance.yahoo.com/quote/BZ=F/"
+  },
+  {
    "id": "nenkin",
    "name": "일본연금기구 適用事業所検索(후생연금 가입자)",
    "match": [
