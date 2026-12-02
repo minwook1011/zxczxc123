@@ -61,8 +61,18 @@ def landsknecht(s):
     return d["months"], {f["slug"]: f["series"] for f in d["firms"]}
 
 
+def _retry(f, *a, **k):   # 연금기구는 갱신 직후 접속이 몰려 SSL 끊김이 잦다(2026-12-02) — 5번까지 다시
+    for i in range(5):
+        try:
+            return f(*a, **k)
+        except requests.RequestException:
+            if i == 4:
+                raise
+            time.sleep(5 * (i + 1))
+
+
 def nk_page(s):
-    h = s.get(NK + "/", timeout=25).text
+    h = _retry(s.get, NK + "/", timeout=25).text
     upd = re.search(r"データ更新日：\s*(\d{4})年(\d{2})月(\d{2})日", h)
     tok = re.search(r'name="hdnTransactionToken" value="([^"]+)"', h)
     return dt.date(*map(int, upd.groups())), tok.group(1)
@@ -73,7 +83,7 @@ def nk_lookup(s, houjin):
     data = [("hdnPrefectureCode", ""), ("hdnSearchOffice", "1"), ("hdnSearchCriteria", "3"), ("txtOfficeName", ""), ("txtOfficeAddress", ""),
             ("txtHoujinNo", houjin), ("hdnDisplayItemsRestorationScreenDto", ""), ("hdnDisplayItemsRestorationScreenDtoKeepParam", "false"),
             ("hdnTransactionToken", tok), ("hdnTokenKeepParam", "false"), ("gmnId", "GB10001SC010"), ("hdnErrorFlg", ""), ("eventId", "/SEARCH.HTML"), ("/search.html", "")]
-    t = s.post(NK, data=data, timeout=25, headers={"Referer": NK + "/", "Origin": "https://www.nenkin.go.jp"}).text
+    t = _retry(s.post, NK, data=data, timeout=25, headers={"Referer": NK + "/", "Origin": "https://www.nenkin.go.jp"}).text
     i, n = t.find("被保険者数"), 0
     for row in re.findall(r"<tr[^>]*>(.*?)</tr>", t[i:] if i >= 0 else "", re.S):
         cells = [re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", c)).strip() for c in re.findall(r"<td[^>]*>(.*?)</td>", row, re.S)]
