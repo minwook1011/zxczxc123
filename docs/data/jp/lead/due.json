@@ -1,7 +1,7 @@
 {
-"updated": "2026-12-03T11:50+09:00",
+"updated": "2026-12-03T12:49+09:00",
 "n": 1468,
-"late": 546,
+"late": 545,
 "items": [
 {
 "key": "i:6405:r2",
@@ -3656,28 +3656,6 @@
 "want": "2026-11",
 "last": "2026-10",
 "next": "2027-01-04",
-"late": true,
-"days": 2
-},
-{
-"key": "m:us_census_construction_detail.json",
-"type": "공용",
-"own": true,
-"n": "미국 건설지출 세부(제조 공장·공공 인프라)",
-"cos": [
-"6237"
-],
-"file": "docs/data/jp/lead/macro/us_census_construction_detail.json",
-"src": "US Census Bureau, Value of Construction Put in Place (C30) 계절조정 연율 — 민간 privsatime·공공 pubsatime",
-"url": "https://www.census.gov/construction/c30/c30index.html",
-"rule": "US Census 무역 — 두 달 뒤 첫 주 08:30 ET(서머타임 21:30·겨울 22:30 KST) · next 2026-12-01(10월분)",
-"slot": 18,
-"at": "21:30",
-"pub": "us_trade",
-"rel": "2026-12-01",
-"want": "2026-10",
-"last": "2026-09",
-"next": "2027-01-07",
 "late": true,
 "days": 2
 },

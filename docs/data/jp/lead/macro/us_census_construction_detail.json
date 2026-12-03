@@ -5,7 +5,7 @@
  "url": "https://www.census.gov/construction/c30/c30index.html",
  "freq": "월",
  "release": "매월 1일께(전전월분, 이후 개정)",
- "next": "2026-12-01(10월분)",
+ "next": "2027-01-初(예상, 11월분)",
  "aliases": [
   "Construction Spending Manufacturing Chemical",
   "Computer/electronic/electrical",
@@ -678,7 +678,11 @@
     ],
     [
      "2026-09",
-     43.0
+     42.8
+    ],
+    [
+     "2026-10",
+     42.9
     ]
    ],
    "ext_from": "2013-01 (Census privsatime Chemical; 비 중앙 1.0001, 3%안 100% (n=45))"
@@ -1342,11 +1346,15 @@
     ],
     [
      "2026-08",
-     52.1
+     51.7
     ],
     [
      "2026-09",
-     52.6
+     52.5
+    ],
+    [
+     "2026-10",
+     51.9
     ]
    ],
    "ext_from": "2013-01 (Census privsatime Computer/electronic/electrical; 비 중앙 1.0002, 3%안 100% (n=45))"
@@ -2010,11 +2018,15 @@
     ],
     [
      "2026-08",
-     149.7
+     149.0
     ],
     [
      "2026-09",
-     149.2
+     148.6
+    ],
+    [
+     "2026-10",
+     148.4
     ]
    ],
    "ext_from": "2013-01 (Census pubsatime Highway; 비 중앙 0.9999, 3%안 100% (n=45))"
@@ -2678,11 +2690,15 @@
     ],
     [
      "2026-08",
-     52.5
+     52.6
     ],
     [
      "2026-09",
-     52.8
+     52.7
+    ],
+    [
+     "2026-10",
+     52.7
     ]
    ],
    "ext_from": "2013-01 (Census pubsatime Sewage; 비 중앙 1.0001, 3%안 100% (n=45))"
@@ -3346,11 +3362,15 @@
     ],
     [
      "2026-08",
-     35.4
+     35.9
     ],
     [
      "2026-09",
-     35.7
+     36.1
+    ],
+    [
+     "2026-10",
+     36.7
     ]
    ],
    "ext_from": "2013-01 (Census pubsatime Water; 비 중앙 0.9998, 3%안 100% (n=45))"
@@ -4014,16 +4034,20 @@
     ],
     [
      "2026-08",
-     87.9
+     88.5
     ],
     [
      "2026-09",
-     88.5
+     88.7
+    ],
+    [
+     "2026-10",
+     89.4
     ]
    ],
    "ext_from": "2013-01 (Census pubsatime Sewage+Water; 비 중앙 0.9998, 3%안 100% (n=45))"
   }
  ],
- "updated": "2026-11-17",
+ "updated": "2026-12-03",
  "ext_long": "2026-11-25 Census privsatime Chemical, Census privsatime Computer/electronic/electrical, Census pubsatime Highway, Census pubsatime Sewage, Census pubsatime Water, Census pubsatime Sewage+Water"
 }
