@@ -1,7 +1,7 @@
 {
-"updated": "2026-12-03T10:25+09:00",
-"n": 1460,
-"late": 552,
+"updated": "2026-12-03T10:34+09:00",
+"n": 1466,
+"late": 554,
 "items": [
 {
 "key": "i:6405:r2",
@@ -2481,6 +2481,29 @@
 "want": "2026-10",
 "last": "2026-09",
 "next": "2026-12-28",
+"late": true,
+"days": 3
+},
+{
+"key": "i:0325:us_toy_cn",
+"type": "원장",
+"own": true,
+"n": "미국의 중국산 완구 수입(HS 9503)",
+"cos": [
+"0325"
+],
+"file": "docs/data/jp/lead/0325.json",
+"item": "us_toy_cn",
+"src": "미국 Census 통관 통계(us_trade imports, HS 9503, 중국)",
+"url": "",
+"rule": "공표일 모름 → 다음 달 말",
+"slot": 18,
+"at": "17:00",
+"pub": null,
+"rel": "2026-11-30",
+"want": "2026-10",
+"last": "2026-09",
+"next": "2026-12-31",
 "late": true,
 "days": 3
 },
@@ -12491,6 +12514,29 @@
 "file": "docs/data/jp/lead/3563.json",
 "item": "x0",
 "src": "TickerTrends 웹 트래픽(company_alt_data, 주간→월평균)",
+"url": "",
+"rule": "구글트렌드·웹트래픽 등 상시 데이터 — 상시 — 지난달 값은 3일 무렵 확정",
+"slot": 10,
+"at": "09:00",
+"pub": "trends",
+"rel": "2026-12-03",
+"want": "2026-11",
+"last": "2026-10",
+"next": "2027-01-04",
+"late": true,
+"days": 0
+},
+{
+"key": "i:0325:amz",
+"type": "원장",
+"own": true,
+"n": "아마존 미국 검색량: 블로키",
+"cos": [
+"0325"
+],
+"file": "docs/data/jp/lead/0325.json",
+"item": "amz",
+"src": "TickerTrends — Amazon Search Trend (0325.HK)",
 "url": "",
 "rule": "구글트렌드·웹트래픽 등 상시 데이터 — 상시 — 지난달 값은 3일 무렵 확정",
 "slot": 10,

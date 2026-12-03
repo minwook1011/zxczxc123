@@ -92,7 +92,7 @@ def nk_lookup(s, houjin):
     return n
 
 
-def px(s, code):
+def px(s, code, yh=None):   # yh = 야후 종목 기호(해외 상장 — 예 0325.HK). 없으면 일본(.T)
     p = os.path.join(PX, f"{code}.json")
     today = dt.date.today().isoformat()
     try:
@@ -100,14 +100,14 @@ def px(s, code):
             return "그대로"
     except Exception:
         pass
-    r = s.get(YH.format(c=code), timeout=30).json()["chart"]["result"][0]
+    r = s.get(YH.replace("{c}.T", yh) if yh else YH.format(c=code), timeout=30).json()["chart"]["result"][0]
     q = r["indicators"]["quote"][0]
     rows = []
     for i, t in enumerate(r["timestamp"]):
         if q["close"][i] is None:
             continue
         d = dt.datetime.fromtimestamp(t + 9 * 3600, dt.timezone.utc).date().isoformat()
-        rows.append([d] + [round(q[k][i], 1) if q[k][i] is not None else None for k in ("open", "high", "low", "close")] + [int(q["volume"][i] or 0)])
+        rows.append([d] + [round(q[k][i], 2 if yh else 1) if q[k][i] is not None else None for k in ("open", "high", "low", "close")] + [int(q["volume"][i] or 0)])
     with open(p, "w", encoding="utf-8") as f:
         f.write("[\n" + ",\n".join(json.dumps(x, ensure_ascii=False) for x in rows) + "\n]\n")
     return f"{len(rows)}일"
@@ -171,7 +171,7 @@ def main():
         d["updated"] = dt.date.today().isoformat()
         json.dump(d, open(p, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
         try:
-            pr = px(s, c)
+            pr = px(s, c, d.get("yh"))
         except Exception as e:
             pr = f"실패 {e}"
         last = [it["pts"][-1][:2] for it in d["lead"]["items"]]
