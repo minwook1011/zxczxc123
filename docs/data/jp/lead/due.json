@@ -1,7 +1,7 @@
 {
-"updated": "2026-12-03T12:49+09:00",
+"updated": "2026-12-03T13:28+09:00",
 "n": 1468,
-"late": 545,
+"late": 543,
 "items": [
 {
 "key": "i:6405:r2",
@@ -3087,28 +3087,6 @@
 "days": 3
 },
 {
-"key": "m:cema_shipments.json",
-"type": "공용",
-"own": true,
-"n": "일본건설기계공업회(CEMA)",
-"cos": [
-"7417"
-],
-"file": "docs/data/jp/lead/macro/cema_shipments.json",
-"src": "일본건설기계공업회(CEMA) 「建設機械出荷金額統計」 연도별 엑셀 合計 행(国内·輸出·小計)",
-"url": "https://www.cema.or.jp/general/statistics/index.html",
-"rule": "日本建設機械工業会 · next 2026-11 말~12월(10월분)",
-"slot": 14,
-"at": "14:00",
-"pub": "cema",
-"rel": "2026-11-30",
-"want": "2026-10",
-"last": "2026-09",
-"next": "2026-12-28",
-"late": true,
-"days": 3
-},
-{
 "key": "i:7048:r5",
 "type": "원장",
 "own": true,
@@ -3743,28 +3721,6 @@
 "slot": 14,
 "at": "14:00",
 "pub": "jada",
-"rel": "2026-12-01",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-04",
-"late": true,
-"days": 2
-},
-{
-"key": "m:kr_exports_semi.json",
-"type": "공용",
-"own": true,
-"n": "한국 반도체 수출(산업부 속보)",
-"cos": [
-"4004"
-],
-"file": "docs/data/jp/lead/macro/kr_exports_semi.json",
-"src": "韓国 産業通商資源部 輸出入動向(market_series kr_exports_flash 반도체)",
-"url": "https://www.motie.go.kr/",
-"rule": "한국 수출(산업부·관세청) — 산업부 1일 09:00, 관세청 확정 15일 무렵 · next 2026-12-01(11월분)",
-"slot": 10,
-"at": "09:00",
-"pub": "kr_flash",
 "rel": "2026-12-01",
 "want": "2026-11",
 "last": "2026-10",
