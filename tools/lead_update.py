@@ -61,8 +61,18 @@ def landsknecht(s):
     return d["months"], {f["slug"]: f["series"] for f in d["firms"]}
 
 
+def _retry(f, *a, **k):   # 연금기구는 갱신 직후 접속이 몰려 SSL 끊김이 잦다(2026-12-02) — 5번까지 다시
+    for i in range(5):
+        try:
+            return f(*a, **k)
+        except requests.RequestException:
+            if i == 4:
+                raise
+            time.sleep(5 * (i + 1))
+
+
 def nk_page(s):
-    h = s.get(NK + "/", timeout=25).text
+    h = _retry(s.get, NK + "/", timeout=25).text
     upd = re.search(r"データ更新日：\s*(\d{4})年(\d{2})月(\d{2})日", h)
     tok = re.search(r'name="hdnTransactionToken" value="([^"]+)"', h)
     return dt.date(*map(int, upd.groups())), tok.group(1)
@@ -73,7 +83,7 @@ def nk_lookup(s, houjin):
     data = [("hdnPrefectureCode", ""), ("hdnSearchOffice", "1"), ("hdnSearchCriteria", "3"), ("txtOfficeName", ""), ("txtOfficeAddress", ""),
             ("txtHoujinNo", houjin), ("hdnDisplayItemsRestorationScreenDto", ""), ("hdnDisplayItemsRestorationScreenDtoKeepParam", "false"),
             ("hdnTransactionToken", tok), ("hdnTokenKeepParam", "false"), ("gmnId", "GB10001SC010"), ("hdnErrorFlg", ""), ("eventId", "/SEARCH.HTML"), ("/search.html", "")]
-    t = s.post(NK, data=data, timeout=25, headers={"Referer": NK + "/", "Origin": "https://www.nenkin.go.jp"}).text
+    t = _retry(s.post, NK, data=data, timeout=25, headers={"Referer": NK + "/", "Origin": "https://www.nenkin.go.jp"}).text
     i, n = t.find("被保険者数"), 0
     for row in re.findall(r"<tr[^>]*>(.*?)</tr>", t[i:] if i >= 0 else "", re.S):
         cells = [re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", c)).strip() for c in re.findall(r"<td[^>]*>(.*?)</td>", row, re.S)]
@@ -82,7 +92,7 @@ def nk_lookup(s, houjin):
     return n
 
 
-def px(s, code):
+def px(s, code, yh=None):   # yh = 야후 종목 기호(해외 상장 — 예 0325.HK). 없으면 일본(.T)
     p = os.path.join(PX, f"{code}.json")
     today = dt.date.today().isoformat()
     try:
@@ -90,14 +100,14 @@ def px(s, code):
             return "그대로"
     except Exception:
         pass
-    r = s.get(YH.format(c=code), timeout=30).json()["chart"]["result"][0]
+    r = s.get(YH.replace("{c}.T", yh) if yh else YH.format(c=code), timeout=30).json()["chart"]["result"][0]
     q = r["indicators"]["quote"][0]
     rows = []
     for i, t in enumerate(r["timestamp"]):
         if q["close"][i] is None:
             continue
         d = dt.datetime.fromtimestamp(t + 9 * 3600, dt.timezone.utc).date().isoformat()
-        rows.append([d] + [round(q[k][i], 1) if q[k][i] is not None else None for k in ("open", "high", "low", "close")] + [int(q["volume"][i] or 0)])
+        rows.append([d] + [round(q[k][i], 2 if yh else 1) if q[k][i] is not None else None for k in ("open", "high", "low", "close")] + [int(q["volume"][i] or 0)])
     with open(p, "w", encoding="utf-8") as f:
         f.write("[\n" + ",\n".join(json.dumps(x, ensure_ascii=False) for x in rows) + "\n]\n")
     return f"{len(rows)}일"
@@ -161,7 +171,7 @@ def main():
         d["updated"] = dt.date.today().isoformat()
         json.dump(d, open(p, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
         try:
-            pr = px(s, c)
+            pr = px(s, c, d.get("yh"))
         except Exception as e:
             pr = f"실패 {e}"
         last = [it["pts"][-1][:2] for it in d["lead"]["items"]]
