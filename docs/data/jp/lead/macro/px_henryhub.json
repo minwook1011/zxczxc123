@@ -5,14 +5,14 @@
  "url": "https://fred.stlouisfed.org/series/MHHNGSP",
  "freq": "월",
  "release": "익월 초~중순",
- "next": "2026-12-上旬(11월분)",
+ "next": "2027-01-上旬(12월분)",
  "aliases": [
   "Henry Hub",
   "米国 天然ガス価格",
   "MHHNGSP"
  ],
  "note": "미국 천연가스 현물가. 북미 가스 생산 권익의 판가.",
- "updated": "2026-11-17",
+ "updated": "2026-12-03",
  "series": [
   {
    "key": "usd",
@@ -682,6 +682,10 @@
     [
      "2026-10",
      2.99
+    ],
+    [
+     "2026-11",
+     3.03
     ]
    ],
    "ext_from": "2013-01 (FRED MHHNGSP; 비 중앙 1.0000, 3%안 100% (n=46))"
