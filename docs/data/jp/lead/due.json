@@ -1,7 +1,7 @@
 {
-"updated": "2026-12-03T11:09+09:00",
+"updated": "2026-12-03T11:50+09:00",
 "n": 1468,
-"late": 550,
+"late": 546,
 "items": [
 {
 "key": "i:6405:r2",
@@ -2627,28 +2627,6 @@
 "days": 3
 },
 {
-"key": "m:mlit_hotel_stats.json",
-"type": "공용",
-"own": true,
-"n": "숙박 통계",
-"cos": [
-"6565"
-],
-"file": "docs/data/jp/lead/macro/mlit_hotel_stats.json",
-"src": "観光庁 宿泊旅行統計調査 推移表(Excel, 2026-10-30 갱신) + 2026年9月 第1次速報",
-"url": "https://www.mlit.go.jp/kankocho/tokei_hakusyo/shukuhakutokei.html",
-"rule": "観光庁 宿泊旅行統計 — 1차 속보 다음 달 말, 시각 미공표(14~16시 추정) · next 2026-11-30(예상)",
-"slot": 14,
-"at": "15:00",
-"pub": "hotel",
-"rel": "2026-11-30",
-"want": "2026-10",
-"last": "2026-09",
-"next": "2026-12-28",
-"late": true,
-"days": 3
-},
-{
 "key": "i:9267:bt_super_food_ex",
 "type": "원장",
 "own": true,
@@ -2833,28 +2811,6 @@
 "days": 3
 },
 {
-"key": "m:mlit_guests_jp_foreign.json",
-"type": "공용",
-"own": true,
-"n": "연 숙박자 수: 일본인·외국인(숙박여행통계)",
-"cos": [
-"304A"
-],
-"file": "docs/data/jp/lead/macro/mlit_guests_jp_foreign.json",
-"src": "観光庁 宿泊旅行統計調査 推移表(Excel 002028776.xlsx) 旧2-2·旧3-2(~2025-12) + 2-1·3-1(2026-01~) 全国 延べ宿泊者数",
-"url": "https://www.mlit.go.jp/kankocho/tokei_hakusyo/shukuhakutokei.html",
-"rule": "観光庁 宿泊旅行統計 — 1차 속보 다음 달 말, 시각 미공표(14~16시 추정) · next 2026-11-下旬",
-"slot": 14,
-"at": "15:00",
-"pub": "hotel",
-"rel": "2026-11-30",
-"want": "2026-10",
-"last": "2026-09",
-"next": "2026-12-28",
-"late": true,
-"days": 3
-},
-{
 "key": "i:9271:x0",
 "type": "원장",
 "own": true,
@@ -2943,28 +2899,6 @@
 "want": "2026-10",
 "last": "2026-09",
 "next": "2026-12-31",
-"late": true,
-"days": 3
-},
-{
-"key": "m:px_silver.json",
-"type": "공용",
-"own": true,
-"n": "은 가격(월말)",
-"cos": [
-"4125"
-],
-"file": "docs/data/jp/lead/macro/px_silver.json",
-"src": "COMEX 은 선물(SI=F) 월말 종가(야후)",
-"url": "https://finance.yahoo.com/quote/SI=F",
-"rule": "IMF 원자재(FRED) — FRED 반영이 불규칙 — 몇 주 늦을 수 있음 · next 2026-11-30(11월말)",
-"slot": 10,
-"at": "09:00",
-"pub": "fred_imf",
-"rel": "2026-11-30",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-08",
 "late": true,
 "days": 3
 },
@@ -3511,29 +3445,6 @@
 "slot": 10,
 "at": "08:50",
 "pub": "iip",
-"rel": "2026-11-30",
-"want": "2026-10",
-"last": "2026-09",
-"next": "2026-12-28",
-"late": true,
-"days": 3
-},
-{
-"key": "m:mlit_hotel_type_pref.json",
-"type": "공용",
-"own": true,
-"n": "호텔 유형별 가동률",
-"cos": [
-"6176",
-"9656"
-],
-"file": "docs/data/jp/lead/macro/mlit_hotel_type_pref.json",
-"src": "観光庁 宿泊旅行統計調査 推移表(Excel 002028776.xlsx, 2026-10-30 갱신) 旧1-2·旧4-2(~2025-12 확정치) + 1-1·4-1(2026-01~08 2차 속보)",
-"url": "https://www.mlit.go.jp/kankocho/tokei_hakusyo/shukuhakutokei.html",
-"rule": "観光庁 宿泊旅行統計 — 1차 속보 다음 달 말, 시각 미공표(14~16시 추정) · next 2026-11-30(예상, 9월 2차 속보)",
-"slot": 14,
-"at": "15:00",
-"pub": "hotel",
 "rel": "2026-11-30",
 "want": "2026-10",
 "last": "2026-09",
