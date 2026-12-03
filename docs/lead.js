@@ -61,6 +61,7 @@
   function HF(co) { return !!(co && co.fy && co.fy.half); }
   function QL(co, q) { return HF(co) && q ? String(q).replace(".2Q", ".1H").replace(".4Q", ".2H") : q; }
   function CU(co) { return (co && co.cur) || "억엔"; }
+  function SK(co) { var st = S.st && S.st[co.c], k = st && st.sk; return k && co.series[k] ? k : "sales"; }   // 차트·R에 쓰는 매출 계열(전체/미주/해외 — co.lead.sales_alt)
   function NP(co) { return HF(co) ? 6 : 3; }
   function hq(co, q) { if (!HF(co)) return q; var k = qi(q); return k != null && k % 2 === 0 ? qs(k + 1) : q; }
   function qMonthsList(co, q) { var a = new Date(qStart(co, q)), ym = a.getUTCFullYear() + "-" + pad(a.getUTCMonth() + 1); return [ym, ymAdd(ym, 1), ymAdd(ym, 2)]; }
@@ -85,17 +86,17 @@
   function mm(it) { if (!it._m) { it._m = {}; it.pts.forEach(function (p) { it._m[p[0]] = p; }); } return it._m; }
   function mv(it, ym) { var p = mm(it)[ym]; return p ? p[1] : null; }
   function stat(co, it) {   // 분기 묶음 · R · 이번 분기 추정
-    if (it._st) return it._st;
+    var sk = SK(co); if (it._st && it._sk === sk) return it._st; it._sk = sk;
     var qmap = {}, order = [];
     var np = NP(co);
     it.pts.forEach(function (p) { var q = hq(co, qOfYm(co, p[0])); if (!qmap[q]) { qmap[q] = []; order.push(q); } qmap[q].push(p[1]); });
-    var rows = order.map(function (q) { var v = qmap[q], avg = v.reduce(function (a, b) { return a + b; }, 0) / v.length, s = it.unit === "%" ? yoy(co, "sales", q) : sv(co, "sales", q); return { q: q, n: v.length, avg: avg, sales: s, ratio: s != null && it.unit !== "%" ? s * 1e4 / avg / np : null }; });   // 전년비(%) 지표는 매출 YoY 와 비교
+    var rows = order.map(function (q) { var v = qmap[q], avg = v.reduce(function (a, b) { return a + b; }, 0) / v.length, s = it.unit === "%" ? yoy(co, sk, q) : sv(co, sk, q); return { q: q, n: v.length, avg: avg, sales: s, ratio: s != null && it.unit !== "%" ? s * 1e4 / avg / np : null }; });   // 전년비(%) 지표는 매출 YoY 와 비교
     var full = rows.filter(function (x) { return x.n === np && x.sales != null; });
     var r = corr(full.map(function (x) { return x.avg; }), full.map(function (x) { return x.sales; }));
     var ratios = full.map(function (x) { return x.ratio; });
     var pq = co.next.q, pr = rows.filter(function (x) { return x.q === pq; })[0], est = null;
     if (pr && ratios.length) {
-      var avgR = ratios.reduce(function (a, b) { return a + b; }, 0) / ratios.length, mid = pr.avg * avgR * np / 1e4, ly = sv(co, "sales", qs(qi(pq) - 4));
+      var avgR = ratios.reduce(function (a, b) { return a + b; }, 0) / ratios.length, mid = pr.avg * avgR * np / 1e4, ly = sv(co, sk, qs(qi(pq) - 4));
       est = { q: pq, n: pr.n, avg: pr.avg, mid: mid, lo: pr.avg * Math.min.apply(null, ratios) * np / 1e4, hi: pr.avg * Math.max.apply(null, ratios) * np / 1e4, ratio: avgR, yoy: ly ? (mid / ly - 1) * 100 : null };
     }
     if (co.lead && co.lead.noest) est = null;   // 지표가 매출 일부(해외 등)만 설명하는 회사 — 매출 추정은 내지 않는다
@@ -602,7 +603,7 @@
       '<section class="card rv" id="lc"><div class="card-h"><div class="ichips" id="lchips">' + co.lead.items.map(function (it) {
         return '<button type="button" class="ichip' + rCls(co, it) + '" data-li="' + it.id + '" aria-pressed="' + (st.li === it.id) + '"><i class="dot"></i>' + (it === bestIt(co) ? '<em class="kd">키 데이터</em>' : "") + esc(it.short) + (it.volatile ? '<em class="vol" title="IP·인물 등 지금 잘 나가서 고른 지표 — 바뀔 수 있음">변동</em>' : "") + btChip(it) + rChip(co, it) + "<small>" + it.pts.length + "개월</small>" + (it.term_ko && it.kind !== "trends" ? '<span class="tko">' + esc(it.term_ko) + "</span>" : "") + "</button>";
       }).join("") + '</div><span class="sp"></span><span class="chip ind" id="lnext"></span></div>' +
-      '<div class="card-b"><div class="lead-grid"><div class="lead-chart"><div class="lctl"><div class="seg" id="lrange" role="group" aria-label="기간">' + [["ALL", "전체(최대 10년)"], ["5Y", "5년"], ["3Y", "3년"]].map(function (r) { return '<button data-v="' + r[0] + '" aria-pressed="' + ((st.lr || "ALL") === r[0]) + '">' + r[1] + "</button>"; }).join("") + '</div><div class="seg" id="lmode" role="group" aria-label="지표 보기">' + [["val", "지표 값"], ["yoy", "지표 YoY"]].map(function (r) { return '<button data-v="' + r[0] + '" aria-pressed="' + ((st.lm === "yoy" ? "yoy" : "val") === r[0]) + '">' + r[1] + "</button>"; }).join("") + '</div></div><div class="chart-wrap" id="lw"></div><div class="legend" id="llg"></div></div><div class="lstats" id="ls"></div></div>' +
+      '<div class="card-b"><div class="lead-grid"><div class="lead-chart"><div class="lctl">' + (co.lead.sales_alt ? '<div class="seg" id="lsk" role="group" aria-label="매출 기준">' + [["sales", "전체 매출"]].concat(co.lead.sales_alt).map(function (r) { return '<button data-v="' + r[0] + '" aria-pressed="' + ((st.sk || "sales") === r[0]) + '">' + esc(r[1]) + "</button>"; }).join("") + "</div>" : "") + '<div class="seg" id="lrange" role="group" aria-label="기간">' + [["ALL", "전체(최대 10년)"], ["5Y", "5년"], ["3Y", "3년"]].map(function (r) { return '<button data-v="' + r[0] + '" aria-pressed="' + ((st.lr || "ALL") === r[0]) + '">' + r[1] + "</button>"; }).join("") + '</div><div class="seg" id="lmode" role="group" aria-label="지표 보기">' + [["val", "지표 값"], ["yoy", "지표 YoY"]].map(function (r) { return '<button data-v="' + r[0] + '" aria-pressed="' + ((st.lm === "yoy" ? "yoy" : "val") === r[0]) + '">' + r[1] + "</button>"; }).join("") + '</div></div><div class="chart-wrap" id="lw"></div><div class="legend" id="llg"></div></div><div class="lstats" id="ls"></div></div>' +
       '<div class="lwhy"><p id="lnote"></p></div>' + whyList(co) + '</div></section>';
     var whyBlk = '<div class="card-b lwhy"><p><b>주의</b> ' + esc(co.lead.caveat || "") + '</p></div>';
 
@@ -637,7 +638,7 @@
     countUp(main);
     drawLead(co, true);
     document.querySelectorAll("#lchips .ichip").forEach(function (b) { b.onclick = function () { st.li = st.ov = b.dataset.li; syncSel(); drawLead(co, true); drawMain(co, true); }; });
-    [["lrange", "lr"], ["lmode", "lm"]].forEach(function (g) { document.querySelectorAll("#" + g[0] + " button").forEach(function (b) { b.onclick = function () { st[g[1]] = b.dataset.v; document.querySelectorAll("#" + g[0] + " button").forEach(function (x) { x.setAttribute("aria-pressed", x === b); }); drawLead(co, true); }; }); });
+    [["lrange", "lr"], ["lmode", "lm"], ["lsk", "sk"]].forEach(function (g) { document.querySelectorAll("#" + g[0] + " button").forEach(function (b) { b.onclick = function () { st[g[1]] = b.dataset.v; document.querySelectorAll("#" + g[0] + " button").forEach(function (x) { x.setAttribute("aria-pressed", x === b); }); drawLead(co, true); }; }); });
     if (st.from == null) setRange(co, st.range);
     PC.co = null; NV.co = null; drawMain(co, true); bindMain(co);
     main.querySelectorAll("[data-pv]").forEach(function (b) { b.onclick = function () { openLb(b.getAttribute("data-pv"), b.getAttribute("data-cap")); }; });
@@ -658,7 +659,7 @@
     var st = S.st[co.c], it = item(co, st.li), s = stat(co, it), nd = dday(co.lead.next.date), main1 = it.id === co.lead.items[0].id;
     document.getElementById("lnext").textContent = "다음 발표 " + md(tOf(co.lead.next.date)) + " (" + (nd > 0 ? "D-" + nd : nd === 0 ? "오늘" : "갱신 대기") + ") · " + (co.lead.next.basis ? co.lead.next.basis.slice(5).replace("-", "/") + " 무렵 기준" : "공표 예정");
     document.getElementById("lnote").innerHTML = it.why || it.note ? "<b>" + esc(it.short) + "</b> — " + esc(it.why || it.note) : "";
-    var sq = qsOf(co, "sales").filter(function (q) { return sv(co, "sales", q) != null && qi(q) != null; }).sort(function (a, b) { return qi(a) - qi(b); });
+    var sq = qsOf(co, SK(co)).filter(function (q) { return sv(co, SK(co), q) != null && qi(q) != null; }).sort(function (a, b) { return qi(a) - qi(b); });
     var pq = co.next.q, i0 = sq.length ? qi(sq[0]) : (qi(pq) || 0) - 8, i1 = Math.max(sq.length ? qi(sq[sq.length - 1]) : i0, qi(pq) || i0);
     if (it.pts && it.pts.length) { var lq = qi(qOfYm(co, it.pts[it.pts.length - 1][0])); if (lq != null && HF(co) && lq % 2 === 0) lq++; if (lq != null && lq > i1) i1 = lq; }
     if (HF(co) && i0 % 2 === 1) i0--;   // 최신 달이 다음 분기 첫 달이어도 보이게(2026-12-02 노스샌드 11월)
@@ -674,13 +675,13 @@
     var hp = el("pattern", { id: "hLS", width: 6, height: 6, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" }, defs);
     el("rect", { width: 6, height: 6, fill: "var(--acc-soft)" }, hp); el("line", { x1: 0, y1: 0, x2: 0, y2: 6, stroke: "var(--b2)", "stroke-width": 2, "stroke-opacity": ".7" }, hp);
     // 매출(왼쪽 축)
-    var svs = Qs.map(function (q) { return sv(co, "sales", q); }).filter(function (v) { return v != null; }); if (s.est && main1) svs.push(s.est.hi);
+    var svs = Qs.map(function (q) { return sv(co, SK(co), q); }).filter(function (v) { return v != null; }); if (s.est && main1) svs.push(s.est.hi);
     var smax = Math.max.apply(null, svs.concat([1])) * 1.12, base = top + h1, Ys = function (v) { return base - v / smax * h1; };
-    nice(0, smax, 5).forEach(function (v) { if (v > smax) return; el("line", { x1: pL, x2: W - pR, y1: Ys(v), y2: Ys(v) }, gg); txt(ga, pL - 6, Ys(v) + 3.5, nf(v), null, "end"); });
-    txt(ga, pL - 6, top - 12, "매출 " + CU(co), "sub-ax", "end");
+    nice(0, smax, 5).forEach(function (v) { if (v > smax) return; el("line", { x1: pL, x2: W - pR, y1: Ys(v), y2: Ys(v) }, gg); txt(ga, pL - 6, Ys(v) + 3.5, nf(v, smax < 8 ? 1 : 0), null, "end"); });
+    txt(ga, pL - 6, top - 12, (SK(co) === "sales" ? "매출 " : co.series[SK(co)].n + " ") + CU(co), "sub-ax", "end");
     // YoY(오른쪽 축, %) — 매출 YoY 와 (전년비 보기일 때) 지표 YoY 를 같은 축에
     var pctU = it.unit === "%", ymode = st.lm === "yoy" || pctU;
-    var sy = Qs.map(function (q, j) { var v = yoy(co, "sales", q); return v == null ? null : { x: pL + bw * (j * 3 + (HF(co) ? 0 : 1.5)), v: v, q: q }; }).filter(Boolean);
+    var sy = Qs.map(function (q, j) { var v = yoy(co, SK(co), q); return v == null ? null : { x: pL + bw * (j * 3 + (HF(co) ? 0 : 1.5)), v: v, q: q }; }).filter(Boolean);
     var ind = []; months.forEach(function (m, i) { var p = mm(it)[m]; if (!p || p[1] == null) return; var v = p[1]; if (ymode && !pctU) { var b = mm(it)[ymAdd(m, -12)]; v = b && b[1] ? (p[1] / b[1] - 1) * 100 : null; } if (v != null) ind.push({ x: X(i), v: v, m: m }); });
     var yv = sy.map(function (d) { return d.v; }).concat(ymode ? ind.map(function (d) { return d.v; }) : []);
     var srt = yv.slice().sort(function (a, b) { return a - b; }), qf = function (f) { return srt.length ? srt[Math.round(f * (srt.length - 1))] : 0; }, ex = Math.max(5, (qf(0.9) - qf(0.1)) * 0.5);
@@ -691,7 +692,7 @@
     // 분기 띠·막대
     var lk = Math.ceil(Qs.length / 14), hits = [];
     Qs.forEach(function (q, j) {
-      var a = pL + bw * j * 3, w = bw * 3, v = sv(co, "sales", q), qp = Math.min(5, w * 0.14);
+      var a = pL + bw * j * 3, w = bw * 3, v = sv(co, SK(co), q), qp = Math.min(5, w * 0.14);
       if (q.slice(3) === "1Q" || j === 0) { el("line", { x1: a, x2: a, y1: top - 4, y2: base, stroke: "var(--line)", "stroke-dasharray": "2 4" }, gg); }
       if (HF(co)) { if (qi(q) % 2 === 0) return; a -= w; w *= 2; }   // 반기 회사 — 두 분기 칸을 합친 막대 하나
       if ((Qs.length - 1 - j) % (HF(co) ? Math.max(2, lk + lk % 2) : lk) === 0 || q === pq) txt(gT, a + w / 2, base + 16, QL(co, q), "q-lab" + (q === pq ? " cur" : ""), "middle");
@@ -706,7 +707,7 @@
         el("rect", { x: a + qp, y: top + h1 * 0.5, width: Math.max(2, w - qp * 2), height: h1 * 0.5, rx: 3, fill: "none", stroke: "var(--gold)", "stroke-dasharray": "4 3" }, gB);
         txt(gT, a + w / 2, top + h1 * 0.75, "?", "ibar-lab cs", "middle");
       }
-      hits.push({ a: a, w: w, h: "<h5>" + QL(co, q) + "<span>" + qMonths(co, q) + "</span></h5>" + row("매출(회사 발표)", v != null ? nf(v, 1) + CU(co) : "미발표") + row("매출 YoY", pct(yoy(co, "sales", q))) + (r0 ? "<hr>" + row(NM(it) + (HF(co) ? " 반기 평균" : " 분기 평균"), nf(r0.avg, DG(it)) + U(it) + " (" + r0.n + "/" + NP(co) + "개월)", "ind") : "") + (q === pq && s.est && main1 ? row("매출 추정", nf(s.est.mid, 1) + CU(co) + " (" + nf(s.est.lo, 1) + "~" + nf(s.est.hi, 1) + ")") : "") });
+      hits.push({ a: a, w: w, h: "<h5>" + QL(co, q) + "<span>" + qMonths(co, q) + "</span></h5>" + row("매출(회사 발표)", v != null ? nf(v, 1) + CU(co) : "미발표") + row("매출 YoY", pct(yoy(co, SK(co), q))) + (r0 ? "<hr>" + row(NM(it) + (HF(co) ? " 반기 평균" : " 분기 평균"), nf(r0.avg, DG(it)) + U(it) + " (" + r0.n + "/" + NP(co) + "개월)", "ind") : "") + (q === pq && s.est && main1 ? row("매출 추정", nf(s.est.mid, 1) + CU(co) + " (" + nf(s.est.lo, 1) + "~" + nf(s.est.hi, 1) + ")") : "") });
     });
     // 매출 YoY — 점선 꺾은선 + 점
     var gy = el("g", {}, svg);
