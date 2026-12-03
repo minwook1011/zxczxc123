@@ -586,13 +586,13 @@
     var ringC = 2 * Math.PI * 19, ringP = Math.max(0, Math.min(1, 1 - d / 92)), nd = dday(co.lead.next.date);
 
     var hero = '<div class="crumb rv"><a href="#">선행지표</a><i>›</i><span>' + esc(G.n) + '</span><i>›</i><a href="#s/' + co.sec + '">' + esc(K.n) + "</a><i>›</i><b>" + esc(co.n) + "</b></div>" +
-      '<section class="hero rv"><div><span class="eyebrow">' + esc(co.en.toUpperCase()) + " · " + c + " · TSE " + esc(co.market) + "</span>" +
+      '<section class="hero rv"><div><span class="eyebrow">' + esc(co.en.toUpperCase()) + " · " + c + (co.yh ? " · " : " · TSE ") + esc(co.market) + "</span>" +
       "<h1>" + esc(co.n) + '<span class="jp">' + esc(co.jp) + "</span>" + starBtn(co.c, true) + "</h1>" +
       '<div class="codes"><span class="chip">' + esc(co.fy.label) + '</span><span class="chip acc">' + esc(K.n) + "</span>" + co.tags.map(function (t) { return '<span class="chip">' + esc(t) + "</span>"; }).join("") + "</div>" +
       '<p class="about">' + esc(co.about) + '</p><div class="thesis">' + esc(co.thesis) + "</div></div>" +
       '<div class="qbox">' + (q ? '<div class="price"><b data-count="' + q.last + '">' + nf(q.last) + '</b><span class="chg ' + ud(q.chg) + '">' + pct(q.chg, 2) + "</span><small>엔 · " + md(q.t) + " 종가 · 1년 " + pct(q.y1) + "</small></div>" +
         '<div class="range52"><div class="bar"><i id="r52"></i></div><div class="lab"><span>52주 저가 ' + nf(q.lo) + "</span><span>고가 " + nf(q.hi) + "</span></div></div>" +
-        '<div class="qv"><span>시가총액</span><b>' + nf(q.mc) + "</b><small>억엔</small></div>" +
+        '<div class="qv"><span>시가총액</span><b>' + nf(q.mc) + "</b><small>" + (co.cur ? "억엔 환산 없음" : "억엔") + "</small></div>" +
         '<div class="qv"><span>PER(회사 예상)</span><b>' + nf(q.per, 1) + "</b><small>배</small></div>" : "") +
       '<div class="qv next"><svg class="ring" viewBox="0 0 46 46"><circle class="bgc" cx="23" cy="23" r="19"/><circle class="fgc" id="ringfg" cx="23" cy="23" r="19" transform="rotate(-90 23 23)" stroke-dasharray="' + ringC.toFixed(1) + '" stroke-dashoffset="' + ringC.toFixed(1) + '"/></svg>' +
       "<div><span>다음 실적 · " + esc(QL(co, co.next.q)) + " (" + esc(co.next.period) + ")</span><b>D-" + d + "</b><small>" + md(tOf(co.next.date)) + (co.next.fixed ? " 확정" : " 예상") + "</small></div></div>" +
