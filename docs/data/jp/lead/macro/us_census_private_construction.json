@@ -5,7 +5,7 @@
  "url": "https://www.census.gov/construction/c30/xlsx/privsatime.xlsx",
  "freq": "월",
  "release": "매월 1일께(전전월분, 이후 개정)",
- "next": "2026-12-01(10월분)",
+ "next": "2027-01-04(11월분)",
  "aliases": [
   "Construction Spending",
   "Value of Construction Put in Place",
@@ -672,11 +672,15 @@
     ],
     [
      "2026-08",
-     782.3
+     783.5
     ],
     [
      "2026-09",
-     790.6
+     792.9
+    ],
+    [
+     "2026-10",
+     800.5
     ]
    ],
    "ext_from": "2013-01 (Census privsatime Nonresidential; 비 중앙 1.0000, 3%안 100% (n=45))"
@@ -1292,11 +1296,15 @@
     ],
     [
      "2026-08",
-     88.8
+     89.7
     ],
     [
      "2026-09",
-     96.5
+     97.4
+    ],
+    [
+     "2026-10",
+     105.2
     ]
    ],
    "ext_from": "2014-01 (Census privsatime Data center; 비 중앙 0.9999, 3%안 100% (n=45))"
