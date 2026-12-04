@@ -18,9 +18,25 @@ def ysym(c):
     return t
 
 
+MONTHLY_IDX = "https://raw.githubusercontent.com/minwook1011/vantage-0910/main/docs/data/jp/monthly/index.json"
+
+
+def monthly_codes():
+    """100억 사이트 일본 월차 원장 기업(월차 스크리닝 화면용)."""
+    try:
+        import urllib.request
+        with urllib.request.urlopen(MONTHLY_IDX, timeout=30) as r:
+            return [x["c"] for x in json.loads(r.read().decode("utf-8")).get("items", [])]
+    except Exception as e:
+        print("월차 목록 못 받음:", e)
+        return []
+
+
 def main():
     comp = json.load(open(os.path.join(T, "companies.json"), encoding="utf-8"))["companies"]
     syms = {ysym(c): c["id"] for c in comp}
+    for code in monthly_codes():
+        syms.setdefault(ysym({"id": code, "market": "JP", "ticker": code}), code)
     df = yf.download(list(syms), period="3y", interval="1wk", auto_adjust=True, progress=False, group_by="ticker", threads=True)
     out, miss = {}, []
     for s, cid in syms.items():

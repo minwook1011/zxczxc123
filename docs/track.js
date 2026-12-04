@@ -7,7 +7,7 @@
   var REPO = "minwook1011/zxczxc123", BRANCH = "main", PATH = "docs/data/track/companies.json";
   var API = "https://api.github.com/repos/" + REPO + "/contents/" + PATH;
   var STATUS = ["트래킹", "분석 완료", "보류"];
-  var D = { updated: "", board: "", companies: [] }, PX = {}, PXU = "";
+  var D = { updated: "", board: "", companies: [] }, PX = {}, PXU = "", MON = {};
   var dirty = {}, deleted = {}, boardDirty = false;
   var F = { q: "", st: "전체", sec: "", sort: "sector" };
   var openId = null;
@@ -32,8 +32,10 @@
 
   function load() {
     var src = token() ? apiGet().then(function (x) { return x.data; }).catch(function () { return getJSON("data/track/companies.json"); }) : getJSON("data/track/companies.json");
-    Promise.all([src, getJSON("data/track/px.json").catch(function () { return { px: {} }; })]).then(function (r) {
+    Promise.all([src, getJSON("data/track/px.json").catch(function () { return { px: {} }; }),
+      getJSON("/vantage-0910/data/jp/monthly/index.json").catch(function () { return { items: [] }; })]).then(function (r) {
       D = r[0]; D.companies = D.companies || []; PX = r[1].px || {}; PXU = r[1].updated || "";
+      (r[2].items || []).forEach(function (it) { MON[it.c] = it; });
       restoreDraft();
       initFilters(); render(); saveState();
       var m = location.hash.match(/c=([^&]+)/); if (m) openDrawer(decodeURIComponent(m[1]));
@@ -111,6 +113,23 @@
       '<polyline points="' + pts + '" fill="none" stroke="' + col + '" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>';
   }
 
+  /* ---------- 월차(100억 월차 원장) ---------- */
+  function mon12(id) { var it = MON[id]; return it && it.h12 && it.h12.length ? it.h12.slice(-12) : null; }
+  function heat(v) { if (v == null) return ""; var a = Math.min(Math.abs(v) / 18, 1); return "--a:" + (0.15 + a * 0.6).toFixed(2) + ";--c:" + (v >= 0 ? "var(--up)" : "var(--down)"); }
+  function mstrip(c) {
+    var h = mon12(c.id); if (!h) return "";
+    var last = h[h.length - 1], lv = last[1] == null ? null : last[1] - 100;
+    return '<div class="mstrip" title="월차 12개월 전년비">' + h.map(function (p) { var v = p[1] == null ? null : p[1] - 100; return '<i style="' + heat(v) + '" title="' + p[0] + " " + (v == null ? "—" : (v > 0 ? "+" : "") + v.toFixed(1) + "%") + '"></i>'; }).join("") +
+      '</div><div class="mstrip-cap"><span>월차 ' + esc(last[0].slice(2).replace("-", ".")) + '</span><b class="' + cls(lv) + '">' + (lv == null ? "—" : (lv > 0 ? "+" : "") + lv.toFixed(1) + "%") + "</b></div>";
+  }
+  function monSection(c) {
+    var h = mon12(c.id), it = MON[c.id]; if (!h) return "";
+    return '<div class="d-sec"><h4>월차 <span class="muted">' + esc((it.hk || "").replace(/ 전년比$/, "")) + " · 전년 대비 % · " + esc(it.pub || "") + ' 공시</span></h4><table class="mrow"><tr>' +
+      h.map(function (p) { return "<th>" + esc(p[0].slice(2).replace("-", ".")) + "</th>"; }).join("") + "</tr><tr>" +
+      h.map(function (p) { var v = p[1] == null ? null : p[1] - 100; return '<td class="hc" style="text-align:center"><span style="display:block;padding:3px 0;border-radius:4px;font-weight:600;background:color-mix(in srgb,var(--c) calc(var(--a)*100%),transparent);' + heat(v) + '">' + (v == null ? "·" : (v > 0 ? "+" : "") + Math.round(v)) + "</span></td>"; }).join("") +
+      '</tr></table><p class="muted" style="margin:6px 0 0"><a href="monthly-screen.html">월차 스크리닝에서 조건 보기 →</a>' + (it.src ? ' · <a href="' + esc(it.src) + '" target="_blank" rel="noopener noreferrer">최근 원문</a>' : "") + "</p></div>";
+  }
+
   /* ---------- 필터·목록 ---------- */
   function sectors() { var m = {}; D.companies.forEach(function (c) { var s = (c.sector || "").trim() || "섹터 미정"; m[s] = (m[s] || 0) + 1; }); return m; }
   function initFilters() {
@@ -141,7 +160,7 @@
       '<span class="c-badges">' + badge + srcs.map(function (x) { return '<span class="chip' + (x === "4단계" ? " warn" : "") + '">' + esc(x) + "</span>"; }).join("") + "</span></div>" +
       '<div class="c-sec">' + esc(c.sector || "섹터 미정") + "</div>" +
       '<div class="c-bm">' + esc(c.bm || "핵심 BM을 적어 주세요") + "</div>" +
-      spark(s, 240, 46) +
+      spark(s, 240, 46) + mstrip(c) +
       '<div class="c-ret"><span>1년 <b class="' + cls(y1) + '">' + pct(y1) + '</b></span><span>3년 <b class="' + cls(y3) + '">' + pct(y3) + "</b></span>" +
       (s ? "<span>" + esc(s[s.length - 1][1].toLocaleString()) + "</span>" : "") + "</div>" +
       (nw ? '<div class="c-watch">● 트래킹 지표 ' + nw + "개</div>" : "") +
@@ -207,7 +226,7 @@
       (c.src || []).map(function (x) { return '<span class="chip' + (x === "4단계" ? " warn" : "") + '">' + esc(x) + "</span>"; }).join("") + "</div></div>" +
       '<button type="button" class="btn icon" id="dClose" aria-label="닫기">✕</button></div>' +
       '<div class="d-sec"><h4>상태</h4><div class="seg status-seg" id="dStatus">' + STATUS.map(function (x) { return '<button type="button" data-s="' + x + '"' + (x === st ? ' class="on"' : "") + ">" + x + "</button>"; }).join("") + "</div></div>" +
-      '<div class="d-sec"><h4>주가 3년 <span class="muted">주봉</span></h4>' + bigChart(s) + "</div>" +
+      '<div class="d-sec"><h4>주가 3년 <span class="muted">주봉</span></h4>' + bigChart(s) + "</div>" + monSection(c) +
       '<div class="d-sec"><h4>핵심 BM</h4><textarea data-f="bm" rows="2" placeholder="어떤 섹터에서 무엇으로 돈을 버는지 한두 줄">' + esc(c.bm || "") + "</textarea></div>" +
       '<div class="d-sec"><h4>트래킹 데이터·선행지표 <span class="muted">분석 끝난 기업은 여기만 보고 매매 · 알림 기준은 나중에 자동 알림에 써요</span></h4>' + rowsTable("watch", WCOLS, c.watch) + "</div>" +
       '<div class="d-sec"><h4>자유 메모 <span class="muted">생각·근거·체크포인트 아무거나</span></h4><textarea class="memo" data-f="memo" placeholder="자유롭게 적어 두세요">' + esc(c.memo || "") + "</textarea></div>" +
