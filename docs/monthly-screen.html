@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src https://cdn.jsdelivr.net; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>월차 스크리닝</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="track.css?v=3">
+<script src="lead-theme.js?v=1"></script>
+<script src="gate.js?v=1"></script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563eb'/%3E%3Cpath d='M8 22l5-6 4 3 7-9' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="index.html">일본 리포트<span>아카이빙</span></a>
+    <nav class="tabs"><a href="track.html">트래킹 보드</a><a href="monthly-screen.html" class="on">월차 스크리닝</a></nav>
+    <div class="top-act">
+      <button type="button" id="btnTheme" class="btn icon" title="밝게/어둡게" aria-label="밝게/어둡게 전환">◐</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <div>
+      <h1>월차 스크리닝</h1>
+      <p class="sub" id="sub">불러오는 중…</p>
+    </div>
+  </section>
+
+  <section class="conds" id="conds" aria-label="월차 조건"></section>
+
+  <div class="bar">
+    <input id="q" type="search" placeholder="회사 이름·코드" autocomplete="off">
+    <select id="selCat" aria-label="업종"></select>
+    <div class="seg" id="segSort">
+      <button type="button" data-s="pub" class="on">최근 공시 순</button>
+      <button type="button" data-s="last">최근 달 높은 순</button>
+      <button type="button" data-s="mc">시총 순</button>
+      <button type="button" data-s="hit">조건 많은 순</button>
+    </div>
+    <label class="chk"><input type="checkbox" id="onlyHit"> 조건 통과만</label>
+    <span class="muted" id="cnt"></span>
+  </div>
+
+  <div class="tbl-wrap"><table class="mtbl" id="tbl"></table></div>
+  <p class="muted foot-note">숫자는 전년 같은 달 대비 증감(%) — 대표 지표는 대부분 기존점 매출이고, 회사마다 다르면 표 아래 작은 글씨로 적었어요. 출처: 100억 일본 월차 원장(TDnet 공시·회사 IR).</p>
+</main>
+
+<div class="toast" id="toast" hidden></div>
+<script src="monthly-screen.js?v=3"></script>
+</body>
+</html>
