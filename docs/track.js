@@ -124,7 +124,8 @@
   }
   function monSection(c) {
     var h = mon12(c.id), it = MON[c.id]; if (!h) return "";
-    return '<div class="d-sec"><h4>월차 <span class="muted">' + esc((it.hk || "").replace(/ 전년比$/, "")) + " · 전년 대비 % · " + esc(it.pub || "") + ' 공시</span></h4><table class="mrow"><tr>' +
+    var hk = String(it.hk || "").replace(/ ?전년比$/, "").split("既存店").join("기존점 ").split("全店").join("전점 ").split("売上高").join("매출").split("客数").join("객수").split("客単価").join("객단가");
+    return '<div class="d-sec"><h4>월차 <span class="muted">' + esc(hk) + " · 전년 대비 % · " + esc(it.pub || "") + ' 공시</span></h4><table class="mrow"><tr>' +
       h.map(function (p) { return "<th>" + esc(p[0].slice(2).replace("-", ".")) + "</th>"; }).join("") + "</tr><tr>" +
       h.map(function (p) { var v = p[1] == null ? null : p[1] - 100; return '<td class="hc" style="text-align:center"><span style="display:block;padding:3px 0;border-radius:4px;font-weight:600;' + heat(v) + '">' + (v == null ? "·" : (v > 0 ? "+" : "") + Math.round(v)) + "</span></td>"; }).join("") +
       '</tr></table><p class="muted" style="margin:6px 0 0"><a href="monthly-screen.html">월차 스크리닝에서 조건 보기 →</a>' + (it.src ? ' · <a href="' + esc(it.src) + '" target="_blank" rel="noopener noreferrer">최근 원문</a>' : "") + "</p></div>";

@@ -25,6 +25,8 @@
 
   var ITEMS = [], DET = {}, PX = {}, TRACK = {}, S = { q: "", cat: "", sort: "pub", only: false };
 
+  var JA = [["既存店", "기존점 "], ["全店", "전점 "], ["売上高", "매출"], ["売上", "매출"], ["客数", "객수"], ["客単価", "객단가"], ["店舗数", "점포 수"], ["ベース", " 기준 "], ["前年比", ""], ["전년比", ""], ["事業", " 사업 "], ["国内", "국내 "]];
+  function ko(s) { s = String(s || ""); JA.forEach(function (p) { s = s.split(p[0]).join(p[1]); }); return s.replace(/\s+/g, " ").trim(); }
   function g(v) { return v == null || isNaN(v) ? null : v - 100; }   // 전년比(=100) → 증감%
   function avg(a) { a = a.filter(function (x) { return x != null; }); return a.length ? a.reduce(function (s, x) { return s + x; }, 0) / a.length : null; }
   function keyLike(d, re) { return (d && d.cols || []).filter(function (k) { return re.test(k); })[0]; }
@@ -82,7 +84,7 @@
       var it = r.it, h = it.h12 || [], cells = "";
       for (var i = 0; i < 12; i++) { var p = h[h.length - 12 + i]; cells += cell(p ? g(p[1]) : null); }
       var span = h.length ? h[Math.max(0, h.length - 12)][0].slice(2).replace("-", ".") + "–" + h[h.length - 1][0].slice(2).replace("-", ".") : "";
-      var hk = (it.hk || "").replace(/ 전년比$/, "");
+      var hk = ko(it.hk);
       var inT = TRACK[it.c];
       return "<tr><td class=\"co\"><b>" + esc(it.ko || it.n) + "</b><small>" + esc(it.c) + " · " + esc(it.en || it.n || "") + "</small></td>" +
         "<td class=\"cat\">" + esc(it.cat || "") + "</td><td class=\"num\">" + esc((it.m || "").slice(2).replace("-", ".")) + (it.pre ? ' <span class="chip warn">속보</span>' : "") + "</td>" +
@@ -110,7 +112,7 @@
     var d = {}; try { d = JSON.parse(ls("trk-draft") || "{}"); } catch (e) {}
     d.cos = d.cos || []; d.del = (d.del || []).filter(function (x) { return x !== code; }); d.at = now();
     if (!d.cos.some(function (c) { return c.id === code; })) {
-      var hk = (it.hk || "").replace(/ 전년比$/, "");
+      var hk = ko(it.hk);
       d.cos.push({ id: code, market: "JP", ticker: code, n: it.ko || it.n, sector: it.cat || "", bm: "", src: ["월차 스크리닝"], status: "트래킹", tags: [],
         memo: "", watch: [{ k: "월차 " + hk, src: "회사 월차(100억 월차 원장)", rule: "켠 월차 조건 충족", note: "" }], links: it.src ? [{ t: "최근 월차 원문", u: it.src }] : [],
         added: now(), updated: now() });
