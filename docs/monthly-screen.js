@@ -52,8 +52,9 @@
 
   function cell(v) {
     if (v == null) return '<td class="hc na">·</td>';
-    var x = Math.round(v), a = Math.min(Math.abs(v) / 18, 1), col = v >= 0 ? "var(--up)" : "var(--down)";
-    return '<td class="hc" style="--a:' + (0.12 + a * 0.6).toFixed(2) + ";--c:" + col + '"><span>' + (x > 0 ? "+" : "") + x + "</span></td>";
+    var x = Math.round(v), a = (0.12 + Math.min(Math.abs(v) / 18, 1) * 0.6).toFixed(2);
+    var bg = v >= 0 ? "rgba(226,90,105," + a + ")" : "rgba(80,125,220," + a + ")";
+    return '<td class="hc"><span style="background:' + bg + '">' + (x > 0 ? "+" : "") + x + "</span></td>";
   }
   function spark(c) {
     var s = PX[c]; if (!s || s.length < 3) return '<span class="muted">—</span>';

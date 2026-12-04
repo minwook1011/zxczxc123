@@ -161,7 +161,7 @@ code { font-size: 12px; background: var(--surface-2); border-radius: 4px; paddin
 
 /* 카드·상세의 월차 띠 */
 .mstrip { display: grid; grid-template-columns: repeat(12, 1fr); gap: 2px; }
-.mstrip i { display: block; height: 12px; border-radius: 2px; background: color-mix(in srgb, var(--c, var(--line)) calc(var(--a, 0) * 100%), var(--surface-2)); }
+.mstrip i { display: block; height: 12px; border-radius: 2px; background-color: var(--surface-2); }
 .mstrip-cap { display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-mute); }
 .mrow { width: 100%; border-collapse: separate; border-spacing: 2px; font-size: 12px; font-variant-numeric: tabular-nums; }
 .mrow th { font-weight: 400; color: var(--ink-mute); font-size: 11px; }
@@ -175,7 +175,7 @@ code { font-size: 12px; background: var(--surface-2); border-radius: 4px; paddin
 .cond.on { border-color: var(--accent); background: var(--accent-soft); color: var(--ink); }
 .cond input[type=checkbox] { accent-color: var(--accent); }
 .cv { width: 54px; padding: 2px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); text-align: right; }
-.mk { display: inline-block; color: var(--accent-ink); font-weight: 700; }
+.mk { display: inline-block; color: var(--accent-ink); font-weight: 700; font-size: 15px; line-height: 1; }
 .chk { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink-mid); white-space: nowrap; }
 .chk input { accent-color: var(--accent); }
 .tbl-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
@@ -189,7 +189,7 @@ code { font-size: 12px; background: var(--surface-2); border-radius: 4px; paddin
 .mtbl td.cat { color: var(--ink-mid); }
 .mtbl td.num { font-variant-numeric: tabular-nums; color: var(--ink-mid); }
 .mtbl td.hc { padding: 6px 1px 2px; text-align: center; }
-.mtbl td.hc span { display: block; min-width: 34px; padding: 4px 0; border-radius: 4px; font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; background: color-mix(in srgb, var(--c) calc(var(--a) * 100%), transparent); }
+.mtbl td.hc span { display: block; min-width: 34px; padding: 4px 0; border-radius: 4px; font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .mtbl td.hc.na { color: var(--ink-mute); }
 .mtbl td.hitc .mk { margin-right: 2px; }
 .sp { display: inline-flex; align-items: center; gap: 6px; }

@@ -115,7 +115,7 @@
 
   /* ---------- 월차(100억 월차 원장) ---------- */
   function mon12(id) { var it = MON[id]; return it && it.h12 && it.h12.length ? it.h12.slice(-12) : null; }
-  function heat(v) { if (v == null) return ""; var a = Math.min(Math.abs(v) / 18, 1); return "--a:" + (0.15 + a * 0.6).toFixed(2) + ";--c:" + (v >= 0 ? "var(--up)" : "var(--down)"); }
+  function heat(v) { if (v == null) return ""; var a = (0.15 + Math.min(Math.abs(v) / 18, 1) * 0.6).toFixed(2); return "background:" + (v >= 0 ? "rgba(226,90,105," + a + ")" : "rgba(80,125,220," + a + ")"); }
   function mstrip(c) {
     var h = mon12(c.id); if (!h) return "";
     var last = h[h.length - 1], lv = last[1] == null ? null : last[1] - 100;
@@ -126,7 +126,7 @@
     var h = mon12(c.id), it = MON[c.id]; if (!h) return "";
     return '<div class="d-sec"><h4>월차 <span class="muted">' + esc((it.hk || "").replace(/ 전년比$/, "")) + " · 전년 대비 % · " + esc(it.pub || "") + ' 공시</span></h4><table class="mrow"><tr>' +
       h.map(function (p) { return "<th>" + esc(p[0].slice(2).replace("-", ".")) + "</th>"; }).join("") + "</tr><tr>" +
-      h.map(function (p) { var v = p[1] == null ? null : p[1] - 100; return '<td class="hc" style="text-align:center"><span style="display:block;padding:3px 0;border-radius:4px;font-weight:600;background:color-mix(in srgb,var(--c) calc(var(--a)*100%),transparent);' + heat(v) + '">' + (v == null ? "·" : (v > 0 ? "+" : "") + Math.round(v)) + "</span></td>"; }).join("") +
+      h.map(function (p) { var v = p[1] == null ? null : p[1] - 100; return '<td class="hc" style="text-align:center"><span style="display:block;padding:3px 0;border-radius:4px;font-weight:600;' + heat(v) + '">' + (v == null ? "·" : (v > 0 ? "+" : "") + Math.round(v)) + "</span></td>"; }).join("") +
       '</tr></table><p class="muted" style="margin:6px 0 0"><a href="monthly-screen.html">월차 스크리닝에서 조건 보기 →</a>' + (it.src ? ' · <a href="' + esc(it.src) + '" target="_blank" rel="noopener noreferrer">최근 원문</a>' : "") + "</p></div>";
   }
 
