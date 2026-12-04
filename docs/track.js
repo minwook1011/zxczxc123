@@ -250,7 +250,11 @@
       $("bigc-t").textContent = s[i][0] + " · " + s[i][1].toLocaleString();
     });
   }
-  function autoGrow(t) { var f = function () { t.style.height = "auto"; t.style.height = Math.max(t.scrollHeight + 2, t.classList.contains("memo") ? 220 : 0) + "px"; }; t.addEventListener("input", f); setTimeout(f, 0); }
+  function autoGrow(t) {
+    var min = t.classList.contains("memo") ? 220 : t.id === "board" ? 70 : 40;
+    var f = function () { t.style.height = "0px"; t.style.height = Math.max(t.scrollHeight + 2, min) + "px"; };
+    t.addEventListener("input", f); setTimeout(f, 0);
+  }
   function closeDrawer() { $("drawer").hidden = true; $("scrim").hidden = true; document.body.style.overflow = ""; openId = null; history.replaceState(null, "", location.pathname); fillSectors(); render(); }
 
   /* ---------- 추가·설정 ---------- */
