@@ -1,7 +1,7 @@
 {
-"updated": "2026-12-04T16:35+09:00",
+"updated": "2026-12-04T16:40+09:00",
 "n": 1468,
-"late": 542,
+"late": 535,
 "items": [
 {
 "key": "i:2264:r8",
@@ -807,29 +807,6 @@
 "days": 9
 },
 {
-"key": "i:6143:r0",
-"type": "원장",
-"own": true,
-"n": "방전가공기 수출액(태국→중국)",
-"cos": [
-"6143"
-],
-"file": "docs/data/jp/lead/6143.json",
-"item": "r0",
-"src": "태국 상무부 무역통계(MOC) HS 845630 중국",
-"url": "",
-"rule": "태국 상무부 무역",
-"slot": 14,
-"at": "12:30",
-"pub": "thai",
-"rel": "2026-11-25",
-"want": "2026-10",
-"last": "2026-09",
-"next": "2026-12-25",
-"late": true,
-"days": 9
-},
-{
 "key": "m:jdsa_dept_sales.json",
 "type": "공용",
 "own": true,
@@ -878,29 +855,6 @@
 "days": 9
 },
 {
-"key": "i:7726:x0",
-"type": "원장",
-"own": true,
-"n": "볼나사·감속기·기어 수출액",
-"cos": [
-"7726"
-],
-"file": "docs/data/jp/lead/7726.json",
-"item": "x0",
-"src": "財務省 貿易統計(jp_trade exports hs=848340)",
-"url": "",
-"rule": "財務省 貿易統計 品別国別(9桁) — 확보(수출)·9자리 속보(수입) 다음 달 말 09:30 — 국가별 HS는 이때 e-Stat에 들어옴(전체 속보는 중순 08:50)",
-"slot": 10,
-"at": "09:30",
-"pub": "trade_9",
-"rel": "2026-11-26",
-"want": "2026-10",
-"last": "2026-09",
-"next": "2026-12-25",
-"late": true,
-"days": 8
-},
-{
 "key": "i:2938:s2",
 "type": "원장",
 "own": true,
@@ -919,52 +873,6 @@
 "rel": "2026-11-26",
 "want": "2026-10",
 "last": "2026-06",
-"next": "2026-12-25",
-"late": true,
-"days": 8
-},
-{
-"key": "i:9519:bt_pks_qty",
-"type": "원장",
-"own": true,
-"n": "팜야자껍질(PKS) 수입 물량(인니·말레이,, t)",
-"cos": [
-"9519"
-],
-"file": "docs/data/jp/lead/9519.json",
-"item": "bt_pks_qty",
-"src": "e-Stat 普通貿易統計 品別国別表 輸入 HS140490 전 세번 数量2(인도네시아+말레이시아)",
-"url": "",
-"rule": "財務省 貿易統計 品別国別(9桁) — 확보(수출)·9자리 속보(수입) 다음 달 말 09:30 — 국가별 HS는 이때 e-Stat에 들어옴(전체 속보는 중순 08:50)",
-"slot": 10,
-"at": "09:30",
-"pub": "trade_9",
-"rel": "2026-11-26",
-"want": "2026-10",
-"last": "2026-09",
-"next": "2026-12-25",
-"late": true,
-"days": 8
-},
-{
-"key": "i:6723:x0",
-"type": "원장",
-"own": true,
-"n": "프로세서·컨트롤러",
-"cos": [
-"6723"
-],
-"file": "docs/data/jp/lead/6723.json",
-"item": "x0",
-"src": "財務省 貿易統計(jp_trade exports hs=854231)",
-"url": "",
-"rule": "財務省 貿易統計 品別国別(9桁) — 확보(수출)·9자리 속보(수입) 다음 달 말 09:30 — 국가별 HS는 이때 e-Stat에 들어옴(전체 속보는 중순 08:50)",
-"slot": 10,
-"at": "09:30",
-"pub": "trade_9",
-"rel": "2026-11-26",
-"want": "2026-10",
-"last": "2026-09",
 "next": "2026-12-25",
 "late": true,
 "days": 8
@@ -1012,75 +920,6 @@
 "want": "2026-10",
 "last": "2026-09",
 "next": "2026-12-28",
-"late": true,
-"days": 7
-},
-{
-"key": "i:9045:r2",
-"type": "원장",
-"own": true,
-"n": "교토시 주요 호텔",
-"cos": [
-"9045"
-],
-"file": "docs/data/jp/lead/9045.json",
-"item": "r2",
-"src": "京都市観光協会 データ月報(ホテル統計) https://www.kyokanko.or.jp/report/hotelYYYYMM",
-"url": "",
-"rule": "京都市観光協会",
-"slot": 14,
-"at": "14:00",
-"pub": "kyoto",
-"rel": "2026-11-27",
-"want": "2026-10",
-"last": "2026-09",
-"next": "2026-12-25",
-"late": true,
-"days": 7
-},
-{
-"key": "i:9045:r4",
-"type": "원장",
-"own": true,
-"n": "교토시 주요 호텔",
-"cos": [
-"9045"
-],
-"file": "docs/data/jp/lead/9045.json",
-"item": "r4",
-"src": "京都市観光協会 データ月報(ホテル統計) https://www.kyokanko.or.jp/report/hotelYYYYMM",
-"url": "",
-"rule": "京都市観光協会",
-"slot": 14,
-"at": "14:00",
-"pub": "kyoto",
-"rel": "2026-11-27",
-"want": "2026-10",
-"last": "2026-09",
-"next": "2026-12-25",
-"late": true,
-"days": 7
-},
-{
-"key": "i:9045:r6",
-"type": "원장",
-"own": true,
-"n": "교토시 주요 호텔 숙박",
-"cos": [
-"9045"
-],
-"file": "docs/data/jp/lead/9045.json",
-"item": "r6",
-"src": "京都市観光協会 データ月報(ホテル統計) https://www.kyokanko.or.jp/report/hotelYYYYMM",
-"url": "",
-"rule": "京都市観光協会",
-"slot": 14,
-"at": "14:00",
-"pub": "kyoto",
-"rel": "2026-11-27",
-"want": "2026-10",
-"last": "2026-09",
-"next": "2026-12-25",
 "late": true,
 "days": 7
 },
