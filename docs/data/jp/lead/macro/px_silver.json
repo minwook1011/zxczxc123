@@ -5,7 +5,7 @@
  "url": "https://finance.yahoo.com/quote/SI=F",
  "freq": "월",
  "release": "매 거래일(월말 종가)",
- "next": "2026-11-30(11월말)",
+ "next": "2026-12-31(12월말)",
  "aliases": [
   "銀 価格",
   "silver",
@@ -616,10 +616,15 @@
     [
      "2026-10",
      49.097
+    ],
+    [
+     "2026-11",
+     42.918
     ]
    ],
    "ext_from": "2013-01 (Yahoo SI=F 월봉 종가; 비 중앙 1.0000, 3%안 100% (n=50))"
   }
  ],
- "ext_long": "2026-11-25 FRED/Yahoo Yahoo SI=F 월봉 종가"
+ "ext_long": "2026-11-25 FRED/Yahoo Yahoo SI=F 월봉 종가",
+ "updated": "2026-12-03"
 }

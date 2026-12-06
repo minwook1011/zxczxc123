@@ -5,7 +5,7 @@
  "url": "https://www.motie.go.kr/",
  "freq": "월",
  "release": "다음 달 1일",
- "next": "2026-12-01(11월분)",
+ "next": "2027-01-01(12월분)",
  "aliases": [
   "韓国 半導体輸出",
   "Korea semiconductor exports"
@@ -391,6 +391,10 @@
     [
      "2026-10",
      56438.0
+    ],
+    [
+     "2026-11",
+     62977.0
     ]
    ],
    "ext_from": "2019-01 (_shared/kr_flash_semi; 비 중앙 1.0000, 3%안 100% (n=46))"
