@@ -172,7 +172,10 @@ def collect(now):
         av, why = Q.avail_rule("macro", name, md.get("release") or "")
         av, why, t, pid = pub_rule((md.get("src") or "") + " " + name + " " + f, av, why, "17:00")
         s = slot_of_time(t)
-        best, nxt = want_month(av, first_date(md.get("next")), now, t)
+        ex = first_date(md.get("next"))
+        if pid and "예상" in str(md.get("next")):   # 파일에 적힌 날짜가 추정이면 공표일 규칙을 쓴다(2026-12-07 — 가계조사 12/5(토) 추정이 규칙 12/8 을 덮어 「밀림」으로 잘못 나옴)
+            ex = None
+        best, nxt = want_month(av, ex, now, t)
         if not best:
             continue
         last = max((x for x in (last_month(se.get("pts")) for se in md.get("series") or []) if x), default=None)
@@ -190,6 +193,7 @@ def main():
     ap.add_argument("--slot", type=int)
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--tg", action="store_true")
+    ap.add_argument("--rel", action="store_true", help="지표별 다음 발표일 rel.json 만 다시 씀(매시간 배치용)")
     ap.add_argument("--all", action="store_true", help="밀리지 않은 것도 출력")
     ap.add_argument("--limit", type=int)
     ap.add_argument("--now", action="store_true")
@@ -241,6 +245,26 @@ def main():
                    "items": sorted(fresh, key=lambda r: (-r["days"], r["n"])),
                    "stale": [{k: r[k] for k in ("key", "n", "file", "want", "last", "rel")} for r in stale]},
                   open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
+    if a.json or a.rel:
+        # 지표별 다음 발표일(사이트의 「다음 발표」 — 2026-12-07 사용자: 「각 지표들 발표일도 넣어줘」 「다 같게 표시되는디」)
+        # [날짜, 시각, 규칙, 밀림(공표일 지났는데 미반영)=1, 받을 달] — 밀렸으면 날짜 = 지난 공표일, 아니면 다음 공표 예정일
+        rules = []   # 규칙 문구는 여러 지표가 같이 쓰므로 번호로(파일 크기)
+
+        def cell(r):
+            t = (r["rule"] or "").split(" · next ")[0][:90]
+            if t not in rules:
+                rules.append(t)
+            return [r["rel"] if r["late"] else (r["next"] or ""), r["at"], rules.index(t), 1 if r["late"] else 0,
+                    r["want"] if r["late"] else B.ms(B.mi(r["want"]) + 1)]
+        rel = {"updated": now.date().isoformat(), "r": rules, "i": {}, "m": {}}
+        for r in rows:
+            if r["type"] == "트렌드":      # 구글트렌드는 매일 다시 받는다(lead_trends_daily) — 화면이 따로 표시
+                continue
+            if r["key"].startswith("m:"):
+                rel["m"][r["key"][2:]] = cell(r)
+            else:
+                rel["i"].setdefault(r["cos"][0], {})[r["item"]] = cell(r)
+        json.dump(rel, open(os.path.join(LEAD, "rel.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     if a.tg and fresh:
         own = [r for r in fresh if r["own"]]
         lines = [f"📅 선행지표 점검 {now:%m-%d %H:%M} — 밀린 지표 {len(fresh)}개 (직접 갱신 대상 {len(own)})"]

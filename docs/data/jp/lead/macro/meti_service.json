@@ -5,7 +5,7 @@
  "url": "https://www.meti.go.jp/statistics/tyo/tokusabido/",
  "freq": "월",
  "release": "経産省 特サビ는 2024-12분으로 종료 · 総務省 サービス産業動態統計 월 속보는 2달 뒤 말 무렵",
- "next": "2026-11-27(예상, 総務省 서비스산업동태 2026-09 속보)",
+ "next": "2026-12-25(예상, 10월분)",
  "aliases": [
   "meti_svc_software",
   "meti_service_software",

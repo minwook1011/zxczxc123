@@ -5,7 +5,7 @@
  "url": "https://www.e-stat.go.jp/stat-search/database?statdisp_id=0004024060",
  "freq": "월",
  "release": "매월 하순(전전달 속보)",
- "next": "2026-11-26(예상, 9월분 속보)",
+ "next": "2026-12-25(예상, 10월분)",
  "aliases": [],
  "note": "단위 백만 엔. 2024년 12월까지는 조정값.",
  "series": [
