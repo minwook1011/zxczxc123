@@ -40,6 +40,7 @@
       return best || { date: base.date, basis: base.basis, note: base.note };
     }
     if (it.kind === "trends") return { daily: 1, note: "구글 트렌드 — 매일 다시 받음(주별 값은 그 주가 끝나야 확정)" };
+    if (it.daily) return { daily: 1, sise: 1, note: "일별 시세 — 매일 갱신, 달이 끝나면 그 달 평균 확정" };
     if (it.annual) return { txt: it.next ? String(it.next).replace(/^(\d{4})-(\d{2}).*$/, "$1년 $2월") : "연 1회", note: "연 1회 공표" };
     if (it.kind === "pension") return { date: base.date, at: "16:30", basis: base.basis, note: base.note, nm: it.short };
     var r = it.kind === "macro" ? (R.m || {})[it.mf] : ((R.i || {})[co.c] || {})[it.id];
@@ -47,7 +48,7 @@
     return { date: null, txt: "미정", note: "공표일 규칙을 아직 못 찾은 지표" };
   }
   function nxD(L) { if (L.daily) return "매일"; if (!L.date) return L.txt || "—"; var nd = dday(L.date); return L.late ? "갱신 대기" : nd > 0 ? "D-" + nd : nd === 0 ? "오늘" : "갱신 대기"; }
-  function nxS(L) { if (L.daily) return "구글 트렌드 · 매일 다시 받음"; if (!L.date) return L.note || ""; return md(tOf(L.date)) + (L.at ? " " + L.at : "") + " · " + (L.late ? ymLab(L.want) + "분 공표일 지남" : L.basis ? L.basis.slice(5).replace("-", "/") + " 무렵 기준" : L.want ? ymLab(L.want) + "분" : "공표 예정"); }
+  function nxS(L) { if (L.daily) return L.sise ? "일별 시세 · 매일 갱신" : "구글 트렌드 · 매일 다시 받음"; if (!L.date) return L.note || ""; return md(tOf(L.date)) + (L.at ? " " + L.at : "") + " · " + (L.late ? ymLab(L.want) + "분 공표일 지남" : L.basis ? L.basis.slice(5).replace("-", "/") + " 무렵 기준" : L.want ? ymLab(L.want) + "분" : "공표 예정"); }
   function el(tag, attrs, parent) { var e = document.createElementNS(NS, tag); for (var k in attrs) if (attrs[k] != null) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
   function txt(parent, x, y, s, cls, anchor) { var t = el("text", { x: x, y: y, "class": cls || null, "text-anchor": anchor || null }, parent); t.textContent = s; return t; }
   function clear(g) { while (g.firstChild) g.removeChild(g.firstChild); }
@@ -117,7 +118,7 @@
       var avgR = ratios.reduce(function (a, b) { return a + b; }, 0) / ratios.length, mid = pr.avg * avgR * np / 1e4, ly = sv(co, sk, qs(qi(pq) - 4));
       est = { q: pq, n: pr.n, avg: pr.avg, mid: mid, lo: pr.avg * Math.min.apply(null, ratios) * np / 1e4, hi: pr.avg * Math.max.apply(null, ratios) * np / 1e4, ratio: avgR, yoy: ly ? (mid / ly - 1) * 100 : null };
     }
-    if (co.lead && co.lead.noest) est = null;   // 지표가 매출 일부(해외 등)만 설명하는 회사 — 매출 추정은 내지 않는다
+    if ((co.lead && co.lead.noest) || it.noest) est = null;   // it.noest = 원가 지표(대두값 등) — 매출 추정에 안 씀   // 지표가 매출 일부(해외 등)만 설명하는 회사 — 매출 추정은 내지 않는다
     if (!it.pts.length) { it._st = { rows: rows, full: full, r: null, n: 0, est: null, last: ["—", null], mom: null, yoy: null, g3: null }; return it._st; }
     var L = it.pts[it.pts.length - 1], P = it.pts[it.pts.length - 2], Y = mm(it)[ymAdd(L[0], -12)], Y3 = mm(it)[ymAdd(L[0], -3)];
     var pc = it.unit === "%";
@@ -750,6 +751,22 @@
       if (!ymode) { var mx = ind.reduce(function (a, b) { return b.v > a.v ? b : a; }), mn = ind.reduce(function (a, b) { return b.v < a.v ? b : a; }); [mx, mn].forEach(function (d) { if (d !== la) txt(gi, d.x, Yi(d.v) + (d === mx ? -8 : 15), nf(d.v, DG(it)), "ibar-lab ind-lab", "middle"); }); }
       txt(gT, ind[0].x, top - 12, "▸ " + NM(it) + (ymode ? " YoY(오른쪽 축)" : " 값(자체 눈금)") + " " + ymLab(ind[0].m) + "부터", "ibar-lab ind-lab", "start");
     } else txt(gT, pL + 8, top + 12, NM(it) + ": 이 기간에 값 없음", "apr", "start");
+    // 같이 보는 지표(pair) — 국제 대두값 × 달러/엔(2026-12-07 사용자: 「대두값이랑 환율이랑 같이 넣어서 보여주자」). 자체 눈금, 값은 점 옆 숫자
+    var pm = null;
+    if (it.pair && it.pair.pts && it.pair.pts.length && !ymode) {
+      pm = {}; it.pair.pts.forEach(function (p) { pm[p[0]] = p[1]; });
+      var pv = months.map(function (m, i) { return pm[m] != null ? { x: X(i), v: pm[m], m: m } : null; }).filter(Boolean);
+      if (pv.length > 1) {
+        var pvv = pv.map(function (d) { return d.v; }), plo = Math.min.apply(null, pvv), phi = Math.max.apply(null, pvv), ppd = (phi - plo) * 0.12 || 1;
+        var Yp = function (v) { return top + 8 + (1 - (v - (plo - ppd)) / ((phi - plo + 2 * ppd) || 1)) * (h1 * 0.92); }, g5 = el("g", {}, svg);
+        el("path", { d: pv.map(function (d, i) { return (i ? "L" : "M") + d.x.toFixed(1) + "," + Yp(d.v).toFixed(1); }).join(""), fill: "none", stroke: "var(--pair)", "stroke-width": 2.2, "stroke-linejoin": "round", "class": "draw" }, g5);
+        var pla = pv[pv.length - 1]; el("circle", { cx: pla.x, cy: Yp(pla.v), r: 4.5, fill: "var(--pair)", stroke: "var(--panel)", "stroke-width": 2 }, g5);
+        txt(g5, pla.x - 6, Yp(pla.v) + 16, it.pair.nm + " " + nf(pla.v, 1) + " · " + ymLab(pla.m), "ibar-lab pair-lab", "end");
+        var pmx = pv.reduce(function (a, b) { return b.v > a.v ? b : a; }), pmn = pv.reduce(function (a, b) { return b.v < a.v ? b : a; });
+        [pmx, pmn].forEach(function (d) { if (d !== pla) txt(g5, d.x, Yp(d.v) + (d === pmx ? -8 : 15), nf(d.v, 1), "ibar-lab pair-lab", "middle"); });
+        txt(gT, W - pR - 4, top - 12, "▸ " + it.pair.nm + "(자체 눈금) " + ymLab(pv[0].m) + "부터", "ibar-lab pair-lab", "end");
+      }
+    }
     var hl = el("rect", { fill: "var(--ink)", opacity: 0, rx: 6 }, gB);
     // 마우스 위치에서 가장 가까운 달(주 단위 지표면 주) 점에 동그라미 + 그 값을 툴팁 맨 위에(2026-12-02 사용자: 분기 평균 말고 월별로)
     var hv = el("line", { y1: top - 4, y2: base, stroke: "var(--b1)", "stroke-dasharray": "2 3", opacity: 0 }, svg);
@@ -766,7 +783,8 @@
         return "<h5>" + d.d.slice(2).replace(/-/g, ".") + " 주<span>" + esc(it.short) + "</span></h5>" + row(NM(it), nf(d.v, DG(it) || 1) + U(it), "ind") + (pw ? row("전주 대비", sgn(d.v - pw.v) + U(it)) : "") + (yw && yw.v ? row("전년 같은 주 대비", pct((d.v / yw.v - 1) * 100)) : "");
       }
       var p = mm(it)[d.m], prev = mm(it)[ymAdd(d.m, -1)], yy = mm(it)[ymAdd(d.m, -12)];
-      return "<h5>" + ymLab(d.m) + (it.annual ? "월 말(연간)" : "월") + "<span>" + esc(it.short) + "</span></h5>" + row(NM(it), nf(p[1], DG(it)) + U(it), "ind") + (prev ? row("전월 대비", sgn(p[1] - prev[1]) + U(it)) : "") + (yy && yy[1] ? row("전년 대비", pct((p[1] / yy[1] - 1) * 100)) : "");
+      return "<h5>" + ymLab(d.m) + (it.annual ? "월 말(연간)" : "월") + "<span>" + esc(it.short) + "</span></h5>" + row(NM(it), nf(p[1], DG(it)) + U(it), "ind") + (prev ? row("전월 대비", sgn(p[1] - prev[1]) + U(it)) : "") + (yy && yy[1] ? row("전년 대비", pct((p[1] / yy[1] - 1) * 100)) : "") +
+        (pm && pm[d.m] != null ? "<hr>" + row(it.pair.nm, nf(pm[d.m], 2) + " " + it.pair.unit) + (pm[ymAdd(d.m, -12)] ? row(it.pair.nm + " 전년 대비", pct((pm[d.m] / pm[ymAdd(d.m, -12)] - 1) * 100)) : "") : "");
     };
     hits.forEach(function (h) {
       var r = el("rect", { x: h.a, y: top - 6, width: h.w, height: h1 + 10, fill: "transparent" }, svg);
@@ -782,7 +800,7 @@
     svg.appendChild(hc);
     host.innerHTML = ""; host.appendChild(svg);
     if (anim) animate(svg);
-    document.getElementById("llg").innerHTML = '<span><i class="lg-sales"></i>분기 매출(회사 발표)</span><span><i class="lg-syoy"></i>매출 YoY(점선, 오른쪽 축)</span><span><i class="lg-ind2"></i>' + esc(it.short) + (ymode ? " YoY(오른쪽 축)" : " (월, 자체 눈금)") + "</span>" + (main1 && s.est ? '<span><i class="lg-est2"></i>이번 분기 매출 추정</span>' : "") + '<span class="hint">' + Qs[0] + "~" + Qs[Qs.length - 1] + " · " + Qs.length + "분기</span>";
+    document.getElementById("llg").innerHTML = '<span><i class="lg-sales"></i>분기 매출(회사 발표)</span><span><i class="lg-syoy"></i>매출 YoY(점선, 오른쪽 축)</span><span><i class="lg-ind2"></i>' + esc(it.short) + (ymode ? " YoY(오른쪽 축)" : " (월, 자체 눈금)") + "</span>" + (pm ? '<span><i class="lg-pair"></i>' + esc(it.pair.nm) + " (월, 자체 눈금)</span>" : "") + (main1 && s.est ? '<span><i class="lg-est2"></i>이번 분기 매출 추정</span>' : "") + '<span class="hint">' + Qs[0] + "~" + Qs[Qs.length - 1] + " · " + Qs.length + "분기</span>";
     drawStats(co, it, s);
   }
   function drawLeadOld(co, anim) {

@@ -131,6 +131,8 @@ def collect(now):
             continue
         L = co.get("lead") or {}
         for it in L.get("items") or []:
+            if it.get("daily"):    # 일별 시세(국제 대두값 등) — 매일 lead_soy·lead_brent 가 채움
+                continue
             if it.get("annual"):   # 연 1회 공표(두붓집 수 등) — 월 단위 밀림 점검 대상 아님(2026-12-02)
                 continue
             kind = it.get("kind") or ""

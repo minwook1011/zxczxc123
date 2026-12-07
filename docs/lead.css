@@ -967,3 +967,8 @@ body.home-wide .main { padding: 20px 24px 60px; }
   .ms { grid-template-columns: 1fr; gap: 4px; }
   .mp-leg .hint { margin-left: 0; }
 }
+
+/* 같이 보는 지표(달러/엔 등) 오른쪽 축 — 2026-12-07 */
+:root { --pair: #e0732f; }
+.pair-lab { fill: var(--pair); font-weight: 600; }
+.lg-pair { display: inline-block; width: 16px; height: 0; border-top: 2.4px solid var(--pair); vertical-align: middle; margin-right: 5px; }
