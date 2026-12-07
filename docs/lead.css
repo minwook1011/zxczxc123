@@ -972,3 +972,25 @@ body.home-wide .main { padding: 20px 24px 60px; }
 :root { --pair: #e0732f; }
 .pair-lab { fill: var(--pair); font-weight: 600; }
 .lg-pair { display: inline-block; width: 16px; height: 0; border-top: 2.4px solid var(--pair); vertical-align: middle; margin-right: 5px; }
+
+/* 구글트렌드 토글·카드 · 아티스트 섹션 — 2026-12-07 */
+.tg-btn { border-style: dashed; color: var(--ink-2); }
+.tg-btn b { font-size: 10px; color: var(--ink-4); }
+.tg-box { display: contents; }
+.tg-box[hidden] { display: none; }
+.tcards { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; margin-bottom: 28px; }
+.card-b .tcards { margin-bottom: 0; }
+.tcard { text-align: left; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px 10px; cursor: pointer; color: var(--ink); font: inherit; transition: border-color .15s, transform .15s; }
+.tcard:hover { border-color: var(--ind-fade); transform: translateY(-1px); }
+.tcard.st { cursor: default; } .tcard.st:hover { transform: none; border-color: var(--line); }
+.tc-h { display: flex; flex-direction: column; gap: 2px; margin-bottom: 6px; } .tc-h b { font-size: 14px; } .tc-h small { font-size: 11px; color: var(--ink-4); }
+.tc-sp { width: 100%; height: 44px; display: block; }
+.tc-kv { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-top: 6px; }
+.tc-kv span { display: block; font-size: 10.5px; color: var(--ink-4); } .tc-kv b { font-size: 13px; font-family: var(--mono, ui-monospace, monospace); }
+.tc-kv b.up { color: var(--up); } .tc-kv b.dn { color: var(--down); }
+.tc-wk { font-size: 11px; color: var(--ink-3); margin-top: 6px; }
+.artw { width: 100%; }
+.ttl { font-size: 14px; }
+.sw { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: middle; }
+.lg-avg { display: inline-block; width: 18px; height: 0; border-top: 3px solid var(--ink); vertical-align: middle; margin-right: 5px; }
+.sw0 { background: #9085e9; } .sw1 { background: #22b07f; } .sw2 { background: #e0732f; } .sw3 { background: #e5484d; } .sw4 { background: #3b9eff; } .sw5 { background: #d6a03a; } .sw6 { background: #c264d6; } .sw7 { background: #7fb069; } 

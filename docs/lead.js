@@ -219,6 +219,7 @@
     tip.style.left = Math.max(8, x) + "px"; tip.style.top = Math.max(60, y) + "px";
   }
   function hideTip() { tip.classList.remove("on"); }
+  function rowH(k, v, cls) { return '<div class="row"><span>' + k + "</span><b" + (cls ? ' class="' + cls + '"' : "") + ">" + v + "</b></div>"; }   // k 에 HTML(색 견본)
   function row(k, v, cls) { return '<div class="row"><span>' + esc(k) + "</span><b" + (cls ? ' class="' + cls + '"' : "") + ">" + v + "</b></div>"; }
 
   /* ---------- 왼쪽 목록(700곳 규모) ----------
@@ -619,16 +620,16 @@
       "</div></section>";
 
     var lead = '<div class="sec-t rv"><span class="n">01</span><h2>선행지표</h2><p>회사 발표가 아닌 외부 월간 데이터 — 실적보다 먼저 나옴</p></div>' +
-      '<section class="card rv" id="lc"><div class="card-h"><div class="ichips" id="lchips">' + co.lead.items.map(function (it) {
+      '<section class="card rv" id="lc"><div class="card-h"><div class="ichips" id="lchips">' + chipGroups(co, st, function (it) {
         return '<button type="button" class="ichip' + rCls(co, it) + '" data-li="' + it.id + '" aria-pressed="' + (st.li === it.id) + '"><i class="dot"></i>' + (it === bestIt(co) ? '<em class="kd">키 데이터</em>' : "") + esc(it.short) + (it.volatile ? '<em class="vol" title="IP·인물 등 지금 잘 나가서 고른 지표 — 바뀔 수 있음">변동</em>' : "") + btChip(it) + rChip(co, it) + "<small>" + it.pts.length + "개월</small>" + (it.term_ko && it.kind !== "trends" ? '<span class="tko">' + esc(it.term_ko) + "</span>" : "") + "</button>";
-      }).join("") + '</div><span class="sp"></span><span class="chip ind" id="lnext"></span></div>' +
+      }) + '</div><span class="sp"></span><span class="chip ind" id="lnext"></span></div>' +
       '<div class="card-b"><div class="lead-grid"><div class="lead-chart"><div class="lctl">' + (co.lead.sales_alt ? '<div class="seg" id="lsk" role="group" aria-label="매출 기준">' + [["sales", "전체 매출"]].concat(co.lead.sales_alt).map(function (r) { return '<button data-v="' + r[0] + '" aria-pressed="' + ((st.sk || "sales") === r[0]) + '">' + esc(r[1]) + "</button>"; }).join("") + "</div>" : "") + '<div class="seg" id="lrange" role="group" aria-label="기간">' + [["ALL", "전체(최대 10년)"], ["5Y", "5년"], ["3Y", "3년"]].map(function (r) { return '<button data-v="' + r[0] + '" aria-pressed="' + ((st.lr || "ALL") === r[0]) + '">' + r[1] + "</button>"; }).join("") + '</div><div class="seg" id="lmode" role="group" aria-label="지표 보기">' + [["val", "지표 값"], ["yoy", "지표 YoY"]].map(function (r) { return '<button data-v="' + r[0] + '" aria-pressed="' + ((st.lm === "yoy" ? "yoy" : "val") === r[0]) + '">' + r[1] + "</button>"; }).join("") + '</div></div><div class="chart-wrap" id="lw"></div><div class="legend" id="llg"></div></div><div class="lstats" id="ls"></div></div>' +
       '<div class="lwhy"><p id="lnote"></p></div>' + whyList(co) + '</div></section>';
     var whyBlk = '<div class="card-b lwhy"><p><b>주의</b> ' + esc(co.lead.caveat || "") + '</p></div>';
 
     var price = '<div class="sec-t rv"><span class="n">02</span><h2>주가 × 선행지표</h2><p>월간 선행지표를 주가 아래 띠에 겹쳐 보기 · 금색 점선 = 실적 발표일과 다음 날 주가 반응</p></div>' +
       '<section class="card rv" id="mc"><div class="card-h"><div class="ctl">' +
-      '<span class="lab">겹칠 지표</span><div class="seg" id="ovsel">' + co.lead.items.map(function (it) { return '<button data-v="' + it.id + '" aria-pressed="' + (st.ov === it.id) + '">' + (it === bestIt(co) ? '<em class="kd">키 데이터</em>' : "") + esc(it.short.replace("연금 가입자 · ", "")) + "</button>"; }).join("") + '<button data-v="" aria-pressed="' + (!st.ov) + '">끄기</button></div></div><span class="sp"></span>' +
+      '<span class="lab">겹칠 지표</span><div class="seg" id="ovsel">' + chipGroups(co, st, function (it) { return '<button data-v="' + it.id + '" aria-pressed="' + (st.ov === it.id) + '">' + (it === bestIt(co) ? '<em class="kd">키 데이터</em>' : "") + esc(it.short.replace("연금 가입자 · ", "")) + "</button>"; }, "ov") + '<button data-v="" aria-pressed="' + (!st.ov) + '">끄기</button></div></div><span class="sp"></span>' +
       '<div class="ctl">' +
       '<div class="seg" id="prange" role="group" aria-label="기간">' + ["3M", "6M", "1Y", "2Y", "3Y", "ALL"].map(function (r) { return '<button data-v="' + r + '" aria-pressed="' + (st.range === r) + '">' + (r === "ALL" ? "전체" : r) + "</button>"; }).join("") + "</div>" +
       '<div class="seg"><button id="zin" aria-label="확대" title="확대">＋</button><button id="zout" aria-label="축소" title="축소">－</button></div>' +
@@ -649,14 +650,16 @@
 
     price += '<div id="cyc-sec"></div>';   // 사이클: 업황 현황 — 사이클 업종만(data/jp/lead/cycle/<코드>.json 있을 때)
     var fin = '<div class="sec-t rv"><span class="n">03</span><h2>재무제표 · 최근 20분기</h2><p>결산단신 분기 단독 · 억 엔 · 오른쪽이 최신 · 빨간 칸 = 가장 최근 발표</p></div><section class="card rv" id="fin"><div class="card-b"><div class="empty">불러오는 중…</div></div></section>';
-    main.innerHTML = hero + lead + price + fin + ref + rep + ir + map;
+    main.innerHTML = hero + lead + trendCards(co) + price + fin + ref + rep + ir + map + artistSec(co);
     finSection(co);
     drawFpeBand(co);
     if (q) setTimeout(function () { var r = document.getElementById("r52"); if (r) r.style.left = ((q.last - q.lo) / (q.hi - q.lo || 1) * 100).toFixed(1) + "%"; }, 120);
     setTimeout(function () { var f = document.getElementById("ringfg"); if (f) f.style.strokeDashoffset = (ringC * (1 - ringP)).toFixed(1); }, 200);
     countUp(main);
     drawLead(co, true);
-    document.querySelectorAll("#lchips .ichip").forEach(function (b) { b.onclick = function () { st.li = st.ov = b.dataset.li; syncSel(); drawLead(co, true); drawMain(co, true); }; });
+    bindTrendUi(co, st);
+    drawArtist(co); drawLive(co);
+    document.querySelectorAll("#lchips .ichip[data-li]").forEach(function (b) { b.onclick = function () { st.li = st.ov = b.dataset.li; syncSel(); drawLead(co, true); drawMain(co, true); }; });
     [["lrange", "lr"], ["lmode", "lm"], ["lsk", "sk"]].forEach(function (g) { document.querySelectorAll("#" + g[0] + " button").forEach(function (b) { b.onclick = function () { st[g[1]] = b.dataset.v; document.querySelectorAll("#" + g[0] + " button").forEach(function (x) { x.setAttribute("aria-pressed", x === b); }); drawLead(co, true); }; }); });
     if (st.from == null) setRange(co, st.range);
     PC.co = null; NV.co = null; drawMain(co, true); bindMain(co);
@@ -666,11 +669,121 @@
     reveal(main);
   }
 
+
+  /* ---------- 구글트렌드 묶음(2026-12-07 사용자: 「트렌드 전체를 카드로 선행지표 바로 밑」 「겹쳐 볼 지표는 트렌드 토글로 선택」) ---------- */
+  function trendsOf(co) { return co.lead.items.filter(function (x) { return x.kind === "trends" && x.pts && x.pts.length; }); }
+  function chipGroups(co, st, fn, mode) {   // 트렌드가 2개 이상이면 「구글트렌드 N」 토글 안으로(키 데이터는 밖에 그대로)
+    var T = trendsOf(co), key = bestIt(co);
+    if (T.length < 2) return co.lead.items.map(fn).join("");
+    var cur = mode === "ov" ? st.ov : st.li, open = st.tOpen || T.some(function (x) { return x.id === cur && x !== key; });
+    var out = co.lead.items.filter(function (x) { return T.indexOf(x) < 0 || x === key; }).map(fn).join("");
+    return out + '<button type="button" class="ichip tg-btn" data-tg="' + (mode || "li") + '" aria-expanded="' + !!open + '"><i class="dot"></i>구글트렌드 ' + T.length + "개 <b>" + (open ? "▴" : "▾") + "</b></button>" +
+      '<span class="tg-box" data-tgb="' + (mode || "li") + '"' + (open ? "" : " hidden") + ">" + T.filter(function (x) { return x !== key; }).map(fn).join("") + "</span>";
+  }
+  function spark(pts, w, h, col) {
+    if (!pts.length) return "";
+    var v = pts.map(function (p) { return p[1]; }), lo = Math.min.apply(null, v), hi = Math.max.apply(null, v), r = hi - lo || 1;
+    var d = pts.map(function (p, i) { return (i ? "L" : "M") + (i / Math.max(1, pts.length - 1) * w).toFixed(1) + "," + (h - 3 - (p[1] - lo) / r * (h - 6)).toFixed(1); }).join("");
+    return '<svg viewBox="0 0 ' + w + " " + h + '" preserveAspectRatio="none" class="tc-sp"><path d="' + d + 'L' + w + "," + h + "L0," + h + 'Z" fill="' + col + '" opacity=".12"/><path d="' + d + '" fill="none" stroke="' + col + '" stroke-width="1.8" vector-effect="non-scaling-stroke"/></svg>';
+  }
+  function sum3(it, m) { var a = 0, n = 0; for (var k = 0; k < 3; k++) { var p = mm(it)[ymAdd(m, -k)]; if (p && p[1] != null) { a += p[1]; n++; } } return n === 3 ? a : null; }
+  function trendCards(co) {
+    var T = trendsOf(co); if (!T.length) return "";
+    return '<div class="sec-t rv"><span class="n">01-T</span><h2>구글 트렌드 모아 보기</h2><p>이 회사 검색 지표 전부 · 0~100(각자 5년 중 최고 = 100) · 매일 다시 받음 · 누르면 위 차트로</p></div>' +
+      '<div class="tcards rv">' + T.map(function (it) {
+        var L = it.pts[it.pts.length - 1], s3 = sum3(it, L[0]), s3y = sum3(it, ymAdd(L[0], -12)), yy = mm(it)[ymAdd(L[0], -12)], wk = it.wk && it.wk.length ? it.wk[it.wk.length - 1] : null;
+        var g3 = s3 != null && s3y ? (s3 / s3y - 1) * 100 : null, gy = yy && yy[1] ? (L[1] / yy[1] - 1) * 100 : null;
+        return '<button type="button" class="tcard" data-tli="' + it.id + '"><div class="tc-h"><b>' + esc((it.term_ko || it.nm || it.short).replace(/^검색:\s*/, "")) + "</b><small>" + esc(it.term || "") + " · " + esc(it.region === "JP" ? "일본" : it.region === "US" ? "미국" : it.region && it.region !== "world" ? it.region : "전 세계") + "</small></div>" +
+          spark(it.pts.slice(-36).map(function (p) { return [p[0], p[1]]; }), 160, 44, "var(--ind)") +
+          '<div class="tc-kv"><div><span>' + ymLab(L[0]) + "</span><b>" + nf(L[1], 1) + '</b></div><div><span>전년 대비</span><b class="' + ud(gy) + '">' + pct(gy, 0) + '</b></div><div><span>3개월 합 전년비</span><b class="' + ud(g3) + '">' + pct(g3, 0) + "</b></div></div>" +
+          (wk ? '<div class="tc-wk">이번 주 ' + esc(String(wk[0]).slice(5).replace("-", "/")) + "~ · " + nf(wk[1]) + (wk[2] ? " (진행 중)" : "") + "</div>" : "") + "</button>";
+      }).join("") + "</div>";
+  }
+  function bindTrendUi(co, st) {
+    document.querySelectorAll(".tg-btn").forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); st.tOpen = !(b.getAttribute("aria-expanded") === "true"); document.querySelectorAll(".tg-btn").forEach(function (x) { x.setAttribute("aria-expanded", st.tOpen); x.querySelector("b").textContent = st.tOpen ? "▴" : "▾"; }); document.querySelectorAll(".tg-box").forEach(function (x) { x.hidden = !st.tOpen; }); }; });
+    document.querySelectorAll(".tcard").forEach(function (b) { b.onclick = function () { st.li = st.ov = b.dataset.tli; st.tOpen = true; document.querySelectorAll(".tg-box").forEach(function (x) { x.hidden = false; }); syncSel(); drawLead(co, true); drawMain(co, true); var lc = document.getElementById("lc"); if (lc) lc.scrollIntoView({ behavior: "smooth", block: "start" }); }; });
+  }
+
+  /* ---------- 주요 아티스트(엠업 등, grp="artist") — 검색 한눈에 · 공연 일정 × 최대 관객 · 팬클럽 (2026-12-07 사용자) ---------- */
+  var ACOL = ["#9085e9", "#22b07f", "#e0732f", "#e5484d", "#3b9eff", "#d6a03a", "#c264d6", "#7fb069"];
+  function artistsOf(co) { return co.lead.items.filter(function (x) { return x.grp === "artist" && x.pts && x.pts.length; }); }
+  function artistSec(co) {
+    var A = artistsOf(co), lv = co.live, fc = co.fc; if (!A.length && !lv && !fc) return "";
+    var h = '<div class="sec-t rv"><span class="n">09</span><h2>주요 아티스트 한눈에</h2><p>' + esc((co.artist_note || "팬이 많은 팀만 묶음 — 나머지 수십 팀은 하나하나가 작아 지표를 거의 움직이지 않음")) + "</p></div>";
+    if (A.length) h += '<section class="card rv"><div class="card-h"><b class="ttl">검색 추이(구글트렌드 · 일본)</b><span class="sp"></span><div class="seg" id="arng">' + [["3Y", "3년"], ["5Y", "5년"]].map(function (r, i) { return '<button data-v="' + r[0] + '" aria-pressed="' + !i + '">' + r[1] + "</button>"; }).join("") + '</div></div><div class="card-b"><div id="artw" class="artw"></div><div class="legend" id="artl"></div><p class="hint">팀마다 자기 5년 최고 = 100이라 팀끼리 높이 비교는 안 됨 — 같은 팀의 오르내림을 봄. 굵은 흰 선 = 팀 평균.</p></div></section>';
+    if (lv) h += '<section class="card rv"><div class="card-h"><b class="ttl">공연 일정 × 공연장 최대 관객(월별)</b><span class="sp"></span><span class="chip">' + esc(lv.asof ? "조사 " + lv.asof : "") + '</span></div><div class="card-b"><div id="livew" class="artw"></div><div class="legend" id="livel"></div><p class="hint">공연 하루 = 그 공연장 최대 관객 수 1회 · 막대 위 숫자 = 그달 합계(만 명) · 연한 막대 = 아직 안 한 공연 · 마우스를 올리면 공연 목록. ' + esc(lv.note || "") + "</p></div></section>";
+    if (fc) h += '<section class="card rv"><div class="card-h"><b class="ttl">팬클럽</b><span class="sp"></span></div><div class="card-b"><div class="tcards">' + (fc.cards || []).map(function (c) {
+        var P = c.pts || [], L = P[P.length - 1], b = P.length > 1 ? P[P.length - 2] : null, y = null; P.forEach(function (p) { if (L && p[0] === ymAdd(L[0], -12)) y = p; });
+        return '<div class="tcard st"><div class="tc-h"><b>' + esc(c.nm) + "</b><small>" + esc(c.what || "") + "</small></div>" + (P.length > 1 ? spark(P.slice(-36), 160, 44, "var(--acc)") : "") +
+          '<div class="tc-kv"><div><span>' + (L ? ymLab(L[0]) : "—") + "</span><b>" + (L ? nf(L[1]) : "—") + '</b></div><div><span>전월 대비</span><b class="' + ud(L && b ? L[1] - b[1] : 0) + '">' + (L && b ? pct((L[1] / b[1] - 1) * 100, 1) : "—") + '</b></div><div><span>전년 대비</span><b class="' + ud(L && y ? L[1] - y[1] : 0) + '">' + (L && y ? pct((L[1] / y[1] - 1) * 100, 0) : "—") + "</b></div></div>" +
+          (c.note ? '<div class="tc-wk">' + esc(c.note) + "</div>" : "") + "</div>";
+      }).join("") + "</div>" + (fc.note ? '<p class="hint">' + esc(fc.note) + "</p>" : "") + "</div></section>";
+    return h;
+  }
+  function drawArtist(co, rng) {
+    var host = document.getElementById("artw"); if (!host) return;
+    var A = artistsOf(co), last = A.reduce(function (a, it) { var m = it.pts[it.pts.length - 1][0]; return m > a ? m : a; }, "0000-00");
+    var n = rng === "5Y" ? 60 : 36, months = []; for (var k = n - 1; k >= 0; k--) months.push(ymAdd(last, -k));
+    var W = Math.max(320, host.clientWidth), H = W < 600 ? 240 : 300, pL = 34, pR = 16, top = 14, bot = 26, IW = W - pL - pR, IH = H - top - bot;
+    var X = function (i) { return pL + IW * (i + 0.5) / n; }, Y = function (v) { return top + (1 - v / 100) * IH; };
+    var svg = el("svg", { viewBox: "0 0 " + W + " " + H, width: W, height: H }), gg = el("g", { "class": "g-grid" }, svg), ga = el("g", { "class": "g-ax" }, svg);
+    [0, 25, 50, 75, 100].forEach(function (v) { el("line", { x1: pL, x2: W - pR, y1: Y(v), y2: Y(v) }, gg); txt(ga, pL - 5, Y(v) + 3.5, v, null, "end"); });
+    months.forEach(function (m, i) { if ((n - 1 - i) % 6 === 0) txt(ga, X(i), H - 8, ymLab(m), null, "middle"); });
+    var avg = months.map(function (m) { var a = 0, c = 0; A.forEach(function (it) { var p = mm(it)[m]; if (p && p[1] != null) { a += p[1]; c++; } }); return c ? a / c : null; });
+    A.forEach(function (it, j) {
+      var d = "", on = false; months.forEach(function (m, i) { var p = mm(it)[m]; if (!p) { on = false; return; } d += (on ? "L" : "M") + X(i).toFixed(1) + "," + Y(p[1]).toFixed(1); on = true; });
+      el("path", { d: d, fill: "none", stroke: ACOL[j % ACOL.length], "stroke-width": 1.8, opacity: ".85", "stroke-linejoin": "round", "class": "draw" }, svg);
+    });
+    var da = ""; avg.forEach(function (v, i) { if (v != null) da += (da ? "L" : "M") + X(i).toFixed(1) + "," + Y(v).toFixed(1); });
+    el("path", { d: da, fill: "none", stroke: "var(--ink)", "stroke-width": 3.2, "stroke-linejoin": "round", "class": "draw" }, svg);
+    var hv = el("line", { y1: top, y2: top + IH, stroke: "var(--ink-3)", "stroke-dasharray": "2 3", opacity: 0 }, svg);
+    var hit = el("rect", { x: pL, y: top, width: IW, height: IH, fill: "transparent" }, svg);
+    hit.addEventListener("mousemove", function (ev) {
+      var rc = svg.getBoundingClientRect(), mx = (ev.clientX - rc.left) * W / rc.width, i = Math.max(0, Math.min(n - 1, Math.floor((mx - pL) / IW * n))), m = months[i];
+      hv.setAttribute("x1", X(i)); hv.setAttribute("x2", X(i)); hv.setAttribute("opacity", 1);
+      var rows = A.map(function (it, j) { var p = mm(it)[m], y = mm(it)[ymAdd(m, -12)]; return { j: j, it: it, v: p ? p[1] : null, y: y ? y[1] : null }; }).sort(function (a, b) { return (b.v || 0) - (a.v || 0); });
+      showTip("<h5>" + ymLab(m) + "<span>검색 지수</span></h5>" + row("팀 평균", nf(avg[i], 1), "ind") + "<hr>" + rows.map(function (r) { return rowH('<i class="sw sw' + (r.j % ACOL.length) + '"></i>' + esc(r.it.nm || r.it.short), nf(r.v, 1) + (r.y ? " (" + pct((r.v / r.y - 1) * 100, 0) + ")" : "")); }).join(""), ev);
+    });
+    hit.addEventListener("mouseleave", function () { hv.setAttribute("opacity", 0); hideTip(); });
+    host.innerHTML = ""; host.appendChild(svg);
+    document.getElementById("artl").innerHTML = '<span><i class="lg-avg"></i>팀 평균</span>' + A.map(function (it, j) { var L = it.pts[it.pts.length - 1]; return '<span><i class="sw sw' + (j % ACOL.length) + '"></i>' + esc(it.nm || it.short) + " " + nf(L[1], 0) + "</span>"; }).join("");
+    document.querySelectorAll("#arng button").forEach(function (b) { b.onclick = function () { document.querySelectorAll("#arng button").forEach(function (x) { x.setAttribute("aria-pressed", x === b); }); drawArtist(co, b.dataset.v); }; });
+  }
+  function drawLive(co) {
+    var host = document.getElementById("livew"), lv = co.live; if (!host || !lv) return;
+    var names = lv.artists.map(function (a) { return a.nm; }), shows = [];
+    lv.artists.forEach(function (a, j) { (a.shows || []).forEach(function (s) { if (s.cap) shows.push({ j: j, a: a.nm, d: s.d, m: s.d.slice(0, 7), cap: s.cap, v: s.venue, fes: s.fes, tour: s.tour, ctry: s.country }); }); });
+    if (!shows.length) { host.innerHTML = '<div class="empty">공연 자료 없음</div>'; return; }
+    var m0 = lv.from || "2026-01", m1 = shows.reduce(function (a, s) { return s.m > a ? s.m : a; }, m0), months = []; for (var m = m0; m <= m1; m = ymAdd(m, 1)) months.push(m);
+    var by = {}; months.forEach(function (m) { by[m] = names.map(function () { return 0; }); });
+    shows.forEach(function (s) { if (by[s.m]) by[s.m][s.j] += s.cap; });
+    var tot = months.map(function (m) { return by[m].reduce(function (a, b) { return a + b; }, 0); }), mx = Math.max.apply(null, tot.concat([1])) * 1.15;
+    var W = Math.max(320, host.clientWidth), H = W < 600 ? 240 : 300, pL = 46, pR = 12, top = 18, bot = 26, IW = W - pL - pR, IH = H - top - bot, n = months.length, bw = IW / n;
+    var Y = function (v) { return top + (1 - v / mx) * IH; }, today = new Date().toISOString().slice(0, 7);
+    var svg = el("svg", { viewBox: "0 0 " + W + " " + H, width: W, height: H }), gg = el("g", { "class": "g-grid" }, svg), ga = el("g", { "class": "g-ax" }, svg);
+    nice(0, mx, 4).forEach(function (v) { if (v > mx) return; el("line", { x1: pL, x2: W - pR, y1: Y(v), y2: Y(v) }, gg); txt(ga, pL - 5, Y(v) + 3.5, nf(v / 1e4) + "만", null, "end"); });
+    months.forEach(function (m, i) {
+      var x = pL + bw * i + bw * 0.14, w = bw * 0.72, acc = 0, fut = m > today;
+      by[m].forEach(function (v, j) { if (!v) return; el("rect", { x: x, y: Y(acc + v), width: w, height: Math.max(1, Y(acc) - Y(acc + v) - 1), rx: 2, fill: ACOL[j % ACOL.length], opacity: fut ? ".45" : ".9", "class": "grow" }, svg); acc += v; });
+      if (tot[i]) txt(svg, x + w / 2, Y(tot[i]) - 5, nf(tot[i] / 1e4, tot[i] < 1e5 ? 1 : 0), "ibar-lab", "middle");
+      if (m === today) el("line", { x1: x - bw * 0.14, x2: x - bw * 0.14, y1: top, y2: top + IH, stroke: "var(--gold)", "stroke-dasharray": "4 3" }, svg);
+      if (n <= 18 || (n - 1 - i) % 2 === 0) txt(ga, x + w / 2, H - 8, ymLab(m), null, "middle");
+      var r = el("rect", { x: pL + bw * i, y: top, width: bw, height: IH, fill: "transparent" }, svg);
+      r.addEventListener("mousemove", function (ev) {
+        var L = shows.filter(function (s) { return s.m === m; }).sort(function (a, b) { return a.d < b.d ? -1 : 1; });
+        showTip("<h5>" + ymLab(m) + "<span>" + (fut ? "예정" : "") + " 합계 " + nf(tot[i]) + "명 · " + L.length + "회</span></h5>" + names.map(function (nm, j) { return by[m][j] ? rowH('<i class="sw sw' + (j % ACOL.length) + '"></i>' + esc(nm), nf(by[m][j]) + "명") : ""; }).join("") +
+          (L.length ? "<hr>" + L.slice(0, 14).map(function (s) { return row(s.d.slice(5).replace("-", "/") + " " + esc(s.a), esc(s.v) + " " + nf(s.cap / 1e4, 1) + "만" + (s.fes ? " (페스)" : "")); }).join("") + (L.length > 14 ? row("…", "외 " + (L.length - 14) + "회") : "") : ""), ev);
+      });
+      r.addEventListener("mouseleave", hideTip);
+    });
+    host.innerHTML = ""; host.appendChild(svg);
+    document.getElementById("livel").innerHTML = names.map(function (nm, j) { var c = shows.filter(function (s) { return s.j === j; }), f = c.filter(function (s) { return s.m > today; }); return '<span><i class="sw sw' + (j % ACOL.length) + '"></i>' + esc(nm) + " " + c.length + "회" + (f.length ? " (예정 " + f.length + ")" : "") + "</span>"; }).join("");
+  }
   /* 선행지표 패널 — 위 월 막대 + 아래 분기 매출(같은 시간축) */
   function syncSel() {   // 위 선행지표 칩과 아래 「겹칠 지표」를 같은 지표로
     var c = (location.hash.match(/^#c\/(\w+)/) || [])[1], st = c && S.st[c]; if (!st) return;
     document.querySelectorAll("#lchips .ichip").forEach(function (x) { x.setAttribute("aria-pressed", x.dataset.li === st.li); });
-    document.querySelectorAll("#ovsel button").forEach(function (x) { x.setAttribute("aria-pressed", x.dataset.v === (st.ov || "")); });
+    document.querySelectorAll("#ovsel button[data-v]").forEach(function (x) { x.setAttribute("aria-pressed", x.dataset.v === (st.ov || "")); });
   }
   /* 선행지표 × 매출(2026-11-25 사용자) — 분기 매출 막대 + 매출 YoY 점선 꺾은선(최대 10년, 매출 있는 만큼) 위에 선행지표를 굵은 꺾은선으로(있는 곳부터) */
   function drawLead(co, anim) {
@@ -1550,7 +1663,7 @@
 
   function bindMain(co) {
     var st = S.st[co.c];
-    document.querySelectorAll("#ovsel button").forEach(function (b) { b.onclick = function () { st.ov = b.dataset.v; if (st.ov) st.li = st.ov; syncSel(); if (st.ov) drawLead(co, true); drawMain(co, true); }; });
+    document.querySelectorAll("#ovsel button[data-v]").forEach(function (b) { b.onclick = function () { st.ov = b.dataset.v; if (st.ov) st.li = st.ov; syncSel(); if (st.ov) drawLead(co, true); drawMain(co, true); }; });
     document.querySelectorAll("#prange button").forEach(function (b) { b.onclick = function () { setRange(co, b.dataset.v); markRange(co); drawMain(co, true); }; });
     var rb = document.getElementById("prel"); rb.onclick = function () { st.rel = !st.rel; rb.setAttribute("aria-pressed", st.rel); drawMain(co, false); };
     document.getElementById("zin").onclick = function () { zoomAt(co, st.to, 1 / 1.4); };
