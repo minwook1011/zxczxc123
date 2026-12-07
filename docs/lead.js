@@ -693,7 +693,7 @@
       '<div class="tcards rv">' + T.map(function (it) {
         var L = it.pts[it.pts.length - 1], s3 = sum3(it, L[0]), s3y = sum3(it, ymAdd(L[0], -12)), yy = mm(it)[ymAdd(L[0], -12)], wk = it.wk && it.wk.length ? it.wk[it.wk.length - 1] : null;
         var g3 = s3 != null && s3y ? (s3 / s3y - 1) * 100 : null, gy = yy && yy[1] ? (L[1] / yy[1] - 1) * 100 : null;
-        return '<button type="button" class="tcard" data-tli="' + it.id + '"><div class="tc-h"><b>' + esc((it.term_ko || it.nm || it.short).replace(/^검색:\s*/, "")) + "</b><small>" + esc(it.term || "") + " · " + esc(it.region === "JP" ? "일본" : it.region === "US" ? "미국" : it.region && it.region !== "world" ? it.region : "전 세계") + "</small></div>" +
+        return '<button type="button" class="tcard" data-tli="' + it.id + '"><div class="tc-h"><b>' + esc((it.term_ko || it.nm || it.short).replace(/^검색:\s*/, "")) + "</b><small>" + esc(it.term_nm ? it.term_nm + " (주제·표기 합산)" : it.term || "") + " · " + esc(it.region === "JP" ? "일본" : it.region === "US" ? "미국" : it.region && it.region !== "world" ? it.region : "전 세계") + "</small></div>" +
           spark(it.pts.slice(-36).map(function (p) { return [p[0], p[1]]; }), 160, 44, "var(--ind)") +
           '<div class="tc-kv"><div><span>' + ymLab(L[0]) + "</span><b>" + nf(L[1], 1) + '</b></div><div><span>전년 대비</span><b class="' + ud(gy) + '">' + pct(gy, 0) + '</b></div><div><span>3개월 합 전년비</span><b class="' + ud(g3) + '">' + pct(g3, 0) + "</b></div></div>" +
           (wk ? '<div class="tc-wk">이번 주 ' + esc(String(wk[0]).slice(5).replace("-", "/")) + "~ · " + nf(wk[1]) + (wk[2] ? " (진행 중)" : "") + "</div>" : "") + "</button>";
