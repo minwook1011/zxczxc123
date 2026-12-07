@@ -1,7 +1,7 @@
 {
-"updated": "2026-12-07T16:46+09:00",
-"n": 1470,
-"late": 555,
+"updated": "2026-12-07T18:47+09:00",
+"n": 1477,
+"late": 523,
 "items": [
 {
 "key": "i:2264:r8",
@@ -1176,29 +1176,6 @@
 "days": 10
 },
 {
-"key": "i:4421:x1",
-"type": "원장",
-"own": true,
-"n": "정보통신업 고용자 수(전국)",
-"cos": [
-"4421"
-],
-"file": "docs/data/jp/lead/4421.json",
-"item": "x1",
-"src": "総務省 労働力調査 基本集計(e-Stat 0003074713) 産業=情報通信業",
-"url": "",
-"rule": "総務省 労働力調査 — 다음 달 말 08:30",
-"slot": 10,
-"at": "08:30",
-"pub": "lfs",
-"rel": "2026-11-27",
-"want": "2026-10",
-"last": "2026-09",
-"next": "2026-12-25",
-"late": true,
-"days": 10
-},
-{
 "key": "i:5257:x1",
 "type": "원장",
 "own": true,
@@ -1306,29 +1283,6 @@
 "slot": 14,
 "at": "15:00",
 "pub": "dram",
-"rel": "2026-11-30",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2026-12-28",
-"late": true,
-"days": 7
-},
-{
-"key": "i:3064:r10",
-"type": "원장",
-"own": true,
-"n": "ASKUL 사업(BtoB) 매출 전년비",
-"cos": [
-"3064"
-],
-"file": "docs/data/jp/lead/3064.json",
-"item": "r10",
-"src": "アスクル(2678) 月次(TDnet, 금액으로 계산)",
-"url": "",
-"rule": "アスクル 월차 — TDnet 공시 시각(최근 6~8개월)",
-"slot": 14,
-"at": "15:30",
-"pub": "co_2678",
 "rel": "2026-11-30",
 "want": "2026-11",
 "last": "2026-10",
@@ -3937,29 +3891,6 @@
 "days": 4
 },
 {
-"key": "i:3046:gt",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: JINS",
-"cos": [
-"3046"
-],
-"file": "docs/data/jp/lead/3046.json",
-"item": "gt",
-"src": "Google Trends (region=world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
-},
-{
 "key": "i:3542:gt",
 "type": "트렌드",
 "own": false,
@@ -5363,29 +5294,6 @@
 "days": 4
 },
 {
-"key": "i:2764:hot1",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: ひらまつ(히라마쓰, 고급 프렌치 레스토랑·웨딩 브랜드)",
-"cos": [
-"2764"
-],
-"file": "docs/data/jp/lead/2764.json",
-"item": "hot1",
-"src": "Google Trends (region=world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
-},
-{
 "key": "i:4755:r4",
 "type": "트렌드",
 "own": false,
@@ -5419,29 +5327,6 @@
 "file": "docs/data/jp/lead/3851.json",
 "item": "r1",
 "src": "Google Trends (world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
-},
-{
-"key": "i:2789:gt",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: まるまつ(마루마쓰, 일식 패밀리레스토랑 체인)",
-"cos": [
-"2789"
-],
-"file": "docs/data/jp/lead/2789.json",
-"item": "gt",
-"src": "Google Trends (region=world, 5년)",
 "url": "",
 "rule": "구글트렌드 — 다음 달 3일",
 "slot": 10,
@@ -5800,29 +5685,6 @@
 "days": 4
 },
 {
-"key": "i:2819:gt",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: エバラ(에바라, 소스·양념 식품 회사)",
-"cos": [
-"2819"
-],
-"file": "docs/data/jp/lead/2819.json",
-"item": "gt",
-"src": "Google Trends (region=world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
-},
-{
 "key": "i:8252:gt",
 "type": "트렌드",
 "own": false,
@@ -6076,29 +5938,6 @@
 "days": 4
 },
 {
-"key": "i:2930:r3",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: カラコン(컬러렌즈)",
-"cos": [
-"2930"
-],
-"file": "docs/data/jp/lead/2930.json",
-"item": "r3",
-"src": "Google Trends (world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
-},
-{
 "key": "i:3197:gt",
 "type": "트렌드",
 "own": false,
@@ -6177,29 +6016,6 @@
 ],
 "file": "docs/data/jp/lead/6538.json",
 "item": "hot1",
-"src": "Google Trends (region=world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
-},
-{
-"key": "i:2698:gt",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: キャンドゥ(캔두, 100엔숍 체인)",
-"cos": [
-"2698"
-],
-"file": "docs/data/jp/lead/2698.json",
-"item": "gt",
 "src": "Google Trends (region=world, 5년)",
 "url": "",
 "rule": "구글트렌드 — 다음 달 3일",
@@ -7019,29 +6835,6 @@
 "days": 4
 },
 {
-"key": "i:2782:gt",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: セリア(세리아, 100엔숍 체인)",
-"cos": [
-"2782"
-],
-"file": "docs/data/jp/lead/2782.json",
-"item": "gt",
-"src": "Google Trends (region=world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
-},
-{
 "key": "i:3695:r1",
 "type": "트렌드",
 "own": false,
@@ -7548,52 +7341,6 @@
 "days": 4
 },
 {
-"key": "i:2702:hot1",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: ハッピーセット(해피밀, 맥도날드 어린이 세트)",
-"cos": [
-"2702"
-],
-"file": "docs/data/jp/lead/2702.json",
-"item": "hot1",
-"src": "Google Trends (region=world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
-},
-{
-"key": "i:2670:hot2",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: ハンズフリーシューズ(핸즈프리 슈즈, 손 안 쓰고 신는 신발)",
-"cos": [
-"2670"
-],
-"file": "docs/data/jp/lead/2670.json",
-"item": "hot2",
-"src": "Google Trends (region=world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
-},
-{
 "key": "i:7636:gt",
 "type": "트렌드",
 "own": false,
@@ -7602,29 +7349,6 @@
 "7636"
 ],
 "file": "docs/data/jp/lead/7636.json",
-"item": "gt",
-"src": "Google Trends (region=world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
-},
-{
-"key": "i:2674:gt",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: ハードオフ(하드오프, 중고 리사이클 매장)",
-"cos": [
-"2674"
-],
-"file": "docs/data/jp/lead/2674.json",
 "item": "gt",
 "src": "Google Trends (region=world, 5년)",
 "url": "",
@@ -7788,29 +7512,6 @@
 "file": "docs/data/jp/lead/3547.json",
 "item": "r3",
 "src": "Google Trends (world, 5년, 주별→월평균·0인 주 제외)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
-},
-{
-"key": "i:3661:r0",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: ファンクラブ 入会(팬클럽 가입)",
-"cos": [
-"3661"
-],
-"file": "docs/data/jp/lead/3661.json",
-"item": "r0",
-"src": "Google Trends (world, 5년)",
 "url": "",
 "rule": "구글트렌드 — 다음 달 3일",
 "slot": 10,
@@ -8008,52 +7709,6 @@
 "days": 4
 },
 {
-"key": "i:2819:r1",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: プチっと鍋(푸칫토 나베, 1인분 전골 육수)",
-"cos": [
-"2819"
-],
-"file": "docs/data/jp/lead/2819.json",
-"item": "r1",
-"src": "Google Trends (world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
-},
-{
-"key": "i:2916:r2",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: プロテイン(프로틴)",
-"cos": [
-"2916"
-],
-"file": "docs/data/jp/lead/2916.json",
-"item": "r2",
-"src": "Google Trends (world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
-},
-{
 "key": "i:7867:r6",
 "type": "트렌드",
 "own": false,
@@ -8202,29 +7857,6 @@
 "file": "docs/data/jp/lead/9278.json",
 "item": "r2",
 "src": "Google Trends (world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
-},
-{
-"key": "i:2674:r2",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: ポケモンカード(포켓몬 카드)",
-"cos": [
-"2674"
-],
-"file": "docs/data/jp/lead/2674.json",
-"item": "r2",
-"src": "Google Trends (world, 5년) 검색어 「ポケモンカード」 — 주별→월평균(0인 주 제외)",
 "url": "",
 "rule": "구글트렌드 — 다음 달 3일",
 "slot": 10,
@@ -8537,29 +8169,6 @@
 "days": 4
 },
 {
-"key": "i:2791:gt",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: ラムー(라무, 디스카운트 슈퍼 체인)",
-"cos": [
-"2791"
-],
-"file": "docs/data/jp/lead/2791.json",
-"item": "gt",
-"src": "Google Trends (region=world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
-},
-{
 "key": "i:4475:r0",
 "type": "트렌드",
 "own": false,
@@ -8593,52 +8202,6 @@
 "file": "docs/data/jp/lead/4258.json",
 "item": "r1",
 "src": "Google Trends (world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
-},
-{
-"key": "i:2670:r3",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: ランニングシューズ(러닝화)",
-"cos": [
-"2670"
-],
-"file": "docs/data/jp/lead/2670.json",
-"item": "r3",
-"src": "Google Trends (world, 5년) 검색어 「ランニングシューズ」 — 주별→월평균(0인 주 제외)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
-},
-{
-"key": "i:3028:r5",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: ランニングシューズ(러닝화)",
-"cos": [
-"3028"
-],
-"file": "docs/data/jp/lead/3028.json",
-"item": "r5",
-"src": "Google Trends (world, 5년) 검색어 「ランニングシューズ」 — 주별→월평균(0인 주 제외)",
 "url": "",
 "rule": "구글트렌드 — 다음 달 3일",
 "slot": 10,
@@ -8836,29 +8399,6 @@
 "days": 4
 },
 {
-"key": "i:2795:r1",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: レジ 補助金(POS 계산대 보조금)",
-"cos": [
-"2795"
-],
-"file": "docs/data/jp/lead/2795.json",
-"item": "r1",
-"src": "Google Trends (world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
-},
-{
 "key": "i:8179:gt",
 "type": "트렌드",
 "own": false,
@@ -8891,29 +8431,6 @@
 ],
 "file": "docs/data/jp/lead/3542.json",
 "item": "r3",
-"src": "Google Trends (world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
-},
-{
-"key": "i:2484:r1",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: ロケットナウ(로켓나우, 음식 배달 앱)",
-"cos": [
-"2484"
-],
-"file": "docs/data/jp/lead/2484.json",
-"item": "r1",
 "src": "Google Trends (world, 5년)",
 "url": "",
 "rule": "구글트렌드 — 다음 달 3일",
@@ -9434,29 +8951,6 @@
 "days": 4
 },
 {
-"key": "i:2930:r1",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: 北の快適工房(기타노 카이테키 공방, 건강식품·화장품 통신판매)",
-"cos": [
-"2930"
-],
-"file": "docs/data/jp/lead/2930.json",
-"item": "r1",
-"src": "Google Trends (world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
-},
-{
 "key": "i:6750:r1",
 "type": "트렌드",
 "own": false,
@@ -9511,29 +9005,6 @@
 "8255"
 ],
 "file": "docs/data/jp/lead/8255.json",
-"item": "gt",
-"src": "Google Trends (region=world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
-},
-{
-"key": "i:9861:gt",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: 吉野家(요시노야, 규동 체인)",
-"cos": [
-"9861"
-],
-"file": "docs/data/jp/lead/9861.json",
 "item": "gt",
 "src": "Google Trends (region=world, 5년)",
 "url": "",
@@ -9664,29 +9135,6 @@
 "days": 4
 },
 {
-"key": "i:274A:gt",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: 壱角家(이치카쿠야, 이에케 라멘 체인)",
-"cos": [
-"274A"
-],
-"file": "docs/data/jp/lead/274A.json",
-"item": "gt",
-"src": "Google Trends (region=world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
-},
-{
 "key": "i:3086:gt",
 "type": "트렌드",
 "own": false,
@@ -9695,29 +9143,6 @@
 "3086"
 ],
 "file": "docs/data/jp/lead/3086.json",
-"item": "gt",
-"src": "Google Trends (region=world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
-},
-{
-"key": "i:2705:gt",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: 大戸屋(오토야, 일식 정식 체인)",
-"cos": [
-"2705"
-],
-"file": "docs/data/jp/lead/2705.json",
 "item": "gt",
 "src": "Google Trends (region=world, 5년)",
 "url": "",
@@ -9743,29 +9168,6 @@
 "file": "docs/data/jp/lead/7823.json",
 "item": "r2",
 "src": "Google Trends (world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
-},
-{
-"key": "i:274A:r2",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: 山下本気うどん(야마시타 혼키 우동, 우동 체인)",
-"cos": [
-"274A"
-],
-"file": "docs/data/jp/lead/274A.json",
-"item": "r2",
-"src": "Google Trends (world, 5년, 주별→월평균·0인 주 제외)",
 "url": "",
 "rule": "구글트렌드 — 다음 달 3일",
 "slot": 10,
@@ -9963,52 +9365,6 @@
 "days": 4
 },
 {
-"key": "i:291A:r0",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: 新入社員研修(신입사원 연수)",
-"cos": [
-"291A"
-],
-"file": "docs/data/jp/lead/291A.json",
-"item": "r0",
-"src": "Google Trends (world, 5년, 주별→월평균·0인 주 제외)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
-},
-{
-"key": "i:2499:gt",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: 日本和装(니혼 와소, 기모노 교실·판매)",
-"cos": [
-"2499"
-],
-"file": "docs/data/jp/lead/2499.json",
-"item": "gt",
-"src": "Google Trends (region=world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
-},
-{
 "key": "i:7611:gt",
 "type": "트렌드",
 "own": false,
@@ -10111,29 +9467,6 @@
 "file": "docs/data/jp/lead/8040.json",
 "item": "gt",
 "src": "Google Trends (region=world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
-},
-{
-"key": "i:274A:r4",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: 東京油組総本店(도쿄 아부라구미 총본점, 아부라소바 체인)",
-"cos": [
-"274A"
-],
-"file": "docs/data/jp/lead/274A.json",
-"item": "r4",
-"src": "Google Trends (world, 5년, 주별→월평균·0인 주 제외)",
 "url": "",
 "rule": "구글트렌드 — 다음 달 3일",
 "slot": 10,
@@ -10584,29 +9917,6 @@
 "days": 4
 },
 {
-"key": "i:2499:r1",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: 着付け教室(기모노 입기(기쓰케) 교실)",
-"cos": [
-"2499"
-],
-"file": "docs/data/jp/lead/2499.json",
-"item": "r1",
-"src": "Google Trends (world, 5년) 검색어 「着付け教室」 — 주별→월평균(0인 주 제외)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
-},
-{
 "key": "i:7792:r4",
 "type": "트렌드",
 "own": false,
@@ -10708,29 +10018,6 @@
 ],
 "file": "docs/data/jp/lead/7043.json",
 "item": "r3",
-"src": "Google Trends (world, 5년, 주별→월평균·0인 주 제외)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
-},
-{
-"key": "i:291A:r2",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: 管理職研修(관리직 연수)",
-"cos": [
-"291A"
-],
-"file": "docs/data/jp/lead/291A.json",
-"item": "r2",
 "src": "Google Trends (world, 5년, 주별→월평균·0인 주 제외)",
 "url": "",
 "rule": "구글트렌드 — 다음 달 3일",
@@ -11192,29 +10479,6 @@
 "file": "docs/data/jp/lead/3333.json",
 "item": "r2",
 "src": "Google Trends (world, 5년) 검색어 「電動アシスト自転車」 — 주별→월평균(0인 주 제외)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
-},
-{
-"key": "i:2938:gt",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: 青森サーモン(아오모리 연어, 회사 양식 브랜드)",
-"cos": [
-"2938"
-],
-"file": "docs/data/jp/lead/2938.json",
-"item": "gt",
-"src": "Google Trends (region=world, 5년)",
 "url": "",
 "rule": "구글트렌드 — 다음 달 3일",
 "slot": 10,
