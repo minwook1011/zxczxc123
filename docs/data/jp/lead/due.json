@@ -1,7 +1,7 @@
 {
-"updated": "2026-12-07T14:43+09:00",
+"updated": "2026-12-07T16:19+09:00",
 "n": 1470,
-"late": 576,
+"late": 564,
 "items": [
 {
 "key": "i:2264:r8",
@@ -878,29 +878,6 @@
 "days": 11
 },
 {
-"key": "i:2331:x0",
-"type": "원장",
-"own": true,
-"n": "경비원 유효구인 수(전국)",
-"cos": [
-"2331"
-],
-"file": "docs/data/jp/lead/2331.json",
-"item": "x0",
-"src": "厚生労働省 一般職業紹介状況 長期時系列表21-2 職業別有効求人数(パート含む常用) 保安職業従事者",
-"url": "",
-"rule": "厚労省 一般職業紹介状況 — 다음 달 말 08:30(노동력조사와 같은 날)",
-"slot": 10,
-"at": "08:30",
-"pub": "jobs",
-"rel": "2026-11-27",
-"want": "2026-10",
-"last": "2026-09",
-"next": "2026-12-25",
-"late": true,
-"days": 10
-},
-{
 "key": "i:8291:r14",
 "type": "원장",
 "own": true,
@@ -1035,52 +1012,6 @@
 "want": "2026-10",
 "last": "2026-09",
 "next": "2026-12-28",
-"late": true,
-"days": 10
-},
-{
-"key": "i:9256:x0",
-"type": "원장",
-"own": true,
-"n": "사회복지 전문직(보육·아동지도 등)",
-"cos": [
-"9256"
-],
-"file": "docs/data/jp/lead/9256.json",
-"item": "x0",
-"src": "厚生労働省 一般職業紹介状況 長期時系列表 第21表-7 職業別有効求人倍率(パート含む常用, 原数値)",
-"url": "",
-"rule": "厚労省 一般職業紹介状況 — 다음 달 말 08:30(노동력조사와 같은 날)",
-"slot": 10,
-"at": "08:30",
-"pub": "jobs",
-"rel": "2026-11-27",
-"want": "2026-10",
-"last": "2026-09",
-"next": "2026-12-25",
-"late": true,
-"days": 10
-},
-{
-"key": "i:3850:bt_new_openings",
-"type": "원장",
-"own": true,
-"n": "신규 구인 수(직업안정업무통계)",
-"cos": [
-"3850"
-],
-"file": "docs/data/jp/lead/3850.json",
-"item": "bt_new_openings",
-"src": "厚生労働省 一般職業紹介状況 長期時系列表_4 第４表ー１ 新規求人数(パートタイムを含む一般, 実数) — e-Stat 파일 statInfId 000040518984(2026-10-30 갱신, 2013-01~ 사용)",
-"url": "",
-"rule": "厚労省 一般職業紹介状況 — 다음 달 말 08:30(노동력조사와 같은 날)",
-"slot": 10,
-"at": "08:30",
-"pub": "jobs",
-"rel": "2026-11-27",
-"want": "2026-10",
-"last": "2026-09",
-"next": "2026-12-25",
 "late": true,
 "days": 10
 },
@@ -5454,29 +5385,6 @@
 "days": 4
 },
 {
-"key": "i:245A:gt",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: はやし田(하야시다, 라멘 체인)",
-"cos": [
-"245A"
-],
-"file": "docs/data/jp/lead/245A.json",
-"item": "gt",
-"src": "Google Trends (region=world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
-},
-{
 "key": "i:2764:hot1",
 "type": "트렌드",
 "own": false,
@@ -7110,29 +7018,6 @@
 "days": 4
 },
 {
-"key": "i:141A:gt",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: スーパーセンタートライアル(슈퍼센터 트라이얼, 디스카운트 슈퍼 체인)",
-"cos": [
-"141A"
-],
-"file": "docs/data/jp/lead/141A.json",
-"item": "gt",
-"src": "Google Trends (region=world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
-},
-{
 "key": "i:9956:gt",
 "type": "트렌드",
 "own": false,
@@ -7961,29 +7846,6 @@
 "days": 4
 },
 {
-"key": "i:212A:gt",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: フィットイージー(핏이지, 24시간 피트니스 체인)",
-"cos": [
-"212A"
-],
-"file": "docs/data/jp/lead/212A.json",
-"item": "gt",
-"src": "Google Trends (region=world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
-},
-{
 "key": "i:4644:gt",
 "type": "트렌드",
 "own": false,
@@ -8283,29 +8145,6 @@
 "days": 4
 },
 {
-"key": "i:2331:r5",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: ホームセキュリティ(홈 시큐리티, 가정용 보안)",
-"cos": [
-"2331"
-],
-"file": "docs/data/jp/lead/2331.json",
-"item": "r5",
-"src": "Google Trends (world, 5년, 주별→월평균·0인 주 제외)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
-},
-{
 "key": "i:4385:r3",
 "type": "트렌드",
 "own": false,
@@ -8431,29 +8270,6 @@
 "file": "docs/data/jp/lead/4845.json",
 "item": "r1",
 "src": "Google Trends (world, 5년, 주별→월평균)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
-},
-{
-"key": "i:2215:r0",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: ポケモンパン(포켓몬 빵)",
-"cos": [
-"2215"
-],
-"file": "docs/data/jp/lead/2215.json",
-"item": "r0",
-"src": "Google Trends (world, 5년)",
 "url": "",
 "rule": "구글트렌드 — 다음 달 3일",
 "slot": 10,
@@ -8705,52 +8521,6 @@
 "3064"
 ],
 "file": "docs/data/jp/lead/3064.json",
-"item": "gt",
-"src": "Google Trends (region=world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
-},
-{
-"key": "i:2121:r2",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: モンスト コラボ(몬스트 콜라보)",
-"cos": [
-"2121"
-],
-"file": "docs/data/jp/lead/2121.json",
-"item": "r2",
-"src": "Google Trends (world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
-},
-{
-"key": "i:2121:gt",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: モンスト(몬스트, 몬스터 스트라이크, 모바일 게임)",
-"cos": [
-"2121"
-],
-"file": "docs/data/jp/lead/2121.json",
 "item": "gt",
 "src": "Google Trends (region=world, 5년)",
 "url": "",
@@ -10583,29 +10353,6 @@
 "days": 4
 },
 {
-"key": "i:150A:r1",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: 法定雇用率(법정 장애인 고용률)",
-"cos": [
-"150A"
-],
-"file": "docs/data/jp/lead/150A.json",
-"item": "r1",
-"src": "Google Trends (world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
-},
-{
 "key": "i:3934:r0",
 "type": "트렌드",
 "own": false,
@@ -10662,29 +10409,6 @@
 "file": "docs/data/jp/lead/7453.json",
 "item": "gt",
 "src": "Google Trends (region=world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
-},
-{
-"key": "i:245A:r4",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: 焼売のジョー(슈마이노 조, 슈마이 이자카야 체인)",
-"cos": [
-"245A"
-],
-"file": "docs/data/jp/lead/245A.json",
-"item": "r4",
-"src": "Google Trends (world, 5년, 주별→월평균·0인 주 제외)",
 "url": "",
 "rule": "구글트렌드 — 다음 달 3일",
 "slot": 10,
@@ -11204,29 +10928,6 @@
 "days": 4
 },
 {
-"key": "i:141A:r2",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: 西友(세이유, 슈퍼마켓 체인)",
-"cos": [
-"141A"
-],
-"file": "docs/data/jp/lead/141A.json",
-"item": "r2",
-"src": "Google Trends (world, 5년) 검색어 「西友」 — 주별→월평균(0인 주 제외)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
-},
-{
 "key": "i:3046:r3",
 "type": "트렌드",
 "own": false,
@@ -11559,29 +11260,6 @@
 "file": "docs/data/jp/lead/7695.json",
 "item": "r3",
 "src": "Google Trends (world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
-},
-{
-"key": "i:138A:r3",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: 魚椿(우오쓰바키, 해산물 이자카야 체인)",
-"cos": [
-"138A"
-],
-"file": "docs/data/jp/lead/138A.json",
-"item": "r3",
-"src": "Google Trends (world, 5년, 주별→월평균·0인 주 제외)",
 "url": "",
 "rule": "구글트렌드 — 다음 달 3일",
 "slot": 10,
@@ -13117,6 +12795,29 @@
 "days": 0
 },
 {
+"key": "i:9278:r10",
+"type": "원장",
+"own": true,
+"n": "기존점 매출 전년비",
+"cos": [
+"9278"
+],
+"file": "docs/data/jp/lead/9278.json",
+"item": "r10",
+"src": "トレジャー・ファクトリー(3093) 月次(TDnet)",
+"url": "",
+"rule": "トレジャー・ファクトリー 월차 — TDnet 공시 시각(최근 6~8개월)",
+"slot": 14,
+"at": "15:30",
+"pub": "co_3093",
+"rel": "2026-12-07",
+"want": "2026-11",
+"last": "2026-10",
+"next": "2027-01-08",
+"late": true,
+"days": 0
+},
+{
 "key": "i:9882:r5",
 "type": "원장",
 "own": true,
@@ -13250,6 +12951,29 @@
 "rel": "2026-12-07",
 "want": "2026-10",
 "last": "2026-09",
+"next": "2027-01-08",
+"late": true,
+"days": 0
+},
+{
+"key": "i:9278:r12",
+"type": "원장",
+"own": true,
+"n": "전점 매출 전년비",
+"cos": [
+"9278"
+],
+"file": "docs/data/jp/lead/9278.json",
+"item": "r12",
+"src": "トレジャー・ファクトリー(3093) 月次(TDnet)",
+"url": "",
+"rule": "トレジャー・ファクトリー 월차 — TDnet 공시 시각(최근 6~8개월)",
+"slot": 14,
+"at": "15:30",
+"pub": "co_3093",
+"rel": "2026-12-07",
+"want": "2026-11",
+"last": "2026-10",
 "next": "2027-01-08",
 "late": true,
 "days": 0
