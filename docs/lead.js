@@ -1209,7 +1209,7 @@
     var fy = function (v) { return v == null ? "—" : (v > 0 ? "+" : "") + (Math.abs(v) >= 1000 ? nf(v) : nf(v, 1)) + "%"; };
     var cy = function (v) { return v == null ? "" : v > 0 ? " up" : v < 0 ? " dn" : ""; };
     var last = q.length - 1;
-    var th = q.map(function (r, i) { return '<th class="' + (i === last ? "cur" : "") + '"><b>' + esc(r.p) + "</b><small>" + (r.pub ? (i === last ? "✓ " : "") + r.pub.slice(5).replace("-", "/") + " 발표" : "") + "</small></th>"; }).join("");
+    var th = q.map(function (r, i) { return '<th class="' + (i === last ? "cur" : "") + '"><b>' + esc(r.p) + "</b><small>" + (r.pub ? (i === last ? "✓ " : "") + r.pub.slice(2).replace(/-/g, ".") + " 발표" : "") + "</small></th>"; }).join("");
     var row = function (lab, k, fmt, cls) { return "<tr class=\"" + (cls || "") + "\"><th>" + lab + "</th>" + q.map(function (r, i) { var v = r[k]; return '<td class="' + (i === last ? "cur" : "") + (fmt === fy ? cy(v) : "") + '">' + fmt(v) + "</td>"; }).join("") + "</tr>"; };
     host.innerHTML = '<div class="fin-tw"><table class="fin-t"><thead><tr><th>억 엔</th>' + th + "</tr></thead><tbody>" +
       row("매출액", "s", f1, "k") + row("YoY", "sy", fy, "s yy") + row("영업이익", "o", f1, "k") + row("OPM", "om", function (v) { return v == null ? "—" : nf(v, 1) + "%"; }, "s") + row("YoY", "oy", fy, "s yy") + row("순이익", "n", f1, "k") +
