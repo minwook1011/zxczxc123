@@ -9906,5 +9906,2182 @@
    "by": "Claude",
    "t": "선행지표 다시 고름(회사별 외부 데이터) — 家計調査 品目別 月間支出 — 여가·주거·내구재(二人以上の世帯) — 882 映画・演劇等入場料 (2人以上世帯 1世帯当たり月支出); サービス産業動態統計 宿泊業・娯楽業 売上高 — 80娯楽業 売上高(파친코 포함)"
   }
- ]
+ ],
+ "fc": {
+  "note": "팬클럽 회원 수는 6팀 모두 공개하지 않는다(2026-12-07 조사 — 공식·보도 수치 없음, 월별 시계열 없음). 대신 공식 유튜브 채널 구독자 수를 매일 기록해 월별 증가율을 본다(유튜브가 3자리로 반올림해 보여 줌). 2026-12 부터 쌓는 중 — 전월 대비는 2027-01 부터 나온다.",
+  "cards": [
+   {
+    "nm": "Mrs. GREEN APPLE",
+    "yt": "@mrsgreenapple_official",
+    "what": "공식 유튜브 구독자(팬클럽 대용)",
+    "d": [
+     [
+      "2026-12-07",
+      6810000
+     ]
+    ],
+    "pts": [
+     [
+      "2026-12",
+      6810000
+     ]
+    ]
+   },
+   {
+    "nm": "ONE OK ROCK",
+    "yt": "@oneokrock",
+    "what": "공식 유튜브 구독자(팬클럽 대용)",
+    "d": [
+     [
+      "2026-12-07",
+      5090000
+     ]
+    ],
+    "pts": [
+     [
+      "2026-12",
+      5090000
+     ]
+    ]
+   },
+   {
+    "nm": "back number",
+    "yt": "@backnumberchannel",
+    "what": "공식 유튜브 구독자(팬클럽 대용)",
+    "d": [
+     [
+      "2026-12-07",
+      2230000
+     ]
+    ],
+    "pts": [
+     [
+      "2026-12",
+      2230000
+     ]
+    ]
+   },
+   {
+    "nm": "TWICE",
+    "yt": "@twicejapan_official",
+    "what": "공식 유튜브 구독자(팬클럽 대용)",
+    "d": [
+     [
+      "2026-12-07",
+      5270000
+     ]
+    ],
+    "pts": [
+     [
+      "2026-12",
+      5270000
+     ]
+    ]
+   },
+   {
+    "nm": "櫻坂46",
+    "yt": "@sakurazaka46SMEJ",
+    "what": "공식 유튜브 구독자(팬클럽 대용)",
+    "d": [
+     [
+      "2026-12-07",
+      1210000
+     ]
+    ],
+    "pts": [
+     [
+      "2026-12",
+      1210000
+     ]
+    ]
+   },
+   {
+    "nm": "=LOVE",
+    "yt": "channel/UCv7VutirxDn3RWIJXI68n_A",
+    "what": "공식 유튜브 구독자(팬클럽 대용)",
+    "d": [
+     [
+      "2026-12-07",
+      919000
+     ]
+    ],
+    "pts": [
+     [
+      "2026-12",
+      919000
+     ]
+    ]
+   }
+  ],
+  "asof": "2026-12-07"
+ },
+ "live": {
+  "from": "2026-01",
+  "artists": [
+   {
+    "nm": "Mrs. GREEN APPLE",
+    "shows": [
+     {
+      "d": "2026-04-18",
+      "venue": "MUFGスタジアム(国立競技場)",
+      "city": "Tokyo",
+      "country": "JP",
+      "cap": 68000,
+      "cap_src": "https://ja.wikipedia.org/wiki/国立競技場",
+      "fes": false,
+      "tour": "ゼンジン未到とイ/ミュータブル～間奏編～",
+      "src": "https://e.usen.com/news/news-event/mrs-green-apple-mufg4days.html"
+     },
+     {
+      "d": "2026-04-19",
+      "venue": "MUFGスタジアム(国立競技場)",
+      "city": "Tokyo",
+      "country": "JP",
+      "cap": 68000,
+      "cap_src": "https://ja.wikipedia.org/wiki/国立競技場",
+      "fes": false,
+      "tour": "ゼンジン未到とイ/ミュータブル～間奏編～",
+      "src": "https://e.usen.com/news/news-event/mrs-green-apple-mufg4days.html"
+     },
+     {
+      "d": "2026-05-04",
+      "venue": "ヤンマースタジアム長居",
+      "city": "Osaka",
+      "country": "JP",
+      "cap": 47853,
+      "cap_src": "https://ja.wikipedia.org/wiki/長居陸上競技場",
+      "fes": false,
+      "tour": "ゼンジン未到とイ/ミュータブル～間奏編～",
+      "src": "https://e.usen.com/news/news-event/mrs-green-apple-mufg4days.html"
+     },
+     {
+      "d": "2026-05-05",
+      "venue": "ヤンマースタジアム長居",
+      "city": "Osaka",
+      "country": "JP",
+      "cap": 47853,
+      "cap_src": "https://ja.wikipedia.org/wiki/長居陸上競技場",
+      "fes": false,
+      "tour": "ゼンジン未到とイ/ミュータブル～間奏編～",
+      "src": "https://e.usen.com/news/news-event/mrs-green-apple-mufg4days.html"
+     },
+     {
+      "d": "2026-06-10",
+      "venue": "Kアリーナ横浜",
+      "city": "Yokohama",
+      "country": "JP",
+      "cap": 20033,
+      "cap_src": "https://ja.wikipedia.org/wiki/Kアリーナ横浜",
+      "fes": true,
+      "tour": "CEREMONY 2026(주최·여러 팀)",
+      "src": "https://realsound.jp/2026/08/post-2493833.html"
+     },
+     {
+      "d": "2026-06-11",
+      "venue": "Kアリーナ横浜",
+      "city": "Yokohama",
+      "country": "JP",
+      "cap": 20033,
+      "cap_src": "https://ja.wikipedia.org/wiki/Kアリーナ横浜",
+      "fes": true,
+      "tour": "CEREMONY 2026(주최·여러 팀)",
+      "src": "https://realsound.jp/2026/08/post-2493833.html"
+     },
+     {
+      "d": "2026-07-04",
+      "venue": "MUFGスタジアム(国立競技場)",
+      "city": "Tokyo",
+      "country": "JP",
+      "cap": 68000,
+      "cap_src": "https://ja.wikipedia.org/wiki/国立競技場",
+      "fes": false,
+      "tour": "ゼンジン未到とイ/ミュータブル～間奏編～",
+      "src": "https://e.usen.com/news/news-event/mrs-green-apple-mufg4days.html"
+     },
+     {
+      "d": "2026-07-05",
+      "venue": "MUFGスタジアム(国立競技場)",
+      "city": "Tokyo",
+      "country": "JP",
+      "cap": 68000,
+      "cap_src": "https://ja.wikipedia.org/wiki/国立競技場",
+      "fes": false,
+      "tour": "ゼンジン未到とイ/ミュータブル～間奏編～",
+      "src": "https://e.usen.com/news/news-event/mrs-green-apple-mufg4days.html"
+     },
+     {
+      "d": "2026-09-30",
+      "venue": "あなぶきアリーナ香川",
+      "city": "Takamatsu",
+      "country": "JP",
+      "cap": 10000,
+      "cap_src": "https://kagawa-arena.com/",
+      "fes": false,
+      "tour": "Ringo Jam Tour \"SHADOWS\"(FC 한정 아레나)",
+      "src": "https://mrsgreenapple.com/feature/ringojamtour_shadows"
+     },
+     {
+      "d": "2026-10-01",
+      "venue": "あなぶきアリーナ香川",
+      "city": "Takamatsu",
+      "country": "JP",
+      "cap": 10000,
+      "cap_src": "https://kagawa-arena.com/",
+      "fes": false,
+      "tour": "Ringo Jam Tour \"SHADOWS\"(FC 한정 아레나)",
+      "src": "https://mrsgreenapple.com/feature/ringojamtour_shadows"
+     },
+     {
+      "d": "2026-10-06",
+      "venue": "広島グリーンアリーナ",
+      "city": "Hiroshima",
+      "country": "JP",
+      "cap": 10000,
+      "cap_src": "https://ja.wikipedia.org/wiki/広島県立総合体育館",
+      "fes": false,
+      "tour": "Ringo Jam Tour \"SHADOWS\"(FC 한정 아레나)",
+      "src": "https://mrsgreenapple.com/feature/ringojamtour_shadows"
+     },
+     {
+      "d": "2026-10-07",
+      "venue": "広島グリーンアリーナ",
+      "city": "Hiroshima",
+      "country": "JP",
+      "cap": 10000,
+      "cap_src": "https://ja.wikipedia.org/wiki/広島県立総合体育館",
+      "fes": false,
+      "tour": "Ringo Jam Tour \"SHADOWS\"(FC 한정 아레나)",
+      "src": "https://mrsgreenapple.com/feature/ringojamtour_shadows"
+     },
+     {
+      "d": "2026-10-14",
+      "venue": "LaLa arena TOKYO-BAY",
+      "city": "Funabashi",
+      "country": "JP",
+      "cap": 11000,
+      "cap_src": "https://ja.wikipedia.org/wiki/LaLa_arena_TOKYO-BAY",
+      "fes": false,
+      "tour": "Ringo Jam Tour \"SHADOWS\"(FC 한정 아레나)",
+      "src": "https://mrsgreenapple.com/feature/ringojamtour_shadows"
+     },
+     {
+      "d": "2026-10-15",
+      "venue": "LaLa arena TOKYO-BAY",
+      "city": "Funabashi",
+      "country": "JP",
+      "cap": 11000,
+      "cap_src": "https://ja.wikipedia.org/wiki/LaLa_arena_TOKYO-BAY",
+      "fes": false,
+      "tour": "Ringo Jam Tour \"SHADOWS\"(FC 한정 아레나)",
+      "src": "https://mrsgreenapple.com/feature/ringojamtour_shadows"
+     },
+     {
+      "d": "2026-10-23",
+      "venue": "真駒内セキスイハイムアイスアリーナ",
+      "city": "Sapporo",
+      "country": "JP",
+      "cap": 13000,
+      "cap_src": "https://ja.wikipedia.org/wiki/真駒内屋内競技場",
+      "fes": false,
+      "tour": "Ringo Jam Tour \"SHADOWS\"(FC 한정 아레나)",
+      "src": "https://mrsgreenapple.com/feature/ringojamtour_shadows"
+     },
+     {
+      "d": "2026-10-24",
+      "venue": "真駒内セキスイハイムアイスアリーナ",
+      "city": "Sapporo",
+      "country": "JP",
+      "cap": 13000,
+      "cap_src": "https://ja.wikipedia.org/wiki/真駒内屋内競技場",
+      "fes": false,
+      "tour": "Ringo Jam Tour \"SHADOWS\"(FC 한정 아레나)",
+      "src": "https://mrsgreenapple.com/feature/ringojamtour_shadows"
+     },
+     {
+      "d": "2026-10-28",
+      "venue": "国立代々木競技場 第一体育館",
+      "city": "Tokyo",
+      "country": "JP",
+      "cap": 12934,
+      "cap_src": "https://ja.wikipedia.org/wiki/国立代々木競技場",
+      "fes": false,
+      "tour": "Ringo Jam Tour \"SHADOWS\"(FC 한정 아레나)",
+      "src": "https://mrsgreenapple.com/feature/ringojamtour_shadows"
+     },
+     {
+      "d": "2026-10-29",
+      "venue": "国立代々木競技場 第一体育館",
+      "city": "Tokyo",
+      "country": "JP",
+      "cap": 12934,
+      "cap_src": "https://ja.wikipedia.org/wiki/国立代々木競技場",
+      "fes": false,
+      "tour": "Ringo Jam Tour \"SHADOWS\"(FC 한정 아레나)",
+      "src": "https://mrsgreenapple.com/feature/ringojamtour_shadows"
+     },
+     {
+      "d": "2026-11-04",
+      "venue": "SAGAアリーナ",
+      "city": "Saga",
+      "country": "JP",
+      "cap": 8000,
+      "cap_src": "https://ja.wikipedia.org/wiki/SAGAアリーナ",
+      "fes": false,
+      "tour": "Ringo Jam Tour \"SHADOWS\"(FC 한정 아레나)",
+      "src": "https://mrsgreenapple.com/feature/ringojamtour_shadows"
+     },
+     {
+      "d": "2026-11-05",
+      "venue": "SAGAアリーナ",
+      "city": "Saga",
+      "country": "JP",
+      "cap": 8000,
+      "cap_src": "https://ja.wikipedia.org/wiki/SAGAアリーナ",
+      "fes": false,
+      "tour": "Ringo Jam Tour \"SHADOWS\"(FC 한정 아레나)",
+      "src": "https://mrsgreenapple.com/feature/ringojamtour_shadows"
+     },
+     {
+      "d": "2026-11-13",
+      "venue": "サンドーム福井",
+      "city": "Echizen",
+      "country": "JP",
+      "cap": 10000,
+      "cap_src": "https://ja.wikipedia.org/wiki/福井県産業振興施設",
+      "fes": false,
+      "tour": "Ringo Jam Tour \"SHADOWS\"(FC 한정 아레나)",
+      "src": "https://mrsgreenapple.com/feature/ringojamtour_shadows"
+     },
+     {
+      "d": "2026-11-14",
+      "venue": "サンドーム福井",
+      "city": "Echizen",
+      "country": "JP",
+      "cap": 10000,
+      "cap_src": "https://ja.wikipedia.org/wiki/福井県産業振興施設",
+      "fes": false,
+      "tour": "Ringo Jam Tour \"SHADOWS\"(FC 한정 아레나)",
+      "src": "https://mrsgreenapple.com/feature/ringojamtour_shadows"
+     },
+     {
+      "d": "2026-11-28",
+      "venue": "LaLa arena TOKYO-BAY",
+      "city": "Funabashi",
+      "country": "JP",
+      "cap": 11000,
+      "cap_src": "https://ja.wikipedia.org/wiki/LaLa_arena_TOKYO-BAY",
+      "fes": false,
+      "tour": "Ringo Jam Tour \"SHADOWS\"(FC 한정 아레나)",
+      "src": "https://mrsgreenapple.com/feature/ringojamtour_shadows"
+     },
+     {
+      "d": "2026-11-29",
+      "venue": "LaLa arena TOKYO-BAY",
+      "city": "Funabashi",
+      "country": "JP",
+      "cap": 11000,
+      "cap_src": "https://ja.wikipedia.org/wiki/LaLa_arena_TOKYO-BAY",
+      "fes": false,
+      "tour": "Ringo Jam Tour \"SHADOWS\"(FC 한정 아레나)",
+      "src": "https://mrsgreenapple.com/feature/ringojamtour_shadows"
+     },
+     {
+      "d": "2026-12-02",
+      "venue": "GLION ARENA KOBE",
+      "city": "Kobe",
+      "country": "JP",
+      "cap": 10000,
+      "cap_src": "https://ja.wikipedia.org/wiki/GLION_ARENA_KOBE",
+      "fes": false,
+      "tour": "Ringo Jam Tour \"SHADOWS\"(FC 한정 아레나)",
+      "src": "https://mrsgreenapple.com/feature/ringojamtour_shadows"
+     },
+     {
+      "d": "2026-12-03",
+      "venue": "GLION ARENA KOBE",
+      "city": "Kobe",
+      "country": "JP",
+      "cap": 10000,
+      "cap_src": "https://ja.wikipedia.org/wiki/GLION_ARENA_KOBE",
+      "fes": false,
+      "tour": "Ringo Jam Tour \"SHADOWS\"(FC 한정 아레나)",
+      "src": "https://mrsgreenapple.com/feature/ringojamtour_shadows"
+     },
+     {
+      "d": "2026-12-09",
+      "venue": "マリンメッセ福岡A館",
+      "city": "Fukuoka",
+      "country": "JP",
+      "cap": 13000,
+      "cap_src": "https://ja.wikipedia.org/wiki/マリンメッセ福岡",
+      "fes": false,
+      "tour": "Ringo Jam Tour \"SHADOWS\"(FC 한정 아레나)",
+      "src": "https://mrsgreenapple.com/feature/ringojamtour_shadows"
+     },
+     {
+      "d": "2026-12-10",
+      "venue": "マリンメッセ福岡A館",
+      "city": "Fukuoka",
+      "country": "JP",
+      "cap": 13000,
+      "cap_src": "https://ja.wikipedia.org/wiki/マリンメッセ福岡",
+      "fes": false,
+      "tour": "Ringo Jam Tour \"SHADOWS\"(FC 한정 아레나)",
+      "src": "https://mrsgreenapple.com/feature/ringojamtour_shadows"
+     },
+     {
+      "d": "2026-12-15",
+      "venue": "宮城セキスイハイムスーパーアリーナ",
+      "city": "Rifu",
+      "country": "JP",
+      "cap": 9000,
+      "cap_src": "https://ja.wikipedia.org/wiki/宮城県総合運動公園総合体育館",
+      "fes": false,
+      "tour": "Ringo Jam Tour \"SHADOWS\"(FC 한정 아레나)",
+      "src": "https://mrsgreenapple.com/feature/ringojamtour_shadows"
+     },
+     {
+      "d": "2026-12-16",
+      "venue": "宮城セキスイハイムスーパーアリーナ",
+      "city": "Rifu",
+      "country": "JP",
+      "cap": 9000,
+      "cap_src": "https://ja.wikipedia.org/wiki/宮城県総合運動公園総合体育館",
+      "fes": false,
+      "tour": "Ringo Jam Tour \"SHADOWS\"(FC 한정 아레나)",
+      "src": "https://mrsgreenapple.com/feature/ringojamtour_shadows"
+     },
+     {
+      "d": "2026-12-19",
+      "venue": "ぴあアリーナMM",
+      "city": "Yokohama",
+      "country": "JP",
+      "cap": 12141,
+      "cap_src": "https://ja.wikipedia.org/wiki/ぴあアリーナMM",
+      "fes": false,
+      "tour": "Ringo Jam Tour \"SHADOWS\"(FC 한정 아레나)",
+      "src": "https://mrsgreenapple.com/feature/ringojamtour_shadows"
+     },
+     {
+      "d": "2026-12-20",
+      "venue": "ぴあアリーナMM",
+      "city": "Yokohama",
+      "country": "JP",
+      "cap": 12141,
+      "cap_src": "https://ja.wikipedia.org/wiki/ぴあアリーナMM",
+      "fes": false,
+      "tour": "Ringo Jam Tour \"SHADOWS\"(FC 한정 아레나)",
+      "src": "https://mrsgreenapple.com/feature/ringojamtour_shadows"
+     },
+     {
+      "d": "2026-12-27",
+      "venue": "Aichi Sky Expo",
+      "city": "Tokoname",
+      "country": "JP",
+      "cap_src": "https://ja.wikipedia.org/wiki/愛知県国際展示場",
+      "fes": false,
+      "tour": "Ringo Jam Tour \"SHADOWS\"(FC 한정 아레나)",
+      "src": "https://mrsgreenapple.com/feature/ringojamtour_shadows"
+     },
+     {
+      "d": "2026-12-28",
+      "venue": "Aichi Sky Expo",
+      "city": "Tokoname",
+      "country": "JP",
+      "cap_src": "https://ja.wikipedia.org/wiki/愛知県国際展示場",
+      "fes": false,
+      "tour": "Ringo Jam Tour \"SHADOWS\"(FC 한정 아레나)",
+      "src": "https://mrsgreenapple.com/feature/ringojamtour_shadows"
+     },
+     {
+      "d": "2027-02-20",
+      "venue": "Kアリーナ横浜",
+      "city": "Yokohama",
+      "country": "JP",
+      "cap": 20033,
+      "cap_src": "https://ja.wikipedia.org/wiki/Kアリーナ横浜",
+      "fes": false,
+      "tour": "on \"Harmony2\"(K아레나 장기 공연)",
+      "src": "https://mrsgreenapple.com/feature/harmony_2"
+     },
+     {
+      "d": "2027-02-21",
+      "venue": "Kアリーナ横浜",
+      "city": "Yokohama",
+      "country": "JP",
+      "cap": 20033,
+      "cap_src": "https://ja.wikipedia.org/wiki/Kアリーナ横浜",
+      "fes": false,
+      "tour": "on \"Harmony2\"(K아레나 장기 공연)",
+      "src": "https://mrsgreenapple.com/feature/harmony_2"
+     },
+     {
+      "d": "2027-02-27",
+      "venue": "Kアリーナ横浜",
+      "city": "Yokohama",
+      "country": "JP",
+      "cap": 20033,
+      "cap_src": "https://ja.wikipedia.org/wiki/Kアリーナ横浜",
+      "fes": false,
+      "tour": "on \"Harmony2\"(K아레나 장기 공연)",
+      "src": "https://mrsgreenapple.com/feature/harmony_2"
+     },
+     {
+      "d": "2027-02-28",
+      "venue": "Kアリーナ横浜",
+      "city": "Yokohama",
+      "country": "JP",
+      "cap": 20033,
+      "cap_src": "https://ja.wikipedia.org/wiki/Kアリーナ横浜",
+      "fes": false,
+      "tour": "on \"Harmony2\"(K아레나 장기 공연)",
+      "src": "https://mrsgreenapple.com/feature/harmony_2"
+     },
+     {
+      "d": "2027-03-06",
+      "venue": "Kアリーナ横浜",
+      "city": "Yokohama",
+      "country": "JP",
+      "cap": 20033,
+      "cap_src": "https://ja.wikipedia.org/wiki/Kアリーナ横浜",
+      "fes": false,
+      "tour": "on \"Harmony2\"(K아레나 장기 공연)",
+      "src": "https://mrsgreenapple.com/feature/harmony_2"
+     },
+     {
+      "d": "2027-03-07",
+      "venue": "Kアリーナ横浜",
+      "city": "Yokohama",
+      "country": "JP",
+      "cap": 20033,
+      "cap_src": "https://ja.wikipedia.org/wiki/Kアリーナ横浜",
+      "fes": false,
+      "tour": "on \"Harmony2\"(K아레나 장기 공연)",
+      "src": "https://mrsgreenapple.com/feature/harmony_2"
+     },
+     {
+      "d": "2027-03-10",
+      "venue": "Kアリーナ横浜",
+      "city": "Yokohama",
+      "country": "JP",
+      "cap": 20033,
+      "cap_src": "https://ja.wikipedia.org/wiki/Kアリーナ横浜",
+      "fes": false,
+      "tour": "on \"Harmony2\"(K아레나 장기 공연)",
+      "src": "https://mrsgreenapple.com/feature/harmony_2"
+     },
+     {
+      "d": "2027-03-11",
+      "venue": "Kアリーナ横浜",
+      "city": "Yokohama",
+      "country": "JP",
+      "cap": 20033,
+      "cap_src": "https://ja.wikipedia.org/wiki/Kアリーナ横浜",
+      "fes": false,
+      "tour": "on \"Harmony2\"(K아레나 장기 공연)",
+      "src": "https://mrsgreenapple.com/feature/harmony_2"
+     },
+     {
+      "d": "2027-03-16",
+      "venue": "Kアリーナ横浜",
+      "city": "Yokohama",
+      "country": "JP",
+      "cap": 20033,
+      "cap_src": "https://ja.wikipedia.org/wiki/Kアリーナ横浜",
+      "fes": false,
+      "tour": "on \"Harmony2\"(K아레나 장기 공연)",
+      "src": "https://mrsgreenapple.com/feature/harmony_2"
+     },
+     {
+      "d": "2027-03-17",
+      "venue": "Kアリーナ横浜",
+      "city": "Yokohama",
+      "country": "JP",
+      "cap": 20033,
+      "cap_src": "https://ja.wikipedia.org/wiki/Kアリーナ横浜",
+      "fes": false,
+      "tour": "on \"Harmony2\"(K아레나 장기 공연)",
+      "src": "https://mrsgreenapple.com/feature/harmony_2"
+     },
+     {
+      "d": "2027-03-23",
+      "venue": "長野ビッグハット",
+      "city": "Nagano",
+      "country": "JP",
+      "cap": 10104,
+      "cap_src": "https://ja.wikipedia.org/wiki/長野市若里多目的スポーツアリーナ",
+      "fes": false,
+      "tour": "Ringo Jam Tour \"SHADOWS\"(FC 한정 아레나)",
+      "src": "https://mrsgreenapple.com/feature/ringojamtour_shadows"
+     },
+     {
+      "d": "2027-03-24",
+      "venue": "長野ビッグハット",
+      "city": "Nagano",
+      "country": "JP",
+      "cap": 10104,
+      "cap_src": "https://ja.wikipedia.org/wiki/長野市若里多目的スポーツアリーナ",
+      "fes": false,
+      "tour": "Ringo Jam Tour \"SHADOWS\"(FC 한정 아레나)",
+      "src": "https://mrsgreenapple.com/feature/ringojamtour_shadows"
+     },
+     {
+      "d": "2027-04-21",
+      "venue": "Kアリーナ横浜",
+      "city": "Yokohama",
+      "country": "JP",
+      "cap": 20033,
+      "cap_src": "https://ja.wikipedia.org/wiki/Kアリーナ横浜",
+      "fes": false,
+      "tour": "on \"Harmony2\"(K아레나 장기 공연)",
+      "src": "https://mrsgreenapple.com/feature/harmony_2"
+     },
+     {
+      "d": "2027-04-22",
+      "venue": "Kアリーナ横浜",
+      "city": "Yokohama",
+      "country": "JP",
+      "cap": 20033,
+      "cap_src": "https://ja.wikipedia.org/wiki/Kアリーナ横浜",
+      "fes": false,
+      "tour": "on \"Harmony2\"(K아레나 장기 공연)",
+      "src": "https://mrsgreenapple.com/feature/harmony_2"
+     },
+     {
+      "d": "2027-05-08",
+      "venue": "Kアリーナ横浜",
+      "city": "Yokohama",
+      "country": "JP",
+      "cap": 20033,
+      "cap_src": "https://ja.wikipedia.org/wiki/Kアリーナ横浜",
+      "fes": false,
+      "tour": "on \"Harmony2\"(K아레나 장기 공연)",
+      "src": "https://mrsgreenapple.com/feature/harmony_2"
+     },
+     {
+      "d": "2027-05-09",
+      "venue": "Kアリーナ横浜",
+      "city": "Yokohama",
+      "country": "JP",
+      "cap": 20033,
+      "cap_src": "https://ja.wikipedia.org/wiki/Kアリーナ横浜",
+      "fes": false,
+      "tour": "on \"Harmony2\"(K아레나 장기 공연)",
+      "src": "https://mrsgreenapple.com/feature/harmony_2"
+     },
+     {
+      "d": "2027-05-12",
+      "venue": "Kアリーナ横浜",
+      "city": "Yokohama",
+      "country": "JP",
+      "cap": 20033,
+      "cap_src": "https://ja.wikipedia.org/wiki/Kアリーナ横浜",
+      "fes": false,
+      "tour": "on \"Harmony2\"(K아레나 장기 공연)",
+      "src": "https://mrsgreenapple.com/feature/harmony_2"
+     },
+     {
+      "d": "2027-05-13",
+      "venue": "Kアリーナ横浜",
+      "city": "Yokohama",
+      "country": "JP",
+      "cap": 20033,
+      "cap_src": "https://ja.wikipedia.org/wiki/Kアリーナ横浜",
+      "fes": false,
+      "tour": "on \"Harmony2\"(K아레나 장기 공연)",
+      "src": "https://mrsgreenapple.com/feature/harmony_2"
+     },
+     {
+      "d": "2027-05-18",
+      "venue": "Kアリーナ横浜",
+      "city": "Yokohama",
+      "country": "JP",
+      "cap": 20033,
+      "cap_src": "https://ja.wikipedia.org/wiki/Kアリーナ横浜",
+      "fes": false,
+      "tour": "on \"Harmony2\"(K아레나 장기 공연)",
+      "src": "https://mrsgreenapple.com/feature/harmony_2"
+     },
+     {
+      "d": "2027-05-19",
+      "venue": "Kアリーナ横浜",
+      "city": "Yokohama",
+      "country": "JP",
+      "cap": 20033,
+      "cap_src": "https://ja.wikipedia.org/wiki/Kアリーナ横浜",
+      "fes": false,
+      "tour": "on \"Harmony2\"(K아레나 장기 공연)",
+      "src": "https://mrsgreenapple.com/feature/harmony_2"
+     },
+     {
+      "d": "2027-06-01",
+      "venue": "Kアリーナ横浜",
+      "city": "Yokohama",
+      "country": "JP",
+      "cap": 20033,
+      "cap_src": "https://ja.wikipedia.org/wiki/Kアリーナ横浜",
+      "fes": false,
+      "tour": "on \"Harmony2\"(K아레나 장기 공연)",
+      "src": "https://mrsgreenapple.com/feature/harmony_2"
+     },
+     {
+      "d": "2027-06-02",
+      "venue": "Kアリーナ横浜",
+      "city": "Yokohama",
+      "country": "JP",
+      "cap": 20033,
+      "cap_src": "https://ja.wikipedia.org/wiki/Kアリーナ横浜",
+      "fes": false,
+      "tour": "on \"Harmony2\"(K아레나 장기 공연)",
+      "src": "https://mrsgreenapple.com/feature/harmony_2"
+     },
+     {
+      "d": "2027-06-16",
+      "venue": "Kアリーナ横浜",
+      "city": "Yokohama",
+      "country": "JP",
+      "cap": 20033,
+      "cap_src": "https://ja.wikipedia.org/wiki/Kアリーナ横浜",
+      "fes": true,
+      "tour": "CEREMONY 2027(주최·여러 팀)",
+      "src": "https://realsound.jp/2026/08/post-2493833.html"
+     },
+     {
+      "d": "2027-06-17",
+      "venue": "Kアリーナ横浜",
+      "city": "Yokohama",
+      "country": "JP",
+      "cap": 20033,
+      "cap_src": "https://ja.wikipedia.org/wiki/Kアリーナ横浜",
+      "fes": true,
+      "tour": "CEREMONY 2027(주최·여러 팀)",
+      "src": "https://realsound.jp/2026/08/post-2493833.html"
+     }
+    ],
+    "notes": "2026년 1~3월 공연 없음. 나가노 2026-11-18/19는 2027-03-23/24로 연기. Aichi Sky Expo 수용 인원 미상(null).",
+    "x": "@AORINGOHUZIN",
+    "youtube": "@mrsgreenapple_official"
+   },
+   {
+    "nm": "ONE OK ROCK",
+    "shows": [
+     {
+      "d": "2026-02-07",
+      "venue": "ポートメッセなごや",
+      "city": "Nagoya",
+      "country": "JP",
+      "fes": true,
+      "tour": "BLARE FEST. 2026",
+      "src": "https://www.oneokrock.com/jp/past-tour/"
+     },
+     {
+      "d": "2026-02-21",
+      "venue": "Impact Arena",
+      "city": "Bangkok",
+      "country": "TH",
+      "cap": 12000,
+      "cap_src": "https://en.wikipedia.org/wiki/Impact_Arena",
+      "fes": false,
+      "tour": "DETOX ASIA TOUR 2026",
+      "src": "https://www.oneokrock.com/en/news/1736/"
+     },
+     {
+      "d": "2026-02-27",
+      "venue": "Jamsil Arena",
+      "city": "Seoul",
+      "country": "KR",
+      "cap": 11069,
+      "cap_src": "https://en.wikipedia.org/wiki/Jamsil_Arena",
+      "fes": false,
+      "tour": "DETOX ASIA TOUR 2026",
+      "src": "https://www.oneokrock.com/en/news/1736/"
+     },
+     {
+      "d": "2026-02-28",
+      "venue": "Jamsil Arena",
+      "city": "Seoul",
+      "country": "KR",
+      "cap": 11069,
+      "cap_src": "https://en.wikipedia.org/wiki/Jamsil_Arena",
+      "fes": false,
+      "tour": "DETOX ASIA TOUR 2026",
+      "src": "https://www.oneokrock.com/en/news/1736/"
+     },
+     {
+      "d": "2026-03-04",
+      "venue": "SM Mall of Asia Arena",
+      "city": "Manila",
+      "country": "PH",
+      "cap": 20000,
+      "cap_src": "https://en.wikipedia.org/wiki/SM_Mall_of_Asia_Arena",
+      "fes": false,
+      "tour": "DETOX ASIA TOUR 2026",
+      "src": "https://www.oneokrock.com/en/news/1736/"
+     },
+     {
+      "d": "2026-03-08",
+      "venue": "Singapore Indoor Stadium",
+      "city": "Singapore",
+      "country": "SG",
+      "cap": 9000,
+      "cap_src": "https://en.wikipedia.org/wiki/Singapore_Indoor_Stadium",
+      "fes": false,
+      "tour": "DETOX ASIA TOUR 2026",
+      "src": "https://www.oneokrock.com/en/news/1736/"
+     },
+     {
+      "d": "2026-03-12",
+      "venue": "Margaret Court Arena",
+      "city": "Melbourne",
+      "country": "AU",
+      "cap": 7500,
+      "cap_src": "https://en.wikipedia.org/wiki/Margaret_Court_Arena",
+      "fes": false,
+      "tour": "DETOX AUSTRALIA TOUR 2026",
+      "src": "https://www.oneokrock.com/jp/past-tour/"
+     },
+     {
+      "d": "2026-03-14",
+      "venue": "Hordern Pavilion",
+      "city": "Sydney",
+      "country": "AU",
+      "cap": 5500,
+      "cap_src": "https://en.wikipedia.org/wiki/Hordern_Pavilion",
+      "fes": false,
+      "tour": "DETOX AUSTRALIA TOUR 2026",
+      "src": "https://www.oneokrock.com/jp/past-tour/"
+     },
+     {
+      "d": "2026-03-15",
+      "venue": "Fortitude Music Hall",
+      "city": "Brisbane",
+      "country": "AU",
+      "fes": false,
+      "tour": "DETOX AUSTRALIA TOUR 2026",
+      "src": "https://www.oneokrock.com/jp/past-tour/"
+     },
+     {
+      "d": "2026-04-04",
+      "venue": "MUFGスタジアム(国立競技場)",
+      "city": "Tokyo",
+      "country": "JP",
+      "cap": 68000,
+      "cap_src": "https://ja.wikipedia.org/wiki/国立競技場",
+      "fes": true,
+      "tour": "THE MUSIC STADIUM 2026(2팀 공동)",
+      "src": "https://www.oneokrock.com/jp/past-tour/"
+     },
+     {
+      "d": "2026-04-05",
+      "venue": "MUFGスタジアム(国立競技場)",
+      "city": "Tokyo",
+      "country": "JP",
+      "cap": 68000,
+      "cap_src": "https://ja.wikipedia.org/wiki/国立競技場",
+      "fes": true,
+      "tour": "THE MUSIC STADIUM 2026(2팀 공동)",
+      "src": "https://www.oneokrock.com/jp/past-tour/"
+     },
+     {
+      "d": "2026-04-25",
+      "venue": "Taipei Dome",
+      "city": "Taipei",
+      "country": "TW",
+      "cap": 59833,
+      "cap_src": "https://en.wikipedia.org/wiki/Taipei_Dome",
+      "fes": false,
+      "tour": "DETOX ASIA TOUR 2026",
+      "src": "https://www.oneokrock.com/jp/past-tour/"
+     },
+     {
+      "d": "2026-04-26",
+      "venue": "Taipei Dome",
+      "city": "Taipei",
+      "country": "TW",
+      "cap": 59833,
+      "cap_src": "https://en.wikipedia.org/wiki/Taipei_Dome",
+      "fes": false,
+      "tour": "DETOX ASIA TOUR 2026",
+      "src": "https://www.oneokrock.com/jp/past-tour/"
+     },
+     {
+      "d": "2026-04-29",
+      "venue": "Axiata Arena",
+      "city": "Kuala Lumpur",
+      "country": "MY",
+      "cap": 16000,
+      "cap_src": "https://en.wikipedia.org/wiki/Axiata_Arena",
+      "fes": false,
+      "tour": "DETOX ASIA TOUR 2026",
+      "src": "https://www.oneokrock.com/en/news/1736/"
+     },
+     {
+      "d": "2026-05-16",
+      "venue": "Indonesia Arena",
+      "city": "Jakarta",
+      "country": "ID",
+      "cap": 16500,
+      "cap_src": "https://en.wikipedia.org/wiki/Indonesia_Arena",
+      "fes": false,
+      "tour": "DETOX ASIA TOUR 2026",
+      "src": "https://www.oneokrock.com/en/news/1736/"
+     },
+     {
+      "d": "2026-08-11",
+      "venue": "IGアリーナ",
+      "city": "Nagoya",
+      "country": "JP",
+      "cap": 17000,
+      "cap_src": "https://ja.wikipedia.org/wiki/IGアリーナ",
+      "fes": false,
+      "tour": "DETOX JAPAN TOUR FINAL 2026",
+      "src": "https://www.oneokrock.com/jp/past-tour/"
+     },
+     {
+      "d": "2026-08-12",
+      "venue": "IGアリーナ",
+      "city": "Nagoya",
+      "country": "JP",
+      "cap": 17000,
+      "cap_src": "https://ja.wikipedia.org/wiki/IGアリーナ",
+      "fes": false,
+      "tour": "DETOX JAPAN TOUR FINAL 2026",
+      "src": "https://www.oneokrock.com/jp/past-tour/"
+     },
+     {
+      "d": "2026-08-18",
+      "venue": "マリンメッセ福岡A館",
+      "city": "Fukuoka",
+      "country": "JP",
+      "cap": 13000,
+      "cap_src": "https://ja.wikipedia.org/wiki/マリンメッセ福岡",
+      "fes": false,
+      "tour": "DETOX JAPAN TOUR FINAL 2026",
+      "src": "https://www.oneokrock.com/jp/past-tour/"
+     },
+     {
+      "d": "2026-08-19",
+      "venue": "マリンメッセ福岡A館",
+      "city": "Fukuoka",
+      "country": "JP",
+      "cap": 13000,
+      "cap_src": "https://ja.wikipedia.org/wiki/マリンメッセ福岡",
+      "fes": false,
+      "tour": "DETOX JAPAN TOUR FINAL 2026",
+      "src": "https://www.oneokrock.com/jp/past-tour/"
+     },
+     {
+      "d": "2026-08-25",
+      "venue": "宮城セキスイハイムスーパーアリーナ",
+      "city": "Rifu",
+      "country": "JP",
+      "cap": 9000,
+      "cap_src": "https://ja.wikipedia.org/wiki/宮城県総合運動公園総合体育館",
+      "fes": false,
+      "tour": "DETOX JAPAN TOUR FINAL 2026",
+      "src": "https://www.oneokrock.com/jp/past-tour/"
+     },
+     {
+      "d": "2026-08-26",
+      "venue": "宮城セキスイハイムスーパーアリーナ",
+      "city": "Rifu",
+      "country": "JP",
+      "cap": 9000,
+      "cap_src": "https://ja.wikipedia.org/wiki/宮城県総合運動公園総合体育館",
+      "fes": false,
+      "tour": "DETOX JAPAN TOUR FINAL 2026",
+      "src": "https://www.oneokrock.com/jp/past-tour/"
+     },
+     {
+      "d": "2026-09-05",
+      "venue": "ZOZOマリンスタジアム",
+      "city": "Chiba",
+      "country": "JP",
+      "cap": 29645,
+      "cap_src": "https://ja.wikipedia.org/wiki/千葉マリンスタジアム",
+      "fes": false,
+      "tour": "DETOX JAPAN TOUR FINAL 2026",
+      "src": "https://www.oneokrock.com/jp/past-tour/"
+     },
+     {
+      "d": "2026-09-06",
+      "venue": "ZOZOマリンスタジアム",
+      "city": "Chiba",
+      "country": "JP",
+      "cap": 29645,
+      "cap_src": "https://ja.wikipedia.org/wiki/千葉マリンスタジアム",
+      "fes": false,
+      "tour": "DETOX JAPAN TOUR FINAL 2026",
+      "src": "https://www.oneokrock.com/jp/past-tour/"
+     },
+     {
+      "d": "2026-09-27",
+      "venue": "1CHANCE FESTIVAL 会場",
+      "city": "Kumamoto",
+      "country": "JP",
+      "fes": true,
+      "tour": "1CHANCE FESTIVAL 2026",
+      "src": "https://www.oneokrock.com/jp/past-tour/"
+     },
+     {
+      "d": "2026-10-04",
+      "venue": "Paradise City",
+      "city": "Incheon",
+      "country": "KR",
+      "fes": true,
+      "tour": "Xnterstellar Music Festival 2026",
+      "src": "https://www.oneokrock.com/jp/past-tour/"
+     }
+    ],
+    "notes": "공식 TOUR 페이지 2026-12-07 기준 예정 없음, 2027 미발표. 홍콩·상하이 공연은 취소돼 제외.",
+    "x": "@ONEOKROCK_japan",
+    "youtube": "@oneokrock"
+   },
+   {
+    "nm": "back number",
+    "shows": [
+     {
+      "d": "2026-05-02",
+      "venue": "宮城スタジアム",
+      "city": "Rifu",
+      "country": "JP",
+      "cap": 49133,
+      "cap_src": "https://ja.wikipedia.org/wiki/宮城スタジアム",
+      "fes": false,
+      "tour": "Grateful Yesterdays Tour 2026",
+      "src": "https://backnumber.info/feature/stadiumtour2026_schedule"
+     },
+     {
+      "d": "2026-05-16",
+      "venue": "静岡エコパスタジアム",
+      "city": "Fukuroi",
+      "country": "JP",
+      "cap": 50889,
+      "cap_src": "https://ja.wikipedia.org/wiki/静岡県小笠山総合運動公園スタジアム",
+      "fes": false,
+      "tour": "Grateful Yesterdays Tour 2026",
+      "src": "https://backnumber.info/feature/stadiumtour2026_schedule"
+     },
+     {
+      "d": "2026-05-17",
+      "venue": "静岡エコパスタジアム",
+      "city": "Fukuroi",
+      "country": "JP",
+      "cap": 50889,
+      "cap_src": "https://ja.wikipedia.org/wiki/静岡県小笠山総合運動公園スタジアム",
+      "fes": false,
+      "tour": "Grateful Yesterdays Tour 2026",
+      "src": "https://backnumber.info/feature/stadiumtour2026_schedule"
+     },
+     {
+      "d": "2026-05-23",
+      "venue": "ヤンマースタジアム長居",
+      "city": "Osaka",
+      "country": "JP",
+      "cap": 47853,
+      "cap_src": "https://ja.wikipedia.org/wiki/長居陸上競技場",
+      "fes": false,
+      "tour": "Grateful Yesterdays Tour 2026",
+      "src": "https://backnumber.info/feature/stadiumtour2026_schedule"
+     },
+     {
+      "d": "2026-05-24",
+      "venue": "ヤンマースタジアム長居",
+      "city": "Osaka",
+      "country": "JP",
+      "cap": 47853,
+      "cap_src": "https://ja.wikipedia.org/wiki/長居陸上競技場",
+      "fes": false,
+      "tour": "Grateful Yesterdays Tour 2026",
+      "src": "https://backnumber.info/feature/stadiumtour2026_schedule"
+     },
+     {
+      "d": "2026-06-13",
+      "venue": "日産スタジアム",
+      "city": "Yokohama",
+      "country": "JP",
+      "cap": 75000,
+      "cap_src": "https://ja.wikipedia.org/wiki/横浜国際総合競技場",
+      "fes": false,
+      "tour": "Grateful Yesterdays Tour 2026",
+      "src": "https://backnumber.info/feature/stadiumtour2026_schedule"
+     },
+     {
+      "d": "2026-06-14",
+      "venue": "日産スタジアム",
+      "city": "Yokohama",
+      "country": "JP",
+      "cap": 75000,
+      "cap_src": "https://ja.wikipedia.org/wiki/横浜国際総合競技場",
+      "fes": false,
+      "tour": "Grateful Yesterdays Tour 2026",
+      "src": "https://backnumber.info/feature/stadiumtour2026_schedule"
+     },
+     {
+      "d": "2026-06-27",
+      "venue": "熊本えがお健康スタジアム",
+      "city": "Kumamoto",
+      "country": "JP",
+      "cap": 32000,
+      "cap_src": "https://ja.wikipedia.org/wiki/熊本県民総合運動公園陸上競技場",
+      "fes": false,
+      "tour": "Grateful Yesterdays Tour 2026",
+      "src": "https://backnumber.info/feature/stadiumtour2026_schedule"
+     },
+     {
+      "d": "2026-06-28",
+      "venue": "熊本えがお健康スタジアム",
+      "city": "Kumamoto",
+      "country": "JP",
+      "cap": 32000,
+      "cap_src": "https://ja.wikipedia.org/wiki/熊本県民総合運動公園陸上競技場",
+      "fes": false,
+      "tour": "Grateful Yesterdays Tour 2026",
+      "src": "https://backnumber.info/feature/stadiumtour2026_schedule"
+     },
+     {
+      "d": "2026-08-22",
+      "venue": "Taipei Arena",
+      "city": "Taipei",
+      "country": "TW",
+      "cap": 13000,
+      "cap_src": "https://en.wikipedia.org/wiki/Taipei_Arena",
+      "fes": false,
+      "tour": "Grateful Yesterdays Tour 2026 asia",
+      "src": "https://backnumber.info/feature/stadiumtour2026_schedule"
+     },
+     {
+      "d": "2026-08-23",
+      "venue": "Taipei Arena",
+      "city": "Taipei",
+      "country": "TW",
+      "cap": 13000,
+      "cap_src": "https://en.wikipedia.org/wiki/Taipei_Arena",
+      "fes": false,
+      "tour": "Grateful Yesterdays Tour 2026 asia",
+      "src": "https://backnumber.info/feature/stadiumtour2026_schedule"
+     },
+     {
+      "d": "2026-09-12",
+      "venue": "KINTEX Hall 9",
+      "city": "Goyang",
+      "country": "KR",
+      "fes": false,
+      "tour": "Grateful Yesterdays Tour 2026 asia",
+      "src": "https://backnumber.info/feature/stadiumtour2026_schedule"
+     },
+     {
+      "d": "2026-09-13",
+      "venue": "KINTEX Hall 9",
+      "city": "Goyang",
+      "country": "KR",
+      "fes": false,
+      "tour": "Grateful Yesterdays Tour 2026 asia",
+      "src": "https://backnumber.info/feature/stadiumtour2026_schedule"
+     },
+     {
+      "d": "2026-09-26",
+      "venue": "AsiaWorld-Expo Hall 10",
+      "city": "Hong Kong",
+      "country": "HK",
+      "fes": false,
+      "tour": "Grateful Yesterdays Tour 2026 asia",
+      "src": "https://backnumber.info/feature/stadiumtour2026_schedule"
+     },
+     {
+      "d": "2026-09-27",
+      "venue": "AsiaWorld-Expo Hall 10",
+      "city": "Hong Kong",
+      "country": "HK",
+      "fes": false,
+      "tour": "Grateful Yesterdays Tour 2026 asia",
+      "src": "https://backnumber.info/feature/stadiumtour2026_schedule"
+     },
+     {
+      "d": "2027-09-02",
+      "venue": "豊洲PIT",
+      "city": "Tokyo",
+      "country": "JP",
+      "cap": 3103,
+      "cap_src": "https://ja.wikipedia.org/wiki/チームスマイル",
+      "fes": false,
+      "tour": "fanclub tour 2027 \"one room party vol.8\"",
+      "src": "https://backnumber.info/feature/oneroomparty_vol8_schedule"
+     },
+     {
+      "d": "2027-09-03",
+      "venue": "豊洲PIT",
+      "city": "Tokyo",
+      "country": "JP",
+      "cap": 3103,
+      "cap_src": "https://ja.wikipedia.org/wiki/チームスマイル",
+      "fes": false,
+      "tour": "fanclub tour 2027 \"one room party vol.8\"",
+      "src": "https://backnumber.info/feature/oneroomparty_vol8_schedule"
+     },
+     {
+      "d": "2027-09-10",
+      "venue": "Zepp Sapporo",
+      "city": "Sapporo",
+      "country": "JP",
+      "cap": 2009,
+      "cap_src": "https://ja.wikipedia.org/wiki/Zepp",
+      "fes": false,
+      "tour": "fanclub tour 2027 \"one room party vol.8\"",
+      "src": "https://backnumber.info/feature/oneroomparty_vol8_schedule"
+     },
+     {
+      "d": "2027-09-11",
+      "venue": "Zepp Sapporo",
+      "city": "Sapporo",
+      "country": "JP",
+      "cap": 2009,
+      "cap_src": "https://ja.wikipedia.org/wiki/Zepp",
+      "fes": false,
+      "tour": "fanclub tour 2027 \"one room party vol.8\"",
+      "src": "https://backnumber.info/feature/oneroomparty_vol8_schedule"
+     },
+     {
+      "d": "2027-09-24",
+      "venue": "Zepp Osaka Bayside",
+      "city": "Osaka",
+      "country": "JP",
+      "cap": 2801,
+      "cap_src": "https://ja.wikipedia.org/wiki/Zepp",
+      "fes": false,
+      "tour": "fanclub tour 2027 \"one room party vol.8\"",
+      "src": "https://backnumber.info/feature/oneroomparty_vol8_schedule"
+     },
+     {
+      "d": "2027-09-25",
+      "venue": "Zepp Osaka Bayside",
+      "city": "Osaka",
+      "country": "JP",
+      "cap": 2801,
+      "cap_src": "https://ja.wikipedia.org/wiki/Zepp",
+      "fes": false,
+      "tour": "fanclub tour 2027 \"one room party vol.8\"",
+      "src": "https://backnumber.info/feature/oneroomparty_vol8_schedule"
+     },
+     {
+      "d": "2027-10-09",
+      "venue": "やまぎん県民ホール",
+      "city": "Yamagata",
+      "country": "JP",
+      "cap": 2001,
+      "cap_src": "https://ja.wikipedia.org/wiki/山形県総合文化芸術館",
+      "fes": false,
+      "tour": "fanclub tour 2027 \"one room party vol.8\"",
+      "src": "https://backnumber.info/feature/oneroomparty_vol8_schedule"
+     },
+     {
+      "d": "2027-10-10",
+      "venue": "やまぎん県民ホール",
+      "city": "Yamagata",
+      "country": "JP",
+      "cap": 2001,
+      "cap_src": "https://ja.wikipedia.org/wiki/山形県総合文化芸術館",
+      "fes": false,
+      "tour": "fanclub tour 2027 \"one room party vol.8\"",
+      "src": "https://backnumber.info/feature/oneroomparty_vol8_schedule"
+     },
+     {
+      "d": "2027-10-16",
+      "venue": "本多の森 北電ホール",
+      "city": "Kanazawa",
+      "country": "JP",
+      "cap": 1707,
+      "cap_src": "https://eplus.jp/sf/venue/9200030",
+      "fes": false,
+      "tour": "fanclub tour 2027 \"one room party vol.8\"",
+      "src": "https://backnumber.info/feature/oneroomparty_vol8_schedule"
+     },
+     {
+      "d": "2027-10-17",
+      "venue": "本多の森 北電ホール",
+      "city": "Kanazawa",
+      "country": "JP",
+      "cap": 1707,
+      "cap_src": "https://eplus.jp/sf/venue/9200030",
+      "fes": false,
+      "tour": "fanclub tour 2027 \"one room party vol.8\"",
+      "src": "https://backnumber.info/feature/oneroomparty_vol8_schedule"
+     },
+     {
+      "d": "2027-10-30",
+      "venue": "KDDI維新ホール",
+      "city": "Yamaguchi",
+      "country": "JP",
+      "cap": 2002,
+      "cap_src": "https://ja.wikipedia.org/wiki/KDDI維新ホール",
+      "fes": false,
+      "tour": "fanclub tour 2027 \"one room party vol.8\"",
+      "src": "https://backnumber.info/feature/oneroomparty_vol8_schedule"
+     },
+     {
+      "d": "2027-10-31",
+      "venue": "KDDI維新ホール",
+      "city": "Yamaguchi",
+      "country": "JP",
+      "cap": 2002,
+      "cap_src": "https://ja.wikipedia.org/wiki/KDDI維新ホール",
+      "fes": false,
+      "tour": "fanclub tour 2027 \"one room party vol.8\"",
+      "src": "https://backnumber.info/feature/oneroomparty_vol8_schedule"
+     },
+     {
+      "d": "2027-11-13",
+      "venue": "LaLa arena TOKYO-BAY",
+      "city": "Funabashi",
+      "country": "JP",
+      "cap": 11000,
+      "cap_src": "https://ja.wikipedia.org/wiki/LaLa_arena_TOKYO-BAY",
+      "fes": false,
+      "tour": "fanclub tour 2027 \"one room party vol.8\"",
+      "src": "https://backnumber.info/feature/oneroomparty_vol8_schedule"
+     },
+     {
+      "d": "2027-11-14",
+      "venue": "LaLa arena TOKYO-BAY",
+      "city": "Funabashi",
+      "country": "JP",
+      "cap": 11000,
+      "cap_src": "https://ja.wikipedia.org/wiki/LaLa_arena_TOKYO-BAY",
+      "fes": false,
+      "tour": "fanclub tour 2027 \"one room party vol.8\"",
+      "src": "https://backnumber.info/feature/oneroomparty_vol8_schedule"
+     },
+     {
+      "d": "2027-11-25",
+      "venue": "日本ガイシホール",
+      "city": "Nagoya",
+      "country": "JP",
+      "cap": 10000,
+      "cap_src": "https://ja.wikipedia.org/wiki/名古屋市総合体育館",
+      "fes": false,
+      "tour": "fanclub tour 2027 \"one room party vol.8\"",
+      "src": "https://backnumber.info/feature/oneroomparty_vol8_schedule"
+     },
+     {
+      "d": "2027-11-26",
+      "venue": "日本ガイシホール",
+      "city": "Nagoya",
+      "country": "JP",
+      "cap": 10000,
+      "cap_src": "https://ja.wikipedia.org/wiki/名古屋市総合体育館",
+      "fes": false,
+      "tour": "fanclub tour 2027 \"one room party vol.8\"",
+      "src": "https://backnumber.info/feature/oneroomparty_vol8_schedule"
+     },
+     {
+      "d": "2027-12-04",
+      "venue": "マリンメッセ福岡A館",
+      "city": "Fukuoka",
+      "country": "JP",
+      "cap": 13000,
+      "cap_src": "https://ja.wikipedia.org/wiki/マリンメッセ福岡",
+      "fes": false,
+      "tour": "fanclub tour 2027 \"one room party vol.8\"",
+      "src": "https://backnumber.info/feature/oneroomparty_vol8_schedule"
+     },
+     {
+      "d": "2027-12-05",
+      "venue": "マリンメッセ福岡A館",
+      "city": "Fukuoka",
+      "country": "JP",
+      "cap": 13000,
+      "cap_src": "https://ja.wikipedia.org/wiki/マリンメッセ福岡",
+      "fes": false,
+      "tour": "fanclub tour 2027 \"one room party vol.8\"",
+      "src": "https://backnumber.info/feature/oneroomparty_vol8_schedule"
+     },
+     {
+      "d": "2027-12-11",
+      "venue": "あなぶきアリーナ香川",
+      "city": "Takamatsu",
+      "country": "JP",
+      "cap": 10000,
+      "cap_src": "https://kagawa-arena.com/",
+      "fes": false,
+      "tour": "fanclub tour 2027 \"one room party vol.8\"",
+      "src": "https://backnumber.info/feature/oneroomparty_vol8_schedule"
+     },
+     {
+      "d": "2027-12-12",
+      "venue": "あなぶきアリーナ香川",
+      "city": "Takamatsu",
+      "country": "JP",
+      "cap": 10000,
+      "cap_src": "https://kagawa-arena.com/",
+      "fes": false,
+      "tour": "fanclub tour 2027 \"one room party vol.8\"",
+      "src": "https://backnumber.info/feature/oneroomparty_vol8_schedule"
+     },
+     {
+      "d": "2027-12-25",
+      "venue": "Gメッセ群馬",
+      "city": "Takasaki",
+      "country": "JP",
+      "cap": 10000,
+      "cap_src": "https://www.g-messe-gunma.jp/organizer-facilities-capacity.html",
+      "fes": false,
+      "tour": "fanclub tour 2027 \"one room party vol.8\"",
+      "src": "https://backnumber.info/feature/oneroomparty_vol8_schedule"
+     },
+     {
+      "d": "2027-12-26",
+      "venue": "Gメッセ群馬",
+      "city": "Takasaki",
+      "country": "JP",
+      "cap": 10000,
+      "cap_src": "https://www.g-messe-gunma.jp/organizer-facilities-capacity.html",
+      "fes": false,
+      "tour": "fanclub tour 2027 \"one room party vol.8\"",
+      "src": "https://backnumber.info/feature/oneroomparty_vol8_schedule"
+     }
+    ],
+    "notes": "스타디움 9회 전석 매진(보도 약 50만). 2027은 팬클럽 투어 vol.8 뿐.",
+    "x": "@backnumberstaff",
+    "youtube": "@backnumberchannel"
+   },
+   {
+    "nm": "TWICE",
+    "shows": [
+     {
+      "d": "2026-04-25",
+      "venue": "MUFG STADIUM (国立競技場)",
+      "city": "Tokyo",
+      "country": "JP",
+      "cap": 68000,
+      "cap_src": "https://ja.wikipedia.org/wiki/国立競技場",
+      "fes": false,
+      "tour": "TWICE <THIS IS FOR> WORLD TOUR IN JAPAN 追加公演",
+      "src": "https://www.twicejapan.com/news/detail/1923"
+     },
+     {
+      "d": "2026-04-26",
+      "venue": "MUFG STADIUM (国立競技場)",
+      "city": "Tokyo",
+      "country": "JP",
+      "cap": 68000,
+      "cap_src": "https://ja.wikipedia.org/wiki/国立競技場",
+      "fes": false,
+      "tour": "TWICE <THIS IS FOR> WORLD TOUR IN JAPAN 追加公演",
+      "src": "https://www.twicejapan.com/news/detail/1923"
+     },
+     {
+      "d": "2026-04-28",
+      "venue": "MUFG STADIUM (国立競技場)",
+      "city": "Tokyo",
+      "country": "JP",
+      "cap": 68000,
+      "cap_src": "https://ja.wikipedia.org/wiki/国立競技場",
+      "fes": false,
+      "tour": "TWICE <THIS IS FOR> WORLD TOUR IN JAPAN 追加公演",
+      "src": "https://www.twicejapan.com/news/detail/1923"
+     }
+    ],
+    "notes": "twicejapan.com LIVE 목록상 2026년 일본 공연은 국립경기장 3회뿐, 2027년 일본 공연 미발표(2026-12-07)",
+    "x": "@JYPETWICE_JAPAN",
+    "youtube": "@twicejapan_official"
+   },
+   {
+    "nm": "櫻坂46",
+    "shows": [
+     {
+      "d": "2026-01-24",
+      "venue": "みずほPayPayドーム福岡",
+      "city": "Fukuoka",
+      "country": "JP",
+      "cap": 52500,
+      "cap_src": "https://ja.wikipedia.org/wiki/福岡ドーム",
+      "fes": true,
+      "tour": "FUKUOKA MUSIC FES.2026 DAY1",
+      "src": "https://www.oricon.co.jp/news/2432485/full/"
+     },
+     {
+      "d": "2026-01-25",
+      "venue": "Kアリーナ横浜",
+      "city": "Yokohama",
+      "country": "JP",
+      "cap": 20033,
+      "cap_src": "https://ja.wikipedia.org/wiki/Kアリーナ横浜",
+      "fes": true,
+      "tour": "LAWSON 50th 櫻坂46・日向坂46 Special LIVE",
+      "src": "https://l-tike.com/concert/lawson50th_260125/"
+     },
+     {
+      "d": "2026-04-11",
+      "venue": "MUFGスタジアム（国立競技場）",
+      "city": "Tokyo",
+      "country": "JP",
+      "cap": 68000,
+      "cap_src": "https://ja.wikipedia.org/wiki/国立競技場",
+      "fes": false,
+      "tour": "5th YEAR ANNIVERSARY LIVE",
+      "src": "https://sakurazaka46.com/s/s46/diary/live_page/list?ima=0000"
+     },
+     {
+      "d": "2026-04-12",
+      "venue": "MUFGスタジアム（国立競技場）",
+      "city": "Tokyo",
+      "country": "JP",
+      "cap": 68000,
+      "cap_src": "https://ja.wikipedia.org/wiki/国立競技場",
+      "fes": false,
+      "tour": "5th YEAR ANNIVERSARY LIVE",
+      "src": "https://sakurazaka46.com/s/s46/diary/live_page/list?ima=0000"
+     },
+     {
+      "d": "2026-05-12",
+      "venue": "幕張イベントホール",
+      "city": "Chiba",
+      "country": "JP",
+      "cap": 9000,
+      "cap_src": "https://maruchiba.jp/spot/detail_10112.html",
+      "fes": false,
+      "tour": "14th Single BACKS LIVE!!",
+      "src": "https://sakurazaka46.com/s/s46/diary/live_page/list?ima=0000"
+     },
+     {
+      "d": "2026-05-13",
+      "venue": "幕張イベントホール",
+      "city": "Chiba",
+      "country": "JP",
+      "cap": 9000,
+      "cap_src": "https://maruchiba.jp/spot/detail_10112.html",
+      "fes": false,
+      "tour": "14th Single BACKS LIVE!!",
+      "src": "https://sakurazaka46.com/s/s46/diary/live_page/list?ima=0000"
+     },
+     {
+      "d": "2026-06-02",
+      "venue": "LaLa arena TOKYO-BAY",
+      "city": "Funabashi",
+      "country": "JP",
+      "cap": 11000,
+      "cap_src": "https://ja.wikipedia.org/wiki/LaLa_arena_TOKYO-BAY",
+      "fes": false,
+      "tour": "四期生LIVE",
+      "src": "https://sakurazaka46.com/s/s46/diary/live_page/list?ima=0000"
+     },
+     {
+      "d": "2026-06-03",
+      "venue": "LaLa arena TOKYO-BAY",
+      "city": "Funabashi",
+      "country": "JP",
+      "cap": 11000,
+      "cap_src": "https://ja.wikipedia.org/wiki/LaLa_arena_TOKYO-BAY",
+      "fes": false,
+      "tour": "四期生LIVE",
+      "src": "https://sakurazaka46.com/s/s46/diary/live_page/list?ima=0000"
+     },
+     {
+      "d": "2026-07-23",
+      "venue": "エコパアリーナ",
+      "city": "Fukuroi",
+      "country": "JP",
+      "cap": 10000,
+      "cap_src": "https://ja.wikipedia.org/wiki/エコパアリーナ",
+      "fes": false,
+      "tour": "ARENA TOUR 2026 -What's lonesome?-",
+      "src": "https://sakurazaka46.com/s/s46/diary/live_page/list?ima=0000"
+     },
+     {
+      "d": "2026-07-24",
+      "venue": "エコパアリーナ",
+      "city": "Fukuroi",
+      "country": "JP",
+      "cap": 10000,
+      "cap_src": "https://ja.wikipedia.org/wiki/エコパアリーナ",
+      "fes": false,
+      "tour": "ARENA TOUR 2026 -What's lonesome?-",
+      "src": "https://sakurazaka46.com/s/s46/diary/live_page/list?ima=0000"
+     },
+     {
+      "d": "2026-07-28",
+      "venue": "神戸ワールド記念ホール",
+      "city": "Kobe",
+      "country": "JP",
+      "cap": 8000,
+      "cap_src": "https://ja.wikipedia.org/wiki/神戸ワールド記念ホール",
+      "fes": false,
+      "tour": "ARENA TOUR 2026 -What's lonesome?-",
+      "src": "https://sakurazaka46.com/s/s46/diary/live_page/list?ima=0000"
+     },
+     {
+      "d": "2026-07-29",
+      "venue": "神戸ワールド記念ホール",
+      "city": "Kobe",
+      "country": "JP",
+      "cap": 8000,
+      "cap_src": "https://ja.wikipedia.org/wiki/神戸ワールド記念ホール",
+      "fes": false,
+      "tour": "ARENA TOUR 2026 -What's lonesome?-",
+      "src": "https://sakurazaka46.com/s/s46/diary/live_page/list?ima=0000"
+     },
+     {
+      "d": "2026-08-08",
+      "venue": "広島グリーンアリーナ",
+      "city": "Hiroshima",
+      "country": "JP",
+      "cap": 10000,
+      "cap_src": "https://ja.wikipedia.org/wiki/広島県立総合体育館",
+      "fes": false,
+      "tour": "ARENA TOUR 2026 -What's lonesome?-",
+      "src": "https://sakurazaka46.com/s/s46/diary/live_page/list?ima=0000"
+     },
+     {
+      "d": "2026-08-09",
+      "venue": "広島グリーンアリーナ",
+      "city": "Hiroshima",
+      "country": "JP",
+      "cap": 10000,
+      "cap_src": "https://ja.wikipedia.org/wiki/広島県立総合体育館",
+      "fes": false,
+      "tour": "ARENA TOUR 2026 -What's lonesome?-",
+      "src": "https://sakurazaka46.com/s/s46/diary/live_page/list?ima=0000"
+     },
+     {
+      "d": "2026-08-15",
+      "venue": "LaLa arena TOKYO-BAY",
+      "city": "Funabashi",
+      "country": "JP",
+      "cap": 11000,
+      "cap_src": "https://ja.wikipedia.org/wiki/LaLa_arena_TOKYO-BAY",
+      "fes": false,
+      "tour": "ARENA TOUR 2026 -What's lonesome?-",
+      "src": "https://sakurazaka46.com/s/s46/diary/live_page/list?ima=0000"
+     },
+     {
+      "d": "2026-08-16",
+      "venue": "LaLa arena TOKYO-BAY",
+      "city": "Funabashi",
+      "country": "JP",
+      "cap": 11000,
+      "cap_src": "https://ja.wikipedia.org/wiki/LaLa_arena_TOKYO-BAY",
+      "fes": false,
+      "tour": "ARENA TOUR 2026 -What's lonesome?-",
+      "src": "https://sakurazaka46.com/s/s46/diary/live_page/list?ima=0000"
+     },
+     {
+      "d": "2026-08-22",
+      "venue": "セキスイハイムスーパーアリーナ",
+      "city": "Rifu",
+      "country": "JP",
+      "cap": 9000,
+      "cap_src": "https://ja.wikipedia.org/wiki/宮城県総合運動公園総合体育館",
+      "fes": false,
+      "tour": "ARENA TOUR 2026 -What's lonesome?-",
+      "src": "https://sakurazaka46.com/s/s46/diary/live_page/list?ima=0000"
+     },
+     {
+      "d": "2026-08-23",
+      "venue": "セキスイハイムスーパーアリーナ",
+      "city": "Rifu",
+      "country": "JP",
+      "cap": 9000,
+      "cap_src": "https://ja.wikipedia.org/wiki/宮城県総合運動公園総合体育館",
+      "fes": false,
+      "tour": "ARENA TOUR 2026 -What's lonesome?-",
+      "src": "https://sakurazaka46.com/s/s46/diary/live_page/list?ima=0000"
+     },
+     {
+      "d": "2026-08-29",
+      "venue": "あなぶきアリーナ香川",
+      "city": "Takamatsu",
+      "country": "JP",
+      "cap": 7400,
+      "cap_src": "https://www.pref.kagawa.lg.jp/documents/15177/231025tirasi.pdf",
+      "fes": false,
+      "tour": "ARENA TOUR 2026 -What's lonesome?-",
+      "src": "https://sakurazaka46.com/s/s46/diary/live_page/list?ima=0000"
+     },
+     {
+      "d": "2026-08-30",
+      "venue": "あなぶきアリーナ香川",
+      "city": "Takamatsu",
+      "country": "JP",
+      "cap": 7400,
+      "cap_src": "https://www.pref.kagawa.lg.jp/documents/15177/231025tirasi.pdf",
+      "fes": false,
+      "tour": "ARENA TOUR 2026 -What's lonesome?-",
+      "src": "https://sakurazaka46.com/s/s46/diary/live_page/list?ima=0000"
+     },
+     {
+      "d": "2026-09-29",
+      "venue": "TOYOTA ARENA TOKYO",
+      "city": "Tokyo",
+      "country": "JP",
+      "cap": 11000,
+      "cap_src": "https://ja.wikipedia.org/wiki/TOYOTA_ARENA_TOKYO",
+      "fes": false,
+      "tour": "15th Single BACKS LIVE!!",
+      "src": "https://sakurazaka46.com/s/s46/diary/live_page/list?ima=0000"
+     },
+     {
+      "d": "2026-09-30",
+      "venue": "TOYOTA ARENA TOKYO",
+      "city": "Tokyo",
+      "country": "JP",
+      "cap": 11000,
+      "cap_src": "https://ja.wikipedia.org/wiki/TOYOTA_ARENA_TOKYO",
+      "fes": false,
+      "tour": "15th Single BACKS LIVE!!",
+      "src": "https://sakurazaka46.com/s/s46/diary/live_page/list?ima=0000"
+     },
+     {
+      "d": "2026-11-14",
+      "venue": "ZOZOマリンスタジアム",
+      "city": "Chiba",
+      "country": "JP",
+      "cap": 29645,
+      "cap_src": "https://ja.wikipedia.org/wiki/千葉マリンスタジアム",
+      "fes": false,
+      "tour": "6th YEAR ANNIVERSARY LIVE",
+      "src": "https://sakurazaka46.com/s/s46/diary/live_page/list?ima=0000"
+     },
+     {
+      "d": "2026-11-15",
+      "venue": "ZOZOマリンスタジアム",
+      "city": "Chiba",
+      "country": "JP",
+      "cap": 29645,
+      "cap_src": "https://ja.wikipedia.org/wiki/千葉マリンスタジアム",
+      "fes": false,
+      "tour": "6th YEAR ANNIVERSARY LIVE",
+      "src": "https://sakurazaka46.com/s/s46/diary/live_page/list?ima=0000"
+     },
+     {
+      "d": "2026-12-15",
+      "venue": "ぴあアリーナMM",
+      "city": "Yokohama",
+      "country": "JP",
+      "cap": 12141,
+      "cap_src": "https://ja.wikipedia.org/wiki/ぴあアリーナMM",
+      "fes": false,
+      "tour": "16th Single BACKS LIVE!!",
+      "src": "https://sakurazaka46.com/s/s46/diary/live_page/list?ima=0000"
+     },
+     {
+      "d": "2026-12-16",
+      "venue": "ぴあアリーナMM",
+      "city": "Yokohama",
+      "country": "JP",
+      "cap": 12141,
+      "cap_src": "https://ja.wikipedia.org/wiki/ぴあアリーナMM",
+      "fes": false,
+      "tour": "16th Single BACKS LIVE!!",
+      "src": "https://sakurazaka46.com/s/s46/diary/live_page/list?ima=0000"
+     },
+     {
+      "d": "2027-01-28",
+      "venue": "国立代々木競技場 第一体育館",
+      "city": "Tokyo",
+      "country": "JP",
+      "cap": 12934,
+      "cap_src": "https://ja.wikipedia.org/wiki/国立代々木競技場",
+      "fes": false,
+      "tour": "田村保乃 卒業コンサート",
+      "src": "https://sakurazaka46.com/s/s46/page/ht_graduation_concert"
+     },
+     {
+      "d": "2027-01-29",
+      "venue": "国立代々木競技場 第一体育館",
+      "city": "Tokyo",
+      "country": "JP",
+      "cap": 12934,
+      "cap_src": "https://ja.wikipedia.org/wiki/国立代々木競技場",
+      "fes": false,
+      "tour": "田村保乃 卒業コンサート",
+      "src": "https://sakurazaka46.com/s/s46/page/ht_graduation_concert"
+     },
+     {
+      "d": "2027-03-10",
+      "venue": "日本ガイシホール",
+      "city": "Nagoya",
+      "country": "JP",
+      "cap": 10000,
+      "cap_src": "https://ja.wikipedia.org/wiki/日本ガイシホール",
+      "fes": false,
+      "tour": "アリーナツアー2027(仮)",
+      "src": "https://sakurazaka46.com/s/s46/page/arenatour2027"
+     },
+     {
+      "d": "2027-03-11",
+      "venue": "日本ガイシホール",
+      "city": "Nagoya",
+      "country": "JP",
+      "cap": 10000,
+      "cap_src": "https://ja.wikipedia.org/wiki/日本ガイシホール",
+      "fes": false,
+      "tour": "アリーナツアー2027(仮)",
+      "src": "https://sakurazaka46.com/s/s46/page/arenatour2027"
+     },
+     {
+      "d": "2027-03-20",
+      "venue": "大阪城ホール",
+      "city": "Osaka",
+      "country": "JP",
+      "cap": 16000,
+      "cap_src": "https://ja.wikipedia.org/wiki/大阪城ホール",
+      "fes": false,
+      "tour": "アリーナツアー2027(仮)",
+      "src": "https://sakurazaka46.com/s/s46/page/arenatour2027"
+     },
+     {
+      "d": "2027-03-21",
+      "venue": "大阪城ホール",
+      "city": "Osaka",
+      "country": "JP",
+      "cap": 16000,
+      "cap_src": "https://ja.wikipedia.org/wiki/大阪城ホール",
+      "fes": false,
+      "tour": "アリーナツアー2027(仮)",
+      "src": "https://sakurazaka46.com/s/s46/page/arenatour2027"
+     },
+     {
+      "d": "2027-03-27",
+      "venue": "広島グリーンアリーナ",
+      "city": "Hiroshima",
+      "country": "JP",
+      "cap": 10000,
+      "cap_src": "https://ja.wikipedia.org/wiki/広島県立総合体育館",
+      "fes": false,
+      "tour": "アリーナツアー2027(仮)",
+      "src": "https://sakurazaka46.com/s/s46/page/arenatour2027"
+     },
+     {
+      "d": "2027-03-28",
+      "venue": "広島グリーンアリーナ",
+      "city": "Hiroshima",
+      "country": "JP",
+      "cap": 10000,
+      "cap_src": "https://ja.wikipedia.org/wiki/広島県立総合体育館",
+      "fes": false,
+      "tour": "アリーナツアー2027(仮)",
+      "src": "https://sakurazaka46.com/s/s46/page/arenatour2027"
+     },
+     {
+      "d": "2027-04-03",
+      "venue": "セキスイハイムスーパーアリーナ",
+      "city": "Rifu",
+      "country": "JP",
+      "cap": 9000,
+      "cap_src": "https://ja.wikipedia.org/wiki/宮城県総合運動公園総合体育館",
+      "fes": false,
+      "tour": "アリーナツアー2027(仮)",
+      "src": "https://sakurazaka46.com/s/s46/page/arenatour2027"
+     },
+     {
+      "d": "2027-04-04",
+      "venue": "セキスイハイムスーパーアリーナ",
+      "city": "Rifu",
+      "country": "JP",
+      "cap": 9000,
+      "cap_src": "https://ja.wikipedia.org/wiki/宮城県総合運動公園総合体育館",
+      "fes": false,
+      "tour": "アリーナツアー2027(仮)",
+      "src": "https://sakurazaka46.com/s/s46/page/arenatour2027"
+     },
+     {
+      "d": "2027-04-10",
+      "venue": "マリンメッセ福岡A館",
+      "city": "Fukuoka",
+      "country": "JP",
+      "cap": 13000,
+      "cap_src": "https://ja.wikipedia.org/wiki/マリンメッセ福岡",
+      "fes": false,
+      "tour": "アリーナツアー2027(仮)",
+      "src": "https://sakurazaka46.com/s/s46/page/arenatour2027"
+     },
+     {
+      "d": "2027-04-11",
+      "venue": "マリンメッセ福岡A館",
+      "city": "Fukuoka",
+      "country": "JP",
+      "cap": 13000,
+      "cap_src": "https://ja.wikipedia.org/wiki/マリンメッセ福岡",
+      "fes": false,
+      "tour": "アリーナツアー2027(仮)",
+      "src": "https://sakurazaka46.com/s/s46/page/arenatour2027"
+     },
+     {
+      "d": "2027-04-21",
+      "venue": "GMOアリーナさいたま（スタジアムモード）",
+      "city": "Saitama",
+      "country": "JP",
+      "cap": 37000,
+      "cap_src": "https://ja.wikipedia.org/wiki/さいたまスーパーアリーナ",
+      "fes": false,
+      "tour": "アリーナツアー2027(仮)",
+      "src": "https://sakurazaka46.com/s/s46/page/arenatour2027"
+     },
+     {
+      "d": "2027-04-22",
+      "venue": "GMOアリーナさいたま（スタジアムモード）",
+      "city": "Saitama",
+      "country": "JP",
+      "cap": 37000,
+      "cap_src": "https://ja.wikipedia.org/wiki/さいたまスーパーアリーナ",
+      "fes": false,
+      "tour": "アリーナツアー2027(仮)",
+      "src": "https://sakurazaka46.com/s/s46/page/arenatour2027"
+     }
+    ],
+    "notes": "단독 공연은 공식 LIVE 목록 기준. 페스 출연은 공식 목록에 없어 2건만 확인(일부 미포함). 2027 투어명은 가칭",
+    "x": "@sakurazaka46",
+    "youtube": "@sakurazaka46SMEJ"
+   },
+   {
+    "nm": "=LOVE",
+    "shows": [
+     {
+      "d": "2026-01-24",
+      "venue": "Kアリーナ横浜",
+      "city": "Yokohama",
+      "country": "JP",
+      "cap": 20033,
+      "cap_src": "https://ja.wikipedia.org/wiki/Kアリーナ横浜",
+      "fes": true,
+      "tour": "LAWSON 50th ＝LOVE・≠ME・≒JOY Special LIVE",
+      "src": "https://l-tike.com/concert/lawson50th_260124/"
+     },
+     {
+      "d": "2026-03-07",
+      "venue": "Kアリーナ横浜",
+      "city": "Yokohama",
+      "country": "JP",
+      "cap": 20033,
+      "cap_src": "https://ja.wikipedia.org/wiki/Kアリーナ横浜",
+      "fes": true,
+      "tour": "CDTVライブ！ライブ！春の大感謝祭2026 DAY1",
+      "src": "https://equal-love.jp/news/detail/11020"
+     },
+     {
+      "d": "2026-04-03",
+      "venue": "Kアリーナ横浜",
+      "city": "Yokohama",
+      "country": "JP",
+      "cap": 20033,
+      "cap_src": "https://ja.wikipedia.org/wiki/Kアリーナ横浜",
+      "fes": true,
+      "tour": "CENTRAL MUSIC & ENTERTAINMENT FESTIVAL 2026",
+      "src": "https://equal-love.jp/news/detail/11044"
+     },
+     {
+      "d": "2026-04-18",
+      "venue": "横浜スタジアム",
+      "city": "Yokohama",
+      "country": "JP",
+      "cap": 34046,
+      "cap_src": "https://ja.wikipedia.org/wiki/横浜スタジアム",
+      "fes": false,
+      "tour": "8th ANNIVERSARY PREMIUM TOUR FINAL",
+      "src": "https://equal-love.jp/news/detail/11385"
+     },
+     {
+      "d": "2026-04-19",
+      "venue": "横浜スタジアム",
+      "city": "Yokohama",
+      "country": "JP",
+      "cap": 34046,
+      "cap_src": "https://ja.wikipedia.org/wiki/横浜スタジアム",
+      "fes": false,
+      "tour": "8th ANNIVERSARY PREMIUM TOUR FINAL",
+      "src": "https://equal-love.jp/news/detail/11385"
+     },
+     {
+      "d": "2026-05-22",
+      "venue": "GLION ARENA KOBE",
+      "city": "Kobe",
+      "country": "JP",
+      "cap": 10000,
+      "cap_src": "https://ja.wikipedia.org/wiki/GLION_ARENA_KOBE",
+      "fes": true,
+      "tour": "音道楽LIVE2026",
+      "src": "https://equal-love.jp/news/detail/11383"
+     },
+     {
+      "d": "2026-06-20",
+      "venue": "MUFGスタジアム（国立競技場）",
+      "city": "Tokyo",
+      "country": "JP",
+      "cap": 68000,
+      "cap_src": "https://ja.wikipedia.org/wiki/国立競技場",
+      "fes": false,
+      "tour": "STADIUM LIVE「Beyond \"KYUN\"♡」",
+      "src": "https://equal-love.jp/news/detail/11141"
+     },
+     {
+      "d": "2026-06-21",
+      "venue": "MUFGスタジアム（国立競技場）",
+      "city": "Tokyo",
+      "country": "JP",
+      "cap": 68000,
+      "cap_src": "https://ja.wikipedia.org/wiki/国立競技場",
+      "fes": false,
+      "tour": "STADIUM LIVE「Beyond \"KYUN\"♡」",
+      "src": "https://equal-love.jp/news/detail/11141"
+     },
+     {
+      "d": "2026-07-11",
+      "venue": "ノエビアスタジアム神戸",
+      "city": "Kobe",
+      "country": "JP",
+      "cap": 30132,
+      "cap_src": "https://ja.wikipedia.org/wiki/ノエビアスタジアム神戸",
+      "fes": true,
+      "tour": "EIGHT-JAM FES 2026",
+      "src": "https://equal-love.jp/news/detail/11432"
+     },
+     {
+      "d": "2026-07-12",
+      "venue": "Kアリーナ横浜",
+      "city": "Yokohama",
+      "country": "JP",
+      "cap": 20033,
+      "cap_src": "https://ja.wikipedia.org/wiki/Kアリーナ横浜",
+      "fes": true,
+      "tour": "BEAT AX -SUMMER EDITION 2026-",
+      "src": "https://equal-love.jp/news/detail/11504"
+     },
+     {
+      "d": "2026-08-01",
+      "venue": "お台場・青海周辺エリア",
+      "city": "Tokyo",
+      "country": "JP",
+      "fes": true,
+      "tour": "TOKYO IDOL FESTIVAL 2026",
+      "src": "https://equal-love.jp/news/detail/11557"
+     },
+     {
+      "d": "2026-09-19",
+      "venue": "千葉市蘇我スポーツ公園",
+      "city": "Chiba",
+      "country": "JP",
+      "fes": true,
+      "tour": "ROCK IN JAPAN FESTIVAL 2026",
+      "src": "https://equal-love.jp/news/detail/11494"
+     },
+     {
+      "d": "2026-09-22",
+      "venue": "ベルーナドーム",
+      "city": "Tokorozawa",
+      "country": "JP",
+      "cap": 40000,
+      "cap_src": "https://ja.wikipedia.org/wiki/西武ドーム",
+      "fes": true,
+      "tour": "INKIGAYO LIVE in TOKYO",
+      "src": "https://equal-love.jp/news/detail/11885"
+     },
+     {
+      "d": "2026-10-10",
+      "venue": "ぴあアリーナMM",
+      "city": "Yokohama",
+      "country": "JP",
+      "cap": 12141,
+      "cap_src": "https://ja.wikipedia.org/wiki/ぴあアリーナMM",
+      "fes": true,
+      "tour": "STARフェス DAY1",
+      "src": "https://equal-love.jp/news/detail/11839"
+     },
+     {
+      "d": "2026-10-15",
+      "venue": "TOYOTA ARENA TOKYO",
+      "city": "Tokyo",
+      "country": "JP",
+      "cap": 11000,
+      "cap_src": "https://ja.wikipedia.org/wiki/TOYOTA_ARENA_TOKYO",
+      "fes": false,
+      "tour": "9th ANNIVERSARY PREMIUM CONCERT",
+      "src": "https://equal-love.jp/news/detail/11612"
+     },
+     {
+      "d": "2026-10-16",
+      "venue": "TOYOTA ARENA TOKYO",
+      "city": "Tokyo",
+      "country": "JP",
+      "cap": 11000,
+      "cap_src": "https://ja.wikipedia.org/wiki/TOYOTA_ARENA_TOKYO",
+      "fes": false,
+      "tour": "9th ANNIVERSARY PREMIUM CONCERT",
+      "src": "https://equal-love.jp/news/detail/11612"
+     },
+     {
+      "d": "2026-10-29",
+      "venue": "東京ドーム",
+      "city": "Tokyo",
+      "country": "JP",
+      "cap": 55000,
+      "cap_src": "https://ja.wikipedia.org/wiki/東京ドーム",
+      "fes": true,
+      "tour": "MTV VMAJ 2026",
+      "src": "https://equal-love.jp/news/detail/11828"
+     },
+     {
+      "d": "2026-11-27",
+      "venue": "SGCホール有明",
+      "city": "Tokyo",
+      "country": "JP",
+      "cap": 5306,
+      "cap_src": "https://ja.wikipedia.org/wiki/SGCホール有明",
+      "fes": true,
+      "tour": "GIFT ～Girls Idol Festival Tokyo～ DAY-1",
+      "src": "https://equal-love.jp/news/detail/11851"
+     },
+     {
+      "d": "2027-01-19",
+      "venue": "東京ドーム",
+      "city": "Tokyo",
+      "country": "JP",
+      "cap": 55000,
+      "cap_src": "https://ja.wikipedia.org/wiki/東京ドーム",
+      "fes": false,
+      "tour": "in TOKYO DOME「全ては＝LOVE」",
+      "src": "https://equal-love.jp/news/detail/12517"
+     },
+     {
+      "d": "2027-01-20",
+      "venue": "東京ドーム",
+      "city": "Tokyo",
+      "country": "JP",
+      "cap": 55000,
+      "cap_src": "https://ja.wikipedia.org/wiki/東京ドーム",
+      "fes": false,
+      "tour": "in TOKYO DOME「全ては＝LOVE」",
+      "src": "https://equal-love.jp/news/detail/12517"
+     },
+     {
+      "d": "2027-02-24",
+      "venue": "バンテリンドーム ナゴヤ",
+      "city": "Nagoya",
+      "country": "JP",
+      "cap": 49185,
+      "cap_src": "https://ja.wikipedia.org/wiki/ナゴヤドーム",
+      "fes": false,
+      "tour": "DOME LIVE in NAGOYA「全ては＝LOVE」",
+      "src": "https://equal-love.jp/news/detail/12515"
+     },
+     {
+      "d": "2027-02-25",
+      "venue": "バンテリンドーム ナゴヤ",
+      "city": "Nagoya",
+      "country": "JP",
+      "cap": 49185,
+      "cap_src": "https://ja.wikipedia.org/wiki/ナゴヤドーム",
+      "fes": false,
+      "tour": "DOME LIVE in NAGOYA「全ては＝LOVE」",
+      "src": "https://equal-love.jp/news/detail/12515"
+     }
+    ],
+    "notes": "단독 공연·페스는 공식 뉴스 기준. 소규모 홀 발매 기념 라이브·무료 이벤트·TV 음악방송은 제외. 2027-02-25 뒤 발표 없음(2026-12-07)",
+    "x": "@equal_love_12",
+    "youtube": "UCv7VutirxDn3RWIJXI68n_A"
+   }
+  ],
+  "asof": "2026-12-07",
+  "note": "일본 공연 기준(ONE OK ROCK·back number는 해외 공연도 포함, 국가 표시). 페스·합동 공연은 여러 팀이 나오는 무대라 관객이 그 팀만의 것이 아님. 소규모 발매 기념 라이브·TV 음악방송·무료 이벤트는 뺌. 공연장 최대 관객은 위키백과·공연장 공식 수용 인원(좌석 기준이라 실제 공연 배치와 다를 수 있음)."
+ },
+ "artist_note": "팬이 많은 6팀(미세스 그린 애플·ONE OK ROCK·back number·TWICE·櫻坂46·=LOVE)만 묶음 — 엠업 매출은 수십 팀 유료 회원 합계지만 나머지 팀은 하나하나가 작아 지표를 거의 움직이지 않음"
 }
