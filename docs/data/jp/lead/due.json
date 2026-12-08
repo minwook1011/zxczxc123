@@ -1,7 +1,7 @@
 {
-"updated": "2026-12-07T20:10+09:00",
+"updated": "2026-12-08T09:14+09:00",
 "n": 1477,
-"late": 506,
+"late": 470,
 "items": [
 {
 "key": "i:2264:r8",
@@ -24,7 +24,7 @@
 "last": "2026-08",
 "next": "2026-12-16",
 "late": true,
-"days": 21
+"days": 22
 },
 {
 "key": "i:2264:r10",
@@ -47,7 +47,7 @@
 "last": "2026-08",
 "next": "2026-12-16",
 "late": true,
-"days": 21
+"days": 22
 },
 {
 "key": "i:7309:r6",
@@ -70,7 +70,7 @@
 "last": "2026-08",
 "next": "2026-12-16",
 "late": true,
-"days": 21
+"days": 22
 },
 {
 "key": "i:7309:r8",
@@ -93,7 +93,7 @@
 "last": "2026-08",
 "next": "2026-12-16",
 "late": true,
-"days": 21
+"days": 22
 },
 {
 "key": "i:7309:r10",
@@ -116,7 +116,7 @@
 "last": "2026-08",
 "next": "2026-12-16",
 "late": true,
-"days": 21
+"days": 22
 },
 {
 "key": "m:us_retail_auto_parts.json",
@@ -138,7 +138,7 @@
 "last": "2026-09",
 "next": "2026-12-15",
 "late": true,
-"days": 21
+"days": 22
 },
 {
 "key": "i:7219:x0",
@@ -161,7 +161,7 @@
 "last": "2026-09",
 "next": "2026-12-15",
 "late": true,
-"days": 21
+"days": 22
 },
 {
 "key": "i:194A:r0",
@@ -184,7 +184,7 @@
 "last": "2026-09",
 "next": "2026-12-15",
 "late": true,
-"days": 21
+"days": 22
 },
 {
 "key": "m:moj_japanese_departures.json",
@@ -208,7 +208,7 @@
 "last": "2026-09",
 "next": "2026-12-15",
 "late": true,
-"days": 21
+"days": 22
 },
 {
 "key": "m:moj_haneda_immigration.json",
@@ -230,7 +230,7 @@
 "last": "2026-09",
 "next": "2026-12-15",
 "late": true,
-"days": 21
+"days": 22
 },
 {
 "key": "i:7048:r3",
@@ -253,7 +253,7 @@
 "last": "2026-09",
 "next": "2026-12-15",
 "late": true,
-"days": 21
+"days": 22
 },
 {
 "key": "i:5246:x0",
@@ -276,7 +276,7 @@
 "last": "2026-09",
 "next": "2026-12-18",
 "late": true,
-"days": 19
+"days": 20
 },
 {
 "key": "i:7134:mo",
@@ -299,7 +299,7 @@
 "last": "2026-09",
 "next": "2026-12-20",
 "late": true,
-"days": 17
+"days": 18
 },
 {
 "key": "i:9831:mo",
@@ -322,7 +322,7 @@
 "last": "2026-09",
 "next": "2026-12-20",
 "late": true,
-"days": 17
+"days": 18
 },
 {
 "key": "i:9045:mo",
@@ -345,7 +345,7 @@
 "last": "2026-09",
 "next": "2026-12-20",
 "late": true,
-"days": 17
+"days": 18
 },
 {
 "key": "i:9204:mo",
@@ -368,7 +368,7 @@
 "last": "2026-09",
 "next": "2026-12-20",
 "late": true,
-"days": 17
+"days": 18
 },
 {
 "key": "i:9706:mo",
@@ -391,7 +391,7 @@
 "last": "2026-08",
 "next": "2026-12-20",
 "late": true,
-"days": 17
+"days": 18
 },
 {
 "key": "i:9206:mo",
@@ -414,7 +414,7 @@
 "last": "2026-09",
 "next": "2026-12-20",
 "late": true,
-"days": 17
+"days": 18
 },
 {
 "key": "i:3563:mo",
@@ -437,7 +437,7 @@
 "last": "2026-09",
 "next": "2026-12-20",
 "late": true,
-"days": 17
+"days": 18
 },
 {
 "key": "i:2674:mo",
@@ -460,7 +460,7 @@
 "last": "2026-09",
 "next": "2026-12-20",
 "late": true,
-"days": 17
+"days": 18
 },
 {
 "key": "i:2705:mo",
@@ -483,7 +483,7 @@
 "last": "2026-09",
 "next": "2026-12-20",
 "late": true,
-"days": 17
+"days": 18
 },
 {
 "key": "i:6036:mo",
@@ -506,7 +506,7 @@
 "last": "2026-09",
 "next": "2026-12-20",
 "late": true,
-"days": 17
+"days": 18
 },
 {
 "key": "i:7043:mo",
@@ -529,7 +529,7 @@
 "last": "2026-09",
 "next": "2026-12-20",
 "late": true,
-"days": 17
+"days": 18
 },
 {
 "key": "i:3461:mo",
@@ -552,7 +552,7 @@
 "last": "2026-09",
 "next": "2026-12-20",
 "late": true,
-"days": 17
+"days": 18
 },
 {
 "key": "i:9519:mo",
@@ -575,7 +575,7 @@
 "last": "2026-09",
 "next": "2026-12-20",
 "late": true,
-"days": 17
+"days": 18
 },
 {
 "key": "i:9513:mo",
@@ -598,7 +598,7 @@
 "last": "2026-09",
 "next": "2026-12-20",
 "late": true,
-"days": 17
+"days": 18
 },
 {
 "key": "i:9616:mo",
@@ -621,7 +621,7 @@
 "last": "2026-09",
 "next": "2026-12-20",
 "late": true,
-"days": 17
+"days": 18
 },
 {
 "key": "i:6627:mo",
@@ -644,7 +644,7 @@
 "last": "2026-09",
 "next": "2026-12-20",
 "late": true,
-"days": 17
+"days": 18
 },
 {
 "key": "i:7480:mo",
@@ -667,7 +667,7 @@
 "last": "2026-09",
 "next": "2026-12-20",
 "late": true,
-"days": 17
+"days": 18
 },
 {
 "key": "i:6768:mo",
@@ -690,7 +690,7 @@
 "last": "2026-09",
 "next": "2026-12-20",
 "late": true,
-"days": 17
+"days": 18
 },
 {
 "key": "i:4015:mo",
@@ -713,7 +713,7 @@
 "last": "2026-09",
 "next": "2026-12-20",
 "late": true,
-"days": 17
+"days": 18
 },
 {
 "key": "i:2791:mo",
@@ -736,7 +736,7 @@
 "last": "2026-09",
 "next": "2026-12-20",
 "late": true,
-"days": 17
+"days": 18
 },
 {
 "key": "m:jcma_densen.json",
@@ -758,7 +758,7 @@
 "last": "2026-09",
 "next": "2026-12-17",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "m:jdsa_dept_sales.json",
@@ -783,7 +783,7 @@
 "last": "2026-06",
 "next": "2026-12-23",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "m:mlit_rail_kanto.json",
@@ -806,7 +806,7 @@
 "last": "2026-07",
 "next": "2026-12-25",
 "late": true,
-"days": 12
+"days": 13
 },
 {
 "key": "m:mlit_rail_kinki.json",
@@ -829,7 +829,7 @@
 "last": "2026-07",
 "next": "2026-12-25",
 "late": true,
-"days": 12
+"days": 13
 },
 {
 "key": "i:2872:r0",
@@ -852,7 +852,7 @@
 "last": "2026-09",
 "next": "2026-12-25",
 "late": true,
-"days": 12
+"days": 13
 },
 {
 "key": "i:2938:s2",
@@ -875,7 +875,7 @@
 "last": "2026-06",
 "next": "2026-12-25",
 "late": true,
-"days": 11
+"days": 12
 },
 {
 "key": "i:8291:r14",
@@ -898,7 +898,7 @@
 "last": "2026-09",
 "next": "2026-12-28",
 "late": true,
-"days": 10
+"days": 11
 },
 {
 "key": "i:8291:r12",
@@ -921,7 +921,7 @@
 "last": "2026-09",
 "next": "2026-12-28",
 "late": true,
-"days": 10
+"days": 11
 },
 {
 "key": "i:8291:r8",
@@ -944,7 +944,7 @@
 "last": "2026-09",
 "next": "2026-12-28",
 "late": true,
-"days": 10
+"days": 11
 },
 {
 "key": "i:8291:r4",
@@ -967,7 +967,7 @@
 "last": "2026-09",
 "next": "2026-12-28",
 "late": true,
-"days": 10
+"days": 11
 },
 {
 "key": "i:8291:r6",
@@ -990,7 +990,7 @@
 "last": "2026-09",
 "next": "2026-12-28",
 "late": true,
-"days": 10
+"days": 11
 },
 {
 "key": "i:8291:r10",
@@ -1013,7 +1013,7 @@
 "last": "2026-09",
 "next": "2026-12-28",
 "late": true,
-"days": 10
+"days": 11
 },
 {
 "key": "m:jraia_pac.json",
@@ -1035,7 +1035,7 @@
 "last": "2026-06",
 "next": "2026-12-28",
 "late": true,
-"days": 10
+"days": 11
 },
 {
 "key": "i:2795:x0",
@@ -1058,7 +1058,7 @@
 "last": "2026-09",
 "next": "2026-12-28",
 "late": true,
-"days": 7
+"days": 8
 },
 {
 "key": "m:mhlw_kaigo_monthly.json",
@@ -1081,7 +1081,7 @@
 "last": "2026-07",
 "next": "2026-12-28",
 "late": true,
-"days": 7
+"days": 8
 },
 {
 "key": "i:5038:x0",
@@ -1104,7 +1104,7 @@
 "last": "2026-06",
 "next": "2026-12-28",
 "late": true,
-"days": 7
+"days": 8
 },
 {
 "key": "i:5038:r1",
@@ -1127,7 +1127,7 @@
 "last": "2026-07",
 "next": "2026-12-28",
 "late": true,
-"days": 7
+"days": 8
 },
 {
 "key": "m:meti_rubber_belt.json",
@@ -1150,7 +1150,7 @@
 "last": "2026-09",
 "next": "2026-12-28",
 "late": true,
-"days": 7
+"days": 8
 },
 {
 "key": "i:7723:bt_iip_meter",
@@ -1173,7 +1173,7 @@
 "last": "2026-09",
 "next": "2026-12-28",
 "late": true,
-"days": 7
+"days": 8
 },
 {
 "key": "i:6976:bt_iip_cap",
@@ -1196,7 +1196,7 @@
 "last": "2026-09",
 "next": "2026-12-28",
 "late": true,
-"days": 7
+"days": 8
 },
 {
 "key": "i:6981:bt_iip_cap",
@@ -1219,7 +1219,7 @@
 "last": "2026-09",
 "next": "2026-12-28",
 "late": true,
-"days": 7
+"days": 8
 },
 {
 "key": "i:6758:bt_iip_dcam",
@@ -1242,7 +1242,7 @@
 "last": "2026-09",
 "next": "2026-12-28",
 "late": true,
-"days": 7
+"days": 8
 },
 {
 "key": "i:6998:bt_semi_iip",
@@ -1265,7 +1265,7 @@
 "last": "2026-09",
 "next": "2026-12-28",
 "late": true,
-"days": 7
+"days": 8
 },
 {
 "key": "i:7812:bt_copier",
@@ -1288,7 +1288,7 @@
 "last": "2026-09",
 "next": "2026-12-28",
 "late": true,
-"days": 7
+"days": 8
 },
 {
 "key": "i:7762:bt_iip_watch",
@@ -1311,7 +1311,7 @@
 "last": "2026-09",
 "next": "2026-12-28",
 "late": true,
-"days": 7
+"days": 8
 },
 {
 "key": "i:7857:bt_paper",
@@ -1334,7 +1334,7 @@
 "last": "2026-09",
 "next": "2026-12-28",
 "late": true,
-"days": 7
+"days": 8
 },
 {
 "key": "i:6632:bt_iip_carnavi",
@@ -1357,7 +1357,7 @@
 "last": "2026-09",
 "next": "2026-12-28",
 "late": true,
-"days": 7
+"days": 8
 },
 {
 "key": "i:8078:bt_w_metal",
@@ -1380,7 +1380,7 @@
 "last": "2026-09",
 "next": "2026-12-28",
 "late": true,
-"days": 7
+"days": 8
 },
 {
 "key": "i:9699:x1",
@@ -1403,7 +1403,7 @@
 "last": "2026-09",
 "next": "2026-12-28",
 "late": true,
-"days": 7
+"days": 8
 },
 {
 "key": "i:9699:x0",
@@ -1426,7 +1426,7 @@
 "last": "2026-09",
 "next": "2026-12-28",
 "late": true,
-"days": 7
+"days": 8
 },
 {
 "key": "m:mlit_bizhotel_occ_pref.json",
@@ -1449,7 +1449,7 @@
 "last": "2026-09",
 "next": "2026-12-28",
 "late": true,
-"days": 7
+"days": 8
 },
 {
 "key": "m:mlit_hotel_guests_pref.json",
@@ -1475,7 +1475,7 @@
 "last": "2026-09",
 "next": "2026-12-28",
 "late": true,
-"days": 7
+"days": 8
 },
 {
 "key": "m:mlit_hotel_occ_city_pref.json",
@@ -1497,7 +1497,7 @@
 "last": "2026-09",
 "next": "2026-12-28",
 "late": true,
-"days": 7
+"days": 8
 },
 {
 "key": "m:mlit_foreign_guests_pref.json",
@@ -1520,7 +1520,7 @@
 "last": "2026-09",
 "next": "2026-12-28",
 "late": true,
-"days": 7
+"days": 8
 },
 {
 "key": "i:7309:x0",
@@ -1543,7 +1543,7 @@
 "last": "2026-09",
 "next": "2026-12-31",
 "late": true,
-"days": 7
+"days": 8
 },
 {
 "key": "i:7803:r1",
@@ -1566,7 +1566,7 @@
 "last": "2026-09",
 "next": "2026-12-31",
 "late": true,
-"days": 7
+"days": 8
 },
 {
 "key": "i:0325:us_toy_cn",
@@ -1589,7 +1589,7 @@
 "last": "2026-09",
 "next": "2026-12-31",
 "late": true,
-"days": 7
+"days": 8
 },
 {
 "key": "i:6547:x0",
@@ -1612,7 +1612,7 @@
 "last": "2026-09",
 "next": "2026-12-28",
 "late": true,
-"days": 7
+"days": 8
 },
 {
 "key": "i:8237:bt_dept_mimawari",
@@ -1635,7 +1635,7 @@
 "last": "2026-09",
 "next": "2026-12-28",
 "late": true,
-"days": 7
+"days": 8
 },
 {
 "key": "i:9904:bt_dept_mimawari",
@@ -1658,7 +1658,7 @@
 "last": "2026-09",
 "next": "2026-12-28",
 "late": true,
-"days": 7
+"days": 8
 },
 {
 "key": "i:7506:bt_dept_total",
@@ -1681,7 +1681,7 @@
 "last": "2026-09",
 "next": "2026-12-28",
 "late": true,
-"days": 7
+"days": 8
 },
 {
 "key": "i:4922:bt_dept_total",
@@ -1704,7 +1704,7 @@
 "last": "2026-09",
 "next": "2026-12-28",
 "late": true,
-"days": 7
+"days": 8
 },
 {
 "key": "i:2481:r2",
@@ -1727,7 +1727,7 @@
 "last": "2026-09",
 "next": "2026-12-28",
 "late": true,
-"days": 7
+"days": 8
 },
 {
 "key": "i:2481:r0",
@@ -1750,7 +1750,7 @@
 "last": "2026-09",
 "next": "2026-12-28",
 "late": true,
-"days": 7
+"days": 8
 },
 {
 "key": "i:6284:r0",
@@ -1773,7 +1773,7 @@
 "last": "2026-08",
 "next": "2026-12-31",
 "late": true,
-"days": 7
+"days": 8
 },
 {
 "key": "i:6284:r2",
@@ -1796,7 +1796,7 @@
 "last": "2026-08",
 "next": "2026-12-31",
 "late": true,
-"days": 7
+"days": 8
 },
 {
 "key": "i:9267:bt_super_food_ex",
@@ -1819,7 +1819,7 @@
 "last": "2026-09",
 "next": "2026-12-28",
 "late": true,
-"days": 7
+"days": 8
 },
 {
 "key": "i:8255:bt_super_food_ex",
@@ -1842,7 +1842,7 @@
 "last": "2026-09",
 "next": "2026-12-28",
 "late": true,
-"days": 7
+"days": 8
 },
 {
 "key": "i:9993:bt_super_food_ex",
@@ -1865,7 +1865,7 @@
 "last": "2026-09",
 "next": "2026-12-28",
 "late": true,
-"days": 7
+"days": 8
 },
 {
 "key": "i:2791:bt_super_food_ex",
@@ -1888,7 +1888,7 @@
 "last": "2026-09",
 "next": "2026-12-28",
 "late": true,
-"days": 7
+"days": 8
 },
 {
 "key": "i:9823:bt_super_food_yoy",
@@ -1911,7 +1911,7 @@
 "last": "2026-09",
 "next": "2026-12-28",
 "late": true,
-"days": 7
+"days": 8
 },
 {
 "key": "i:2916:bt_w_food",
@@ -1934,7 +1934,7 @@
 "last": "2026-09",
 "next": "2026-12-28",
 "late": true,
-"days": 7
+"days": 8
 },
 {
 "key": "i:8920:x0",
@@ -1957,7 +1957,7 @@
 "last": "2026-09",
 "next": "2026-12-28",
 "late": true,
-"days": 7
+"days": 8
 },
 {
 "key": "i:3437:x0",
@@ -1980,7 +1980,7 @@
 "last": "2026-09",
 "next": "2026-12-28",
 "late": true,
-"days": 7
+"days": 8
 },
 {
 "key": "i:9271:x0",
@@ -2003,7 +2003,7 @@
 "last": "2026-09",
 "next": "2026-12-28",
 "late": true,
-"days": 7
+"days": 8
 },
 {
 "key": "i:4680:r3",
@@ -2026,7 +2026,7 @@
 "last": "2026-09",
 "next": "2026-12-31",
 "late": true,
-"days": 7
+"days": 8
 },
 {
 "key": "i:4343:r2",
@@ -2049,7 +2049,7 @@
 "last": "2026-09",
 "next": "2026-12-31",
 "late": true,
-"days": 7
+"days": 8
 },
 {
 "key": "i:6238:r3",
@@ -2072,7 +2072,7 @@
 "last": "2026-09",
 "next": "2026-12-31",
 "late": true,
-"days": 7
+"days": 8
 },
 {
 "key": "i:7818:bt_w_apparel",
@@ -2095,7 +2095,7 @@
 "last": "2026-09",
 "next": "2026-12-28",
 "late": true,
-"days": 7
+"days": 8
 },
 {
 "key": "i:8008:bt_r_apparel",
@@ -2118,7 +2118,7 @@
 "last": "2026-09",
 "next": "2026-12-28",
 "late": true,
-"days": 7
+"days": 8
 },
 {
 "key": "i:3415:bt_r_apparel",
@@ -2141,7 +2141,7 @@
 "last": "2026-09",
 "next": "2026-12-28",
 "late": true,
-"days": 7
+"days": 8
 },
 {
 "key": "i:3028:bt_r_apparel",
@@ -2164,7 +2164,7 @@
 "last": "2026-09",
 "next": "2026-12-28",
 "late": true,
-"days": 7
+"days": 8
 },
 {
 "key": "i:3064:r2",
@@ -2187,7 +2187,7 @@
 "last": "2026-09",
 "next": "2026-12-28",
 "late": true,
-"days": 7
+"days": 8
 },
 {
 "key": "i:6229:r4",
@@ -2210,7 +2210,7 @@
 "last": "2025-06",
 "next": "2026-12-31",
 "late": true,
-"days": 7
+"days": 8
 },
 {
 "key": "i:6229:r6",
@@ -2233,7 +2233,7 @@
 "last": "2025-06",
 "next": "2026-12-31",
 "late": true,
-"days": 7
+"days": 8
 },
 {
 "key": "i:6140:r3",
@@ -2256,7 +2256,7 @@
 "last": "2026-09",
 "next": "2026-12-28",
 "late": true,
-"days": 7
+"days": 8
 },
 {
 "key": "i:7048:r5",
@@ -2279,7 +2279,7 @@
 "last": "2026-09",
 "next": "2026-12-28",
 "late": true,
-"days": 7
+"days": 8
 },
 {
 "key": "i:5121:x0",
@@ -2302,7 +2302,7 @@
 "last": "2026-09",
 "next": "2026-12-31",
 "late": true,
-"days": 7
+"days": 8
 },
 {
 "key": "i:7203:bt_w_auto",
@@ -2325,7 +2325,7 @@
 "last": "2026-09",
 "next": "2026-12-28",
 "late": true,
-"days": 7
+"days": 8
 },
 {
 "key": "i:5888:r7",
@@ -2348,7 +2348,7 @@
 "last": "2026-09",
 "next": "2026-12-28",
 "late": true,
-"days": 7
+"days": 8
 },
 {
 "key": "i:6943:x2",
@@ -2371,7 +2371,7 @@
 "last": "2026-09",
 "next": "2026-12-28",
 "late": true,
-"days": 7
+"days": 8
 },
 {
 "key": "i:4475:bt_sme_di",
@@ -2394,7 +2394,7 @@
 "last": "2026-10",
 "next": "2026-12-28",
 "late": true,
-"days": 7
+"days": 8
 },
 {
 "key": "i:4650:r0",
@@ -2417,7 +2417,7 @@
 "last": "2026-07",
 "next": "2026-12-31",
 "late": true,
-"days": 7
+"days": 8
 },
 {
 "key": "m:meti_conveyor_belt.json",
@@ -2439,7 +2439,7 @@
 "last": "2026-09",
 "next": "2026-12-28",
 "late": true,
-"days": 7
+"days": 8
 },
 {
 "key": "i:5258:r3",
@@ -2462,7 +2462,7 @@
 "last": "2026-06",
 "next": "2026-12-31",
 "late": true,
-"days": 7
+"days": 8
 },
 {
 "key": "i:4286:bt_cvs",
@@ -2485,7 +2485,7 @@
 "last": "2026-09",
 "next": "2026-12-28",
 "late": true,
-"days": 7
+"days": 8
 },
 {
 "key": "i:6284:r4",
@@ -2508,7 +2508,7 @@
 "last": "2026-08",
 "next": "2026-12-31",
 "late": true,
-"days": 7
+"days": 8
 },
 {
 "key": "i:3068:r4",
@@ -2531,7 +2531,7 @@
 "last": "2026-09",
 "next": "2026-12-28",
 "late": true,
-"days": 7
+"days": 8
 },
 {
 "key": "m:px_jetfuel.json",
@@ -2555,7 +2555,7 @@
 "last": "2026-08",
 "next": "2026-12-31",
 "late": true,
-"days": 7
+"days": 8
 },
 {
 "key": "i:7506:r5",
@@ -2578,7 +2578,7 @@
 "last": "2026-09",
 "next": "2026-12-28",
 "late": true,
-"days": 7
+"days": 8
 },
 {
 "key": "i:7636:bt_hc_katei",
@@ -2601,7 +2601,7 @@
 "last": "2026-09",
 "next": "2026-12-28",
 "late": true,
-"days": 7
+"days": 8
 },
 {
 "key": "i:5962:bt_hc_garden",
@@ -2624,7 +2624,7 @@
 "last": "2026-09",
 "next": "2026-12-28",
 "late": true,
-"days": 7
+"days": 8
 },
 {
 "key": "i:3452:x0",
@@ -2647,7 +2647,7 @@
 "last": "2026-09",
 "next": "2026-12-28",
 "late": true,
-"days": 7
+"days": 8
 },
 {
 "key": "i:6976:r6",
@@ -2670,7 +2670,7 @@
 "last": "2026-10",
 "next": "2027-01-04",
 "late": true,
-"days": 6
+"days": 7
 },
 {
 "key": "i:285A:r6",
@@ -2693,7 +2693,7 @@
 "last": "2026-10",
 "next": "2027-01-04",
 "late": true,
-"days": 6
+"days": 7
 },
 {
 "key": "i:285A:r4",
@@ -2716,7 +2716,7 @@
 "last": "2026-10",
 "next": "2027-01-04",
 "late": true,
-"days": 6
+"days": 7
 },
 {
 "key": "i:6626:r0",
@@ -2739,7 +2739,7 @@
 "last": "2026-10",
 "next": "2027-01-04",
 "late": true,
-"days": 6
+"days": 7
 },
 {
 "key": "i:2789:r4",
@@ -2762,7 +2762,7 @@
 "last": "2026-10",
 "next": "2027-01-04",
 "late": true,
-"days": 6
+"days": 7
 },
 {
 "key": "i:3167:r5",
@@ -2785,7 +2785,7 @@
 "last": "2026-10",
 "next": "2027-01-04",
 "late": true,
-"days": 6
+"days": 7
 },
 {
 "key": "i:6376:r1",
@@ -2808,7 +2808,7 @@
 "last": "2026-10",
 "next": "2027-01-04",
 "late": true,
-"days": 6
+"days": 7
 },
 {
 "key": "i:2789:r6",
@@ -2831,7 +2831,7 @@
 "last": "2026-10",
 "next": "2027-01-04",
 "late": true,
-"days": 6
+"days": 7
 },
 {
 "key": "m:jma_quake.json",
@@ -2853,7 +2853,7 @@
 "last": "2026-10",
 "next": "2027-01-04",
 "late": true,
-"days": 6
+"days": 7
 },
 {
 "key": "i:7203:r7",
@@ -2876,7 +2876,7 @@
 "last": "2026-10",
 "next": "2027-01-04",
 "late": true,
-"days": 6
+"days": 7
 },
 {
 "key": "i:3542:r6",
@@ -2899,7 +2899,7 @@
 "last": "2026-10",
 "next": "2027-01-05",
 "late": true,
-"days": 5
+"days": 6
 },
 {
 "key": "i:3542:r8",
@@ -2922,7 +2922,7 @@
 "last": "2026-10",
 "next": "2027-01-05",
 "late": true,
-"days": 5
+"days": 6
 },
 {
 "key": "i:8119:r1",
@@ -2945,7 +2945,7 @@
 "last": "2026-10",
 "next": "2027-01-05",
 "late": true,
-"days": 5
+"days": 6
 },
 {
 "key": "i:3659:r5",
@@ -2968,7 +2968,7 @@
 "last": "2026-10",
 "next": "2027-01-04",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:2413:r1",
@@ -2991,7 +2991,7 @@
 "last": "2026-10",
 "next": "2027-01-04",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:212A:x0",
@@ -3014,7 +3014,7 @@
 "last": "2026-10",
 "next": "2027-01-04",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:9201:x0",
@@ -3037,7 +3037,7 @@
 "last": "2026-10",
 "next": "2027-01-04",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:3635:r6",
@@ -3060,7 +3060,7 @@
 "last": "2026-10",
 "next": "2027-01-04",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:4478:x0",
@@ -3083,7 +3083,7 @@
 "last": "2026-10",
 "next": "2027-01-04",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:9343:x0",
@@ -3106,7 +3106,7 @@
 "last": "2026-10",
 "next": "2027-01-04",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:8008:gt",
@@ -3129,7 +3129,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:9950:gt",
@@ -3152,7 +3152,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:6565:gt",
@@ -3175,30 +3175,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
-},
-{
-"key": "i:4011:r1",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: AIエージェント(AI 에이전트)(AI 에이전트)",
-"cos": [
-"4011"
-],
-"file": "docs/data/jp/lead/4011.json",
-"item": "r1",
-"src": "Google Trends (world, 5년, 주별→월평균)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:4479:hot1",
@@ -3221,30 +3198,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
-},
-{
-"key": "i:3659:r3",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: ARC Raiders",
-"cos": [
-"3659"
-],
-"file": "docs/data/jp/lead/3659.json",
-"item": "r3",
-"src": "Google Trends (world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:5537:gt4",
@@ -3267,7 +3221,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:7860:r0",
@@ -3290,7 +3244,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:4432:r0",
@@ -3313,7 +3267,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:7867:gt",
@@ -3336,7 +3290,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:6572:r0",
@@ -3359,53 +3313,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
-},
-{
-"key": "i:3656:r3",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: Bleach Brave Souls",
-"cos": [
-"3656"
-],
-"file": "docs/data/jp/lead/3656.json",
-"item": "r3",
-"src": "Google Trends (world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
-},
-{
-"key": "i:3690:r1",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: EC-CUBE",
-"cos": [
-"3690"
-],
-"file": "docs/data/jp/lead/3690.json",
-"item": "r1",
-"src": "Google Trends (world, 5년, 주별→월평균·0인 주 제외)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:6036:hot2",
@@ -3428,30 +3336,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
-},
-{
-"key": "i:4255:hot1",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: Fanicon(팬니콘, 회사 팬 커뮤니티 앱)",
-"cos": [
-"4255"
-],
-"file": "docs/data/jp/lead/4255.json",
-"item": "hot1",
-"src": "Google Trends (region=world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:5121:r1",
@@ -3474,7 +3359,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:5885:r6",
@@ -3497,30 +3382,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
-},
-{
-"key": "i:4060:r0",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: Google Workspace",
-"cos": [
-"4060"
-],
-"file": "docs/data/jp/lead/4060.json",
-"item": "r0",
-"src": "Google Trends (world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:4475:hot1",
@@ -3543,7 +3405,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:7219:r3",
@@ -3566,7 +3428,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:5892:r0",
@@ -3589,7 +3451,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:6098:gt",
@@ -3612,30 +3474,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
-},
-{
-"key": "i:3542:gt",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: LOWYA",
-"cos": [
-"3542"
-],
-"file": "docs/data/jp/lead/3542.json",
-"item": "gt",
-"src": "Google Trends (region=world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:6632:r0",
@@ -3658,7 +3497,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:7453:r1",
@@ -3681,30 +3520,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
-},
-{
-"key": "i:3659:gt",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: MapleStory",
-"cos": [
-"3659"
-],
-"file": "docs/data/jp/lead/3659.json",
-"item": "gt",
-"src": "Google Trends (region=world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:7741:r2",
@@ -3727,7 +3543,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:4432:r2",
@@ -3750,7 +3566,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:7860:r2",
@@ -3773,7 +3589,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:7974:gt",
@@ -3796,53 +3612,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
-},
-{
-"key": "i:3635:r2",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: Nioh 3",
-"cos": [
-"3635"
-],
-"file": "docs/data/jp/lead/3635.json",
-"item": "r2",
-"src": "Google Trends (world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
-},
-{
-"key": "i:4177:gt",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: OfferBox",
-"cos": [
-"4177"
-],
-"file": "docs/data/jp/lead/4177.json",
-"item": "gt",
-"src": "Google Trends (region=world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:7832:r8",
@@ -3865,7 +3635,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:7803:r3",
@@ -3888,7 +3658,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:7846:r2",
@@ -3911,30 +3681,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
-},
-{
-"key": "i:3635:r0",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: Pokopia",
-"cos": [
-"3635"
-],
-"file": "docs/data/jp/lead/3635.json",
-"item": "r0",
-"src": "Google Trends (world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:6571:gt",
@@ -3957,7 +3704,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:7694:r2",
@@ -3980,53 +3727,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
-},
-{
-"key": "i:3765:r4",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: Ragnarok M Classic",
-"cos": [
-"3765"
-],
-"file": "docs/data/jp/lead/3765.json",
-"item": "r4",
-"src": "Google Trends (world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
-},
-{
-"key": "i:3765:r2",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: Ragnarok Origin",
-"cos": [
-"3765"
-],
-"file": "docs/data/jp/lead/3765.json",
-"item": "r2",
-"src": "Google Trends (world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:6572:r2",
@@ -4049,7 +3750,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:4680:r5",
@@ -4072,7 +3773,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:7906:r3",
@@ -4095,7 +3796,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:4335:r0",
@@ -4118,53 +3819,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
-},
-{
-"key": "i:3680:r0",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: SNS運用代行(SNS 운영 대행)",
-"cos": [
-"3680"
-],
-"file": "docs/data/jp/lead/3680.json",
-"item": "r0",
-"src": "Google Trends (world, 5년, 주별→월평균·0인 주 제외)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
-},
-{
-"key": "i:3791:r0",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: SPY×FAMILY",
-"cos": [
-"3791"
-],
-"file": "docs/data/jp/lead/3791.json",
-"item": "r0",
-"src": "Google Trends (world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:7309:gt",
@@ -4187,7 +3842,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:4811:r2",
@@ -4210,53 +3865,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
-},
-{
-"key": "i:4019:hot1",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: TUNAG(츠나그, 현장직 사내 소통 앱)",
-"cos": [
-"4019"
-],
-"file": "docs/data/jp/lead/4019.json",
-"item": "hot1",
-"src": "Google Trends (region=world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
-},
-{
-"key": "i:3674:r7",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: TikTok Shop",
-"cos": [
-"3674"
-],
-"file": "docs/data/jp/lead/3674.json",
-"item": "r7",
-"src": "Google Trends (world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:7694:r0",
@@ -4279,7 +3888,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:7069:hot1",
@@ -4302,30 +3911,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
-},
-{
-"key": "i:3851:r3",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: Village in the Shade",
-"cos": [
-"3851"
-],
-"file": "docs/data/jp/lead/3851.json",
-"item": "r3",
-"src": "Google Trends (world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:4444:r7",
@@ -4348,7 +3934,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:7906:gt",
@@ -4371,7 +3957,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:6238:r7",
@@ -4394,7 +3980,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:7219:r5",
@@ -4417,30 +4003,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
-},
-{
-"key": "i:4177:r3",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: dodaキャンパス(doda 캠퍼스, 신입·대학생 취업 스카우트 서비스)",
-"cos": [
-"4177"
-],
-"file": "docs/data/jp/lead/4177.json",
-"item": "r3",
-"src": "Google Trends (world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:9766:gt",
@@ -4463,7 +4026,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:4478:hot1",
@@ -4486,7 +4049,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:6042:r8",
@@ -4509,7 +4072,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:6694:r2",
@@ -4532,7 +4095,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:6694:r0",
@@ -4555,30 +4118,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
-},
-{
-"key": "i:4058:r5",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: kintone",
-"cos": [
-"4058"
-],
-"file": "docs/data/jp/lead/4058.json",
-"item": "r5",
-"src": "Google Trends (world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:6042:r6",
@@ -4601,7 +4141,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:4919:hot1",
@@ -4624,30 +4164,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
-},
-{
-"key": "i:4060:hot1",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: rakumo(라쿠모, 그룹웨어 SaaS)",
-"cos": [
-"4060"
-],
-"file": "docs/data/jp/lead/4060.json",
-"item": "hot1",
-"src": "Google Trends (region=world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:4922:r1",
@@ -4670,7 +4187,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:9271:hot1",
@@ -4693,7 +4210,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:7678:gt",
@@ -4716,7 +4233,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:6184:r1",
@@ -4739,7 +4256,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:6184:hot1",
@@ -4762,7 +4279,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:6184:gt",
@@ -4785,7 +4302,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:6417:r2",
@@ -4808,53 +4325,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
-},
-{
-"key": "i:3178:r3",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: さかなや道場(사카나야 도조, 해산물 이자카야 체인)",
-"cos": [
-"3178"
-],
-"file": "docs/data/jp/lead/3178.json",
-"item": "r3",
-"src": "Google Trends (world, 5년, 주별→월평균·0인 주 제외)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
-},
-{
-"key": "i:3197:r5",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: しゃぶ葉(샤부요, 샤부샤부 뷔페 체인)",
-"cos": [
-"3197"
-],
-"file": "docs/data/jp/lead/3197.json",
-"item": "r5",
-"src": "Google Trends (world, 5년, 주별→월평균·0인 주 제외)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:7550:gt",
@@ -4877,7 +4348,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:5892:r3",
@@ -4900,7 +4371,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:4286:r1",
@@ -4923,53 +4394,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
-},
-{
-"key": "i:3557:gt",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: てけてけ(테케테케, 이자카야 체인)",
-"cos": [
-"3557"
-],
-"file": "docs/data/jp/lead/3557.json",
-"item": "gt",
-"src": "Google Trends (region=world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
-},
-{
-"key": "i:3178:gt",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: はなの舞(하나노마이, 이자카야 체인)",
-"cos": [
-"3178"
-],
-"file": "docs/data/jp/lead/3178.json",
-"item": "gt",
-"src": "Google Trends (region=world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:7550:r4",
@@ -4992,7 +4417,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:4755:r4",
@@ -5015,76 +4440,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
-},
-{
-"key": "i:3851:r1",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: ほの暮らしの庭(호노쿠라시노니와, 확인 필요)",
-"cos": [
-"3851"
-],
-"file": "docs/data/jp/lead/3851.json",
-"item": "r1",
-"src": "Google Trends (world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
-},
-{
-"key": "i:3221:gt",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: や台ずし(야다이즈시, 초밥 이자카야 체인)",
-"cos": [
-"3221"
-],
-"file": "docs/data/jp/lead/3221.json",
-"item": "gt",
-"src": "Google Trends (region=world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
-},
-{
-"key": "i:3097:r2",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: ゆず庵(유즈안, 샤부샤부·스키야키 체인)",
-"cos": [
-"3097"
-],
-"file": "docs/data/jp/lead/3097.json",
-"item": "r2",
-"src": "Google Trends (world, 5년, 주별→월평균·0인 주 제외)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:9343:gt",
@@ -5107,7 +4463,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:7134:gt",
@@ -5130,7 +4486,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:5537:gt2",
@@ -5153,7 +4509,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:7823:gt",
@@ -5176,7 +4532,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:9882:gt",
@@ -5199,53 +4555,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
-},
-{
-"key": "i:3758:r1",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: イケメン戦国(이케멘 전국, 여성향 연애 게임)",
-"cos": [
-"3758"
-],
-"file": "docs/data/jp/lead/3758.json",
-"item": "r1",
-"src": "Google Trends (world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
-},
-{
-"key": "i:3911:r1",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: イナズマイレブン クロス(이나즈마 일레븐 크로스, 게임)",
-"cos": [
-"3911"
-],
-"file": "docs/data/jp/lead/3911.json",
-"item": "r1",
-"src": "Google Trends (world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:7090:r1",
@@ -5268,7 +4578,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:5138:gt",
@@ -5291,53 +4601,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
-},
-{
-"key": "i:3391:r3",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: ウエルシア(웰시아, 드러그스토어 체인)",
-"cos": [
-"3391"
-],
-"file": "docs/data/jp/lead/3391.json",
-"item": "r3",
-"src": "Google Trends (world, 5년) 검색어 「ウエルシア」 — 주별→월평균(0인 주 제외)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
-},
-{
-"key": "i:3068:hot1",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: ウルフギャング(울프강 스테이크하우스)",
-"cos": [
-"3068"
-],
-"file": "docs/data/jp/lead/3068.json",
-"item": "hot1",
-"src": "Google Trends (region=world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:7638:r2",
@@ -5360,7 +4624,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:7872:hot1",
@@ -5383,7 +4647,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:8252:gt",
@@ -5406,7 +4670,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:8291:r0",
@@ -5429,7 +4693,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:6750:r3",
@@ -5452,7 +4716,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:7793:r2",
@@ -5475,7 +4739,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:7818:r2",
@@ -5498,53 +4762,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
-},
-{
-"key": "i:3932:r1",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: オンラインくじ(온라인 제비뽑기, 온라인 쿠지)",
-"cos": [
-"3932"
-],
-"file": "docs/data/jp/lead/3932.json",
-"item": "r1",
-"src": "Google Trends (world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
-},
-{
-"key": "i:4019:r2",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: オンラインサロン(온라인 살롱, 유료 커뮤니티)",
-"cos": [
-"4019"
-],
-"file": "docs/data/jp/lead/4019.json",
-"item": "r2",
-"src": "Google Trends (world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:4919:r7",
@@ -5567,7 +4785,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:9832:gt",
@@ -5590,7 +4808,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:8919:gt",
@@ -5613,53 +4831,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
-},
-{
-"key": "i:3068:gt",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: カプリチョーザ(카프리초자, 이탈리안 레스토랑 체인)",
-"cos": [
-"3068"
-],
-"file": "docs/data/jp/lead/3068.json",
-"item": "gt",
-"src": "Google Trends (region=world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
-},
-{
-"key": "i:3197:gt",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: ガスト(가스토, 패밀리레스토랑 체인)",
-"cos": [
-"3197"
-],
-"file": "docs/data/jp/lead/3197.json",
-"item": "gt",
-"src": "Google Trends (region=world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:4343:r6",
@@ -5682,30 +4854,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
-},
-{
-"key": "i:4177:r5",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: キミスカ(키미스카, 신졸 취업 스카우트 서비스)",
-"cos": [
-"4177"
-],
-"file": "docs/data/jp/lead/4177.json",
-"item": "r5",
-"src": "Google Trends (world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:6538:hot1",
@@ -5728,7 +4877,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:5621:gt",
@@ -5751,7 +4900,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:7791:r8",
@@ -5774,7 +4923,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:6036:gt",
@@ -5797,30 +4946,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
-},
-{
-"key": "i:3549:gt",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: クスリのアオキ(쿠스리노 아오키, 드러그스토어 체인)",
-"cos": [
-"3549"
-],
-"file": "docs/data/jp/lead/3549.json",
-"item": "gt",
-"src": "Google Trends (region=world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:6027:hot1",
@@ -5843,7 +4969,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:7782:r2",
@@ -5866,7 +4992,7 @@
 "last": "2026-08",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:6238:r5",
@@ -5889,7 +5015,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:9656:gt",
@@ -5912,7 +5038,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:9267:gt",
@@ -5935,7 +5061,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:4286:r3",
@@ -5958,7 +5084,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:7792:x0",
@@ -5981,30 +5107,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
-},
-{
-"key": "i:421A:r0",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: コンサル 転職(컨설팅 이직)",
-"cos": [
-"421A"
-],
-"file": "docs/data/jp/lead/421A.json",
-"item": "r0",
-"src": "Google Trends (world, 5년, 주별→월평균·0인 주 제외)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:6547:gt",
@@ -6027,7 +5130,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:7516:gt",
@@ -6050,7 +5153,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:6417:r0",
@@ -6073,7 +5176,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:7581:gt",
@@ -6096,7 +5199,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:7522:r3",
@@ -6119,30 +5222,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
-},
-{
-"key": "i:4177:r7",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: サマーインターン(여름 인턴십)",
-"cos": [
-"4177"
-],
-"file": "docs/data/jp/lead/4177.json",
-"item": "r7",
-"src": "Google Trends (world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:4933:r2",
@@ -6165,7 +5245,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:8136:r8",
@@ -6188,7 +5268,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:8136:gt",
@@ -6211,7 +5291,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:7791:r10",
@@ -6234,7 +5314,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:6073:r1",
@@ -6257,30 +5337,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
-},
-{
-"key": "i:3191:gt",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: ジョイフル本田(조이풀 혼다, 홈센터 체인)",
-"cos": [
-"3191"
-],
-"file": "docs/data/jp/lead/3191.json",
-"item": "gt",
-"src": "Google Trends (region=world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:7134:r4",
@@ -6303,7 +5360,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:9832:r2",
@@ -6326,7 +5383,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:9882:r1",
@@ -6349,30 +5406,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
-},
-{
-"key": "i:3415:r1",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: ステュディオス(STUDIOUS)(스튜디어스, STUDIOUS, 패션 편집숍)",
-"cos": [
-"3415"
-],
-"file": "docs/data/jp/lead/3415.json",
-"item": "r1",
-"src": "Google Trends (world, 5년) 검색어 「ステュディオス」 — 주별→월평균(0인 주 제외)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:5121:hot2",
@@ -6395,7 +5429,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:6730:r0",
@@ -6418,7 +5452,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:6419:r2",
@@ -6441,7 +5475,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:6730:r2",
@@ -6464,7 +5498,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:6419:r0",
@@ -6487,7 +5521,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:9956:gt",
@@ -6510,30 +5544,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
-},
-{
-"key": "i:3695:r1",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: タウンWiFi(타운 와이파이, 와이파이 자동 접속 앱)",
-"cos": [
-"3695"
-],
-"file": "docs/data/jp/lead/3695.json",
-"item": "r1",
-"src": "Google Trends (world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:5033:r1",
@@ -6556,7 +5567,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:5888:gt",
@@ -6579,7 +5590,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:7674:gt",
@@ -6602,7 +5613,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:4337:gt",
@@ -6625,7 +5636,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:4397:hot1",
@@ -6648,30 +5659,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
-},
-{
-"key": "i:3391:gt",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: ツルハドラッグ(쓰루하 드러그, 드러그스토어 체인)",
-"cos": [
-"3391"
-],
-"file": "docs/data/jp/lead/3391.json",
-"item": "gt",
-"src": "Google Trends (region=world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:4933:hot1",
@@ -6694,7 +5682,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:9211:r2",
@@ -6717,7 +5705,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:7867:r2",
@@ -6740,99 +5728,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
-},
-{
-"key": "i:3461:r2",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: トランクルーム(트렁크룸, 개인 창고 대여)",
-"cos": [
-"3461"
-],
-"file": "docs/data/jp/lead/3461.json",
-"item": "r2",
-"src": "Google Trends (world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
-},
-{
-"key": "i:3556:r3",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: トレカ 買取(트레이딩카드 매입)",
-"cos": [
-"3556"
-],
-"file": "docs/data/jp/lead/3556.json",
-"item": "r3",
-"src": "Google Trends (world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
-},
-{
-"key": "i:3093:gt",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: トレジャーファクトリー(트레저 팩토리, 중고 리사이클 매장)",
-"cos": [
-"3093"
-],
-"file": "docs/data/jp/lead/3093.json",
-"item": "gt",
-"src": "Google Trends (region=world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
-},
-{
-"key": "i:3695:r3",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: ドットマネー(닷머니, 포인트 교환 서비스)",
-"cos": [
-"3695"
-],
-"file": "docs/data/jp/lead/3695.json",
-"item": "r3",
-"src": "Google Trends (world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:9616:gt",
@@ -6855,7 +5751,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:7932:r3",
@@ -6878,7 +5774,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:6073:r5",
@@ -6901,7 +5797,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:4811:r0",
@@ -6924,7 +5820,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:446A:r1",
@@ -6947,30 +5843,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
-},
-{
-"key": "i:3791:r2",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: ハイキュー(하이큐!!, 배구 만화·애니)",
-"cos": [
-"3791"
-],
-"file": "docs/data/jp/lead/3791.json",
-"item": "r2",
-"src": "Google Trends (world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:7506:gt",
@@ -6993,7 +5866,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:6073:r3",
@@ -7016,7 +5889,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:7636:gt",
@@ -7039,7 +5912,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:7228:r1",
@@ -7062,7 +5935,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:5244:r1",
@@ -7085,53 +5958,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
-},
-{
-"key": "i:3556:r1",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: パソコン 処分(PC 처분)",
-"cos": [
-"3556"
-],
-"file": "docs/data/jp/lead/3556.json",
-"item": "r1",
-"src": "Google Trends (world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
-},
-{
-"key": "i:3656:r1",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: ヒロサバ(히로사바, 확인 필요)",
-"cos": [
-"3656"
-],
-"file": "docs/data/jp/lead/3656.json",
-"item": "r1",
-"src": "Google Trends (world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:7458:gt",
@@ -7154,7 +5981,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:6238:gt",
@@ -7177,30 +6004,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
-},
-{
-"key": "i:3547:r3",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: ピソラ(피소라, 이탈리안 레스토랑 체인)",
-"cos": [
-"3547"
-],
-"file": "docs/data/jp/lead/3547.json",
-"item": "r3",
-"src": "Google Trends (world, 5년, 주별→월평균·0인 주 제외)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:4644:gt",
@@ -7223,7 +6027,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:7372:r0",
@@ -7246,7 +6050,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:6071:r3",
@@ -7269,30 +6073,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
-},
-{
-"key": "i:3317:gt",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: フライングガーデン(플라잉 가든, 햄버그 레스토랑 체인)",
-"cos": [
-"3317"
-],
-"file": "docs/data/jp/lead/3317.json",
-"item": "gt",
-"src": "Google Trends (region=world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:7846:gt",
@@ -7315,76 +6096,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
-},
-{
-"key": "i:4176:r1",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: フリーランス 案件(프리랜서 일감)",
-"cos": [
-"4176"
-],
-"file": "docs/data/jp/lead/4176.json",
-"item": "r1",
-"src": "Google Trends (world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
-},
-{
-"key": "i:3091:hot2",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: ブロンコビュッフェ(브롱코 뷔페, 26.4 개편 샐러드바)",
-"cos": [
-"3091"
-],
-"file": "docs/data/jp/lead/3091.json",
-"item": "hot2",
-"src": "Google Trends (region=world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
-},
-{
-"key": "i:3091:gt",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: ブロンコビリー(브롱코 빌리, 스테이크·햄버그 레스토랑 체인)",
-"cos": [
-"3091"
-],
-"file": "docs/data/jp/lead/3091.json",
-"item": "gt",
-"src": "Google Trends (region=world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:7867:r6",
@@ -7407,7 +6119,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:7048:gt",
@@ -7430,7 +6142,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:8920:gt",
@@ -7453,7 +6165,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:4385:r3",
@@ -7476,7 +6188,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:7640:r3",
@@ -7499,7 +6211,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:9278:r2",
@@ -7522,7 +6234,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:4845:r1",
@@ -7545,7 +6257,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:8136:r6",
@@ -7568,7 +6280,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:4479:gt",
@@ -7591,7 +6303,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:9766:r2",
@@ -7614,53 +6326,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
-},
-{
-"key": "i:3994:r0",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: マネーフォワード クラウド(머니포워드 클라우드, 클라우드 회계·경영 SaaS)",
-"cos": [
-"3994"
-],
-"file": "docs/data/jp/lead/3994.json",
-"item": "r0",
-"src": "Google Trends (world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
-},
-{
-"key": "i:3994:r2",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: マネーフォワード 会計(머니포워드 회계, 클라우드 회계 소프트웨어)",
-"cos": [
-"3994"
-],
-"file": "docs/data/jp/lead/3994.json",
-"item": "r2",
-"src": "Google Trends (world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:7687:r1",
@@ -7683,7 +6349,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:9341:r0",
@@ -7706,7 +6372,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:4385:gt",
@@ -7729,7 +6395,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:4385:r5",
@@ -7752,7 +6418,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:8153:gt",
@@ -7775,7 +6441,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:9993:gt",
@@ -7798,7 +6464,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:4475:r0",
@@ -7821,30 +6487,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
-},
-{
-"key": "i:4258:r1",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: ランサムウェア(랜섬웨어)",
-"cos": [
-"4258"
-],
-"file": "docs/data/jp/lead/4258.json",
-"item": "r1",
-"src": "Google Trends (world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:7625:r3",
@@ -7867,7 +6510,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:7792:r2",
@@ -7890,53 +6533,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
-},
-{
-"key": "i:3195:r3",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: リカバリーウェア(리커버리 웨어, 피로 회복 의류)",
-"cos": [
-"3195"
-],
-"file": "docs/data/jp/lead/3195.json",
-"item": "r3",
-"src": "Google Trends (world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
-},
-{
-"key": "i:3195:gt",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: リコメン堂(리코멘도, 온라인 쇼핑몰)",
-"cos": [
-"3195"
-],
-"file": "docs/data/jp/lead/3195.json",
-"item": "gt",
-"src": "Google Trends (region=world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:7806:hot2",
@@ -7959,7 +6556,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:7806:gt",
@@ -7982,7 +6579,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:8200:gt",
@@ -8005,7 +6602,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:8291:r2",
@@ -8028,7 +6625,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:8179:gt",
@@ -8051,30 +6648,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
-},
-{
-"key": "i:3542:r3",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: ロウヤ(로우야, LOWYA, 가구·인테리어 온라인몰)",
-"cos": [
-"3542"
-],
-"file": "docs/data/jp/lead/3542.json",
-"item": "r3",
-"src": "Google Trends (world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:9564:r0",
@@ -8097,7 +6671,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:4691:gt",
@@ -8120,7 +6694,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:4845:r3",
@@ -8143,7 +6717,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:9278:r4",
@@ -8166,30 +6740,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
-},
-{
-"key": "i:3969:r0",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: ワークフローシステム(워크플로 시스템, 전자결재)",
-"cos": [
-"3969"
-],
-"file": "docs/data/jp/lead/3969.json",
-"item": "r0",
-"src": "Google Trends (world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:7803:r5",
@@ -8212,7 +6763,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:7372:r3",
@@ -8235,7 +6786,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:4445:r0",
@@ -8258,7 +6809,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:5537:gt3",
@@ -8281,7 +6832,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:4718:r3",
@@ -8304,30 +6855,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
-},
-{
-"key": "i:3547:gt",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: 串カツ田中(구시카쓰 다나카, 꼬치튀김 이자카야 체인)",
-"cos": [
-"3547"
-],
-"file": "docs/data/jp/lead/3547.json",
-"item": "gt",
-"src": "Google Trends (region=world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:8260:gt",
@@ -8350,7 +6878,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:7695:gt",
@@ -8373,30 +6901,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
-},
-{
-"key": "i:3099:gt",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: 伊勢丹(이세탄, 백화점)",
-"cos": [
-"3099"
-],
-"file": "docs/data/jp/lead/3099.json",
-"item": "gt",
-"src": "Google Trends (region=world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:9173:r0",
@@ -8419,7 +6924,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:6080:r0",
@@ -8442,7 +6947,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:7352:r0",
@@ -8465,7 +6970,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:9279:r4",
@@ -8488,7 +6993,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:9173:r2",
@@ -8511,7 +7016,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:4397:r2",
@@ -8534,7 +7039,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:4397:r0",
@@ -8557,7 +7062,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:5621:r2",
@@ -8580,7 +7085,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:6750:r1",
@@ -8603,7 +7108,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:7127:r2",
@@ -8626,7 +7131,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:8255:gt",
@@ -8649,7 +7154,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:8163:gt",
@@ -8672,7 +7177,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:9904:hot1",
@@ -8695,7 +7200,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:8040:r2",
@@ -8718,76 +7223,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
-},
-{
-"key": "i:3175:r3",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: 塚田農場 弁当(쓰카다 농장 도시락)",
-"cos": [
-"3175"
-],
-"file": "docs/data/jp/lead/3175.json",
-"item": "r3",
-"src": "Google Trends (world, 5년, 주별→월평균·0인 주 제외)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
-},
-{
-"key": "i:3175:gt",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: 塚田農場(쓰카다 농장, 닭요리 이자카야 체인)",
-"cos": [
-"3175"
-],
-"file": "docs/data/jp/lead/3175.json",
-"item": "gt",
-"src": "Google Trends (region=world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
-},
-{
-"key": "i:3086:gt",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: 大丸(다이마루, 백화점)",
-"cos": [
-"3086"
-],
-"file": "docs/data/jp/lead/3086.json",
-"item": "gt",
-"src": "Google Trends (region=world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:7823:r2",
@@ -8810,53 +7246,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
-},
-{
-"key": "i:3358:hot1",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: 山小屋 ラーメン(야마고야 라멘, 규슈 돈코츠 라멘 체인)",
-"cos": [
-"3358"
-],
-"file": "docs/data/jp/lead/3358.json",
-"item": "hot1",
-"src": "Google Trends (region=world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
-},
-{
-"key": "i:3399:gt",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: 山岡家(야마오카야, 라멘 체인)",
-"cos": [
-"3399"
-],
-"file": "docs/data/jp/lead/3399.json",
-"item": "gt",
-"src": "Google Trends (region=world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:7554:gt",
@@ -8879,7 +7269,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:6027:r0",
@@ -8902,53 +7292,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
-},
-{
-"key": "i:3077:gt",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: 忍家(시노부야, 개별실 이자카야 체인)",
-"cos": [
-"3077"
-],
-"file": "docs/data/jp/lead/3077.json",
-"item": "gt",
-"src": "Google Trends (region=world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
-},
-{
-"key": "i:3932:r3",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: 怪獣8号 THE GAME(괴수 8호 THE GAME, 모바일 게임)",
-"cos": [
-"3932"
-],
-"file": "docs/data/jp/lead/3932.json",
-"item": "r3",
-"src": "Google Trends (world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:7818:r4",
@@ -8971,7 +7315,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:7043:r1",
@@ -8994,7 +7338,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:7611:gt",
@@ -9017,7 +7361,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:4718:gt",
@@ -9040,7 +7384,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:6632:r2",
@@ -9063,7 +7407,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:9159:gt",
@@ -9086,7 +7430,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:8040:gt",
@@ -9109,7 +7453,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:8237:gt",
@@ -9132,7 +7476,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:4755:r2",
@@ -9155,7 +7499,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:7625:gt",
@@ -9178,7 +7522,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:4337:r2",
@@ -9201,30 +7545,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
-},
-{
-"key": "i:369A:r0",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: 樹木葬(수목장)",
-"cos": [
-"369A"
-],
-"file": "docs/data/jp/lead/369A.json",
-"item": "r0",
-"src": "Google Trends (world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:6184:r3",
@@ -9247,7 +7568,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:7956:hot1",
@@ -9270,76 +7591,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
-},
-{
-"key": "i:369A:hot1",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: 永代供養(영대공양, 사찰이 대신 공양·관리하는 묘)",
-"cos": [
-"369A"
-],
-"file": "docs/data/jp/lead/369A.json",
-"item": "hot1",
-"src": "Google Trends (region=world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
-},
-{
-"key": "i:3934:r0",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: 浄水型ウォーターサーバー(정수형 워터 서버, 정수기)",
-"cos": [
-"3934"
-],
-"file": "docs/data/jp/lead/3934.json",
-"item": "r0",
-"src": "Google Trends (world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
-},
-{
-"key": "i:3086:hot1",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: 渋谷パルコ(시부야 파르코, 포켓몬센터·닌텐도 토쿄 입점 쇼핑센터)",
-"cos": [
-"3086"
-],
-"file": "docs/data/jp/lead/3086.json",
-"item": "hot1",
-"src": "Google Trends (region=world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:7453:gt",
@@ -9362,30 +7614,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
-},
-{
-"key": "i:3097:gt",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: 焼肉きんぐ(야키니쿠 킹, 고깃집 체인)",
-"cos": [
-"3097"
-],
-"file": "docs/data/jp/lead/3097.json",
-"item": "gt",
-"src": "Google Trends (region=world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:556A:r3",
@@ -9408,7 +7637,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:556A:gt",
@@ -9431,7 +7660,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:9211:r0",
@@ -9454,7 +7683,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:7043:r5",
@@ -9477,7 +7706,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:9823:r3",
@@ -9500,7 +7729,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:9279:gt",
@@ -9523,7 +7752,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:4771:r1",
@@ -9546,7 +7775,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:7792:r4",
@@ -9569,7 +7798,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:9417:r1",
@@ -9592,7 +7821,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:6257:r0",
@@ -9615,7 +7844,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:5537:r0",
@@ -9638,7 +7867,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:7043:r3",
@@ -9661,7 +7890,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:428A:r1",
@@ -9684,7 +7913,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:7578:r4",
@@ -9707,7 +7936,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:476A:r2",
@@ -9730,7 +7959,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:6071:r1",
@@ -9753,7 +7982,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:7695:r1",
@@ -9776,7 +8005,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:5888:r3",
@@ -9799,7 +8028,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:5888:r5",
@@ -9822,7 +8051,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:4374:r2",
@@ -9845,30 +8074,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
-},
-{
-"key": "i:3197:r3",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: 資さんうどん(스케상 우동, 우동 체인)",
-"cos": [
-"3197"
-],
-"file": "docs/data/jp/lead/3197.json",
-"item": "r3",
-"src": "Google Trends (world, 5년, 주별→월평균·0인 주 제외)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:7219:r1",
@@ -9891,7 +8097,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:4845:r5",
@@ -9914,53 +8120,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
-},
-{
-"key": "i:3196:gt",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: 銀だこ(긴다코, 다코야키 체인)",
-"cos": [
-"3196"
-],
-"file": "docs/data/jp/lead/3196.json",
-"item": "gt",
-"src": "Google Trends (region=world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
-},
-{
-"key": "i:3196:r1",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: 銀だこハイボール酒場(긴다코 하이볼 사카바, 다코야키 이자카야)",
-"cos": [
-"3196"
-],
-"file": "docs/data/jp/lead/3196.json",
-"item": "r1",
-"src": "Google Trends (world, 5년, 주별→월평균·0인 주 제외)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:7638:gt",
@@ -9983,7 +8143,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:8008:gt2",
@@ -10006,30 +8166,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
-},
-{
-"key": "i:3099:hot2",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: 銀座三越(긴자 미쓰코시, 방일객 비중 큰 백화점)",
-"cos": [
-"3099"
-],
-"file": "docs/data/jp/lead/3099.json",
-"item": "hot2",
-"src": "Google Trends (region=world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:7636:r2",
@@ -10052,7 +8189,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:4375:r1",
@@ -10075,30 +8212,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
-},
-{
-"key": "i:3333:r2",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: 電動アシスト自転車(전동 어시스트 자전거)",
-"cos": [
-"3333"
-],
-"file": "docs/data/jp/lead/3333.json",
-"item": "r2",
-"src": "Google Trends (world, 5년) 검색어 「電動アシスト自転車」 — 주별→월평균(0인 주 제외)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:7695:r3",
@@ -10121,7 +8235,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:6405:r4",
@@ -10144,7 +8258,7 @@
 "last": "2026-10",
 "next": "2027-01-06",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:2932:r4",
@@ -10167,7 +8281,7 @@
 "last": "2026-10",
 "next": "2027-01-06",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:4218:r2",
@@ -10190,7 +8304,7 @@
 "last": "2026-09",
 "next": "2027-01-04",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:4218:r4",
@@ -10213,7 +8327,7 @@
 "last": "2026-10",
 "next": "2027-01-04",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:3659:x0",
@@ -10236,7 +8350,7 @@
 "last": "2026-10",
 "next": "2027-01-04",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:4755:x0",
@@ -10259,7 +8373,7 @@
 "last": "2026-10",
 "next": "2027-01-04",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:6098:x2",
@@ -10282,7 +8396,7 @@
 "last": "2026-10",
 "next": "2027-01-04",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:9830:r2",
@@ -10305,7 +8419,7 @@
 "last": "2026-10",
 "next": "2027-01-06",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:8136:x0",
@@ -10328,7 +8442,7 @@
 "last": "2026-10",
 "next": "2027-01-04",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:2413:r3",
@@ -10351,7 +8465,7 @@
 "last": "2026-10",
 "next": "2027-01-04",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:9513:x0",
@@ -10374,7 +8488,7 @@
 "last": "2026-10",
 "next": "2027-01-07",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:6405:r6",
@@ -10397,7 +8511,7 @@
 "last": "2026-10",
 "next": "2027-01-06",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:3058:bt_jpmo_9278",
@@ -10420,7 +8534,7 @@
 "last": "2026-10",
 "next": "2027-01-06",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:7581:x0",
@@ -10443,7 +8557,7 @@
 "last": "2026-10",
 "next": "2027-01-04",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:7640:r1",
@@ -10466,7 +8580,7 @@
 "last": "2026-10",
 "next": "2027-01-06",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:2698:r4",
@@ -10489,7 +8603,7 @@
 "last": "2026-10",
 "next": "2027-01-06",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:2698:r2",
@@ -10512,7 +8626,7 @@
 "last": "2026-10",
 "next": "2027-01-06",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:6405:r2",
@@ -10535,7 +8649,7 @@
 "last": "2026-09",
 "next": "2027-01-06",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:3563:x0",
@@ -10558,7 +8672,7 @@
 "last": "2026-10",
 "next": "2027-01-04",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:0325:amz",
@@ -10581,7 +8695,7 @@
 "last": "2026-10",
 "next": "2027-01-04",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:9831:r4",
@@ -10604,7 +8718,7 @@
 "last": "2026-10",
 "next": "2027-01-06",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:3635:r4",
@@ -10627,7 +8741,7 @@
 "last": "2026-10",
 "next": "2027-01-04",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:2702:x0",
@@ -10650,7 +8764,7 @@
 "last": "2026-10",
 "next": "2027-01-04",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:9766:x0",
@@ -10673,7 +8787,7 @@
 "last": "2026-10",
 "next": "2027-01-04",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:9831:r2",
@@ -10696,7 +8810,7 @@
 "last": "2026-10",
 "next": "2027-01-06",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:7550:x0",
@@ -10719,7 +8833,7 @@
 "last": "2026-10",
 "next": "2027-01-04",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:4385:x1",
@@ -10742,7 +8856,7 @@
 "last": "2026-10",
 "next": "2027-01-04",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:4385:x0",
@@ -10765,7 +8879,7 @@
 "last": "2026-10",
 "next": "2027-01-04",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:1662:bt_hh",
@@ -10788,7 +8902,7 @@
 "last": "2026-10",
 "next": "2027-01-07",
 "late": true,
-"days": 4
+"days": 5
 },
 {
 "key": "i:4490:x0",
@@ -10811,7 +8925,7 @@
 "last": "2026-10",
 "next": "2027-01-04",
 "late": true,
-"days": 3
+"days": 4
 },
 {
 "key": "m:us_im_851762_th.json",
@@ -10835,7 +8949,7 @@
 "last": "2026-09",
 "next": "2027-01-07",
 "late": true,
-"days": 3
+"days": 4
 },
 {
 "key": "m:us_im_854470_mx.json",
@@ -10857,7 +8971,7 @@
 "last": "2026-09",
 "next": "2027-01-07",
 "late": true,
-"days": 3
+"days": 4
 },
 {
 "key": "i:6098:x1",
@@ -10880,7 +8994,7 @@
 "last": "2026-10",
 "next": "2027-01-04",
 "late": true,
-"days": 3
+"days": 4
 },
 {
 "key": "m:us_ppi_agchem.json",
@@ -10902,7 +9016,7 @@
 "last": "2026-10",
 "next": "2027-01-04",
 "late": true,
-"days": 3
+"days": 4
 },
 {
 "key": "i:4631:r7",
@@ -10925,7 +9039,7 @@
 "last": "2026-10",
 "next": "2027-01-04",
 "late": true,
-"days": 3
+"days": 4
 },
 {
 "key": "i:7952:r6",
@@ -10948,7 +9062,7 @@
 "last": "2026-09",
 "next": "2027-01-07",
 "late": true,
-"days": 3
+"days": 4
 },
 {
 "key": "i:7952:r8",
@@ -10971,7 +9085,7 @@
 "last": "2026-09",
 "next": "2027-01-07",
 "late": true,
-"days": 3
+"days": 4
 },
 {
 "key": "i:4680:x0",
@@ -10994,7 +9108,7 @@
 "last": "2026-10",
 "next": "2027-01-04",
 "late": true,
-"days": 3
+"days": 4
 },
 {
 "key": "i:7952:r10",
@@ -11017,7 +9131,7 @@
 "last": "2026-09",
 "next": "2027-01-07",
 "late": true,
-"days": 3
+"days": 4
 },
 {
 "key": "i:7952:r12",
@@ -11040,7 +9154,7 @@
 "last": "2026-09",
 "next": "2027-01-07",
 "late": true,
-"days": 3
+"days": 4
 },
 {
 "key": "i:4216:r3",
@@ -11063,7 +9177,7 @@
 "last": "2026-09",
 "next": "2027-01-07",
 "late": true,
-"days": 3
+"days": 4
 },
 {
 "key": "i:7990:r4",
@@ -11086,7 +9200,7 @@
 "last": "2026-09",
 "next": "2027-01-07",
 "late": true,
-"days": 3
+"days": 4
 },
 {
 "key": "i:7990:r6",
@@ -11109,7 +9223,7 @@
 "last": "2026-09",
 "next": "2027-01-07",
 "late": true,
-"days": 3
+"days": 4
 },
 {
 "key": "i:2395:r6",
@@ -11132,7 +9246,7 @@
 "last": "2026-09",
 "next": "2027-01-07",
 "late": true,
-"days": 3
+"days": 4
 },
 {
 "key": "i:2395:x2",
@@ -11155,7 +9269,7 @@
 "last": "2026-09",
 "next": "2027-01-07",
 "late": true,
-"days": 3
+"days": 4
 },
 {
 "key": "m:mic_net_digital.json",
@@ -11177,7 +9291,7 @@
 "last": "2026-09",
 "next": "2027-01-12",
 "late": true,
-"days": 3
+"days": 4
 },
 {
 "key": "i:6098:r10",
@@ -11200,7 +9314,7 @@
 "last": "2026-10",
 "next": "2027-01-04",
 "late": true,
-"days": 3
+"days": 4
 },
 {
 "key": "i:6098:x0",
@@ -11223,7 +9337,7 @@
 "last": "2026-10",
 "next": "2027-01-07",
 "late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "i:6098:r6",
@@ -11246,7 +9360,7 @@
 "last": "2026-10",
 "next": "2027-01-07",
 "late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "i:6098:r4",
@@ -11269,7 +9383,7 @@
 "last": "2026-10",
 "next": "2027-01-07",
 "late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "i:6098:r8",
@@ -11292,7 +9406,7 @@
 "last": "2026-10",
 "next": "2027-01-07",
 "late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "i:9336:bt_copper",
@@ -11315,7 +9429,7 @@
 "last": "2026-10",
 "next": "2027-01-08",
 "late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "i:5802:bt_copper",
@@ -11338,7 +9452,7 @@
 "last": "2026-10",
 "next": "2027-01-08",
 "late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "m:px_copper.json",
@@ -11367,7 +9481,7 @@
 "last": "2026-10",
 "next": "2027-01-08",
 "late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "i:9278:r10",
@@ -11390,7 +9504,7 @@
 "last": "2026-10",
 "next": "2027-01-08",
 "late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "i:9882:r5",
@@ -11413,7 +9527,7 @@
 "last": "2026-10",
 "next": "2027-01-08",
 "late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "i:9882:r3",
@@ -11436,7 +9550,7 @@
 "last": "2026-10",
 "next": "2027-01-08",
 "late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "m:miki_office_vacancy.json",
@@ -11460,7 +9574,7 @@
 "last": "2026-10",
 "next": "2027-01-08",
 "late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "m:miki_office_ward.json",
@@ -11483,7 +9597,7 @@
 "last": "2026-10",
 "next": "2027-01-08",
 "late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "i:6366:x0",
@@ -11506,7 +9620,7 @@
 "last": "2026-10",
 "next": "2027-01-08",
 "late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "i:4439:bt_lng_jp",
@@ -11529,7 +9643,7 @@
 "last": "2026-10",
 "next": "2027-01-08",
 "late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "i:3825:bt_lng_jp",
@@ -11552,7 +9666,7 @@
 "last": "2026-10",
 "next": "2027-01-08",
 "late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "i:6571:r2",
@@ -11575,7 +9689,7 @@
 "last": "2026-09",
 "next": "2027-01-08",
 "late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "i:9278:r12",
@@ -11598,7 +9712,7 @@
 "last": "2026-10",
 "next": "2027-01-08",
 "late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "i:8002:x0",
@@ -11621,7 +9735,7 @@
 "last": "2026-10",
 "next": "2027-01-08",
 "late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "i:2782:r2",
@@ -11643,6 +9757,1062 @@
 "want": "2026-11",
 "last": "2026-10",
 "next": "2027-01-08",
+"late": true,
+"days": 1
+},
+{
+"key": "i:2819:r3",
+"type": "원장",
+"own": true,
+"n": "2인 이상 가구",
+"cos": [
+"2819"
+],
+"file": "docs/data/jp/lead/2819.json",
+"item": "r3",
+"src": "総務省 家計調査 家計収支編 二人以上の世帯 品目分類(2025年改定) 数量 全国 221 豚肉(1세대당 월 구입량)",
+"url": "",
+"rule": "総務省 家計調査·家計消費状況調査 — 두 달 뒤 초순 08:30",
+"slot": 10,
+"at": "08:30",
+"pub": "kakei",
+"rel": "2026-12-08",
+"want": "2026-10",
+"last": "2026-09",
+"next": "2027-01-12",
+"late": true,
+"days": 0
+},
+{
+"key": "i:4919:r1",
+"type": "원장",
+"own": true,
+"n": "2인 이상 세대",
+"cos": [
+"4919"
+],
+"file": "docs/data/jp/lead/4919.json",
+"item": "r1",
+"src": "総務省 家計調査 品目分類(2025年改定) 892",
+"url": "",
+"rule": "総務省 家計調査·家計消費状況調査 — 두 달 뒤 초순 08:30",
+"slot": 10,
+"at": "08:30",
+"pub": "kakei",
+"rel": "2026-12-08",
+"want": "2026-10",
+"last": "2026-09",
+"next": "2027-01-12",
+"late": true,
+"days": 0
+},
+{
+"key": "i:4919:r3",
+"type": "원장",
+"own": true,
+"n": "2인 이상 세대",
+"cos": [
+"4919"
+],
+"file": "docs/data/jp/lead/4919.json",
+"item": "r3",
+"src": "総務省 家計調査 品目分類(2025年改定) 894",
+"url": "",
+"rule": "総務省 家計調査·家計消費状況調査 — 두 달 뒤 초순 08:30",
+"slot": 10,
+"at": "08:30",
+"pub": "kakei",
+"rel": "2026-12-08",
+"want": "2026-10",
+"last": "2026-09",
+"next": "2027-01-12",
+"late": true,
+"days": 0
+},
+{
+"key": "i:556A:r5",
+"type": "원장",
+"own": true,
+"n": "2인 이상 세대",
+"cos": [
+"556A"
+],
+"file": "docs/data/jp/lead/556A.json",
+"item": "r5",
+"src": "総務省 家計調査 家計収支編 二人以上の世帯 品目分類(2025年改定) 全国 금액(e-Stat 0004023601)",
+"url": "",
+"rule": "総務省 家計調査·家計消費状況調査 — 두 달 뒤 초순 08:30",
+"slot": 10,
+"at": "08:30",
+"pub": "kakei",
+"rel": "2026-12-08",
+"want": "2026-10",
+"last": "2026-09",
+"next": "2027-01-12",
+"late": true,
+"days": 0
+},
+{
+"key": "i:556A:r7",
+"type": "원장",
+"own": true,
+"n": "2인 이상 세대",
+"cos": [
+"556A"
+],
+"file": "docs/data/jp/lead/556A.json",
+"item": "r7",
+"src": "総務省 家計調査 家計収支編 二人以上の世帯 品目分類(2025年改定) 全国 금액(e-Stat 0004023601)",
+"url": "",
+"rule": "総務省 家計調査·家計消費状況調査 — 두 달 뒤 초순 08:30",
+"slot": 10,
+"at": "08:30",
+"pub": "kakei",
+"rel": "2026-12-08",
+"want": "2026-10",
+"last": "2026-09",
+"next": "2027-01-12",
+"late": true,
+"days": 0
+},
+{
+"key": "i:9950:x0",
+"type": "원장",
+"own": true,
+"n": "3개월 이동평균",
+"cos": [
+"9950"
+],
+"file": "docs/data/jp/lead/9950.json",
+"item": "x0",
+"src": "総務省 家計調査 二人以上の世帯 品目別 支出(e-Stat 0004023601) 金沢市 中華そば",
+"url": "",
+"rule": "総務省 家計調査·家計消費状況調査 — 두 달 뒤 초순 08:30",
+"slot": 10,
+"at": "08:30",
+"pub": "kakei",
+"rel": "2026-12-08",
+"want": "2026-10",
+"last": "2026-09",
+"next": "2027-01-12",
+"late": true,
+"days": 0
+},
+{
+"key": "i:9900:x1",
+"type": "원장",
+"own": true,
+"n": "3개월 이동평균",
+"cos": [
+"9900"
+],
+"file": "docs/data/jp/lead/9900.json",
+"item": "x1",
+"src": "総務省 家計調査 二人以上の世帯 品目別 支出(e-Stat 0004023601) 名古屋市 日本そば・うどん",
+"url": "",
+"rule": "総務省 家計調査·家計消費状況調査 — 두 달 뒤 초순 08:30",
+"slot": 10,
+"at": "08:30",
+"pub": "kakei",
+"rel": "2026-12-08",
+"want": "2026-10",
+"last": "2026-09",
+"next": "2027-01-12",
+"late": true,
+"days": 0
+},
+{
+"key": "i:8163:x0",
+"type": "원장",
+"own": true,
+"n": "3개월 이동평균",
+"cos": [
+"8163"
+],
+"file": "docs/data/jp/lead/8163.json",
+"item": "x0",
+"src": "総務省 家計調査 二人以上の世帯 品目別 支出(e-Stat 0004023601) 大阪市 一般外食",
+"url": "",
+"rule": "総務省 家計調査·家計消費状況調査 — 두 달 뒤 초순 08:30",
+"slot": 10,
+"at": "08:30",
+"pub": "kakei",
+"rel": "2026-12-08",
+"want": "2026-10",
+"last": "2026-09",
+"next": "2027-01-12",
+"late": true,
+"days": 0
+},
+{
+"key": "i:7554:x0",
+"type": "원장",
+"own": true,
+"n": "3개월 이동평균",
+"cos": [
+"7554"
+],
+"file": "docs/data/jp/lead/7554.json",
+"item": "x0",
+"src": "総務省 家計調査 二人以上の世帯 品目別 支出(e-Stat 0004023601) 福島市 中華そば",
+"url": "",
+"rule": "総務省 家計調査·家計消費状況調査 — 두 달 뒤 초순 08:30",
+"slot": 10,
+"at": "08:30",
+"pub": "kakei",
+"rel": "2026-12-08",
+"want": "2026-10",
+"last": "2026-09",
+"next": "2027-01-12",
+"late": true,
+"days": 0
+},
+{
+"key": "i:8207:x0",
+"type": "원장",
+"own": true,
+"n": "3개월 이동평균",
+"cos": [
+"8207"
+],
+"file": "docs/data/jp/lead/8207.json",
+"item": "x0",
+"src": "総務省 家計調査 二人以上の世帯 品目別 支出(e-Stat 0004023601) 東京都区部 飲酒代",
+"url": "",
+"rule": "総務省 家計調査·家計消費状況調査 — 두 달 뒤 초순 08:30",
+"slot": 10,
+"at": "08:30",
+"pub": "kakei",
+"rel": "2026-12-08",
+"want": "2026-10",
+"last": "2026-09",
+"next": "2027-01-12",
+"late": true,
+"days": 0
+},
+{
+"key": "i:7585:x0",
+"type": "원장",
+"own": true,
+"n": "3개월 이동평균",
+"cos": [
+"7585"
+],
+"file": "docs/data/jp/lead/7585.json",
+"item": "x0",
+"src": "総務省 家計調査 二人以上の世帯 品目別 支出(e-Stat 0004023601) さいたま市 飲酒代",
+"url": "",
+"rule": "総務省 家計調査·家計消費状況調査 — 두 달 뒤 초순 08:30",
+"slot": 10,
+"at": "08:30",
+"pub": "kakei",
+"rel": "2026-12-08",
+"want": "2026-10",
+"last": "2026-09",
+"next": "2027-01-12",
+"late": true,
+"days": 0
+},
+{
+"key": "i:556A:x0",
+"type": "원장",
+"own": true,
+"n": "가계 반려동물 사료 지출(전국)",
+"cos": [
+"556A"
+],
+"file": "docs/data/jp/lead/556A.json",
+"item": "x0",
+"src": "総務省 家計調査 二人以上の世帯 品目別 支出(e-Stat 0004023601) 848 ペットフード",
+"url": "",
+"rule": "総務省 家計調査·家計消費状況調査 — 두 달 뒤 초순 08:30",
+"slot": 10,
+"at": "08:30",
+"pub": "kakei",
+"rel": "2026-12-08",
+"want": "2026-10",
+"last": "2026-09",
+"next": "2027-01-12",
+"late": true,
+"days": 0
+},
+{
+"key": "i:3358:bt_estat_kakei_eat_yakiniku_national",
+"type": "원장",
+"own": true,
+"n": "가계 외식 야키니쿠 지출(전국)",
+"cos": [
+"3358"
+],
+"file": "docs/data/jp/lead/3358.json",
+"item": "bt_estat_kakei_eat_yakiniku_national",
+"src": "e-Stat 総務省 家計調査 0004023601 399 焼肉 × 全国 × 二人以上の世帯",
+"url": "",
+"rule": "総務省 家計調査·家計消費状況調査 — 두 달 뒤 초순 08:30",
+"slot": 10,
+"at": "08:30",
+"pub": "kakei",
+"rel": "2026-12-08",
+"want": "2026-10",
+"last": "2026-09",
+"next": "2027-01-12",
+"late": true,
+"days": 0
+},
+{
+"key": "i:3053:bt_estat_kakei_eat_yoshoku_national",
+"type": "원장",
+"own": true,
+"n": "가계 외식 양식 지출(전국)",
+"cos": [
+"3053"
+],
+"file": "docs/data/jp/lead/3053.json",
+"item": "bt_estat_kakei_eat_yoshoku_national",
+"src": "e-Stat 総務省 家計調査 0004023601 395 洋食(2014年までは399を含む) × 全国 × 二人以上の世帯",
+"url": "",
+"rule": "総務省 家計調査·家計消費状況調査 — 두 달 뒤 초순 08:30",
+"slot": 10,
+"at": "08:30",
+"pub": "kakei",
+"rel": "2026-12-08",
+"want": "2026-10",
+"last": "2026-09",
+"next": "2027-01-12",
+"late": true,
+"days": 0
+},
+{
+"key": "i:8207:bt_kakei_drink",
+"type": "원장",
+"own": true,
+"n": "가계 외식 음주비(전국)",
+"cos": [
+"8207"
+],
+"file": "docs/data/jp/lead/8207.json",
+"item": "bt_kakei_drink",
+"src": "e-Stat 総務省 家計調査 0004023601 398 飲酒代 × 全国 × 二人以上の世帯",
+"url": "",
+"rule": "総務省 家計調査·家計消費状況調査 — 두 달 뒤 초순 08:30",
+"slot": 10,
+"at": "08:30",
+"pub": "kakei",
+"rel": "2026-12-08",
+"want": "2026-10",
+"last": "2026-09",
+"next": "2027-01-12",
+"late": true,
+"days": 0
+},
+{
+"key": "i:2705:bt_estat_kakei_eat_washoku_national",
+"type": "원장",
+"own": true,
+"n": "가계 외식 일식 지출(전국)",
+"cos": [
+"2705"
+],
+"file": "docs/data/jp/lead/2705.json",
+"item": "bt_estat_kakei_eat_washoku_national",
+"src": "e-Stat 総務省 家計調査 0004023601 394 和食 × 全国 × 二人以上の世帯",
+"url": "",
+"rule": "総務省 家計調査·家計消費状況調査 — 두 달 뒤 초순 08:30",
+"slot": 10,
+"at": "08:30",
+"pub": "kakei",
+"rel": "2026-12-08",
+"want": "2026-10",
+"last": "2026-09",
+"next": "2027-01-12",
+"late": true,
+"days": 0
+},
+{
+"key": "i:3399:bt_estat_kakei_eat_ramen_national",
+"type": "원장",
+"own": true,
+"n": "가계 외식 중화소바(라멘) 지출(전국)",
+"cos": [
+"3399"
+],
+"file": "docs/data/jp/lead/3399.json",
+"item": "bt_estat_kakei_eat_ramen_national",
+"src": "e-Stat 総務省 家計調査 0004023601 391 中華そば × 全国 × 二人以上の世帯",
+"url": "",
+"rule": "総務省 家計調査·家計消費状況調査 — 두 달 뒤 초순 08:30",
+"slot": 10,
+"at": "08:30",
+"pub": "kakei",
+"rel": "2026-12-08",
+"want": "2026-10",
+"last": "2026-09",
+"next": "2027-01-12",
+"late": true,
+"days": 0
+},
+{
+"key": "i:7625:bt_kakei_drink_tokyo",
+"type": "원장",
+"own": true,
+"n": "가계 음주비 지출: 도쿄도 구부(3개월 평균)",
+"cos": [
+"7625"
+],
+"file": "docs/data/jp/lead/7625.json",
+"item": "bt_kakei_drink_tokyo",
+"src": "e-Stat 総務省 家計調査 0004023601 398 飲酒代 × 13100 東京都区部 × 二人以上の世帯, 3개월 이동평균",
+"url": "",
+"rule": "総務省 家計調査·家計消費状況調査 — 두 달 뒤 초순 08:30",
+"slot": 10,
+"at": "08:30",
+"pub": "kakei",
+"rel": "2026-12-08",
+"want": "2026-10",
+"last": "2026-09",
+"next": "2027-01-12",
+"late": true,
+"days": 0
+},
+{
+"key": "i:7550:bt_estat_kakei_eat_ippan_national",
+"type": "원장",
+"own": true,
+"n": "가계 일반외식 지출(전국)",
+"cos": [
+"7550"
+],
+"file": "docs/data/jp/lead/7550.json",
+"item": "bt_estat_kakei_eat_ippan_national",
+"src": "e-Stat 総務省 家計調査 0004023601 1.12.1 一般外食 × 全国 × 二人以上の世帯",
+"url": "",
+"rule": "総務省 家計調査·家計消費状況調査 — 두 달 뒤 초순 08:30",
+"slot": 10,
+"at": "08:30",
+"pub": "kakei",
+"rel": "2026-12-08",
+"want": "2026-10",
+"last": "2026-09",
+"next": "2027-01-12",
+"late": true,
+"days": 0
+},
+{
+"key": "i:3196:bt_estat_kakei_eat_ippan_national",
+"type": "원장",
+"own": true,
+"n": "가계 일반외식 지출(전국)",
+"cos": [
+"3196"
+],
+"file": "docs/data/jp/lead/3196.json",
+"item": "bt_estat_kakei_eat_ippan_national",
+"src": "e-Stat 総務省 家計調査 0004023601 1.12.1 一般外食 × 全国 × 二人以上の世帯",
+"url": "",
+"rule": "総務省 家計調査·家計消費状況調査 — 두 달 뒤 초순 08:30",
+"slot": 10,
+"at": "08:30",
+"pub": "kakei",
+"rel": "2026-12-08",
+"want": "2026-10",
+"last": "2026-09",
+"next": "2027-01-12",
+"late": true,
+"days": 0
+},
+{
+"key": "i:2669:x1",
+"type": "원장",
+"own": true,
+"n": "가계 주먹밥 등 지출(전국)",
+"cos": [
+"2669"
+],
+"file": "docs/data/jp/lead/2669.json",
+"item": "x1",
+"src": "総務省 家計調査 二人以上の世帯 品目別 支出(e-Stat 0004023601) 36B おにぎり・その他",
+"url": "",
+"rule": "総務省 家計調査·家計消費状況調査 — 두 달 뒤 초순 08:30",
+"slot": 10,
+"at": "08:30",
+"pub": "kakei",
+"rel": "2026-12-08",
+"want": "2026-10",
+"last": "2026-09",
+"next": "2027-01-12",
+"late": true,
+"days": 0
+},
+{
+"key": "i:3093:bt_kakei_yofuku",
+"type": "원장",
+"own": true,
+"n": "가계 지출: 洋服(2인 이상 세대, 전국)",
+"cos": [
+"3093"
+],
+"file": "docs/data/jp/lead/3093.json",
+"item": "bt_kakei_yofuku",
+"src": "e-Stat 総務省 家計調査 0004023601 5.2 洋服 × 全国 二人以上の世帯(1985~, 2013-01~ 사용)",
+"url": "",
+"rule": "総務省 家計調査·家計消費状況調査 — 두 달 뒤 초순 08:30",
+"slot": 10,
+"at": "08:30",
+"pub": "kakei",
+"rel": "2026-12-08",
+"want": "2026-10",
+"last": "2026-09",
+"next": "2027-01-12",
+"late": true,
+"days": 0
+},
+{
+"key": "i:7228:bt_kakei_car_parts",
+"type": "원장",
+"own": true,
+"n": "가계 지출: 自動車等関連用品(2인 이상 세대, 전국)",
+"cos": [
+"7228"
+],
+"file": "docs/data/jp/lead/7228.json",
+"item": "bt_kakei_car_parts",
+"src": "e-Stat 総務省 家計調査 0004023601 752 自動車等関連用品 × 全国 二人以上の世帯(1985~, 2013-01~ 사용)",
+"url": "",
+"rule": "総務省 家計調査·家計消費状況調査 — 두 달 뒤 초순 08:30",
+"slot": 10,
+"at": "08:30",
+"pub": "kakei",
+"rel": "2026-12-08",
+"want": "2026-10",
+"last": "2026-09",
+"next": "2027-01-12",
+"late": true,
+"days": 0
+},
+{
+"key": "i:8252:bt_kakei_hifuku",
+"type": "원장",
+"own": true,
+"n": "가계 지출: 被服及び履物(2인 이상 세대, 전국)",
+"cos": [
+"8252"
+],
+"file": "docs/data/jp/lead/8252.json",
+"item": "bt_kakei_hifuku",
+"src": "e-Stat 総務省 家計調査 0004023601 5 被服及び履物 × 全国 二人以上の世帯(1985~, 2013-01~ 사용)",
+"url": "",
+"rule": "総務省 家計調査·家計消費状況調査 — 두 달 뒤 초순 08:30",
+"slot": 10,
+"at": "08:30",
+"pub": "kakei",
+"rel": "2026-12-08",
+"want": "2026-10",
+"last": "2026-09",
+"next": "2027-01-12",
+"late": true,
+"days": 0
+},
+{
+"key": "i:7872:bt_kakei_mimawari",
+"type": "원장",
+"own": true,
+"n": "가계 지출: 身の回り用品(2인 이상 세대, 전국)",
+"cos": [
+"7872"
+],
+"file": "docs/data/jp/lead/7872.json",
+"item": "bt_kakei_mimawari",
+"src": "e-Stat 総務省 家計調査 0004023601 10.1.3 身の回り用品 × 全国 二人以上の世帯(1985~, 2013-01~ 사용)",
+"url": "",
+"rule": "総務省 家計調査·家計消費状況調査 — 두 달 뒤 초순 08:30",
+"slot": 10,
+"at": "08:30",
+"pub": "kakei",
+"rel": "2026-12-08",
+"want": "2026-10",
+"last": "2026-09",
+"next": "2027-01-12",
+"late": true,
+"days": 0
+},
+{
+"key": "i:7640:bt_kakei_books",
+"type": "원장",
+"own": true,
+"n": "가계 지출: 서적",
+"cos": [
+"7640"
+],
+"file": "docs/data/jp/lead/7640.json",
+"item": "bt_kakei_books",
+"src": "e-Stat 総務省 家計調査 0004023601 854 書籍 × 全国 二人以上の世帯(1985~, 2013-01~ 사용)",
+"url": "",
+"rule": "総務省 家計調査·家計消費状況調査 — 두 달 뒤 초순 08:30",
+"slot": 10,
+"at": "08:30",
+"pub": "kakei",
+"rel": "2026-12-08",
+"want": "2026-10",
+"last": "2026-09",
+"next": "2027-01-12",
+"late": true,
+"days": 0
+},
+{
+"key": "i:8919:bt_kakei_shuzen",
+"type": "원장",
+"own": true,
+"n": "가계 지출: 설비 수선·유지(2인 이상 세대, 전국)",
+"cos": [
+"8919"
+],
+"file": "docs/data/jp/lead/8919.json",
+"item": "bt_kakei_shuzen",
+"src": "e-Stat 総務省 家計調査 0004023601 2.2 設備修繕・維持 × 全国 × 二人以上の世帯",
+"url": "",
+"rule": "総務省 家計調査·家計消費状況調査 — 두 달 뒤 초순 08:30",
+"slot": 10,
+"at": "08:30",
+"pub": "kakei",
+"rel": "2026-12-08",
+"want": "2026-10",
+"last": "2026-09",
+"next": "2027-01-12",
+"late": true,
+"days": 0
+},
+{
+"key": "i:6073:bt_kakei_shuzen",
+"type": "원장",
+"own": true,
+"n": "가계 지출: 설비 수선·유지(2인 이상 세대, 전국)",
+"cos": [
+"6073"
+],
+"file": "docs/data/jp/lead/6073.json",
+"item": "bt_kakei_shuzen",
+"src": "e-Stat 総務省 家計調査 0004023601 2.2 設備修繕・維持 × 全国 × 二人以上の世帯",
+"url": "",
+"rule": "総務省 家計調査·家計消費状況調査 — 두 달 뒤 초순 08:30",
+"slot": 10,
+"at": "08:30",
+"pub": "kakei",
+"rel": "2026-12-08",
+"want": "2026-10",
+"last": "2026-09",
+"next": "2027-01-12",
+"late": true,
+"days": 0
+},
+{
+"key": "i:6565:bt_kakei_shukuhaku",
+"type": "원장",
+"own": true,
+"n": "가계 지출: 숙박료",
+"cos": [
+"6565"
+],
+"file": "docs/data/jp/lead/6565.json",
+"item": "bt_kakei_shukuhaku",
+"src": "e-Stat 総務省 家計調査 0004023601 9.4.1 宿泊料 × 全国 二人以上の世帯(1985~, 2013-01~ 사용)",
+"url": "",
+"rule": "総務省 家計調査·家計消費状況調査 — 두 달 뒤 초순 08:30",
+"slot": 10,
+"at": "08:30",
+"pub": "kakei",
+"rel": "2026-12-08",
+"want": "2026-10",
+"last": "2026-09",
+"next": "2027-01-12",
+"late": true,
+"days": 0
+},
+{
+"key": "i:6571:bt_kakei_barber",
+"type": "원장",
+"own": true,
+"n": "가계 지출: 이발료(전국)",
+"cos": [
+"6571"
+],
+"file": "docs/data/jp/lead/6571.json",
+"item": "bt_kakei_barber",
+"src": "e-Stat 総務省 家計調査 0004023601 891 理髪料 × 全国 二人以上の世帯(2013-01~)",
+"url": "",
+"rule": "総務省 家計調査·家計消費状況調査 — 두 달 뒤 초순 08:30",
+"slot": 10,
+"at": "08:30",
+"pub": "kakei",
+"rel": "2026-12-08",
+"want": "2026-10",
+"last": "2026-09",
+"next": "2027-01-12",
+"late": true,
+"days": 0
+},
+{
+"key": "i:9882:bt_kakei_car_parts",
+"type": "원장",
+"own": true,
+"n": "가계 지출: 자동차 관련 용품",
+"cos": [
+"9882"
+],
+"file": "docs/data/jp/lead/9882.json",
+"item": "bt_kakei_car_parts",
+"src": "e-Stat 総務省 家計調査 0004023601 752 自動車等関連用品 × 全国 二人以上の世帯(1985~, 2013-01~ 사용)",
+"url": "",
+"rule": "総務省 家計調査·家計消費状況調査 — 두 달 뒤 초순 08:30",
+"slot": 10,
+"at": "08:30",
+"pub": "kakei",
+"rel": "2026-12-08",
+"want": "2026-10",
+"last": "2026-09",
+"next": "2027-01-12",
+"late": true,
+"days": 0
+},
+{
+"key": "i:2669:bt_kakei_onigiri",
+"type": "원장",
+"own": true,
+"n": "가계 지출: 주먹밥 등(전국)",
+"cos": [
+"2669"
+],
+"file": "docs/data/jp/lead/2669.json",
+"item": "bt_kakei_onigiri",
+"src": "e-Stat 総務省 家計調査 0004023601 36B おにぎり・その他 × 全国 二人以上の世帯(1985~, 2013-01~ 사용)",
+"url": "",
+"rule": "総務省 家計調査·家計消費状況調査 — 두 달 뒤 초순 08:30",
+"slot": 10,
+"at": "08:30",
+"pub": "kakei",
+"rel": "2026-12-08",
+"want": "2026-10",
+"last": "2026-09",
+"next": "2027-01-12",
+"late": true,
+"days": 0
+},
+{
+"key": "i:8252:x0",
+"type": "원장",
+"own": true,
+"n": "도쿄도 구부(2인 이상 세대)",
+"cos": [
+"8252"
+],
+"file": "docs/data/jp/lead/8252.json",
+"item": "x0",
+"src": "総務省 家計調査 二人以上の世帯 品目分類(e-Stat 0004023601) 消費支出 東京都区部",
+"url": "",
+"rule": "総務省 家計調査·家計消費状況調査 — 두 달 뒤 초순 08:30",
+"slot": 10,
+"at": "08:30",
+"pub": "kakei",
+"rel": "2026-12-08",
+"want": "2026-10",
+"last": "2026-09",
+"next": "2027-01-12",
+"late": true,
+"days": 0
+},
+{
+"key": "i:7792:x1",
+"type": "원장",
+"own": true,
+"n": "보건의료 용품·기구",
+"cos": [
+"7792"
+],
+"file": "docs/data/jp/lead/7792.json",
+"item": "x1",
+"src": "総務省 家計調査 二人以上の世帯 品目分類(e-Stat 0004023601) 6.3 保健医療用品・器具 全国",
+"url": "",
+"rule": "総務省 家計調査·家計消費状況調査 — 두 달 뒤 초순 08:30",
+"slot": 10,
+"at": "08:30",
+"pub": "kakei",
+"rel": "2026-12-08",
+"want": "2026-10",
+"last": "2026-09",
+"next": "2027-01-12",
+"late": true,
+"days": 0
+},
+{
+"key": "i:9823:x0",
+"type": "원장",
+"own": true,
+"n": "생선 지출(사이타마시)",
+"cos": [
+"9823"
+],
+"file": "docs/data/jp/lead/9823.json",
+"item": "x0",
+"src": "総務省 家計調査 二人以上の世帯 さいたま市 1.2.1 生鮮魚介 (e-Stat 0004023601)",
+"url": "",
+"rule": "総務省 家計調査·家計消費状況調査 — 두 달 뒤 초순 08:30",
+"slot": 10,
+"at": "08:30",
+"pub": "kakei",
+"rel": "2026-12-08",
+"want": "2026-10",
+"last": "2026-09",
+"next": "2027-01-12",
+"late": true,
+"days": 0
+},
+{
+"key": "i:8260:x0",
+"type": "원장",
+"own": true,
+"n": "옷·신발, 기타큐슈시",
+"cos": [
+"8260"
+],
+"file": "docs/data/jp/lead/8260.json",
+"item": "x0",
+"src": "総務省 家計調査 二人以上の世帯 品目分類(e-Stat 0004023601) 5 被服及び履物 北九州市",
+"url": "",
+"rule": "総務省 家計調査·家計消費状況調査 — 두 달 뒤 초순 08:30",
+"slot": 10,
+"at": "08:30",
+"pub": "kakei",
+"rel": "2026-12-08",
+"want": "2026-10",
+"last": "2026-09",
+"next": "2027-01-12",
+"late": true,
+"days": 0
+},
+{
+"key": "i:245A:x0",
+"type": "원장",
+"own": true,
+"n": "외식 라멘, 도쿄도 구부",
+"cos": [
+"245A"
+],
+"file": "docs/data/jp/lead/245A.json",
+"item": "x0",
+"src": "総務省 家計調査 二人以上の世帯 品目分類(e-Stat 0004023601) 391 中華そば 東京都区部",
+"url": "",
+"rule": "総務省 家計調査·家計消費状況調査 — 두 달 뒤 초순 08:30",
+"slot": 10,
+"at": "08:30",
+"pub": "kakei",
+"rel": "2026-12-08",
+"want": "2026-10",
+"last": "2026-09",
+"next": "2027-01-12",
+"late": true,
+"days": 0
+},
+{
+"key": "i:3178:x0",
+"type": "원장",
+"own": true,
+"n": "외식 음주, 도쿄도 구부",
+"cos": [
+"3178"
+],
+"file": "docs/data/jp/lead/3178.json",
+"item": "x0",
+"src": "総務省 家計調査 二人以上の世帯 品目分類(e-Stat 0004023601) 398 飲酒代 東京都区部",
+"url": "",
+"rule": "総務省 家計調査·家計消費状況調査 — 두 달 뒤 초순 08:30",
+"slot": 10,
+"at": "08:30",
+"pub": "kakei",
+"rel": "2026-12-08",
+"want": "2026-10",
+"last": "2026-09",
+"next": "2027-01-12",
+"late": true,
+"days": 0
+},
+{
+"key": "m:mic_net_shopping_items.json",
+"type": "공용",
+"own": true,
+"n": "인터넷 쇼핑 품목별 지출",
+"cos": [
+"7694"
+],
+"file": "docs/data/jp/lead/macro/mic_net_shopping_items.json",
+"src": "総務省 家計消費状況調査 インターネットを利用した支出 全国 二人以上の世帯 月次(e-Stat 0003168329)",
+"url": "https://www.e-stat.go.jp/stat-search/database?statdisp_id=0003168329",
+"rule": "総務省 家計調査·家計消費状況調査 — 두 달 뒤 초순 08:30 · next 2026-12 초(2026-10분)",
+"slot": 10,
+"at": "08:30",
+"pub": "kakei",
+"rel": "2026-12-08",
+"want": "2026-10",
+"last": "2026-09",
+"next": "2027-01-12",
+"late": true,
+"days": 0
+},
+{
+"key": "i:4255:bt_net_dl",
+"type": "원장",
+"own": true,
+"n": "인터넷 지출: 다운로드 음악·영상·앱(가계소비상황조사, 2인 이상 세대)",
+"cos": [
+"4255"
+],
+"file": "docs/data/jp/lead/4255.json",
+"item": "bt_net_dl",
+"src": "e-Stat 総務省 家計消費状況調査 インターネットを利用した支出 0003168329 ６７　ダウンロード版の音楽・映像、アプリなど × 全国 二人以上の世帯(2015-01~)",
+"url": "",
+"rule": "総務省 家計調査·家計消費状況調査 — 두 달 뒤 초순 08:30",
+"slot": 10,
+"at": "08:30",
+"pub": "kakei",
+"rel": "2026-12-08",
+"want": "2026-10",
+"last": "2026-09",
+"next": "2027-01-12",
+"late": true,
+"days": 0
+},
+{
+"key": "i:7069:bt_net_cosme",
+"type": "원장",
+"own": true,
+"n": "인터넷 지출: 화장품(가계소비상황조사, 2인 이상 세대)",
+"cos": [
+"7069"
+],
+"file": "docs/data/jp/lead/7069.json",
+"item": "bt_net_cosme",
+"src": "e-Stat 総務省 家計消費状況調査 インターネットを利用した支出 0003168329 ６２　化粧品 × 全国 二人以上の世帯(2015-01~)",
+"url": "",
+"rule": "総務省 家計調査·家計消費状況調査 — 두 달 뒤 초순 08:30",
+"slot": 10,
+"at": "08:30",
+"pub": "kakei",
+"rel": "2026-12-08",
+"want": "2026-10",
+"last": "2026-09",
+"next": "2027-01-12",
+"late": true,
+"days": 0
+},
+{
+"key": "i:3091:x0",
+"type": "원장",
+"own": true,
+"n": "일반 외식, 나고야시",
+"cos": [
+"3091"
+],
+"file": "docs/data/jp/lead/3091.json",
+"item": "x0",
+"src": "総務省 家計調査 二人以上の世帯 品目分類(e-Stat 0004023601) 1.12.1 一般外食 名古屋市",
+"url": "",
+"rule": "総務省 家計調査·家計消費状況調査 — 두 달 뒤 초순 08:30",
+"slot": 10,
+"at": "08:30",
+"pub": "kakei",
+"rel": "2026-12-08",
+"want": "2026-10",
+"last": "2026-09",
+"next": "2027-01-12",
+"late": true,
+"days": 0
+},
+{
+"key": "i:2789:x0",
+"type": "원장",
+"own": true,
+"n": "일반 외식, 센다이시",
+"cos": [
+"2789"
+],
+"file": "docs/data/jp/lead/2789.json",
+"item": "x0",
+"src": "総務省 家計調査 二人以上の世帯 品目分類(e-Stat 0004023601) 1.12.1 一般外食 仙台市",
+"url": "",
+"rule": "総務省 家計調査·家計消費状況調査 — 두 달 뒤 초순 08:30",
+"slot": 10,
+"at": "08:30",
+"pub": "kakei",
+"rel": "2026-12-08",
+"want": "2026-10",
+"last": "2026-09",
+"next": "2027-01-12",
+"late": true,
+"days": 0
+},
+{
+"key": "i:3317:x0",
+"type": "원장",
+"own": true,
+"n": "일반 외식, 우쓰노미야시",
+"cos": [
+"3317"
+],
+"file": "docs/data/jp/lead/3317.json",
+"item": "x0",
+"src": "総務省 家計調査 二人以上の世帯 品目分類(e-Stat 0004023601) 1.12.1 一般外食 宇都宮市",
+"url": "",
+"rule": "総務省 家計調査·家計消費状況調査 — 두 달 뒤 초순 08:30",
+"slot": 10,
+"at": "08:30",
+"pub": "kakei",
+"rel": "2026-12-08",
+"want": "2026-10",
+"last": "2026-09",
+"next": "2027-01-12",
+"late": true,
+"days": 0
+},
+{
+"key": "m:boj_emoney.json",
+"type": "공용",
+"own": true,
+"n": "전자머니 결제 건수",
+"cos": [
+"5258"
+],
+"file": "docs/data/jp/lead/macro/boj_emoney.json",
+"src": "日本銀行 決済動向 Ⅲ.電子マネー(IC형 선불 8사: Suica·PASMO·ICOCA·Edy·WAON·nanaco 등, 교통 승차 제외)",
+"url": "https://www.boj.or.jp/statistics/set/kess/index.htm",
+"rule": "日銀 電子マネー · next 2026-12-08(예상, 10월분)",
+"slot": 10,
+"at": "08:50",
+"pub": "emoney",
+"rel": "2026-12-08",
+"want": "2026-10",
+"last": "2026-09",
+"next": "2027-01-12",
+"late": true,
+"days": 0
+},
+{
+"key": "i:4918:x0",
+"type": "원장",
+"own": true,
+"n": "화장 크림(2인 이상 세대)",
+"cos": [
+"4918"
+],
+"file": "docs/data/jp/lead/4918.json",
+"item": "x0",
+"src": "総務省 家計調査 品目分類(e-Stat 0004023601, 909 化粧クリーム)",
+"url": "",
+"rule": "総務省 家計調査·家計消費状況調査 — 두 달 뒤 초순 08:30",
+"slot": 10,
+"at": "08:30",
+"pub": "kakei",
+"rel": "2026-12-08",
+"want": "2026-10",
+"last": "2026-09",
+"next": "2027-01-12",
 "late": true,
 "days": 0
 }
