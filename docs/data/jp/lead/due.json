@@ -1,7 +1,7 @@
 {
-"updated": "2026-12-08T09:14+09:00",
+"updated": "2026-12-08T09:51+09:00",
 "n": 1477,
-"late": 470,
+"late": 468,
 "items": [
 {
 "key": "i:2264:r8",
@@ -9272,28 +9272,6 @@
 "days": 4
 },
 {
-"key": "m:mic_net_digital.json",
-"type": "공용",
-"own": true,
-"n": "인터넷 디지털 콘텐츠·티켓 지출",
-"cos": [
-"7860"
-],
-"file": "docs/data/jp/lead/macro/mic_net_digital.json",
-"src": "総務省 家計消費状況調査 インターネットを利用した1世帯当たり1か月間の支出 全国 二人以上の世帯(e-Stat 0003168329 品目 0890·0910·0920·0970)",
-"url": "https://www.e-stat.go.jp/dbview?sid=0003168329",
-"rule": "総務省 家計調査·家計消費状況調査 — 두 달 뒤 초순 08:30 · next 2026-12-04",
-"slot": 10,
-"at": "08:30",
-"pub": "kakei",
-"rel": "2026-12-04",
-"want": "2026-10",
-"last": "2026-09",
-"next": "2027-01-12",
-"late": true,
-"days": 4
-},
-{
 "key": "i:6098:r10",
 "type": "원장",
 "own": true,
@@ -10624,28 +10602,6 @@
 "src": "総務省 家計調査 二人以上の世帯 品目分類(e-Stat 0004023601) 398 飲酒代 東京都区部",
 "url": "",
 "rule": "総務省 家計調査·家計消費状況調査 — 두 달 뒤 초순 08:30",
-"slot": 10,
-"at": "08:30",
-"pub": "kakei",
-"rel": "2026-12-08",
-"want": "2026-10",
-"last": "2026-09",
-"next": "2027-01-12",
-"late": true,
-"days": 0
-},
-{
-"key": "m:mic_net_shopping_items.json",
-"type": "공용",
-"own": true,
-"n": "인터넷 쇼핑 품목별 지출",
-"cos": [
-"7694"
-],
-"file": "docs/data/jp/lead/macro/mic_net_shopping_items.json",
-"src": "総務省 家計消費状況調査 インターネットを利用した支出 全国 二人以上の世帯 月次(e-Stat 0003168329)",
-"url": "https://www.e-stat.go.jp/stat-search/database?statdisp_id=0003168329",
-"rule": "総務省 家計調査·家計消費状況調査 — 두 달 뒤 초순 08:30 · next 2026-12 초(2026-10분)",
 "slot": 10,
 "at": "08:30",
 "pub": "kakei",
