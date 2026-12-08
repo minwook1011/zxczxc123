@@ -5,7 +5,7 @@
  "url": "https://www.stat.go.jp/data/cpi/",
  "freq": "월",
  "release": "매월 20일 전후 금요일(전달 값)",
- "next": "2026-11-20(예상, 10월분)",
+ "next": "2026-12-18(예상, 11월분)",
  "aliases": [
   "cpi_shimeji",
   "cpi_enoki",

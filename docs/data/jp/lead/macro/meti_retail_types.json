@@ -5,7 +5,7 @@
  "url": "https://www.meti.go.jp/statistics/tyo/syoudou/",
  "freq": "월",
  "release": "익월 말(速報), 익익월 중순(確報)",
- "next": "2026-11-28(예상, 10월 속보)",
+ "next": "2026-12-28(예상, 11월분)",
  "aliases": [],
  "note": "2025-01 水準調整 단층은 원천이 リンク係数로 보정한 전년비라 그대로 이어 볼 수 있다. 금액 수준은 meti_retail 쪽(업종 일부) 참조.",
  "series": [

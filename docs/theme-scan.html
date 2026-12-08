@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ko" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://cdn.jsdelivr.net https://fonts.googleapis.com; font-src https://cdn.jsdelivr.net https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>테마 스캔</title>
+<meta name="description" content="미국(전 거래일)·한국·일본(장중 09:40) 거래대금 상위 200 중 +5% 이상 종목을 세부 섹터 테마로 묶어 원인과 X·섭스택 반응까지 정리한 하루 한 장">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="lead.css?v=42">
+<link rel="stylesheet" href="theme-scan.css?v=1">
+<script src="gate.js?v=1"></script>
+<script src="lead-theme.js?v=1"></script>
+</head>
+<body class="ts-page">
+<header id="topnav">
+  <div class="nav-in">
+    <a class="brand" href="index.html#jp">일본 리포트<span>아카이빙</span></a>
+    <nav class="market" aria-label="시장">
+      <a href="index.html#jp">일본</a>
+      <a href="lead.html">선행지표</a>
+      <a href="index.html#jps">일본 스크리닝</a>
+      <a href="theme-scan.html" class="on" aria-current="page">테마 스캔</a>
+      <a href="index.html#jpa">일본 주요 전 종목</a>
+      <a href="index.html#jpc">일본 소비재</a>
+      <a href="index.html#us">미국</a>
+      <a href="usre.html">미국 부동산</a>
+      <a href="index.html#kr">한국</a>
+      <a href="index.html#room">리서치룸</a>
+    </nav>
+    <button type="button" class="theme-btn" id="themeBtn" aria-label="밝게/어둡게 전환"><span class="t-d">☾</span><span class="t-l">☀</span></button>
+  </div>
+</header>
+
+<main id="themescan" aria-label="테마 스캔">
+  <div class="ts-bar">
+    <h1>오늘의 테마 스캔</h1>
+    <p>거래대금 상위 200 · +5% 이상 → 세부 섹터 테마로 묶음 · 미국 전 거래일 / 한국·일본 장중 09:40 · 평일 자동 갱신</p>
+    <select id="ts-date" aria-label="날짜"></select>
+    <span id="ts-info">불러오는 중…</span>
+    <a id="ts-open" href="#" target="_blank" rel="noopener">새 창으로 보기 ↗</a>
+  </div>
+  <iframe id="ts-frame" title="테마 스캔"></iframe>
+</main>
+<script src="theme-scan.js?v=1"></script>
+</body>
+</html>

@@ -15,3 +15,8 @@ tools/lead_due_tries.json
 tools/lead_cal.log
 tools/lead_pension_seen.json
 tools/lead_pension_watch.log
+
+# 테마 스캔 작업 폴더(리서치 중간 파일)
+tools/theme_scan/work/
+tools/small_cache/
+tools/lead_trends_daily.log

@@ -178,6 +178,9 @@ def main():
         print(f"  {c} {d['n']} 지표 {last} · 주가 {pr}")
     if not only:   # 브렌트유 — 일별 시세로 월평균(2026-12-02 사용자). 실패해도 갱신은 그대로
         subprocess.run([sys.executable, "-X", "utf8", os.path.join(ROOT, "tools", "lead_brent.py")], cwd=ROOT)
+        subprocess.run([sys.executable, "-X", "utf8", os.path.join(ROOT, "tools", "lead_soy.py")], cwd=ROOT)   # 국제 대두값·달러/엔(야마미)
+        subprocess.run([sys.executable, "-X", "utf8", os.path.join(ROOT, "tools", "lead_fans.py")], cwd=ROOT)
+        subprocess.run([sys.executable, "-X", "utf8", os.path.join(ROOT, "tools", "lead_monthly_sync.py")], cwd=ROOT)   # 월차 — 100억 월차 원장에서 이어 받기(2026-12-08)   # 아티스트 공식 유튜브 구독자(엠업 팬 규모 대용)
     idx = json.load(open(os.path.join(LEAD, "index.json"), encoding="utf-8"))   # 목록용 요약(다음 지표·실적 발표일)
     for c in idx["cos"]:
         try:

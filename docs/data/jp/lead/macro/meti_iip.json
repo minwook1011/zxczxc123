@@ -5,7 +5,7 @@
  "url": "https://www.meti.go.jp/statistics/tyo/iip/b2020_result-2.html",
  "freq": "월",
  "release": "매월 말 무렵 속보(전달 값), 다음 달 중순 확보",
- "next": "2026-12-25(예상, 11월 속보)",
+ "next": "2026-12-28(예상, 11월분)",
  "aliases": [
   "iip",
   "meti_iip_total"

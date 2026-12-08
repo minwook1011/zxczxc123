@@ -144,7 +144,7 @@ def main():
                     macf[a["file"]] = {}
             md = macf[a["file"]]
             nm = m.get("name") or md.get("name") or m["id"]
-            for d, dm, est in releases("macro", nm, md.get("release") or "", first_date(md.get("next")), (md.get("src") or "") + " " + nm + " " + a["file"]):
+            for d, dm, est in releases("macro", nm, md.get("release") or "", None if "예상" in str(md.get("next")) and (RL.match((md.get("src") or "") + " " + nm + " " + a["file"]) or {}).get("day") else first_date(md.get("next")), (md.get("src") or "") + " " + nm + " " + a["file"]):
                 add(d, "m:" + a["file"][:-5], md.get("name_ko") or nm if False else nm, cat_of("macro", nm, md.get("src")), est, dm, c, bool(m.get("bt")), (md.get("src") or "")[:80])
         # 카드
         rows = []

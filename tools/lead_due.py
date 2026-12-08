@@ -131,6 +131,8 @@ def collect(now):
             continue
         L = co.get("lead") or {}
         for it in L.get("items") or []:
+            if it.get("daily"):    # 일별 시세(국제 대두값 등) — 매일 lead_soy·lead_brent 가 채움
+                continue
             if it.get("annual"):   # 연 1회 공표(두붓집 수 등) — 월 단위 밀림 점검 대상 아님(2026-12-02)
                 continue
             kind = it.get("kind") or ""
@@ -140,7 +142,7 @@ def collect(now):
             doc = " ".join(str(s.get("doc") or "") for s in it.get("src") or [])
             url = next((s.get("url") for s in it.get("src") or [] if s.get("url")), "")
             if kind == "monthly" or name.startswith("월차"):
-                cat, own = "월차", False
+                cat, own = "월차", True    # 2026-12-08: 월차를 채우는 자동 작업이 없었음 — 100억 월차 원장에 있는 회사는 lead_monthly_sync 가, 나머지는 30분 작업(jp_monthly)이 채움
             elif kind == "trends" or name.startswith("구글트렌드"):
                 cat, own = "트렌드", False
             elif kind == "pension":
@@ -172,7 +174,10 @@ def collect(now):
         av, why = Q.avail_rule("macro", name, md.get("release") or "")
         av, why, t, pid = pub_rule((md.get("src") or "") + " " + name + " " + f, av, why, "17:00")
         s = slot_of_time(t)
-        best, nxt = want_month(av, first_date(md.get("next")), now, t)
+        ex = first_date(md.get("next"))
+        if pid and "예상" in str(md.get("next")):   # 파일에 적힌 날짜가 추정이면 공표일 규칙을 쓴다(2026-12-07 — 가계조사 12/5(토) 추정이 규칙 12/8 을 덮어 「밀림」으로 잘못 나옴)
+            ex = None
+        best, nxt = want_month(av, ex, now, t)
         if not best:
             continue
         last = max((x for x in (last_month(se.get("pts")) for se in md.get("series") or []) if x), default=None)
@@ -190,6 +195,7 @@ def main():
     ap.add_argument("--slot", type=int)
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--tg", action="store_true")
+    ap.add_argument("--rel", action="store_true", help="지표별 다음 발표일 rel.json 만 다시 씀(매시간 배치용)")
     ap.add_argument("--all", action="store_true", help="밀리지 않은 것도 출력")
     ap.add_argument("--limit", type=int)
     ap.add_argument("--now", action="store_true")
@@ -222,15 +228,22 @@ def main():
         return age < (RETRY_MIN * 60 if t[0] < MAX_TRIES else 20 * 3600)
     if a.now:
         sel = [r for r in fresh if r["own"] and not skip(r)]
+        # 같은 원천(간행물)끼리 묶어 한 번 받아 여러 지표를 채우게 — 큰 묶음·오래 밀린 것부터(2026-12-08: 한 회차에 몇 개만 하고 끝나 169개가 한 번도 안 돌았음)
+        grp = {}
+        for r in sel:
+            grp.setdefault(r.get("pub") or r["src"][:30], []).append(r)
+        order = sorted(grp.values(), key=lambda g: (-max(x["days"] for x in g) // 7, -len(g)))
+        sel = [r for g in order for r in sorted(g, key=lambda r: (-len(r["cos"]), r["n"]))]
     elif a.slot:
         sel = [r for r in fresh if r["own"] and r["slot"] <= a.slot]
     else:
         sel = rows if a.all else fresh
-    sel.sort(key=lambda r: (-len(r["cos"]), r["type"] != "공용", -r["days"], r["n"]))
+    if not a.now:
+        sel.sort(key=lambda r: (-len(r["cos"]), r["type"] != "공용", -r["days"], r["n"]))
     if a.limit:
         sel = sel[:a.limit]
     for r in sel:
-        print(f"[{r['slot']}시·{r['at']}] {r['type']} {r['key']} {r['n']} | 받을 달 {r['want']}(공표 {r['rel']}) · 지금 {r['last']} · 기업 {len(r['cos'])} · {r['file']}")
+        print(f"[{r['slot']}시·{r['at']}] <{r.get('pub') or '-'}> {r['type']} {r['key']} {r['n']} | 받을 달 {r['want']}(공표 {r['rel']}) · 지금 {r['last']} · 기업 {len(r['cos'])} · {r['file']}")
     by = {}
     for r in fresh:
         by.setdefault(r["type"], 0)
@@ -241,6 +254,26 @@ def main():
                    "items": sorted(fresh, key=lambda r: (-r["days"], r["n"])),
                    "stale": [{k: r[k] for k in ("key", "n", "file", "want", "last", "rel")} for r in stale]},
                   open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
+    if a.json or a.rel:
+        # 지표별 다음 발표일(사이트의 「다음 발표」 — 2026-12-07 사용자: 「각 지표들 발표일도 넣어줘」 「다 같게 표시되는디」)
+        # [날짜, 시각, 규칙, 밀림(공표일 지났는데 미반영)=1, 받을 달] — 밀렸으면 날짜 = 지난 공표일, 아니면 다음 공표 예정일
+        rules = []   # 규칙 문구는 여러 지표가 같이 쓰므로 번호로(파일 크기)
+
+        def cell(r):
+            t = (r["rule"] or "").split(" · next ")[0][:90]
+            if t not in rules:
+                rules.append(t)
+            return [r["rel"] if r["late"] else (r["next"] or ""), r["at"], rules.index(t), 1 if r["late"] else 0,
+                    r["want"] if r["late"] else B.ms(B.mi(r["want"]) + 1)]
+        rel = {"updated": now.date().isoformat(), "r": rules, "i": {}, "m": {}}
+        for r in rows:
+            if r["type"] == "트렌드":      # 구글트렌드는 매일 다시 받는다(lead_trends_daily) — 화면이 따로 표시
+                continue
+            if r["key"].startswith("m:"):
+                rel["m"][r["key"][2:]] = cell(r)
+            else:
+                rel["i"].setdefault(r["cos"][0], {})[r["item"]] = cell(r)
+        json.dump(rel, open(os.path.join(LEAD, "rel.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     if a.tg and fresh:
         own = [r for r in fresh if r["own"]]
         lines = [f"📅 선행지표 점검 {now:%m-%d %H:%M} — 밀린 지표 {len(fresh)}개 (직접 갱신 대상 {len(own)})"]

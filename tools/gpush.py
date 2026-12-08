@@ -7,7 +7,8 @@
   - 리서치 상태 docs/data/jp/research/index.json 이 바뀌어 있으면 늘 같이 커밋한다(남아 있으면 rebase 가 막힘).
   - 밀리면 git fetch → git merge origin/main(2026-11-05까지는 rebase — 빈 rebase-merge 폴더가 남아 막혀서 바꿈).
     충돌이 JSON 파일에서만 나면(어느 JSON 이든, 2026-10-30) 회사(키)별로 합친다:
-    한쪽만 바꾼 키는 바꾼 쪽, 둘 다 바꾼 키는 내 것. 다른 파일에서 충돌하면 merge --abort 하고 멈춤(사람이 봄).
+    한쪽만 바꾼 키는 바꾼 쪽, 둘 다 바꾼 키는 내 것. docs/data/ 안의 JSON 이 아닌 데이터 파일과 한쪽이 지운
+    데이터 파일은 받아 온 쪽을 쓴다(2026-12-04). 코드 등 그 밖 파일에서 충돌하면 merge --abort 하고 멈춤(사람이 봄).
   - 강제 푸시·reset·stash 는 쓰지 않는다.
   - 한 컴퓨터에서 회차가 겹쳐도 git 작업은 한 번에 하나만(tools/gitlock.py 잠금, 2026-10-28).
     시작할 때 남은 rebase(다른 작업이 죽으며 남긴 것)가 있으면 abort 로 치우고 시작한다.
@@ -98,11 +99,33 @@ def rebase():
     if r.returncode == 0:
         return True
     bad = [f for f in git("diff", "--name-only", "--diff-filter=U").stdout.split() if f]
-    if not bad or any(not f.endswith(".json") for f in bad):   # JSON 은 어느 파일이든 키별로 합침(2026-10-30) — 그 밖 파일 충돌만 사람이 봄
+    # 충돌 처리(2026-12-04 — lead.html·usre/*.js 충돌로 12/02부터 이틀 넘게 '멈춤'이 이어졌던 일 뒤로):
+    #   JSON → 키별로 합침(2026-10-30)
+    #   docs/data/ 안의 JSON 이 아닌 파일(매번 다시 만드는 데이터) → 받아 온 쪽
+    #   한쪽이 지운 파일 → docs/data/ 안이면 받아 온 쪽(있으면 그 내용, 저쪽도 지웠으면 지움)
+    #   코드 등 그 밖 파일 → 지금처럼 멈춤(사람이 봄)
+    stages = {}
+    for line in git("ls-files", "-u", "-z").stdout.split("\0"):
+        if line:
+            meta, path = line.split("\t", 1)
+            stages.setdefault(path, set()).add(meta.split()[2])
+    def data(f):
+        return f.startswith("docs/data/")
+    def one_side(f):
+        return not {"2", "3"} <= stages.get(f, set())
+    stop = [f for f in bad if not data(f) and (one_side(f) or not f.endswith(".json"))]
+    if not bad or stop:
         git("merge", "--abort", ok=True)
-        print("멈춤: 합칠 수 없는 충돌 —", ", ".join(bad) or ((r.stderr or "") + (r.stdout or "")).strip()[:200])
+        print("멈춤: 합칠 수 없는 충돌 —", ", ".join(stop or bad) or ((r.stderr or "") + (r.stdout or "")).strip()[:200])
         return False
     for f in bad:   # merge 중에는 :2 = 내 쪽(HEAD), :3 = 받아 온 쪽
+        if one_side(f) or not f.endswith(".json"):
+            if "3" in stages.get(f, set()):
+                git("checkout", "--theirs", "--", f)
+                git("add", "--", f)
+            else:
+                git("rm", "-q", "--", f)
+            continue
         m = merge(show(1, f), show(3, f), show(2, f))
         json.dump(m, open(os.path.join(ROOT, f), "w", encoding="utf-8"), ensure_ascii=False,
                   indent=1 if f == IDX else None)
