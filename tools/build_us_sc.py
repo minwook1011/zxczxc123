@@ -1,0 +1,458 @@
+# -*- coding: utf-8 -*-
+"""미국 전체 종목 — 일본 스크리닝 탭과 같은 틀(2026-12-09 사용자: "미국 기업으로, 디자인만 저렇게", 클릭 패널도 똑같이)
+
+  대상  docs/data/us/all.json 의 전 종목(build_us.py 가 만든 표 — 메가캡 · 미국 실적 · 3Q26 스크리닝 통과)
+  재무  SEC companyfacts(us-gaap) 분기 단독 매출 · 영업이익(없으면 세전이익) · 순이익 · 매출총이익 · 자기자본
+        4분기 = 연간 − 9개월 누계. 회사마다 tools/us_fund.json 에 저장, 7일 지났거나 최근 3일 안에 실적 발표한 회사만 다시 받음
+  주가  야후 5년 일봉 → 신고가 · 근접 · 턴어라운드 판정은 build_px.judge 그대로(일본과 같은 규칙)
+        장중(미 동부 16:15 전) 오늘 봉은 버림 — 하루 다섯 번 돌아도 파일은 하루 한 번만 바뀌게
+  결과  docs/data/us/sc/
+          q3.json      「3Q26 미국 스크리닝」 표(일본 px/q3.json 과 같은 칸, 금액 억달러)
+          index.json   판 판정 + 카드 차트(일본 px/index.json 과 같은 칸)
+          qy.json      분기 YoY(일본 qyoy.json 과 같은 칸)
+          fs.json      분기 재무제표(일본 fs.json 과 같은 칸)
+          scr.json     스크리닝 표 숫자(TTM 매출 · 매출성장 · OPM · ROE · PER · 1Y · YTD)
+          ret.json     1년 주가(주간)
+          co/<티커>.json  패널 1년 주가 [[일수, 종가]]
+          px/<티커>.json  큰 차트 2년 일봉 [[날짜, 시, 고, 저, 종, 거래량]]
+
+  python tools/build_us_sc.py [티커 …]
+"""
+import json
+import os
+import sys
+import time
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor
+from datetime import date, datetime, timedelta, timezone
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from build_px import judge  # noqa: E402  (일본 판정 규칙 그대로)
+from us_screen import quarters, REV_TAGS, COST_TAGS, PRE_TAGS  # noqa: E402
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+US = os.path.join(ROOT, "docs", "data", "us")
+OUT = os.path.join(US, "sc")
+FUND = os.path.join(ROOT, "tools", "us_fund.json")
+KST = timezone(timedelta(hours=9))
+ET = timezone(timedelta(hours=-5))
+TARGET = "3Q26"
+SEC_UA = {"User-Agent": "VantageResearch earnings-screen (research@vantage-archive.local)"}
+Y_UA = {"User-Agent": "Mozilla/5.0"}
+
+
+def load(p, d=None):
+    try:
+        return json.load(open(p, encoding="utf-8"))
+    except (OSError, ValueError):
+        return d
+
+
+def dump(p, o, compact=True):
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    s = json.dumps(o, ensure_ascii=False, separators=(",", ":") if compact else None)
+    try:
+        if open(p, encoding="utf-8").read() == s:
+            return
+    except OSError:
+        pass
+    open(p, "w", encoding="utf-8").write(s)
+
+
+def fetch(url, hdr, timeout=60, tries=3):
+    for i in range(tries):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=hdr), timeout=timeout) as r:
+                return json.loads(r.read().decode("utf-8"))
+        except urllib.error.HTTPError as e:
+            if e.code == 404:
+                return None
+            time.sleep(2 * (i + 1))
+        except Exception:
+            time.sleep(2 * (i + 1))
+    return None
+
+
+# ---------- 재무(SEC) ----------
+_last = [0.0]
+
+
+def sec_get(url):
+    # SEC 는 초당 10건까지 — 일꾼 여럿이 나눠 쓰도록 0.13초 간격
+    while True:
+        now = time.time()
+        if now - _last[0] >= 0.13:
+            _last[0] = now
+            break
+        time.sleep(0.02)
+    return fetch(url, SEC_UA, timeout=90)
+
+
+def facts_of(d, tag):
+    out = []
+    for f in (((d.get("facts") or {}).get("us-gaap") or {}).get(tag) or {}).get("units", {}).get("USD", []):
+        if f.get("start") and f.get("end") and f.get("val") is not None:
+            out.append((f["start"], f["end"], float(f["val"]), f.get("filed", "")))
+    return out
+
+
+def merge(tags, d):
+    """태그 여러 개 → {분기 끝: 값}. 가장 최근 분기를 가진 태그를 본으로, 빈 분기만 다른 태그로 채움"""
+    qs = [quarters(facts_of(d, t)) for t in tags]
+    qs = [q for q in qs if q]
+    if not qs:
+        return {}
+    qs.sort(key=lambda q: (max(q), len(q)), reverse=True)
+    out = dict(qs[0])
+    for q in qs[1:]:
+        for e, v in q.items():
+            if not any(abs((_d(e) - _d(x)).days) <= 10 for x in out):
+                out[e] = v
+    return out
+
+
+def _d(s):
+    return datetime.strptime(s, "%Y-%m-%d")
+
+
+def snap(q, ends):
+    """다른 항목의 분기 끝 날짜를 매출 분기 끝 날짜에 맞춤(52·53주 회계는 하루 이틀 어긋남)"""
+    out = {}
+    for e, v in q.items():
+        m = min(ends, key=lambda x: abs((_d(x) - _d(e)).days)) if ends else None
+        if m and abs((_d(m) - _d(e)).days) <= 10:
+            out[m] = v
+    return out
+
+
+def fund(cik):
+    d = sec_get(f"https://data.sec.gov/api/xbrl/companyfacts/CIK{int(cik):010d}.json")
+    if not d:
+        return None
+    rev = merge(REV_TAGS, d)
+    if not rev:
+        return {"q": []}
+    ends = sorted(rev)[-16:]
+    op = snap(quarters(facts_of(d, "OperatingIncomeLoss")), ends)
+    ob = {}
+    if not op or max(ends) not in op:
+        pre = snap(merge(PRE_TAGS, d), ends)
+        for e in ends:
+            if e not in op and e in pre:
+                op[e], ob[e] = pre[e], 1
+    ni = snap(merge(["NetIncomeLoss", "ProfitLoss", "NetIncomeLossAvailableToCommonStockholdersBasic"], d), ends)
+    gp = snap(quarters(facts_of(d, "GrossProfit")), ends)
+    if len(gp) < len(ends) // 2:
+        cost = snap(merge(COST_TAGS, d), ends)
+        for e in ends:
+            if e not in gp and e in cost:
+                gp[e] = rev[e] - cost[e]
+    filed = {}
+    for t in REV_TAGS:
+        for s, e, v, fl in facts_of(d, t):
+            for x in ends:
+                if abs((_d(x) - _d(e)).days) <= 10 and fl and (x not in filed or fl < filed[x]):
+                    filed[x] = fl
+    eq = None
+    for t in ("StockholdersEquity", "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest"):
+        rows = [(f["end"], f["val"]) for f in (((d.get("facts") or {}).get("us-gaap") or {}).get(t) or {}).get("units", {}).get("USD", []) if f.get("end")]
+        if rows:
+            eq = max(rows)[1]
+            break
+    q = []
+    for e in ends:
+        q.append([e, rev.get(e), op.get(e), ni.get(e), gp.get(e), filed.get(e, ""), ob.get(e, 0)])
+    return {"q": q, "eq": eq}
+
+
+# ---------- 주가(야후) ----------
+def bars(t):
+    j = fetch(f"https://query1.finance.yahoo.com/v8/finance/chart/{t.replace('.', '-')}?range=5y&interval=1d", Y_UA, timeout=25)
+    try:
+        r = j["chart"]["result"][0]
+        off = r["meta"].get("gmtoffset", -18000)
+        q = r["indicators"]["quote"][0]
+    except Exception:
+        return None
+    now = datetime.now(ET)
+    today, live = now.strftime("%Y-%m-%d"), now.hour * 60 + now.minute < 16 * 60 + 15
+    out = {"d": [], "o": [], "h": [], "l": [], "c": [], "v": []}
+    for i, ts in enumerate(r.get("timestamp") or []):
+        o, h, l, c = q["open"][i], q["high"][i], q["low"][i], q["close"][i]
+        if None in (o, h, l, c):
+            continue
+        d = datetime.fromtimestamp(ts + off, timezone.utc).strftime("%Y-%m-%d")
+        if d == today and live:
+            continue   # 장중 봉 — 마감 뒤에 넣음
+        out["d"].append(d)
+        for k, v in (("o", o), ("h", h), ("l", l), ("c", c)):
+            out[k].append(round(v, 2))
+        out["v"].append(int(q["volume"][i] or 0))
+    return out if len(out["c"]) >= 30 else None
+
+
+# ---------- 계산 ----------
+def qlab(e):
+    """분기 끝 날짜 → 달력 분기(끝 날짜 31일 전이 속한 분기). 9/30·10/31 끝 = 3Q, 1/31 끝 = 전년 4Q"""
+    t = _d(e) - timedelta(days=31)
+    return t.year, (t.month - 1) // 3 + 1
+
+
+def cal_q(e):
+    y, q = qlab(e)
+    return f"{q}Q{y % 100:02d}"
+
+
+def fs_p(e):
+    y, q = qlab(e)
+    return f"{y % 100:02d}.{q}Q"
+
+
+def period(e):
+    t = _d(e)
+    i = t.year * 12 + t.month - 1 - 2
+    return f"{(i // 12) % 100:02d}.{i % 12 + 1:02d}-{t.month:02d}"
+
+
+def yoy(a, b):
+    if a is None or b is None:
+        return None, None
+    if b <= 0:
+        return None, ("흑전" if a > 0 else "적지")
+    if a < 0:
+        return None, "적전"
+    return round((a / b - 1) * 100, 1), None
+
+
+def pct(a, b):
+    return None if a is None or b is None or b <= 0 else round((a / b - 1) * 100, 1)
+
+
+def amt(v):
+    return None if v is None else round(v / 1e8, 2 if abs(v) < 1e9 else 1)
+
+
+def series(f):
+    """[{e, s, op, ni, g, fl, ob, prev}] — prev = 1년 전 같은 분기"""
+    q = [dict(zip(("e", "s", "op", "ni", "g", "fl", "ob"), x)) for x in (f or {}).get("q", []) if x[1] is not None]
+    for i, x in enumerate(q):
+        t = _d(x["e"]) - timedelta(days=364)
+        c = [y for y in q[:i] if abs((_d(y["e"]) - t).days) <= 25]
+        x["prev"] = min(c, key=lambda y: abs((_d(y["e"]) - t).days)) if c else None
+        t1 = _d(x["e"]) - timedelta(days=91)
+        c1 = [y for y in q[:i] if abs((_d(y["e"]) - t1).days) <= 25]
+        x["pq"] = c1[-1] if c1 else None
+    return q
+
+
+def price_stats(b):
+    c, d = b["c"], b["d"]
+    ld = _d(d[-1]).date()
+    lc = c[-1]
+
+    def back(dd):
+        v = None
+        for x, y in zip(d, c):
+            if x <= dd.isoformat():
+                v = y
+            else:
+                break
+        return v
+
+    def mago(n):
+        i = ld.year * 12 + ld.month - 1 - n
+        y, m = i // 12, i % 12 + 1
+        for dd in (ld.day, 30, 29, 28):
+            try:
+                return date(y, m, dd)
+            except ValueError:
+                continue
+
+    rr = lambda base: round((lc / base - 1) * 100, 1) if base else None
+    out = {"t1": rr(c[-2]) if len(c) > 1 else None, "t3": rr(c[-4]) if len(c) > 3 else None,
+           "tw": rr(back(ld - timedelta(days=7))), "tm": rr(back(mago(1))), "t3m": rr(back(mago(3))),
+           "ty": rr(back(date(ld.year - 1, 12, 31))), "py": rr(back(ld - timedelta(days=365)))}
+    since = (ld - timedelta(days=365 * 3)).isoformat()
+    rows = [(x, y) for x, y in zip(d, c) if x >= since]
+    pick = rows[::10]
+    if pick[-1] != rows[-1]:
+        pick.append(rows[-1])
+    v = [y for _, y in pick]
+    lo, hi = min(v), max(v)
+    k = (hi - lo) or 1
+    out.update({"sp": [round((x - lo) / k * 100) for x in v], "c3": round((v[-1] / v[0] - 1) * 100, 1),
+                "c1": out["py"], "px": round(lc, 2), "pd": d[-1], "p0": pick[0][0]})
+    return out
+
+
+def main():
+    only = set(sys.argv[1:])
+    A = load(os.path.join(US, "all.json"), {})
+    stocks = A.get("stocks") or []
+    if not stocks:
+        sys.exit("all.json 없음 — build_us.py 먼저")
+    scr = (load(os.path.join(US, "scr.json"), {}) or {}).get("items", {})
+    cal = (load(os.path.join(US, "cal.json"), {}) or {}).get("days", {})
+    today = datetime.now(KST).date()
+    ann = {}   # 티커 → 지난 실적 발표일들(캘린더 64일 창)
+    tet = datetime.now(ET).strftime("%Y-%m-%d")
+    for dd, lst in cal.items():
+        for o in lst:
+            if dd < tet or (dd == tet and datetime.now(ET).hour >= 17):
+                ann.setdefault(o["t"], []).append(dd)
+    cik = {t: o.get("cik") for t, o in scr.items() if o.get("cik")}
+    miss = [s["tk"] for s in stocks if s["tk"] not in cik]
+    if miss:
+        tk = fetch("https://www.sec.gov/files/company_tickers.json", SEC_UA) or {}
+        m = {v["ticker"].upper(): v["cik_str"] for v in tk.values()}
+        for t in miss:
+            c = m.get(t.upper()) or m.get(t.upper().replace(".", "-"))
+            if c:
+                cik[t] = c
+
+    # 재무 — 오래됐거나 막 발표한 회사만
+    F = load(FUND, {}) or {}
+    need = []
+    for s in stocks:
+        t = s["tk"]
+        if only and t not in only:
+            continue
+        if t not in cik:
+            continue
+        f = F.get(t) or {}
+        age = (today - datetime.strptime(f["at"], "%Y-%m-%d").date()).days if f.get("at") else 99
+        la = max(ann.get(t) or [""])
+        fresh = la and la >= (today - timedelta(days=4)).isoformat() and f.get("at", "") <= la
+        if age >= 7 or fresh or only:
+            need.append(t)
+    print(f"재무 새로 받기 {len(need)}곳 / {len(stocks)}", flush=True)
+
+    def one(t):
+        try:
+            return t, fund(cik[t])
+        except Exception as e:
+            print("  재무 실패", t, e, flush=True)
+            return t, None
+    done = 0
+    with ThreadPoolExecutor(4) as ex:
+        for t, r in ex.map(one, need):
+            done += 1
+            if r is not None:
+                r["at"] = today.isoformat()
+                F[t] = r
+            if done % 100 == 0:
+                print(f"  재무 {done}/{len(need)}", flush=True)
+                json.dump(F, open(FUND, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    json.dump(F, open(FUND, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+
+    # 주가
+    tks = [s["tk"] for s in stocks if not only or s["tk"] in only]
+    B = {}
+    def pb(t):
+        try:
+            return t, bars(t)
+        except Exception:
+            return t, None
+    with ThreadPoolExecutor(6) as ex:
+        for i, (t, b) in enumerate(ex.map(pb, tks), 1):
+            if b:
+                B[t] = b
+            if i % 200 == 0:
+                print(f"  주가 {i}/{len(tks)}", flush=True)
+    print(f"주가 {len(B)}/{len(tks)}", flush=True)
+
+    old = lambda n: load(os.path.join(OUT, n), {}) or {}
+    Q3, PX, QY, FS, SC, RET = (old("q3.json").get("items", {}), old("index.json").get("items", {}), old("qy.json"),
+                               old("fs.json"), old("scr.json").get("items", {}), old("ret.json").get("items", {}))
+    names = {s["tk"]: s for s in stocks}
+    keep = set(names)
+    for D in (Q3, PX, QY, FS, SC, RET):
+        for t in list(D):
+            if t not in keep:
+                del D[t]
+    for s in stocks:
+        t = s["tk"]
+        if only and t not in only:
+            continue
+        q = series(F.get(t))
+        b = B.get(t)
+        o = {"n": s.get("name") or t, "en": s.get("en"), "cat": s.get("sector"), "mc": s.get("mcap"), "pe": s.get("per")}
+        sc = scr.get(t) or {}
+        if sc.get("st") == "pass":
+            o["sc"] = {"hit": sc.get("hit"), "gs": sc.get("gs"), "go": sc.get("go"), "gpm": sc.get("gpm"), "ob": sc.get("ob")}
+        if q:
+            x = q[-1]
+            r, _ = yoy(x["s"], x["prev"]["s"] if x["prev"] else None)
+            ov, ot = yoy(x["op"], x["prev"]["op"] if x["prev"] else None)
+            o.update({"p": fs_p(x["e"]), "cq": cal_q(x["e"]), "per": period(x["e"]), "s": amt(x["s"]), "op": amt(x["op"]),
+                      "r": r, "o": ov, "ot": ot,
+                      "opm": round(x["op"] / x["s"] * 100, 1) if x["op"] is not None and x["s"] else None,
+                      "opm0": round(x["prev"]["op"] / x["prev"]["s"] * 100, 1) if x["prev"] and x["prev"]["op"] is not None and x["prev"]["s"] else None})
+            if x["ob"]:
+                o["ob"] = 1
+            hh = []
+            for y in q[-12:-1]:
+                rv, _ = yoy(y["s"], y["prev"]["s"] if y["prev"] else None)
+                ovv, ott = yoy(y["op"], y["prev"]["op"] if y["prev"] else None)
+                hh.append([cal_q(y["e"]), rv, ovv, ott])
+            o["h"] = hh
+            # 발표일 = 이 분기 끝 뒤 75일 안의 캘린더 발표일(그 분기 실적) — 없으면 10-Q·10-K 제출일
+            lim = (_d(x["e"]) + timedelta(days=75)).strftime("%Y-%m-%d")
+            o["d"] = min([a for a in ann.get(t, []) if x["e"] < a <= lim] or [x["fl"] or None])
+            QY[t] = []
+            FS[t] = []
+            for y in q[-12:]:
+                rv, _ = yoy(y["s"], y["prev"]["s"] if y["prev"] else None)
+                ovv, ott = yoy(y["op"], y["prev"]["op"] if y["prev"] else None)
+                QY[t].append({k: v for k, v in {"p": fs_p(y["e"]), "e": y["e"][:7], "r": rv, "o": ovv, "ot": ott, "s": amt(y["s"]), "op": amt(y["op"])}.items() if v is not None})
+                pv, pq = y["prev"] or {}, y["pq"] or {}
+                FS[t].append({"p": fs_p(y["e"]), "sub": y["e"], "v": [amt(y["s"]), amt(y["op"]), amt(y["ni"])], "g": amt(y["g"]),
+                              "yoy": [pct(y["s"], pv.get("s")), pct(y["op"], pv.get("op")), pct(y["ni"], pv.get("ni"))],
+                              "qoq": [pct(y["s"], pq.get("s")), pct(y["op"], pq.get("op")), pct(y["ni"], pq.get("ni"))]})
+            if FS[t] and q[-1]["ob"]:
+                FS[t][-1]["ob"] = 1
+        else:
+            QY.pop(t, None)
+            FS.pop(t, None)
+        # 스크리닝 표(TTM)
+        x4 = q[-4:] if len(q) >= 4 else []
+        y4 = [y["prev"] for y in x4]
+        ttm = sum(y["s"] for y in x4) if x4 else None
+        ttm0 = sum(y["s"] for y in y4) if x4 and all(y4) else None
+        op4 = sum(y["op"] for y in x4) if x4 and all(y["op"] is not None for y in x4) else None
+        ni4 = sum(y["ni"] for y in x4) if x4 and all(y["ni"] is not None for y in x4) else None
+        eq = (F.get(t) or {}).get("eq")
+        so = {"mc": s.get("mcap"), "per": s.get("per"), "rev": amt(ttm), "revg": pct(ttm, ttm0),
+              "opm": round(op4 / ttm * 100, 1) if op4 is not None and ttm else None,
+              "roe": round(ni4 / eq * 100, 1) if ni4 is not None and eq and eq > 0 else None}
+        if b:
+            ps = price_stats(b)
+            o.update({k: ps[k] for k in ("t1", "t3", "tw", "tm", "t3m", "ty", "sp", "c3", "c1", "px", "pd", "p0")})
+            so.update({"px": ps["px"], "py": ps["py"], "ytd": ps["ty"]})
+            j = judge(b)
+            j["mc"] = s.get("mcap")
+            PX[t] = j
+            c, d = b["c"], b["d"]
+            wk = list(range(len(c) - 1, max(0, len(c) - 250) - 1, -5))[::-1]
+            RET[t] = {"d": d[-1], "px": round(c[-1], 2), "sp": [round(c[i], 2) for i in wk]}
+            yr = [(int(_d(d[i]).timestamp() // 86400), round(c[i], 2)) for i in range(max(0, len(c) - 250), len(c))]
+            dump(os.path.join(OUT, "co", t + ".json"), {"c": t, "px": yr})
+            k0 = max(0, len(c) - 500)
+            dump(os.path.join(OUT, "px", t + ".json"), [[d[i], b["o"][i], b["h"][i], b["l"][i], c[i], b["v"][i]] for i in range(k0, len(c))])
+        Q3[t] = {k: v for k, v in o.items() if v is not None}
+        SC[t] = {k: v for k, v in so.items() if v is not None}
+    up = datetime.now(KST).strftime("%Y-%m-%d %H:%M")
+    asof = max((v.get("pd", "") for v in Q3.values()), default="")
+    dump(os.path.join(OUT, "q3.json"), {"updated": up, "as_of": asof, "cq": TARGET, "label": (load(os.path.join(US, "scr.json"), {}) or {}).get("label"), "items": Q3})
+    dump(os.path.join(OUT, "index.json"), {"updated": up, "items": PX})
+    dump(os.path.join(OUT, "qy.json"), QY)
+    dump(os.path.join(OUT, "fs.json"), FS)
+    dump(os.path.join(OUT, "scr.json"), {"updated": up, "items": SC})
+    dump(os.path.join(OUT, "ret.json"), {"updated": up, "items": RET})
+    n3 = sum(1 for v in Q3.values() if v.get("cq") == TARGET)
+    print(f"미국 스크리닝 판 {len(Q3)}곳 · {TARGET} 분기 {n3} · 분기 자료 없음 {sum(1 for v in Q3.values() if 'r' not in v)} · 주가 없음 {sum(1 for v in Q3.values() if 'sp' not in v)}"
+          f" · 신고가 {sum(1 for v in PX.values() if v.get('new'))} · 근접 {sum(1 for v in PX.values() if v.get('near'))} · 턴 {sum(1 for v in PX.values() if v.get('turn'))}")
+
+
+if __name__ == "__main__":
+    main()
