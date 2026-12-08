@@ -1,7 +1,7 @@
 {
-"updated": "2026-12-08T17:09+09:00",
+"updated": "2026-12-08T17:22+09:00",
 "n": 1478,
-"late": 393,
+"late": 386,
 "items": [
 {
 "key": "i:2264:r8",
@@ -4190,29 +4190,6 @@
 "days": 5
 },
 {
-"key": "i:7043:r5",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: 生成AI 研修(생성형 AI 연수)",
-"cos": [
-"7043"
-],
-"file": "docs/data/jp/lead/7043.json",
-"item": "r5",
-"src": "Google Trends (world, 5년, 주별→월평균·0인 주 제외)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 5
-},
-{
 "key": "i:9823:r3",
 "type": "트렌드",
 "own": false,
@@ -4292,29 +4269,6 @@
 "file": "docs/data/jp/lead/9417.json",
 "item": "r1",
 "src": "Google Trends (world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 5
-},
-{
-"key": "i:7043:r3",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: 管理職研修(관리직 연수)",
-"cos": [
-"7043"
-],
-"file": "docs/data/jp/lead/7043.json",
-"item": "r3",
-"src": "Google Trends (world, 5년, 주별→월평균·0인 주 제외)",
 "url": "",
 "rule": "구글트렌드 — 다음 달 3일",
 "slot": 10,
@@ -5150,7 +5104,7 @@
 "pub": "co_monthly",
 "rel": "2026-12-03",
 "want": "2026-11",
-"last": "2026-09",
+"last": "2026-10",
 "next": "2027-01-06",
 "late": true,
 "days": 5
@@ -5167,52 +5121,6 @@
 "item": "mo",
 "src": "회사 月次 공시(TDnet·회사 IR) — jp_monthly 원장",
 "url": "https://www.skymark.co.jp/ja/company/traffic_and_capacity_statistics/__icsFiles/afieldfile/2026/10/16/202609_investor_loadfactor.pdf",
-"rule": "회사 월차(일반) — 상장사 월차 대부분 15:30(장 마감 뒤), 1~5영업일",
-"slot": 14,
-"at": "15:30",
-"pub": "co_monthly",
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-09",
-"next": "2027-01-06",
-"late": true,
-"days": 5
-},
-{
-"key": "i:150A:mo",
-"type": "월차",
-"own": true,
-"n": "월차: 地方創生事業障がい者雇用支援事業 障がい者受入数",
-"cos": [
-"150A"
-],
-"file": "docs/data/jp/lead/150A.json",
-"item": "mo",
-"src": "회사 月次 공시(TDnet·회사 IR) — jp_monthly 원장",
-"url": "https://www.release.tdnet.info/inbs/140120261104563803.pdf",
-"rule": "회사 월차(일반) — 상장사 월차 대부분 15:30(장 마감 뒤), 1~5영업일",
-"slot": 14,
-"at": "15:30",
-"pub": "co_monthly",
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-06",
-"late": true,
-"days": 5
-},
-{
-"key": "i:4177:mo",
-"type": "월차",
-"own": true,
-"n": "월차: 早期定額型 수주액早期定額型",
-"cos": [
-"4177"
-],
-"file": "docs/data/jp/lead/4177.json",
-"item": "mo",
-"src": "회사 月次 공시(TDnet·회사 IR) — jp_monthly 원장",
-"url": "https://www.release.tdnet.info/inbs/140120261105565359.pdf",
 "rule": "회사 월차(일반) — 상장사 월차 대부분 15:30(장 마감 뒤), 1~5영업일",
 "slot": 14,
 "at": "15:30",
@@ -5248,29 +5156,6 @@
 "days": 5
 },
 {
-"key": "i:6071:mo",
-"type": "월차",
-"own": true,
-"n": "월차: 結婚相談所事業 成婚組数",
-"cos": [
-"6071"
-],
-"file": "docs/data/jp/lead/6071.json",
-"item": "mo",
-"src": "회사 月次 공시(TDnet·회사 IR) — jp_monthly 원장",
-"url": "https://www.release.tdnet.info/inbs/140120261102562774.pdf",
-"rule": "회사 월차(일반) — 상장사 월차 대부분 15:30(장 마감 뒤), 1~5영업일",
-"slot": 14,
-"at": "15:30",
-"pub": "co_monthly",
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-06",
-"late": true,
-"days": 5
-},
-{
 "key": "i:9706:mo",
 "type": "월차",
 "own": true,
@@ -5288,7 +5173,7 @@
 "pub": "co_monthly",
 "rel": "2026-12-03",
 "want": "2026-11",
-"last": "2026-08",
+"last": "2026-09",
 "next": "2027-01-06",
 "late": true,
 "days": 5
@@ -5334,7 +5219,7 @@
 "pub": "co_monthly",
 "rel": "2026-12-03",
 "want": "2026-11",
-"last": "2026-09",
+"last": "2026-10",
 "next": "2027-01-06",
 "late": true,
 "days": 5
@@ -5351,52 +5236,6 @@
 "item": "mo",
 "src": "회사 月次 공시(TDnet·회사 IR) — jp_monthly 원장",
 "url": "https://www.soir.co.jp/ir/monthly/",
-"rule": "회사 월차(일반) — 상장사 월차 대부분 15:30(장 마감 뒤), 1~5영업일",
-"slot": 14,
-"at": "15:30",
-"pub": "co_monthly",
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-06",
-"late": true,
-"days": 5
-},
-{
-"key": "i:9832:mo",
-"type": "월차",
-"own": true,
-"n": "월차: 기존점 タイヤ YoY",
-"cos": [
-"9832"
-],
-"file": "docs/data/jp/lead/9832.json",
-"item": "mo",
-"src": "회사 月次 공시(TDnet·회사 IR) — jp_monthly 원장",
-"url": "https://www.release.tdnet.info/inbs/140120261109568853.pdf",
-"rule": "회사 월차(일반) — 상장사 월차 대부분 15:30(장 마감 뒤), 1~5영업일",
-"slot": 14,
-"at": "15:30",
-"pub": "co_monthly",
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-06",
-"late": true,
-"days": 5
-},
-{
-"key": "i:3557:mo",
-"type": "월차",
-"own": true,
-"n": "월차: 기존점 全業態 매출 YoY",
-"cos": [
-"3557"
-],
-"file": "docs/data/jp/lead/3557.json",
-"item": "mo",
-"src": "회사 月次 공시(TDnet·회사 IR) — jp_monthly 원장",
-"url": "https://www.release.tdnet.info/inbs/140120261102562744.pdf",
 "rule": "회사 월차(일반) — 상장사 월차 대부분 15:30(장 마감 뒤), 1~5영업일",
 "slot": 14,
 "at": "15:30",
