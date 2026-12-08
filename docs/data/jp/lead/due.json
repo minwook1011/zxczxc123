@@ -1,7 +1,7 @@
 {
-"updated": "2026-12-08T13:48+09:00",
+"updated": "2026-12-08T14:44+09:00",
 "n": 1478,
-"late": 451,
+"late": 435,
 "items": [
 {
 "key": "i:2264:r8",
@@ -1086,29 +1086,6 @@
 "days": 8
 },
 {
-"key": "i:7048:r5",
-"type": "원장",
-"own": true,
-"n": "일본발(항공)",
-"cos": [
-"7048"
-],
-"file": "docs/data/jp/lead/7048.json",
-"item": "r5",
-"src": "Hawaii DBEDT Monthly Visitor Statistics — Market Highlights 「Japan」 TOTAL VISITORS(2026P 잠정, 2025·2024 확정)",
-"url": "",
-"rule": "Hawaii DBEDT",
-"slot": 10,
-"at": "05:00",
-"pub": "hawaii",
-"rel": "2026-11-30",
-"want": "2026-10",
-"last": "2026-09",
-"next": "2026-12-28",
-"late": true,
-"days": 8
-},
-{
 "key": "i:5121:x0",
 "type": "원장",
 "own": true,
@@ -1173,29 +1150,6 @@
 "rel": "2026-11-30",
 "want": "2026-10",
 "last": "2026-09",
-"next": "2026-12-28",
-"late": true,
-"days": 8
-},
-{
-"key": "i:4475:bt_sme_di",
-"type": "원장",
-"own": true,
-"n": "중소기업 매출 DI(일본정책금융공고 경황조사)",
-"cos": [
-"4475"
-],
-"file": "docs/data/jp/lead/4475.json",
-"item": "bt_sme_di",
-"src": "日本政策金融公庫 総合研究所 中小企業景況調査 主要DIの推移 CSV(kdi_2610.csv) 売上げDI(季節調整値, 2013-01~ 사용, 원표 1974~) — DI 자체를 증감 지표로 씀(unit %p)",
-"url": "",
-"rule": "日本政策金融公庫 中小企業景況 — 조사 달 마지막 영업일",
-"slot": 14,
-"at": "15:00",
-"pub": "jfc",
-"rel": "2026-11-30",
-"want": "2026-11",
-"last": "2026-10",
 "next": "2026-12-28",
 "late": true,
 "days": 8
@@ -1288,29 +1242,6 @@
 "want": "2026-10",
 "last": "2026-08",
 "next": "2026-12-31",
-"late": true,
-"days": 8
-},
-{
-"key": "i:3068:r4",
-"type": "원장",
-"own": true,
-"n": "하와이 방문객 수(일본발)",
-"cos": [
-"3068"
-],
-"file": "docs/data/jp/lead/3068.json",
-"item": "r4",
-"src": "Hawaii DBEDT Monthly Visitor Statistics — Japan market TOTAL VISITORS (2026은 잠정)",
-"url": "",
-"rule": "Hawaii DBEDT",
-"slot": 10,
-"at": "05:00",
-"pub": "hawaii",
-"rel": "2026-11-30",
-"want": "2026-10",
-"last": "2026-09",
-"next": "2026-12-28",
 "late": true,
 "days": 8
 },
@@ -2005,29 +1936,6 @@
 "days": 5
 },
 {
-"key": "i:5885:r6",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: GPUサーバー(GPU 서버)",
-"cos": [
-"5885"
-],
-"file": "docs/data/jp/lead/5885.json",
-"item": "r6",
-"src": "Google Trends (world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 5
-},
-{
 "key": "i:7219:r3",
 "type": "트렌드",
 "own": false,
@@ -2038,29 +1946,6 @@
 "file": "docs/data/jp/lead/7219.json",
 "item": "r3",
 "src": "Google Trends (world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 5
-},
-{
-"key": "i:5892:r0",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: Her lip to",
-"cos": [
-"5892"
-],
-"file": "docs/data/jp/lead/5892.json",
-"item": "r0",
-"src": "Google Trends (world, 5년) 검색어 「Her lip to」 — 주별→월평균(0인 주 제외)",
 "url": "",
 "rule": "구글트렌드 — 다음 달 3일",
 "slot": 10,
@@ -2810,29 +2695,6 @@
 "days": 5
 },
 {
-"key": "i:5892:r3",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: ちいかわ(치이카와, 캐릭터)",
-"cos": [
-"5892"
-],
-"file": "docs/data/jp/lead/5892.json",
-"item": "r3",
-"src": "Google Trends (world, 5년) 검색어 「ちいかわ」 — 주별→월평균(0인 주 제외)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 5
-},
-{
 "key": "i:7550:r4",
 "type": "트렌드",
 "own": false,
@@ -3211,52 +3073,6 @@
 "file": "docs/data/jp/lead/7791.json",
 "item": "r8",
 "src": "Google Trends (world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 5
-},
-{
-"key": "i:6036:gt",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: キーパーラボ(키퍼 랩, 자동차 코팅·세차 전문점)",
-"cos": [
-"6036"
-],
-"file": "docs/data/jp/lead/6036.json",
-"item": "gt",
-"src": "Google Trends (region=world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 5
-},
-{
-"key": "i:6027:hot1",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: クラウドサイン(클라우드사인, 벤고시닷컴 전자계약 서비스)",
-"cos": [
-"6027"
-],
-"file": "docs/data/jp/lead/6027.json",
-"item": "hot1",
-"src": "Google Trends (region=world, 5년)",
 "url": "",
 "rule": "구글트렌드 — 다음 달 3일",
 "slot": 10,
@@ -3761,29 +3577,6 @@
 "9956"
 ],
 "file": "docs/data/jp/lead/9956.json",
-"item": "gt",
-"src": "Google Trends (region=world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 5
-},
-{
-"key": "i:5888:gt",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: ダイワサイクル(다이와 사이클, 자전거 판매 체인)",
-"cos": [
-"5888"
-],
-"file": "docs/data/jp/lead/5888.json",
 "item": "gt",
 "src": "Google Trends (region=world, 5년)",
 "url": "",
@@ -4857,29 +4650,6 @@
 "days": 5
 },
 {
-"key": "i:5621:r2",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: 勤怠管理システム(근태관리 시스템)",
-"cos": [
-"5621"
-],
-"file": "docs/data/jp/lead/5621.json",
-"item": "r2",
-"src": "Google Trends (world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 5
-},
-{
 "key": "i:6750:r1",
 "type": "트렌드",
 "own": false,
@@ -5051,29 +4821,6 @@
 "file": "docs/data/jp/lead/7554.json",
 "item": "gt",
 "src": "Google Trends (region=world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 5
-},
-{
-"key": "i:6027:r0",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: 弁護士ドットコム(변호사닷컴, 법률 상담·전자계약 서비스)",
-"cos": [
-"6027"
-],
-"file": "docs/data/jp/lead/6027.json",
-"item": "r0",
-"src": "Google Trends (world, 5년, 주별→월평균·0인 주 제외)",
 "url": "",
 "rule": "구글트렌드 — 다음 달 3일",
 "slot": 10,
@@ -5579,52 +5326,6 @@
 ],
 "file": "docs/data/jp/lead/7695.json",
 "item": "r1",
-"src": "Google Trends (world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 5
-},
-{
-"key": "i:5888:r3",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: 自転車 ヘルメット(자전거 헬멧)",
-"cos": [
-"5888"
-],
-"file": "docs/data/jp/lead/5888.json",
-"item": "r3",
-"src": "Google Trends (world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 5
-},
-{
-"key": "i:5888:r5",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: 自転車 青切符(자전거 청색 딱지, 교통범칙금 제도)",
-"cos": [
-"5888"
-],
-"file": "docs/data/jp/lead/5888.json",
-"item": "r5",
 "src": "Google Trends (world, 5년)",
 "url": "",
 "rule": "구글트렌드 — 다음 달 3일",
@@ -6352,29 +6053,6 @@
 "days": 5
 },
 {
-"key": "i:6059:mo",
-"type": "월차",
-"own": true,
-"n": "월차: カラオケ事業기존점 매출 YoY",
-"cos": [
-"6059"
-],
-"file": "docs/data/jp/lead/6059.json",
-"item": "mo",
-"src": "회사 月次 공시(TDnet·회사 IR) — jp_monthly 원장",
-"url": "https://www.release.tdnet.info/inbs/140120261102562377.pdf",
-"rule": "회사 월차(일반) — 상장사 월차 대부분 15:30(장 마감 뒤), 1~5영업일",
-"slot": 14,
-"at": "15:30",
-"pub": "co_monthly",
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-06",
-"late": true,
-"days": 5
-},
-{
 "key": "i:9831:mo",
 "type": "월차",
 "own": true,
@@ -6409,52 +6087,6 @@
 "item": "mo",
 "src": "회사 月次 공시(TDnet·회사 IR) — jp_monthly 원장",
 "url": "https://www.release.tdnet.info/inbs/140120261109569280.pdf",
-"rule": "회사 월차(일반) — 상장사 월차 대부분 15:30(장 마감 뒤), 1~5영업일",
-"slot": 14,
-"at": "15:30",
-"pub": "co_monthly",
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-06",
-"late": true,
-"days": 5
-},
-{
-"key": "i:245A:mo",
-"type": "월차",
-"own": true,
-"n": "월차: ラーメン事業기존점 매출 YoY",
-"cos": [
-"245A"
-],
-"file": "docs/data/jp/lead/245A.json",
-"item": "mo",
-"src": "회사 月次 공시(TDnet·회사 IR) — jp_monthly 원장",
-"url": "https://www.release.tdnet.info/inbs/140120261109569424.pdf",
-"rule": "회사 월차(일반) — 상장사 월차 대부분 15:30(장 마감 뒤), 1~5영업일",
-"slot": 14,
-"at": "15:30",
-"pub": "co_monthly",
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-06",
-"late": true,
-"days": 5
-},
-{
-"key": "i:3547:mo",
-"type": "월차",
-"own": true,
-"n": "월차: 串カツ田中グループ直営店기존점 매출 YoY",
-"cos": [
-"3547"
-],
-"file": "docs/data/jp/lead/3547.json",
-"item": "mo",
-"src": "회사 月次 공시(TDnet·회사 IR) — jp_monthly 원장",
-"url": "https://www.release.tdnet.info/inbs/140120261105566635.pdf",
 "rule": "회사 월차(일반) — 상장사 월차 대부분 15:30(장 마감 뒤), 1~5영업일",
 "slot": 14,
 "at": "15:30",
