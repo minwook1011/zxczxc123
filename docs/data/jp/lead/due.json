@@ -1,7 +1,7 @@
 {
-"updated": "2026-12-08T12:56+09:00",
+"updated": "2026-12-08T13:31+09:00",
 "n": 1478,
-"late": 477,
+"late": 461,
 "items": [
 {
 "key": "i:2264:r8",
@@ -879,52 +879,6 @@
 "days": 8
 },
 {
-"key": "i:2481:r2",
-"type": "원장",
-"own": true,
-"n": "백화점·슈퍼 판매액 전년비(가나가와현)",
-"cos": [
-"2481"
-],
-"file": "docs/data/jp/lead/2481.json",
-"item": "r2",
-"src": "経済産業省 商業動態統計 月報 第3部 第4表(1) 「神奈川県」 全店 前年同月比(リンク係数 보정)",
-"url": "",
-"rule": "経産省 鉱工業指数·生産動態·商業動態 速報 — 다음 달 마지막 영업일 무렵 08:50(확보는 두 달 뒤 중순 13:30)",
-"slot": 10,
-"at": "08:50",
-"pub": "iip",
-"rel": "2026-11-30",
-"want": "2026-10",
-"last": "2026-09",
-"next": "2026-12-28",
-"late": true,
-"days": 8
-},
-{
-"key": "i:2481:r0",
-"type": "원장",
-"own": true,
-"n": "백화점·슈퍼 판매액(가나가와현)",
-"cos": [
-"2481"
-],
-"file": "docs/data/jp/lead/2481.json",
-"item": "r0",
-"src": "経済産業省 商業動態統計 月報 第3部 第4表(2) 都道府県別 販売額 「神奈川県」 合計(百貨店＋スーパー)",
-"url": "",
-"rule": "経産省 鉱工業指数·生産動態·商業動態 速報 — 다음 달 마지막 영업일 무렵 08:50(확보는 두 달 뒤 중순 13:30)",
-"slot": 10,
-"at": "08:50",
-"pub": "iip",
-"rel": "2026-11-30",
-"want": "2026-10",
-"last": "2026-09",
-"next": "2026-12-28",
-"late": true,
-"days": 8
-},
-{
 "key": "i:6284:r0",
 "type": "원장",
 "own": true,
@@ -1315,29 +1269,6 @@
 "days": 8
 },
 {
-"key": "i:4286:bt_cvs",
-"type": "원장",
-"own": true,
-"n": "편의점 판매액 전년비",
-"cos": [
-"4286"
-],
-"file": "docs/data/jp/lead/4286.json",
-"item": "bt_cvs",
-"src": "e-Stat 경산성 商業動態統計 SD-cvs コンビニエンスストア 合計 販売額 yoy_pct(1997~, 2013-01~ 사용)",
-"url": "",
-"rule": "経産省 鉱工業指数·生産動態·商業動態 速報 — 다음 달 마지막 영업일 무렵 08:50(확보는 두 달 뒤 중순 13:30)",
-"slot": 10,
-"at": "08:50",
-"pub": "iip",
-"rel": "2026-11-30",
-"want": "2026-10",
-"last": "2026-09",
-"next": "2026-12-28",
-"late": true,
-"days": 8
-},
-{
 "key": "i:6284:r4",
 "type": "원장",
 "own": true,
@@ -1418,52 +1349,6 @@
 "file": "docs/data/jp/lead/7506.json",
 "item": "r5",
 "src": "経済産業省 生産動態統計 化粧品月報(form 6175) 頭髪用化粧品 10품목(シャンプー~その他) 販売金額 합(千円→百万円)",
-"url": "",
-"rule": "経産省 鉱工業指数·生産動態·商業動態 速報 — 다음 달 마지막 영업일 무렵 08:50(확보는 두 달 뒤 중순 13:30)",
-"slot": 10,
-"at": "08:50",
-"pub": "iip",
-"rel": "2026-11-30",
-"want": "2026-10",
-"last": "2026-09",
-"next": "2026-12-28",
-"late": true,
-"days": 8
-},
-{
-"key": "i:7636:bt_hc_katei",
-"type": "원장",
-"own": true,
-"n": "홈센터 가정용품·일용품 판매액 전년비(전국)",
-"cos": [
-"7636"
-],
-"file": "docs/data/jp/lead/7636.json",
-"item": "bt_hc_katei",
-"src": "e-Stat 경산성 商業動態統計 SD-hc ホームセンター × 家庭用品・日用品 yoy_pct(2015-01~)",
-"url": "",
-"rule": "経産省 鉱工業指数·生産動態·商業動態 速報 — 다음 달 마지막 영업일 무렵 08:50(확보는 두 달 뒤 중순 13:30)",
-"slot": 10,
-"at": "08:50",
-"pub": "iip",
-"rel": "2026-11-30",
-"want": "2026-10",
-"last": "2026-09",
-"next": "2026-12-28",
-"late": true,
-"days": 8
-},
-{
-"key": "i:5962:bt_hc_garden",
-"type": "원장",
-"own": true,
-"n": "홈센터 원예·엑스테리어 판매액 전년비(전국)",
-"cos": [
-"5962"
-],
-"file": "docs/data/jp/lead/5962.json",
-"item": "bt_hc_garden",
-"src": "e-Stat 경산성 商業動態統計 SD-hc ホームセンター × 園芸・エクステリア yoy_pct(2015-01~)",
 "url": "",
 "rule": "経産省 鉱工業指数·生産動態·商業動態 速報 — 다음 달 마지막 영업일 무렵 08:50(확보는 두 달 뒤 중순 13:30)",
 "slot": 10,
@@ -2143,29 +2028,6 @@
 "days": 5
 },
 {
-"key": "i:5121:r1",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: Fujikura Ventus",
-"cos": [
-"5121"
-],
-"file": "docs/data/jp/lead/5121.json",
-"item": "r1",
-"src": "Google Trends (world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 5
-},
-{
 "key": "i:5885:r6",
 "type": "트렌드",
 "own": false,
@@ -2810,52 +2672,6 @@
 "days": 5
 },
 {
-"key": "i:4919:hot1",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: milbon(밀본, 미국 검색)",
-"cos": [
-"4919"
-],
-"file": "docs/data/jp/lead/4919.json",
-"item": "hot1",
-"src": "Google Trends (region=US, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 5
-},
-{
-"key": "i:4922:r1",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: tarte cosmetics",
-"cos": [
-"4922"
-],
-"file": "docs/data/jp/lead/4922.json",
-"item": "r1",
-"src": "Google Trends (world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 5
-},
-{
 "key": "i:9271:hot1",
 "type": "트렌드",
 "own": false,
@@ -3201,29 +3017,6 @@
 "days": 5
 },
 {
-"key": "i:5138:gt",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: インスタベース(인스타베이스, 렌털 공간 예약 사이트)",
-"cos": [
-"5138"
-],
-"file": "docs/data/jp/lead/5138.json",
-"item": "gt",
-"src": "Google Trends (region=world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 5
-},
-{
 "key": "i:7638:r2",
 "type": "트렌드",
 "own": false,
@@ -3371,29 +3164,6 @@
 ],
 "file": "docs/data/jp/lead/7818.json",
 "item": "r2",
-"src": "Google Trends (world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 5
-},
-{
-"key": "i:4919:r7",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: オージュア(오주아, 헤어케어 브랜드)",
-"cos": [
-"4919"
-],
-"file": "docs/data/jp/lead/4919.json",
-"item": "r7",
 "src": "Google Trends (world, 5년)",
 "url": "",
 "rule": "구글트렌드 — 다음 달 3일",
@@ -3799,29 +3569,6 @@
 "days": 5
 },
 {
-"key": "i:4933:r2",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: サロニア(살로니아, 헤어 드라이어·고데기 브랜드)",
-"cos": [
-"4933"
-],
-"file": "docs/data/jp/lead/4933.json",
-"item": "r2",
-"src": "Google Trends (world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 5
-},
-{
 "key": "i:8136:r8",
 "type": "트렌드",
 "own": false,
@@ -3983,29 +3730,6 @@
 "days": 5
 },
 {
-"key": "i:5121:hot2",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: スピーダーNX(스피더 NX, 후지쿠라 골프 샤프트)",
-"cos": [
-"5121"
-],
-"file": "docs/data/jp/lead/5121.json",
-"item": "hot2",
-"src": "Google Trends (region=world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 5
-},
-{
 "key": "i:6730:r0",
 "type": "트렌드",
 "own": false,
@@ -4121,29 +3845,6 @@
 "days": 5
 },
 {
-"key": "i:5033:r1",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: タスク管理ツール(업무관리(태스크 관리) 툴)",
-"cos": [
-"5033"
-],
-"file": "docs/data/jp/lead/5033.json",
-"item": "r1",
-"src": "Google Trends (world, 5년, 주별→월평균·0인 주 제외)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 5
-},
-{
 "key": "i:5888:gt",
 "type": "트렌드",
 "own": false,
@@ -4176,29 +3877,6 @@
 ],
 "file": "docs/data/jp/lead/7674.json",
 "item": "gt",
-"src": "Google Trends (region=world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 5
-},
-{
-"key": "i:4933:hot1",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: ティーフレックス(티플렉스, 아이엔이 건강식품 브랜드 Teaflex)",
-"cos": [
-"4933"
-],
-"file": "docs/data/jp/lead/4933.json",
-"item": "hot1",
 "src": "Google Trends (region=world, 5년)",
 "url": "",
 "rule": "구글트렌드 — 다음 달 3일",
@@ -4673,29 +4351,6 @@
 "days": 5
 },
 {
-"key": "i:4845:r1",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: ポケモンカード(포켓몬 카드)(포켓몬 카드)",
-"cos": [
-"4845"
-],
-"file": "docs/data/jp/lead/4845.json",
-"item": "r1",
-"src": "Google Trends (world, 5년, 주별→월평균)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 5
-},
-{
 "key": "i:8136:r6",
 "type": "트렌드",
 "own": false,
@@ -5028,29 +4683,6 @@
 "file": "docs/data/jp/lead/4691.json",
 "item": "gt",
 "src": "Google Trends (region=world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 5
-},
-{
-"key": "i:4845:r3",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: ワンピースカード(원피스 카드)(원피스 카드, 카드게임)",
-"cos": [
-"4845"
-],
-"file": "docs/data/jp/lead/4845.json",
-"item": "r3",
-"src": "Google Trends (world, 5년, 주별→월평균)",
 "url": "",
 "rule": "구글트렌드 — 다음 달 3일",
 "slot": 10,
@@ -6178,29 +5810,6 @@
 "file": "docs/data/jp/lead/7219.json",
 "item": "r1",
 "src": "Google Trends (world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 5
-},
-{
-"key": "i:4845:r5",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: 遊々亭(유유테이)(유유테이, 트레이딩카드 판매·매입 사이트)",
-"cos": [
-"4845"
-],
-"file": "docs/data/jp/lead/4845.json",
-"item": "r5",
-"src": "Google Trends (world, 5년, 주별→월평균)",
 "url": "",
 "rule": "구글트렌드 — 다음 달 3일",
 "slot": 10,
@@ -10815,6 +10424,28 @@
 "rel": "2026-12-08",
 "want": "2026-10",
 "last": "2026-09",
+"next": "2027-01-12",
+"late": true,
+"days": 0
+},
+{
+"key": "m:tsr_bankrupt_restaurant.json",
+"type": "공용",
+"own": true,
+"n": "음식업 도산 건수(TSR)",
+"cos": [
+"3963"
+],
+"file": "docs/data/jp/lead/macro/tsr_bankrupt_restaurant.json",
+"src": "東京商工リサーチ「全国企業倒産状況」月報 — 主なサービス業他 倒産状況（飲食業 件数）",
+"url": "https://www.tsr-net.co.jp/news/status/",
+"rule": "東京商工リサーチ 倒産 — 다음 달 6번째 영업일 무렵 13:30 · next 2026-12-08 무렵(2026-11분)",
+"slot": 14,
+"at": "13:30",
+"pub": "tsr",
+"rel": "2026-12-08",
+"want": "2026-11",
+"last": "2026-10",
 "next": "2027-01-12",
 "late": true,
 "days": 0
