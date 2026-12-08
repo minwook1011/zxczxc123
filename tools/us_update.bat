@@ -4,5 +4,6 @@ rem US all stocks, US earnings calendar, US real estate. Task Scheduler: daily 0
 cd /d "%~dp0.."
 python tools\gpush.py --pull
 python -X utf8 tools\build_us.py || exit /b 1
+python -X utf8 tools\build_us_sc.py
 python -X utf8 tools\build_usre.py
-python -X utf8 tools\gpush.py "data: 미국 전체 종목·실적 캘린더·부동산 갱신" docs/data/us/all.json docs/data/us/cal.json tools/us_shares.json docs/data/usre
+python -X utf8 tools\gpush.py "data: 미국 전체 종목·실적 캘린더·부동산 갱신" docs/data/us/all.json docs/data/us/cal.json tools/us_shares.json docs/data/usre docs/data/us/sc tools/us_fund.json

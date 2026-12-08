@@ -159,7 +159,7 @@
     var w = rows.slice(-250), hi = Math.max.apply(null, w.map(function (r) { return r[2]; }));
     ser.createPriceLine({ price: hi, color: "#f2a900", lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: "52주 고가" });
     var last = rows[rows.length - 1], pv = rows[rows.length - 2] || last, chg = (last[4] / pv[4] - 1) * 100;
-    var pe = document.getElementById("pxm-p"); pe.textContent = fmt(last[4]) + "엔 " + (chg >= 0 ? "+" : "") + chg.toFixed(2) + "% · 52주 고가 " + fmt(hi) + " (" + ((last[4] / hi - 1) * 100).toFixed(1) + "%)"; pe.className = chg >= 0 ? "up" : "dn";
+    var pe = document.getElementById("pxm-p"); pe.textContent = (window.MKCUR === "$" ? "$" + fmt(last[4]) : fmt(last[4]) + "엔") + " " + (chg >= 0 ? "+" : "") + chg.toFixed(2) + "% · 52주 고가 " + fmt(hi) + " (" + ((last[4] / hi - 1) * 100).toFixed(1) + "%)"; pe.className = chg >= 0 ? "up" : "dn";
     legend();
     ch.subscribeCrosshairMove(function (p) {
       if (!p.point || p.logical == null) { hover = null; legend(); return; }
