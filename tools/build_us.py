@@ -95,6 +95,44 @@ def nasdaq_mcap(t):
         return None, None
 
 
+SEC_UA = {"User-Agent": "VantageResearch earnings-screen (research@vantage-archive.local)"}
+
+
+def sec_shares(cik):
+    """SEC 표지의 발행주식 수(dei:EntityCommonStockSharesOutstanding) 최신값 — 나스닥 요약이 비는 소형주 시총용"""
+    try:
+        with urllib.request.urlopen(urllib.request.Request(f"https://data.sec.gov/api/xbrl/companyconcept/CIK{int(cik):010d}/dei/EntityCommonStockSharesOutstanding.json", headers=SEC_UA), timeout=25) as r:
+            d = json.loads(r.read().decode("utf-8"))
+        f = sorted((d.get("units") or {}).get("shares", []), key=lambda x: (x.get("end", ""), x.get("filed", "")))
+        if not f:
+            return None
+        # 가장 최근 날짜 · 그 날짜를 실은 가장 최근 공시만. 보통주가 여러 종류면(같은 공시에 값 여러 개) 합친다
+        last = f[-1]["end"]
+        cur = [x for x in f if x["end"] == last]
+        fl = max(x.get("filed", "") for x in cur)
+        return sum(x["val"] for x in cur if x.get("filed", "") == fl and x.get("accn") == next(y["accn"] for y in cur if y.get("filed", "") == fl))
+    except Exception:
+        return None
+
+
+def sic_sector(sic):
+    """SEC 업종 코드(SIC) → 이 표의 한국어 업종"""
+    if not sic:
+        return None
+    s = int(sic)
+    R = [((7370, 7379), "정보기술"), ((3570, 3579), "정보기술"), ((3660, 3679), "정보기술"), ((3810, 3829), "정보기술"), ((3600, 3629), "정보기술"),
+         ((4800, 4899), "커뮤니케이션"), ((2700, 2799), "커뮤니케이션"), ((7810, 7829), "커뮤니케이션"),
+         ((4900, 4999), "유틸리티"), ((1300, 1399), "에너지"), ((2900, 2999), "에너지"), ((1200, 1299), "에너지"), ((4610, 4619), "에너지"),
+         ((6500, 6599), "부동산"), ((6798, 6798), "부동산"), ((6000, 6799), "금융"),
+         ((2830, 2836), "헬스케어"), ((3840, 3851), "헬스케어"), ((8000, 8099), "헬스케어"), ((8731, 8731), "헬스케어"),
+         ((2000, 2199), "필수소비재"), ((5400, 5499), "필수소비재"), ((2840, 2844), "필수소비재"),
+         ((1000, 1499), "소재"), ((2600, 2699), "소재"), ((2800, 2899), "소재"), ((3200, 3399), "소재"),
+         ((2300, 2399), "경기소비재"), ((3140, 3149), "경기소비재"), ((3711, 3716), "경기소비재"), ((3630, 3639), "경기소비재"), ((3940, 3949), "경기소비재"),
+         ((5000, 5999), "경기소비재"), ((7000, 7099), "경기소비재"), ((7900, 7999), "경기소비재"), ((2500, 2599), "경기소비재"),
+         ((1500, 1799), "산업재"), ((3400, 3599), "산업재"), ((3700, 3799), "산업재"), ((4000, 4799), "산업재"), ((7300, 7399), "산업재"), ((8700, 8799), "산업재")]
+    return next((k for (a, b), k in R if a <= s <= b), None)
+
+
 def ret(b, n):
     if len(b) <= n:
         return None
@@ -147,6 +185,10 @@ def main():
         sys.exit("100억 자료를 못 읽음 — 아무것도 안 바꿈")
     ko = load(NAMES, {})
     univ = list(T) + [t for t in D if t not in T]
+    # 「전 종목 실적 스크리닝」 기준을 미국 전 상장사에 돌려 통과한 회사(tools/us_screen.py → data/us/scr.json)도 넣는다 — 2026-12-08 사용자
+    SCR = load(os.path.join(OUT, "scr.json"), {})
+    scr = {t: o for t, o in (SCR.get("items") or {}).items() if o.get("st") == "pass"}
+    univ += [t for t in scr if t not in univ]
 
     with ThreadPoolExecutor(8) as ex:
         bars = dict(zip(univ, ex.map(chart, univ)))
@@ -159,6 +201,12 @@ def main():
         for t, (mc, sec) in zip(need, ex.map(nasdaq_mcap, need)):
             if mc:
                 sh[t] = {"n": mc / bars[t][-1][1], "sec": sec, "at": now.strftime("%Y-%m-%d")}
+    # 나스닥 요약이 비는 스크리닝 통과 소형주 → SEC 발행주식 수로 시총, SEC 업종 코드로 업종
+    for t in [t for t in univ if t in scr and t not in T and bars.get(t) and t not in sh]:
+        n = sec_shares(scr[t].get("cik"))
+        time.sleep(0.12)
+        if n and n * bars[t][-1][1] >= 1e6:   # 시총 100만 달러 미만이 나오면 단위·종류 오류로 보고 버림
+            sh[t] = {"n": n, "sec": None, "at": now.strftime("%Y-%m-%d"), "src": "sec"}
     json.dump(sh, open(SHARES, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
 
     rows = []
@@ -174,14 +222,19 @@ def main():
                 nm = ko[t]
         else:
             mc = sh[t]["n"] * m["price"] / 1e8 if t in sh else e.get("mcap")
-            nm, en = ko.get(t) or e.get("name") or t, e.get("name") or t
+            sname = (scr.get(t) or {}).get("n")
+            nm, en = ko.get(t) or e.get("name") or sname or t, e.get("name") or sname or t
             if re.search("[가-힣]", en):
                 en = None
-            sec = SEC_KO.get(e.get("sector") or "") or SEC_KO.get((sh.get(t) or {}).get("sec") or "") or "기타"
+            sec = SEC_KO.get(e.get("sector") or "") or SEC_KO.get((sh.get(t) or {}).get("sec") or "") or sic_sector((scr.get(t) or {}).get("sic")) or "기타"
             about, per = None, None
         nx = e.get("next") or {}
-        rows.append(dict(tk=t, name=nm, en=en, sector=sec, mcap=round(mc, 1) if mc else None, about=about, per=per,
-                         ai=e.get("ai"), nx=nx.get("date"), nxt=nx.get("time"), **m))
+        row = dict(tk=t, name=nm, en=en, sector=sec, mcap=round(mc, 1) if mc else None, about=about, per=per,
+                   ai=e.get("ai"), nx=nx.get("date"), nxt=nx.get("time"), **m)
+        if t in scr:   # 실적 스크리닝 통과 표시: 분기 라벨·걸린 기준·매출/영업이익 YoY
+            o = scr[t]
+            row["scr"] = {"l": SCR.get("label"), "hit": o.get("hit"), "gs": o.get("gs"), "go": o.get("go")}
+        rows.append(row)
     # RS — 3·6·9·12개월 가중(40·20·20·20) 백분위
     sc = []
     for r in rows:

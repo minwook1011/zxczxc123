@@ -2119,7 +2119,7 @@
     var A = S.ua, q = S.uq.trim().toLowerCase(), secs = {};
     A.stocks.forEach(function (s) { secs[s.sector || "기타"] = (secs[s.sector || "기타"] || 0) + 1; });
     var rows = A.stocks.filter(function (s) {
-      if (S.usec === "★") { if (!UFAV[s.tk]) return false; } else if (S.usec && (s.sector || "기타") !== S.usec) return false;
+      if (S.usec === "★") { if (!UFAV[s.tk]) return false; } else if (S.usec === "◎") { if (!s.scr) return false; } else if (S.usec && (s.sector || "기타") !== S.usec) return false;
       return !q || [s.tk, s.name, s.en, s.sector, s.ai].join(" ").toLowerCase().indexOf(q) >= 0;
     });
     var k = S.usort, dir = S.udir, today = kstYmd();
@@ -2131,11 +2131,13 @@
       return dir * (x - y);
     });
     var nf = Object.keys(UFAV).filter(function (t) { return S.uidx[t]; }).length;
+    var nscr = A.stocks.filter(function (s) { return s.scr; }).length, scrL = (A.stocks.filter(function (s) { return s.scr; })[0] || {}).scr;
     var ix = A.idx || {};
     var head = '<header class="jhd"><div class="hd"><div class="jbrand"><div class="eyebrow">NYSE · NASDAQ · All Stocks</div><h1>미국 전체 종목</h1>' +
       '<div class="sub">' + (ix.v ? "<b>" + esc(ix.n) + "</b> " + num(ix.v, 2) + " " + pct(ix.c) + " &nbsp;|&nbsp; " : "") + '기준 <span class="mono">' + esc(A.as_of) + "</span> · " + A.stocks.length + '종목 · 업데이트 <span class="mono">' + esc(A.updated) + "</span></div></div></div></header>";
     var ctl = '<div class="ctl"><div class="fld"><label for="usec">업종</label><select id="usec"><option value="">업종 전체 (' + A.stocks.length + ")</option>" +
       '<option value="★"' + (S.usec === "★" ? " selected" : "") + ">★ 즐겨찾기 (" + nf + ")</option>" +
+      (nscr ? '<option value="◎"' + (S.usec === "◎" ? " selected" : "") + ">◎ " + esc((scrL && scrL.l) || "") + " 실적 스크리닝 통과 (" + nscr + ")</option>" : "") +
       Object.keys(secs).sort(function (a, b) { return secs[b] - secs[a]; }).map(function (s) { return '<option value="' + esc(s) + '"' + (S.usec === s ? " selected" : "") + ">" + esc(s) + " (" + secs[s] + ")</option>"; }).join("") + "</select></div>" +
       '<div class="fld q"><label for="uq">검색</label><input type="search" id="uq" placeholder="이름 · 티커 검색" value="' + esc(S.uq) + '"></div>' +
       '<div class="count"><span class="today">' + todayKo() + "</span> · <b>" + rows.length + "</b>종목 · 머리글을 누르면 정렬</div></div>";
@@ -2145,13 +2147,14 @@
     var body = rows.slice(0, S.un).map(function (s) {
       var nx = s.nx && s.nx >= addDays(today, -1) ? '<b class="ann">' + md(s.nx) + "</b>" + (UTM[s.nxt] ? "<small>" + UTM[s.nxt] + "</small>" : "") : '<span class="na">—</span>';
       return '<tr data-ut="' + esc(s.tk) + '"><td class="fv"><button type="button" class="star' + (UFAV[s.tk] ? " on" : "") + '" data-ufav="' + esc(s.tk) + '" title="즐겨찾기">' + (UFAV[s.tk] ? "★" : "☆") + "</button></td>" +
-        '<td class="l nmc"><span class="nm">' + esc(s.name) + (s.en && s.en !== s.name ? " <small>" + esc(s.en) + "</small>" : "") + '</span><span class="tkc">' + esc(s.tk) + "</span></td>" +
+        '<td class="l nmc"><span class="nm">' + esc(s.name) + (s.en && s.en !== s.name ? " <small>" + esc(s.en) + "</small>" : "") + '</span><span class="tkc">' + esc(s.tk) + "</span>" +
+        (s.scr ? '<i class="jx-pvb" title="「전 종목 실적 스크리닝」 1단계 기준 통과 — ' + esc((s.scr.hit || []).map(function (h) { return JXH[h]; }).join(" · ")) + " · 매출 YoY " + pctTxt(s.scr.gs) + " · 영업이익 YoY " + pctTxt(s.scr.go) + '">' + esc(s.scr.l || "") + " 스크리닝</i>" : "") + "</td>" +
         '<td class="l sec">' + esc(s.sector || "") + "</td><td>" + ucap(s.mcap) + "</td><td>$" + num(s.price, 2) + "</td>" +
         ["chg1d", "chg5d", "chg1m", "r3", "r6", "r12"].map(function (f) { return '<td class="uh' + uheat(s[f]) + '">' + pctTxt(s[f]) + "</td>"; }).join("") +
         "<td>" + pct(s.from_hi) + '</td><td class="' + (s.vr >= 2 ? "vrh" : "") + '">' + (s.vr == null ? "—" : s.vr.toFixed(1) + "배") + "</td><td>" + (s.rs == null ? "—" : s.rs) + '</td><td class="nxc">' + nx + "</td><td>" + uspark(s.c) + "</td></tr>";
     }).join("");
     app.innerHTML = '<div class="wrap" id="view">' + head + utabs("usa") + ctl +
-      '<p class="stage-note">100억 사이트 「글로벌 메가캡 · 미국」 전 종목과 「미국 실적」 기업을 합친 표입니다. 등락은 야후 종가 기준(미 동부 날짜), RS = 3·6·9·12개월 가중 수익률 백분위(1~99), 거래량 배수 = 그날 ÷ 50일 평균. 종목을 누르면 요약이 열립니다.</p>' +
+      '<p class="stage-note">100억 사이트 「글로벌 메가캡 · 미국」 전 종목과 「미국 실적」 기업, 그리고 「전 종목 실적 스크리닝」 기준을 미국 NYSE·나스닥 전 상장사에 돌려 통과한 회사(◎ 표시)를 합친 표입니다. 등락은 야후 종가 기준(미 동부 날짜), RS = 3·6·9·12개월 가중 수익률 백분위(1~99), 거래량 배수 = 그날 ÷ 50일 평균. 종목을 누르면 요약이 열립니다.</p>' +
       (rows.length ? '<div class="tblwrap"><table class="ua-t"><thead>' + th + "</thead><tbody>" + body + "</tbody></table></div>" : '<div class="empty">맞는 종목이 없습니다.</div>') +
       (rows.length > S.un ? '<button class="btn more ua-more" id="umore">' + (rows.length - S.un) + "종목 더 보기</button>" : "") + "</div>";
     app.querySelectorAll("[data-uk]").forEach(function (h) {
