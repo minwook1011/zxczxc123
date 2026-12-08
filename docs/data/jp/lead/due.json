@@ -1,7 +1,7 @@
 {
-"updated": "2026-12-08T14:44+09:00",
+"updated": "2026-12-08T16:30+09:00",
 "n": 1478,
-"late": 435,
+"late": 400,
 "items": [
 {
 "key": "i:2264:r8",
@@ -370,144 +370,6 @@
 "next": "2026-12-25",
 "late": true,
 "days": 12
-},
-{
-"key": "i:8291:r14",
-"type": "원장",
-"own": true,
-"n": "경차 YoY",
-"cos": [
-"8291"
-],
-"file": "docs/data/jp/lead/8291.json",
-"item": "r14",
-"src": "日産自動車 生産・販売・輸出実績(월간, 회사 IR PDF) — Japan 小売販売",
-"url": "",
-"rule": "日産 生産・販売・輸出実績 — 11월분만 12/25 무렵",
-"slot": 14,
-"at": "13:30",
-"pub": "nissan",
-"rel": "2026-11-27",
-"want": "2026-10",
-"last": "2026-09",
-"next": "2026-12-28",
-"late": true,
-"days": 11
-},
-{
-"key": "i:8291:r12",
-"type": "원장",
-"own": true,
-"n": "닛산 일본 국내 판매 대수(경차)",
-"cos": [
-"8291"
-],
-"file": "docs/data/jp/lead/8291.json",
-"item": "r12",
-"src": "日産自動車 生産・販売・輸出実績(월간, 회사 IR PDF) — Japan 小売販売",
-"url": "",
-"rule": "日産 生産・販売・輸出実績 — 11월분만 12/25 무렵",
-"slot": 14,
-"at": "13:30",
-"pub": "nissan",
-"rel": "2026-11-27",
-"want": "2026-10",
-"last": "2026-09",
-"next": "2026-12-28",
-"late": true,
-"days": 11
-},
-{
-"key": "i:8291:r8",
-"type": "원장",
-"own": true,
-"n": "닛산 일본 국내 판매 대수(등록차)",
-"cos": [
-"8291"
-],
-"file": "docs/data/jp/lead/8291.json",
-"item": "r8",
-"src": "日産自動車 生産・販売・輸出実績(월간, 회사 IR PDF) — Japan 小売販売",
-"url": "",
-"rule": "日産 生産・販売・輸出実績 — 11월분만 12/25 무렵",
-"slot": 14,
-"at": "13:30",
-"pub": "nissan",
-"rel": "2026-11-27",
-"want": "2026-10",
-"last": "2026-09",
-"next": "2026-12-28",
-"late": true,
-"days": 11
-},
-{
-"key": "i:8291:r4",
-"type": "원장",
-"own": true,
-"n": "닛산 일본 국내 판매 대수(소매)",
-"cos": [
-"8291"
-],
-"file": "docs/data/jp/lead/8291.json",
-"item": "r4",
-"src": "日産自動車 生産・販売・輸出実績(월간, 회사 IR PDF) — Japan 小売販売",
-"url": "",
-"rule": "日産 生産・販売・輸出実績 — 11월분만 12/25 무렵",
-"slot": 14,
-"at": "13:30",
-"pub": "nissan",
-"rel": "2026-11-27",
-"want": "2026-10",
-"last": "2026-09",
-"next": "2026-12-28",
-"late": true,
-"days": 11
-},
-{
-"key": "i:8291:r6",
-"type": "원장",
-"own": true,
-"n": "닛산 일본 국내 판매 대수(소매) YoY",
-"cos": [
-"8291"
-],
-"file": "docs/data/jp/lead/8291.json",
-"item": "r6",
-"src": "日産自動車 生産・販売・輸出実績(월간, 회사 IR PDF) — Japan 小売販売",
-"url": "",
-"rule": "日産 生産・販売・輸出実績 — 11월분만 12/25 무렵",
-"slot": 14,
-"at": "13:30",
-"pub": "nissan",
-"rel": "2026-11-27",
-"want": "2026-10",
-"last": "2026-09",
-"next": "2026-12-28",
-"late": true,
-"days": 11
-},
-{
-"key": "i:8291:r10",
-"type": "원장",
-"own": true,
-"n": "등록차 YoY",
-"cos": [
-"8291"
-],
-"file": "docs/data/jp/lead/8291.json",
-"item": "r10",
-"src": "日産自動車 生産・販売・輸出実績(월간, 회사 IR PDF) — Japan 小売販売",
-"url": "",
-"rule": "日産 生産・販売・輸出実績 — 11월분만 12/25 무렵",
-"slot": 14,
-"at": "13:30",
-"pub": "nissan",
-"rel": "2026-11-27",
-"want": "2026-10",
-"last": "2026-09",
-"next": "2026-12-28",
-"late": true,
-"days": 11
 },
 {
 "key": "m:jraia_pac.json",
@@ -1821,29 +1683,6 @@
 "days": 5
 },
 {
-"key": "i:6565:gt",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: ABホテル(AB호텔, 비즈니스호텔 체인)",
-"cos": [
-"6565"
-],
-"file": "docs/data/jp/lead/6565.json",
-"item": "gt",
-"src": "Google Trends (region=world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 5
-},
-{
 "key": "i:7860:r0",
 "type": "트렌드",
 "own": false,
@@ -1890,52 +1729,6 @@
 "days": 5
 },
 {
-"key": "i:6572:r0",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: BizRobo",
-"cos": [
-"6572"
-],
-"file": "docs/data/jp/lead/6572.json",
-"item": "r0",
-"src": "Google Trends (world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 5
-},
-{
-"key": "i:6036:hot2",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: EXキーパー(EX 키퍼, KeePer 최상위 코팅)",
-"cos": [
-"6036"
-],
-"file": "docs/data/jp/lead/6036.json",
-"item": "hot2",
-"src": "Google Trends (region=world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 5
-},
-{
 "key": "i:7219:r3",
 "type": "트렌드",
 "own": false,
@@ -1945,52 +1738,6 @@
 ],
 "file": "docs/data/jp/lead/7219.json",
 "item": "r3",
-"src": "Google Trends (world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 5
-},
-{
-"key": "i:6098:gt",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: Indeed",
-"cos": [
-"6098"
-],
-"file": "docs/data/jp/lead/6098.json",
-"item": "gt",
-"src": "Google Trends (region=world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 5
-},
-{
-"key": "i:6632:r0",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: M!LK",
-"cos": [
-"6632"
-],
-"file": "docs/data/jp/lead/6632.json",
-"item": "r0",
 "src": "Google Trends (world, 5년)",
 "url": "",
 "rule": "구글트렌드 — 다음 달 3일",
@@ -2153,29 +1900,6 @@
 "file": "docs/data/jp/lead/7846.json",
 "item": "r2",
 "src": "Google Trends (world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 5
-},
-{
-"key": "i:6571:gt",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: QBハウス(QB하우스, 저가 이발소 체인)",
-"cos": [
-"6571"
-],
-"file": "docs/data/jp/lead/6571.json",
-"item": "gt",
-"src": "Google Trends (region=world, 5년)",
 "url": "",
 "rule": "구글트렌드 — 다음 달 3일",
 "slot": 10,
@@ -2373,29 +2097,6 @@
 "days": 5
 },
 {
-"key": "i:6238:r7",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: anime plush (전세계)",
-"cos": [
-"6238"
-],
-"file": "docs/data/jp/lead/6238.json",
-"item": "r7",
-"src": "Google Trends (world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 5
-},
-{
 "key": "i:7219:r5",
 "type": "트렌드",
 "own": false,
@@ -2429,29 +2130,6 @@
 "file": "docs/data/jp/lead/9766.json",
 "item": "gt",
 "src": "Google Trends (region=world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 5
-},
-{
-"key": "i:6042:r8",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: generator",
-"cos": [
-"6042"
-],
-"file": "docs/data/jp/lead/6042.json",
-"item": "r8",
-"src": "Google Trends (world, 5년)",
 "url": "",
 "rule": "구글트렌드 — 다음 달 3일",
 "slot": 10,
@@ -2511,29 +2189,6 @@
 "days": 5
 },
 {
-"key": "i:6042:r6",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: lawn mower",
-"cos": [
-"6042"
-],
-"file": "docs/data/jp/lead/6042.json",
-"item": "r6",
-"src": "Google Trends (world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 5
-},
-{
 "key": "i:9271:hot1",
 "type": "트렌드",
 "own": false,
@@ -2567,98 +2222,6 @@
 "file": "docs/data/jp/lead/7678.json",
 "item": "gt",
 "src": "Google Trends (region=world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 5
-},
-{
-"key": "i:6184:r1",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: いいお墓(이이오하카, 묘지 검색·중개 사이트)",
-"cos": [
-"6184"
-],
-"file": "docs/data/jp/lead/6184.json",
-"item": "r1",
-"src": "Google Trends (world, 5년, 주별→월평균·0인 주 제외)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 5
-},
-{
-"key": "i:6184:hot1",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: いい介護(이이카이고, 회사 요양시설 검색·중개 사이트)",
-"cos": [
-"6184"
-],
-"file": "docs/data/jp/lead/6184.json",
-"item": "hot1",
-"src": "Google Trends (region=world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 5
-},
-{
-"key": "i:6184:gt",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: いい葬儀(이이소기, 장례 검색·중개 사이트)",
-"cos": [
-"6184"
-],
-"file": "docs/data/jp/lead/6184.json",
-"item": "gt",
-"src": "Google Trends (region=world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 5
-},
-{
-"key": "i:6417:r2",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: からくりサーカス2 スロット(카라쿠리 서커스2 슬롯, 파친코 기종)",
-"cos": [
-"6417"
-],
-"file": "docs/data/jp/lead/6417.json",
-"item": "r2",
-"src": "Google Trends (world, 5년)",
 "url": "",
 "rule": "구글트렌드 — 다음 달 3일",
 "slot": 10,
@@ -3040,29 +2603,6 @@
 "days": 5
 },
 {
-"key": "i:6538:hot1",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: キャリアインデックス(캐리어인덱스, 디스럽터스 이직 정보 모음 사이트)",
-"cos": [
-"6538"
-],
-"file": "docs/data/jp/lead/6538.json",
-"item": "hot1",
-"src": "Google Trends (region=world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 5
-},
-{
 "key": "i:7791:r8",
 "type": "트렌드",
 "own": false,
@@ -3104,29 +2644,6 @@
 "rel": "2026-12-03",
 "want": "2026-11",
 "last": "2026-08",
-"next": "2027-01-03",
-"late": true,
-"days": 5
-},
-{
-"key": "i:6238:r5",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: クレーンゲーム(인형뽑기, 크레인 게임)",
-"cos": [
-"6238"
-],
-"file": "docs/data/jp/lead/6238.json",
-"item": "r5",
-"src": "Google Trends (world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
 "next": "2027-01-03",
 "late": true,
 "days": 5
@@ -3201,29 +2718,6 @@
 "days": 5
 },
 {
-"key": "i:6547:gt",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: コンフォートホテル(컴포트 호텔, 비즈니스호텔 체인)",
-"cos": [
-"6547"
-],
-"file": "docs/data/jp/lead/6547.json",
-"item": "gt",
-"src": "Google Trends (region=world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 5
-},
-{
 "key": "i:7516:gt",
 "type": "트렌드",
 "own": false,
@@ -3234,29 +2728,6 @@
 "file": "docs/data/jp/lead/7516.json",
 "item": "gt",
 "src": "Google Trends (region=world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 5
-},
-{
-"key": "i:6417:r0",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: ゴジラ対エヴァンゲリオン パチンコ(고질라 대 에반게리온 파친코, 파친코 기종)",
-"cos": [
-"6417"
-],
-"file": "docs/data/jp/lead/6417.json",
-"item": "r0",
-"src": "Google Trends (world, 5년)",
 "url": "",
 "rule": "구글트렌드 — 다음 달 3일",
 "slot": 10,
@@ -3385,29 +2856,6 @@
 "days": 5
 },
 {
-"key": "i:6073:r1",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: シロアリ(흰개미)",
-"cos": [
-"6073"
-],
-"file": "docs/data/jp/lead/6073.json",
-"item": "r1",
-"src": "Google Trends (world, 5년, 주별→월평균·0인 주 제외)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 5
-},
-{
 "key": "i:7134:r4",
 "type": "트렌드",
 "own": false,
@@ -3500,29 +2948,6 @@
 "days": 5
 },
 {
-"key": "i:6419:r2",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: スマスロ(스마스로, 스마트 슬롯, 파친코 기종)",
-"cos": [
-"6419"
-],
-"file": "docs/data/jp/lead/6419.json",
-"item": "r2",
-"src": "Google Trends (world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 5
-},
-{
 "key": "i:6730:r2",
 "type": "트렌드",
 "own": false,
@@ -3532,29 +2957,6 @@
 ],
 "file": "docs/data/jp/lead/6730.json",
 "item": "r2",
-"src": "Google Trends (world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 5
-},
-{
-"key": "i:6419:r0",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: スマパチ(스마파치, 스마트 파친코)",
-"cos": [
-"6419"
-],
-"file": "docs/data/jp/lead/6419.json",
-"item": "r0",
 "src": "Google Trends (world, 5년)",
 "url": "",
 "rule": "구글트렌드 — 다음 달 3일",
@@ -3707,29 +3109,6 @@
 "days": 5
 },
 {
-"key": "i:6073:r5",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: ネズミ駆除(쥐 퇴치)",
-"cos": [
-"6073"
-],
-"file": "docs/data/jp/lead/6073.json",
-"item": "r5",
-"src": "Google Trends (world, 5년, 주별→월평균·0인 주 제외)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 5
-},
-{
 "key": "i:7506:gt",
 "type": "트렌드",
 "own": false,
@@ -3740,29 +3119,6 @@
 "file": "docs/data/jp/lead/7506.json",
 "item": "gt",
 "src": "Google Trends (region=world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 5
-},
-{
-"key": "i:6073:r3",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: ハチ駆除(벌 퇴치)",
-"cos": [
-"6073"
-],
-"file": "docs/data/jp/lead/6073.json",
-"item": "r3",
-"src": "Google Trends (world, 5년, 주별→월평균·0인 주 제외)",
 "url": "",
 "rule": "구글트렌드 — 다음 달 3일",
 "slot": 10,
@@ -3845,29 +3201,6 @@
 "days": 5
 },
 {
-"key": "i:6238:gt",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: ピクトリンク(픽토링크, 스티커사진 앱)",
-"cos": [
-"6238"
-],
-"file": "docs/data/jp/lead/6238.json",
-"item": "gt",
-"src": "Google Trends (region=world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 5
-},
-{
 "key": "i:7372:r0",
 "type": "트렌드",
 "own": false,
@@ -3877,29 +3210,6 @@
 ],
 "file": "docs/data/jp/lead/7372.json",
 "item": "r0",
-"src": "Google Trends (world, 5년, 주별→월평균·0인 주 제외)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 5
-},
-{
-"key": "i:6071:r3",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: フォトウェディング(포토 웨딩, 웨딩 촬영)",
-"cos": [
-"6071"
-],
-"file": "docs/data/jp/lead/6071.json",
-"item": "r3",
 "src": "Google Trends (world, 5년, 주별→월평균·0인 주 제외)",
 "url": "",
 "rule": "구글트렌드 — 다음 달 3일",
@@ -4558,29 +3868,6 @@
 "days": 5
 },
 {
-"key": "i:6080:r0",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: 会社 売却(회사 매각)",
-"cos": [
-"6080"
-],
-"file": "docs/data/jp/lead/6080.json",
-"item": "r0",
-"src": "Google Trends (world, 5년, 주별→월평균·0인 주 제외)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 5
-},
-{
 "key": "i:7352:r0",
 "type": "트렌드",
 "own": false,
@@ -4903,29 +4190,6 @@
 "days": 5
 },
 {
-"key": "i:6632:r2",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: 星野源(호시노 겐, 가수·배우)",
-"cos": [
-"6632"
-],
-"file": "docs/data/jp/lead/6632.json",
-"item": "r2",
-"src": "Google Trends (world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 5
-},
-{
 "key": "i:9159:gt",
 "type": "트렌드",
 "own": false,
@@ -5005,29 +4269,6 @@
 "file": "docs/data/jp/lead/7625.json",
 "item": "gt",
 "src": "Google Trends (region=world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 5
-},
-{
-"key": "i:6184:r3",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: 樹木葬(수목장)",
-"cos": [
-"6184"
-],
-"file": "docs/data/jp/lead/6184.json",
-"item": "r3",
-"src": "Google Trends (world, 5년, 주별→월평균·0인 주 제외)",
 "url": "",
 "rule": "구글트렌드 — 다음 달 3일",
 "slot": 10,
@@ -5225,29 +4466,6 @@
 "days": 5
 },
 {
-"key": "i:6257:r0",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: 禁書目録 スロット(금서목록 슬롯, 어떤 마술의 금서목록, 파친코 기종)",
-"cos": [
-"6257"
-],
-"file": "docs/data/jp/lead/6257.json",
-"item": "r0",
-"src": "Google Trends (world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 5
-},
-{
 "key": "i:7043:r3",
 "type": "트렌드",
 "own": false,
@@ -5280,29 +4498,6 @@
 ],
 "file": "docs/data/jp/lead/7578.json",
 "item": "r4",
-"src": "Google Trends (world, 5년, 주별→월평균·0인 주 제외)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 5
-},
-{
-"key": "i:6071:r1",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: 結婚相談所(결혼상담소)",
-"cos": [
-"6071"
-],
-"file": "docs/data/jp/lead/6071.json",
-"item": "r1",
 "src": "Google Trends (world, 5년, 주별→월평균·0인 주 제외)",
 "url": "",
 "rule": "구글트렌드 — 다음 달 3일",
