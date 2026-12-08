@@ -142,7 +142,7 @@ def collect(now):
             doc = " ".join(str(s.get("doc") or "") for s in it.get("src") or [])
             url = next((s.get("url") for s in it.get("src") or [] if s.get("url")), "")
             if kind == "monthly" or name.startswith("월차"):
-                cat, own = "월차", False
+                cat, own = "월차", True    # 2026-12-08: 월차를 채우는 자동 작업이 없었음 — 100억 월차 원장에 있는 회사는 lead_monthly_sync 가, 나머지는 30분 작업(jp_monthly)이 채움
             elif kind == "trends" or name.startswith("구글트렌드"):
                 cat, own = "트렌드", False
             elif kind == "pension":
@@ -228,15 +228,22 @@ def main():
         return age < (RETRY_MIN * 60 if t[0] < MAX_TRIES else 20 * 3600)
     if a.now:
         sel = [r for r in fresh if r["own"] and not skip(r)]
+        # 같은 원천(간행물)끼리 묶어 한 번 받아 여러 지표를 채우게 — 큰 묶음·오래 밀린 것부터(2026-12-08: 한 회차에 몇 개만 하고 끝나 169개가 한 번도 안 돌았음)
+        grp = {}
+        for r in sel:
+            grp.setdefault(r.get("pub") or r["src"][:30], []).append(r)
+        order = sorted(grp.values(), key=lambda g: (-max(x["days"] for x in g) // 7, -len(g)))
+        sel = [r for g in order for r in sorted(g, key=lambda r: (-len(r["cos"]), r["n"]))]
     elif a.slot:
         sel = [r for r in fresh if r["own"] and r["slot"] <= a.slot]
     else:
         sel = rows if a.all else fresh
-    sel.sort(key=lambda r: (-len(r["cos"]), r["type"] != "공용", -r["days"], r["n"]))
+    if not a.now:
+        sel.sort(key=lambda r: (-len(r["cos"]), r["type"] != "공용", -r["days"], r["n"]))
     if a.limit:
         sel = sel[:a.limit]
     for r in sel:
-        print(f"[{r['slot']}시·{r['at']}] {r['type']} {r['key']} {r['n']} | 받을 달 {r['want']}(공표 {r['rel']}) · 지금 {r['last']} · 기업 {len(r['cos'])} · {r['file']}")
+        print(f"[{r['slot']}시·{r['at']}] <{r.get('pub') or '-'}> {r['type']} {r['key']} {r['n']} | 받을 달 {r['want']}(공표 {r['rel']}) · 지금 {r['last']} · 기업 {len(r['cos'])} · {r['file']}")
     by = {}
     for r in fresh:
         by.setdefault(r["type"], 0)
