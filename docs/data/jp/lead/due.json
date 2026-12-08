@@ -1,7 +1,7 @@
 {
-"updated": "2026-12-08T16:30+09:00",
+"updated": "2026-12-08T17:09+09:00",
 "n": 1478,
-"late": 400,
+"late": 393,
 "items": [
 {
 "key": "i:2264:r8",
@@ -2143,52 +2143,6 @@
 "days": 5
 },
 {
-"key": "i:6694:r2",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: h4 essential",
-"cos": [
-"6694"
-],
-"file": "docs/data/jp/lead/6694.json",
-"item": "r2",
-"src": "Google Trends (world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 5
-},
-{
-"key": "i:6694:r0",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: h6 essential",
-"cos": [
-"6694"
-],
-"file": "docs/data/jp/lead/6694.json",
-"item": "r0",
-"src": "Google Trends (world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 5
-},
-{
 "key": "i:9271:hot1",
 "type": "트렌드",
 "own": false,
@@ -2474,29 +2428,6 @@
 ],
 "file": "docs/data/jp/lead/8291.json",
 "item": "r0",
-"src": "Google Trends (world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 5
-},
-{
-"key": "i:6750:r3",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: エレコム モバイルバッテリー(엘레컴 보조배터리)",
-"cos": [
-"6750"
-],
-"file": "docs/data/jp/lead/6750.json",
-"item": "r3",
 "src": "Google Trends (world, 5년)",
 "url": "",
 "rule": "구글트렌드 — 다음 달 3일",
@@ -2911,52 +2842,6 @@
 ],
 "file": "docs/data/jp/lead/9882.json",
 "item": "r1",
-"src": "Google Trends (world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 5
-},
-{
-"key": "i:6730:r0",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: スマスロ(스마스로, 스마트 슬롯, 파친코 기종)",
-"cos": [
-"6730"
-],
-"file": "docs/data/jp/lead/6730.json",
-"item": "r0",
-"src": "Google Trends (world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 5
-},
-{
-"key": "i:6730:r2",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: スマパチ(스마파치, 스마트 파친코)",
-"cos": [
-"6730"
-],
-"file": "docs/data/jp/lead/6730.json",
-"item": "r2",
 "src": "Google Trends (world, 5년)",
 "url": "",
 "rule": "구글트렌드 — 다음 달 3일",
@@ -3937,29 +3822,6 @@
 "days": 5
 },
 {
-"key": "i:6750:r1",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: 半固体 モバイルバッテリー(반고체 보조배터리)",
-"cos": [
-"6750"
-],
-"file": "docs/data/jp/lead/6750.json",
-"item": "r1",
-"src": "Google Trends (world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 5
-},
-{
 "key": "i:7127:r2",
 "type": "트렌드",
 "own": false,
@@ -4131,29 +3993,6 @@
 "file": "docs/data/jp/lead/7818.json",
 "item": "r4",
 "src": "Google Trends (world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 5
-},
-{
-"key": "i:7043:r1",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: 新入社員研修(신입사원 연수)",
-"cos": [
-"7043"
-],
-"file": "docs/data/jp/lead/7043.json",
-"item": "r1",
-"src": "Google Trends (world, 5년, 주별→월평균·0인 주 제외)",
 "url": "",
 "rule": "구글트렌드 — 다음 달 3일",
 "slot": 10,
