@@ -1,7 +1,7 @@
 {
-"updated": "2026-12-08T17:22+09:00",
+"updated": "2026-12-08T17:58+09:00",
 "n": 1478,
-"late": 386,
+"late": 371,
 "items": [
 {
 "key": "i:2264:r8",
@@ -321,29 +321,6 @@
 "rel": "2026-11-25",
 "want": "2026-09",
 "last": "2026-07",
-"next": "2026-12-25",
-"late": true,
-"days": 13
-},
-{
-"key": "i:2872:r0",
-"type": "원장",
-"own": true,
-"n": "아이스크림 생산량(일본)",
-"cos": [
-"2872"
-],
-"file": "docs/data/jp/lead/2872.json",
-"item": "r0",
-"src": "農林水産省 牛乳乳製品統計 乳製品生産量(全国) 「乳脂肪分８％以上のアイスクリーム」 — 2025년은 確報(令和7年 統計表15), 2026년은 月報 概数値. 2023~24년 월별 表는 이번에 확보 못 해 2025-01부터(",
-"url": "",
-"rule": "農水省 牛乳乳製品統計",
-"slot": 14,
-"at": "15:00",
-"pub": "milk",
-"rel": "2026-11-25",
-"want": "2026-10",
-"last": "2026-09",
 "next": "2026-12-25",
 "late": true,
 "days": 13
@@ -1729,29 +1706,6 @@
 "days": 5
 },
 {
-"key": "i:7219:r3",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: HKS マフラー(HKS 머플러, 자동차 튜닝 배기 부품)",
-"cos": [
-"7219"
-],
-"file": "docs/data/jp/lead/7219.json",
-"item": "r3",
-"src": "Google Trends (world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 5
-},
-{
 "key": "i:7453:r1",
 "type": "트렌드",
 "own": false,
@@ -2005,29 +1959,6 @@
 "days": 5
 },
 {
-"key": "i:7309:gt",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: Shimano",
-"cos": [
-"7309"
-],
-"file": "docs/data/jp/lead/7309.json",
-"item": "gt",
-"src": "Google Trends (region=world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 5
-},
-{
 "key": "i:7694:r0",
 "type": "트렌드",
 "own": false,
@@ -2051,29 +1982,6 @@
 "days": 5
 },
 {
-"key": "i:7069:hot1",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: TikTok広告(틱톡 광고)",
-"cos": [
-"7069"
-],
-"file": "docs/data/jp/lead/7069.json",
-"item": "hot1",
-"src": "Google Trends (region=world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 5
-},
-{
 "key": "i:7906:gt",
 "type": "트렌드",
 "own": false,
@@ -2084,29 +1992,6 @@
 "file": "docs/data/jp/lead/7906.json",
 "item": "gt",
 "src": "Google Trends (region=world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 5
-},
-{
-"key": "i:7219:r5",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: coilovers",
-"cos": [
-"7219"
-],
-"file": "docs/data/jp/lead/7219.json",
-"item": "r5",
-"src": "Google Trends (world, 5년)",
 "url": "",
 "rule": "구글트렌드 — 다음 달 3일",
 "slot": 10,
@@ -2243,29 +2128,6 @@
 "9343"
 ],
 "file": "docs/data/jp/lead/9343.json",
-"item": "gt",
-"src": "Google Trends (region=world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 5
-},
-{
-"key": "i:7134:gt",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: アップガレージ(업개러지, 중고 자동차 용품점)",
-"cos": [
-"7134"
-],
-"file": "docs/data/jp/lead/7134.json",
 "item": "gt",
 "src": "Google Trends (region=world, 5년)",
 "url": "",
@@ -2787,29 +2649,6 @@
 "days": 5
 },
 {
-"key": "i:7134:r4",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: スタッドレス(스터드리스, 겨울용 타이어)",
-"cos": [
-"7134"
-],
-"file": "docs/data/jp/lead/7134.json",
-"item": "r4",
-"src": "Google Trends (world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 5
-},
-{
 "key": "i:9832:r2",
 "type": "트렌드",
 "own": false,
@@ -3040,29 +2879,6 @@
 "days": 5
 },
 {
-"key": "i:7228:r1",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: バイク インカム(오토바이 인컴, 헬멧용 무선 통신기)",
-"cos": [
-"7228"
-],
-"file": "docs/data/jp/lead/7228.json",
-"item": "r1",
-"src": "Google Trends (world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 5
-},
-{
 "key": "i:7458:gt",
 "type": "트렌드",
 "own": false,
@@ -3073,29 +2889,6 @@
 "file": "docs/data/jp/lead/7458.json",
 "item": "gt",
 "src": "Google Trends (region=world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 5
-},
-{
-"key": "i:7372:r0",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: フォトウェディング(포토 웨딩, 웨딩 촬영)",
-"cos": [
-"7372"
-],
-"file": "docs/data/jp/lead/7372.json",
-"item": "r0",
-"src": "Google Trends (world, 5년, 주별→월평균·0인 주 제외)",
 "url": "",
 "rule": "구글트렌드 — 다음 달 3일",
 "slot": 10,
@@ -3142,29 +2935,6 @@
 "file": "docs/data/jp/lead/7867.json",
 "item": "r6",
 "src": "Google Trends (world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 5
-},
-{
-"key": "i:7048:gt",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: ベルトラ(벨트라, 여행 액티비티 예약)",
-"cos": [
-"7048"
-],
-"file": "docs/data/jp/lead/7048.json",
-"item": "gt",
-"src": "Google Trends (region=world, 5년)",
 "url": "",
 "rule": "구글트렌드 — 다음 달 3일",
 "slot": 10,
@@ -3638,29 +3408,6 @@
 "days": 5
 },
 {
-"key": "i:7372:r3",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: 七五三 写真(시치고산 사진, 아동 기념 촬영)",
-"cos": [
-"7372"
-],
-"file": "docs/data/jp/lead/7372.json",
-"item": "r3",
-"src": "Google Trends (world, 5년, 주별→월평균·0인 주 제외)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 5
-},
-{
 "key": "i:5537:gt3",
 "type": "트렌드",
 "own": false,
@@ -3753,29 +3500,6 @@
 "days": 5
 },
 {
-"key": "i:7352:r0",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: 会社 売却(회사 매각)",
-"cos": [
-"7352"
-],
-"file": "docs/data/jp/lead/7352.json",
-"item": "r0",
-"src": "Google Trends (world, 5년, 주별→월평균·0인 주 제외)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 5
-},
-{
 "key": "i:9279:r4",
 "type": "트렌드",
 "own": false,
@@ -3809,29 +3533,6 @@
 "file": "docs/data/jp/lead/9173.json",
 "item": "r2",
 "src": "Google Trends (world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 5
-},
-{
-"key": "i:7127:r2",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: 博多劇場(하카타 극장, 이자카야 체인)",
-"cos": [
-"7127"
-],
-"file": "docs/data/jp/lead/7127.json",
-"item": "r2",
-"src": "Google Trends (world, 5년, 주별→월평균·0인 주 제외)",
 "url": "",
 "rule": "구글트렌드 — 다음 달 3일",
 "slot": 10,
@@ -4144,29 +3845,6 @@
 "days": 5
 },
 {
-"key": "i:7453:gt",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: 無印良品(무인양품)",
-"cos": [
-"7453"
-],
-"file": "docs/data/jp/lead/7453.json",
-"item": "gt",
-"src": "Google Trends (region=world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 5
-},
-{
 "key": "i:9211:r0",
 "type": "트렌드",
 "own": false,
@@ -4313,29 +3991,6 @@
 "7695"
 ],
 "file": "docs/data/jp/lead/7695.json",
-"item": "r1",
-"src": "Google Trends (world, 5년)",
-"url": "",
-"rule": "구글트렌드 — 다음 달 3일",
-"slot": 10,
-"at": "09:00",
-"pub": null,
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-03",
-"late": true,
-"days": 5
-},
-{
-"key": "i:7219:r1",
-"type": "트렌드",
-"own": false,
-"n": "구글트렌드: 車高調(차고 조절 서스펜션, 자동차 튜닝 부품)",
-"cos": [
-"7219"
-],
-"file": "docs/data/jp/lead/7219.json",
 "item": "r1",
 "src": "Google Trends (world, 5년)",
 "url": "",
