@@ -697,6 +697,19 @@
           spark(it.pts.slice(-36).map(function (p) { return [p[0], p[1]]; }), 160, 44, "var(--ind)") +
           '<div class="tc-kv"><div><span>' + ymLab(L[0]) + "</span><b>" + nf(L[1], 1) + '</b></div><div><span>전년 대비</span><b class="' + ud(gy) + '">' + pct(gy, 0) + '</b></div><div><span>3개월 합 전년비</span><b class="' + ud(g3) + '">' + pct(g3, 0) + "</b></div></div>" +
           (wk ? '<div class="tc-wk">이번 주 ' + esc(String(wk[0]).slice(5).replace("-", "/")) + "~ · " + nf(wk[1]) + (wk[2] ? " (진행 중)" : "") + "</div>" : "") + "</button>";
+      }).join("") + "</div>" + risingCards(co, T);
+  }
+  /* 지금 뜨는 검색어(2026-12-09 사용자) — 지표마다 최근 1개월 구글 「관련 검색어」 급상승·인기(tools/lead_trends_daily.py 가 3일마다 it.rq 에 넣음) */
+  function rqv(v) { v = String(v || ""); if (/急激|Breakout/i.test(v)) return "급상승(새로)"; var m = /([\d,]+)%/.exec(v); return m ? "+" + m[1] + "%" : v; }
+  function risingCards(co, T) {
+    var R = T.filter(function (it) { return it.rq && ((it.rq.rise || []).length || (it.rq.top || []).length); });
+    if (!R.length) return "";
+    return '<div class="sec-t rv"><span class="n">01-R</span><h2>지금 뜨는 검색어</h2><p>최근 1개월 구글에서 함께 검색된 말 · 급상승 = 그 전 기간보다 많이 는 것 · 3일마다 갱신</p></div>' +
+      '<div class="tcards rq rv">' + R.map(function (it) {
+        var q = it.rq, nm = (it.term_ko || it.term_nm || it.nm || it.short).replace(/^검색:\s*/, "");
+        return '<div class="tcard st"><div class="tc-h"><b>' + esc(nm) + "</b><small>「" + esc(q.kw) + "」 · " + esc(it.region === "JP" ? "일본" : it.region === "US" ? "미국" : "전 세계") + " · " + esc(String(q.asof).slice(5).replace("-", "/")) + " 기준</small></div>" +
+          ((q.rise || []).length ? '<div class="rq-h">급상승</div><ol class="rq-l">' + q.rise.slice(0, 6).map(function (r) { return "<li><span>" + esc(r[0]) + '</span><b class="up">' + esc(rqv(r[1])) + "</b></li>"; }).join("") + "</ol>" : "") +
+          ((q.top || []).length ? '<div class="rq-h">많이 찾는</div><div class="rq-t">' + q.top.slice(0, 5).map(function (r) { return "<span>" + esc(r[0]) + "</span>"; }).join("") + "</div>" : "") + "</div>";
       }).join("") + "</div>";
   }
   function bindTrendUi(co, st) {
