@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-09 19:57",
+ "updated": "2026-12-09 20:02",
  "items": [
   {
    "ticker": "DHI",
@@ -324,6 +324,18 @@
    "ann": "2026-11-19",
    "period": "FY27 3Q (26.8~10)",
    "verdict": "이익 1.6배보다 멀티플 1.8배가 더 끈 주가, 가이던스 PER 44배로 내년 EPS +12%까지 반영"
+  },
+  {
+   "ticker": "JPM",
+   "exchange": "뉴욕증권거래소",
+   "name": "JP모건체이스",
+   "sector": "은행",
+   "stage": 2,
+   "html": "research/us/JPM/stage2.html",
+   "date": "2026-12-09",
+   "ann": "2026-10-14",
+   "period": "3Q26 (26.7~9)",
+   "verdict": "NII 사상 최대에도 비용이 빨라 PPNR +3%, PER 13.1배는 3년 평균 아래, 27년 이익 아직 덜 반영"
   }
  ]
 }
