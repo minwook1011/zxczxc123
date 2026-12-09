@@ -994,3 +994,12 @@ body.home-wide .main { padding: 20px 24px 60px; }
 .sw { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: middle; }
 .lg-avg { display: inline-block; width: 18px; height: 0; border-top: 3px solid var(--ink); vertical-align: middle; margin-right: 5px; }
 .sw0 { background: #9085e9; } .sw1 { background: #22b07f; } .sw2 { background: #e0732f; } .sw3 { background: #e5484d; } .sw4 { background: #3b9eff; } .sw5 { background: #d6a03a; } .sw6 { background: #c264d6; } .sw7 { background: #7fb069; } 
+
+/* 지금 뜨는 검색어 — 2026-12-09 */
+.rq-h { font-size: 11px; color: var(--ink-4); margin: 8px 0 4px; font-weight: 600; }
+.rq-l { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 3px; }
+.rq-l li { display: flex; justify-content: space-between; gap: 8px; font-size: 12.5px; }
+.rq-l li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rq-l li b { flex: none; font-size: 11.5px; font-family: var(--mono, ui-monospace, monospace); }
+.rq-l li b.up { color: var(--up); }
+.rq-t { display: flex; flex-wrap: wrap; gap: 4px; } .rq-t span { font-size: 11.5px; padding: 2px 8px; border-radius: 999px; background: var(--panel-2); color: var(--ink-3); }

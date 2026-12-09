@@ -14,7 +14,8 @@
 
   python tools/lead_trends_daily.py            전부(오래 안 받은 것부터)
   python tools/lead_trends_daily.py --only 3563 0325   그 회사만
-  --limit N  최대 N개 · --gap 초  요청 간격(기본 45) · --dry  저장 안 함
+  --limit N  최대 N개 · --gap 초  요청 간격(기본 45) · --dry  저장 안 함 · --rq  「지금 뜨는 검색어」만 채우기
+  지표를 받을 때 3일에 한 번 「지금 뜨는 검색어」(최근 1개월 관련 검색어 급상승·인기)도 받아 it.rq 에 넣는다.
 """
 import collections
 import datetime as dt
@@ -71,6 +72,32 @@ def fetch(s, term, geo, gprop):
     return out
 
 
+def related(s, term, geo, gprop):
+    """지금 뜨는 검색어(2026-12-09 사용자) — 최근 1개월 「관련 검색어」 급상승(rise)·인기(top). 「A + B」 합산 검색어는 맨 앞 표기로(구글이 합산엔 관련어를 안 줌)."""
+    kw = term.split(" + ")[0].strip()
+    req = {"comparisonItem": [{"keyword": kw, "geo": geo, "time": "today 1-m"}], "category": 0, "property": gprop}
+    r = s.get(API + "explore", params={"hl": "ja", "tz": "-540", "req": json.dumps(req)}, timeout=25)
+    if r.status_code == 429:
+        raise Blocked("429")
+    r.raise_for_status()
+    w = [x for x in json.loads(r.text[5:])["widgets"] if x["id"] == "RELATED_QUERIES"]
+    if not w:
+        return None
+    r = s.get(API + "widgetdata/relatedsearches", params={"hl": "ja", "tz": "-540", "req": json.dumps(w[0]["request"]), "token": w[0]["token"]}, timeout=25)
+    if r.status_code == 429:
+        raise Blocked("429")
+    r.raise_for_status()
+    rl = json.loads(r.text[5:])["default"]["rankedList"]
+    top = [[k["query"], k.get("value")] for k in (rl[0]["rankedKeyword"] if rl else [])[:8]]
+    rise = [[k["query"], k.get("formattedValue")] for k in (rl[1]["rankedKeyword"] if len(rl) > 1 else [])[:8]]
+    return {"asof": TODAY, "kw": kw, "top": top, "rise": rise}
+
+
+def rq_stale(it, days=3):
+    a = (it.get("rq") or {}).get("asof")
+    return not a or (dt.date.fromisoformat(TODAY) - dt.date.fromisoformat(a)).days >= days
+
+
 def term_of(it):
     if it.get("term"):
         return it["term"]
@@ -120,6 +147,7 @@ def main():
     only = set(a[a.index("--only") + 1:]) - {"--dry"} if "--only" in a else None
     if only:
         only = {x for x in only if not x.startswith("--") and not x.isdigit() or len(x) == 4}
+    rqmode = "--rq" in a     # 관련 검색어만 채우기(이미 오늘 받은 지표 포함)
     jobs = []
     for f in sorted(glob.glob(os.path.join(LEAD, "*.json"))):
         c = os.path.basename(f)[:-5]
@@ -130,7 +158,7 @@ def main():
         except (OSError, ValueError):
             continue
         for it in (co.get("lead") or {}).get("items") or []:
-            if it.get("kind") == "trends" and it.get("gt_at") != TODAY and it.get("gt_try") != TODAY:
+            if it.get("kind") == "trends" and ((rqmode and rq_stale(it)) or (not rqmode and it.get("gt_at") != TODAY and it.get("gt_try") != TODAY)):
                 jobs.append((it.get("gt_at") or "", c, it["id"]))
     jobs.sort()
     jobs = jobs[:limit]
@@ -155,6 +183,22 @@ def main():
                 notes.append(f"{c} {it['id']} 검색어 못 찾음")
                 continue
             gprop = "youtube" if "유튜브" in str(it.get("entity") or "") + str(it.get("t") or "") else ""
+            if rqmode:
+                try:
+                    q = related(s, term, geo_of(it), gprop)
+                    if q:
+                        it["rq"] = q
+                        ok += 1
+                        ch = True
+                except Blocked:
+                    blocked = True
+                    notes.append("구글이 요청을 막음(429)")
+                    break
+                except Exception as e:
+                    fail += 1
+                    notes.append(f"{c} {it['id']} 관련 검색어 실패 {str(e)[:50]}")
+                time.sleep(gap)
+                continue
             wk = None
             for k in range(2):
                 try:
@@ -198,6 +242,16 @@ def main():
             it["pts"] = [x for x in it.get("pts") or [] if x[0] < first] + [[k, v, ref or "gt"] for k, v in sorted(new.items())]
             it["wk"] = wk
             it["term"] = term
+            if rq_stale(it):
+                try:
+                    q = related(s, term, geo_of(it), gprop)
+                    if q:
+                        it["rq"] = q
+                    time.sleep(gap)
+                except Blocked:
+                    blocked = True
+                except Exception as e:
+                    notes.append(f"{c} {it['id']} 관련 검색어 실패 {str(e)[:50]}")
             it["gt_at"] = TODAY
             it.pop("gt_note", None)
             for s_ in it.get("src") or []:
