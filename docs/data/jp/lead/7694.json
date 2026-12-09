@@ -175,7 +175,7 @@
     "id": "r0",
     "kind": "trends",
     "rank": 0.4,
-    "t": "구글트렌드: TikTokショップ(틱톡샵, TikTok 쇼핑 기능)",
+    "t": "구글트렌드(일본): TikTokショップ(틱톡샵, TikTok 쇼핑 기능)",
     "short": "구글트렌드: TikTokショップ(틱톡샵, TikTok 쇼핑 기능)",
     "nm": "구글트렌드: TikTokショップ",
     "unit": "지수",
@@ -1554,7 +1554,8 @@
      ]
     ],
     "term": "TikTokショップ",
-    "gt_at": "2026-12-08"
+    "gt_at": "2026-12-08",
+    "region": "JP"
    },
    {
     "id": "r2",
@@ -2935,6 +2936,36 @@
     ],
     "term": "Qoo10",
     "gt_at": "2026-12-08"
+   },
+   {
+    "id": "ip1",
+    "kind": "trends",
+    "grp": "ip",
+    "rank": 1.101,
+    "term": "Qoo10",
+    "term_nm": "Qoo10",
+    "term_ko": "Qoo10",
+    "region": "JP",
+    "ipk": "서비스",
+    "t": "구글트렌드(일본): Qoo10",
+    "short": "검색: Qoo10",
+    "nm": "Qoo10",
+    "unit": "지수",
+    "entity": "구글 트렌드(일본)",
+    "corp": "Qoo10",
+    "volatile": false,
+    "pts": [],
+    "why": "대행 채널",
+    "note": "0~100(5년 중 최고 = 100). 일본인이 실제로 치는 표기를 더한 값(Qoo10). 전수조사(2026-12-09)로 추가",
+    "src": [
+     {
+      "doc": "Google Trends (region=JP, 5년)",
+      "where": "검색어 「Qoo10」 주별 → 월평균",
+      "freq": "주 단위(월로 묶음)",
+      "auto": "자동",
+      "how": "매일 구글 트렌드에서 직접 다시 받음(lead_trends_daily.py)"
+     }
+    ]
    }
   ],
   "macro": [
@@ -2975,6 +3006,11 @@
  },
  "note": "",
  "log": [
+  {
+   "d": "2026-12-09",
+   "by": "사용자 요청",
+   "t": "IP·브랜드·제품 검색어 전수조사 반영(구글트렌드 일본어 표기)"
+  },
   {
    "d": "2026-11-25",
    "by": "Claude",

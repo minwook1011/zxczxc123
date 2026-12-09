@@ -285,6 +285,16 @@
       "2026-09",
       -2.2,
       "mo"
+     ],
+     [
+      "2026-10",
+      20.0,
+      "mo"
+     ],
+     [
+      "2026-11",
+      1.0,
+      "mo"
      ]
     ],
     "src": [
@@ -294,7 +304,7 @@
       "freq": "월(다음 달 초~중순)",
       "auto": "반자동",
       "how": "월 1회 jp_monthly 다시 받기",
-      "url": "https://www.release.tdnet.info/inbs/140120261105566135.pdf"
+      "url": "https://www.release.tdnet.info/inbs/140120261203591458.pdf"
      }
     ]
    },
@@ -302,7 +312,7 @@
     "id": "gt",
     "kind": "trends",
     "rank": 0.4,
-    "t": "구글트렌드: キーパーラボ(키퍼 랩, 자동차 코팅·세차 전문점)",
+    "t": "구글트렌드(일본): キーパーラボ(키퍼 랩, 자동차 코팅·세차 전문점)",
     "short": "구글트렌드: キーパーラボ(키퍼 랩, 자동차 코팅·세차 전문점)",
     "nm": "キーパーラボ",
     "unit": "지수",
@@ -620,7 +630,7 @@
     ],
     "src": [
      {
-      "doc": "Google Trends (region=world, 5년)",
+      "doc": "Google Trends (region=JP, 5년)",
       "where": "검색어 「キーパーラボ」 주별 → 월평균",
       "freq": "주 단위(월로 묶음)",
       "auto": "자동",
@@ -1686,13 +1696,14 @@
       1
      ]
     ],
-    "gt_at": "2026-12-09"
+    "gt_at": "2026-12-09",
+    "region": "JP"
    },
    {
     "id": "hot2",
     "kind": "trends",
     "rank": 0.45,
-    "t": "구글트렌드: EXキーパー(EX 키퍼, KeePer 최상위 코팅)",
+    "t": "구글트렌드(일본): EXキーパー(EX 키퍼, KeePer 최상위 코팅)",
     "short": "구글트렌드: EXキーパー(EX 키퍼, KeePer 최상위 코팅)",
     "nm": "구글트렌드: EXキーパー",
     "unit": "지수",
@@ -2016,7 +2027,7 @@
     ],
     "src": [
      {
-      "doc": "Google Trends (region=world, 5년)",
+      "doc": "Google Trends (region=JP, 5년)",
       "where": "검색어 「EXキーパー」 주별 → 월평균",
       "freq": "주 단위(월로 묶음)",
       "auto": "자동",
@@ -3076,7 +3087,8 @@
       1
      ]
     ],
-    "gt_at": "2026-12-08"
+    "gt_at": "2026-12-08",
+    "region": "JP"
    }
   ],
   "macro": [

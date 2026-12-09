@@ -2604,7 +2604,7 @@
     "id": "hot1",
     "kind": "trends",
     "rank": 0.4,
-    "t": "구글트렌드: 豆腐(두부)",
+    "t": "구글트렌드(일본): 豆腐(두부)",
     "short": "구글트렌드: 豆腐(두부)",
     "nm": "검색: 豆腐(두부)",
     "unit": "",
@@ -2921,7 +2921,7 @@
     ],
     "src": [
      {
-      "doc": "Google Trends (region=world, 5년)",
+      "doc": "Google Trends (region=JP, 5년)",
       "where": "검색어 「豆腐」 주별 → 월평균",
       "freq": "주 단위(월로 묶음)",
       "auto": "자동",
@@ -3981,7 +3981,8 @@
       1
      ]
     ],
-    "gt_at": "2026-12-09"
+    "gt_at": "2026-12-09",
+    "region": "JP"
    },
    {
     "id": "bt_cpi_tofu",

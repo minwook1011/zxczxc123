@@ -3788,6 +3788,66 @@
      ]
     ],
     "gt_at": "2026-12-08"
+   },
+   {
+    "id": "ip1",
+    "kind": "trends",
+    "grp": "ip",
+    "rank": 1.051,
+    "term": "ダイワ リール + ダイワ 釣り",
+    "term_nm": "ダイワ リール·ダイワ 釣り",
+    "term_ko": "다이와(일본)",
+    "region": "JP",
+    "ipk": "브랜드",
+    "t": "구글트렌드(일본): ダイワ リール + ダイワ 釣り",
+    "short": "검색: 다이와(일본)",
+    "nm": "다이와(일본)",
+    "unit": "지수",
+    "entity": "구글 트렌드(일본)",
+    "corp": "다이와(일본)",
+    "volatile": false,
+    "pts": [],
+    "why": "낚시 브랜드 국내",
+    "note": "0~100(5년 중 최고 = 100). 일본인이 실제로 치는 표기를 더한 값(ダイワ リール·ダイワ 釣り). 전수조사(2026-12-09)로 추가",
+    "src": [
+     {
+      "doc": "Google Trends (region=JP, 5년)",
+      "where": "검색어 「ダイワ リール + ダイワ 釣り」 (표기 합산) 주별 → 월평균",
+      "freq": "주 단위(월로 묶음)",
+      "auto": "자동",
+      "how": "매일 구글 트렌드에서 직접 다시 받음(lead_trends_daily.py)"
+     }
+    ]
+   },
+   {
+    "id": "ip2",
+    "kind": "trends",
+    "grp": "ip",
+    "rank": 1.102,
+    "term": "Daiwa reel",
+    "term_nm": "Daiwa reel",
+    "term_ko": "Daiwa(세계)",
+    "region": "world",
+    "ipk": "브랜드",
+    "t": "구글트렌드(전 세계): Daiwa reel",
+    "short": "검색: Daiwa(세계)",
+    "nm": "Daiwa(세계)",
+    "unit": "지수",
+    "entity": "구글 트렌드(전 세계)",
+    "corp": "Daiwa(세계)",
+    "volatile": false,
+    "pts": [],
+    "why": "해외 매출",
+    "note": "0~100(5년 중 최고 = 100). 일본인이 실제로 치는 표기를 더한 값(Daiwa reel). 전수조사(2026-12-09)로 추가",
+    "src": [
+     {
+      "doc": "Google Trends (region=world, 5년)",
+      "where": "검색어 「Daiwa reel」 주별 → 월평균",
+      "freq": "주 단위(월로 묶음)",
+      "auto": "자동",
+      "how": "매일 구글 트렌드에서 직접 다시 받음(lead_trends_daily.py)"
+     }
+    ]
    }
   ],
   "macro": [],
@@ -3816,6 +3876,11 @@
  },
  "note": "구글 트렌드 도구 장애로 pts 미수집(검색어만 기록).",
  "log": [
+  {
+   "d": "2026-12-09",
+   "by": "사용자 요청",
+   "t": "IP·브랜드·제품 검색어 전수조사 반영(구글트렌드 일본어 표기)"
+  },
   {
    "d": "2026-11-26",
    "by": "Claude",

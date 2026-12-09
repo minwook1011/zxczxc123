@@ -174,7 +174,7 @@
     "id": "hot1",
     "kind": "trends",
     "rank": 0.4,
-    "t": "구글트렌드: 麦茶(보리차)",
+    "t": "구글트렌드(일본): 麦茶(보리차)",
     "short": "구글트렌드: 麦茶(보리차)",
     "nm": "麦茶",
     "unit": "",
@@ -491,7 +491,7 @@
     ],
     "src": [
      {
-      "doc": "Google Trends (region=world, 5년)",
+      "doc": "Google Trends (region=JP, 5년)",
       "where": "검색어 「麦茶」 주별 → 월평균",
       "freq": "주 단위(월로 묶음)",
       "auto": "자동",
@@ -1551,7 +1551,8 @@
       1
      ]
     ],
-    "gt_at": "2026-12-09"
+    "gt_at": "2026-12-09",
+    "region": "JP"
    }
   ],
   "macro": [
