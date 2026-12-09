@@ -1115,7 +1115,7 @@
     "id": "gt",
     "kind": "trends",
     "rank": 0.4,
-    "t": "구글트렌드: 山岡家(야마오카야, 라멘 체인)",
+    "t": "구글트렌드(일본): 山岡家(야마오카야, 라멘 체인)",
     "short": "구글트렌드: 山岡家(야마오카야, 라멘 체인)",
     "nm": "山岡家",
     "unit": "지수",
@@ -1433,7 +1433,7 @@
     ],
     "src": [
      {
-      "doc": "Google Trends (region=world, 5년)",
+      "doc": "Google Trends (region=JP, 5년)",
       "where": "검색어 「山岡家」 주별 → 월평균",
       "freq": "주 단위(월로 묶음)",
       "auto": "자동",
@@ -2498,7 +2498,8 @@
       1
      ]
     ],
-    "gt_at": "2026-12-09"
+    "gt_at": "2026-12-09",
+    "region": "JP"
    },
    {
     "id": "bt_estat_kakei_eat_ramen_national",

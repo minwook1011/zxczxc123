@@ -4122,7 +4122,7 @@
     "id": "hot1",
     "kind": "trends",
     "rank": 0.4,
-    "t": "구글트렌드: TikTokショップ(틱톡숍, 일본 틱톡 쇼핑)",
+    "t": "구글트렌드(일본): TikTokショップ(틱톡숍, 일본 틱톡 쇼핑)",
     "short": "구글트렌드: TikTokショップ(틱톡숍, 일본 틱톡 쇼핑)",
     "nm": "TikTokショップ",
     "term": "TikTokショップ",
@@ -4446,7 +4446,7 @@
     ],
     "src": [
      {
-      "doc": "Google Trends (region=world, 5년)",
+      "doc": "Google Trends (region=JP, 5년)",
       "where": "검색어 「TikTokショップ」 주별 → 월평균",
       "freq": "주 단위(월로 묶음)",
       "auto": "자동",
@@ -5504,7 +5504,8 @@
       1
      ]
     ],
-    "gt_at": "2026-12-09"
+    "gt_at": "2026-12-09",
+    "region": "JP"
    }
   ],
   "macro": [],

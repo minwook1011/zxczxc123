@@ -912,7 +912,7 @@
     "id": "hot1",
     "kind": "trends",
     "rank": 0.4,
-    "t": "구글트렌드: TikTok広告(틱톡 광고)",
+    "t": "구글트렌드(일본): TikTok広告(틱톡 광고)",
     "short": "구글트렌드: TikTok広告(틱톡 광고)",
     "nm": "구글트렌드: TikTok広告",
     "unit": "지수",
@@ -1236,7 +1236,7 @@
     ],
     "src": [
      {
-      "doc": "Google Trends (region=world, 5년)",
+      "doc": "Google Trends (region=JP, 5년)",
       "where": "검색어 「TikTok広告」 주별 → 월평균",
       "freq": "주 단위(월로 묶음)",
       "auto": "자동",
@@ -2296,7 +2296,8 @@
       1
      ]
     ],
-    "gt_at": "2026-12-08"
+    "gt_at": "2026-12-08",
+    "region": "JP"
    }
   ],
   "macro": [
