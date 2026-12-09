@@ -1,7 +1,7 @@
 {
-"updated": "2026-12-09T11:09+09:00",
+"updated": "2026-12-09T12:47+09:00",
 "n": 1478,
-"late": 259,
+"late": 255,
 "items": [
 {
 "key": "i:2264:r8",
@@ -2591,98 +2591,6 @@
 "item": "mo",
 "src": "회사 月次 공시(TDnet·회사 IR) — jp_monthly 원장",
 "url": "https://www.sagami-holdings.co.jp/ir/month/",
-"rule": "회사 월차(일반) — 상장사 월차 대부분 15:30(장 마감 뒤), 1~5영업일",
-"slot": 14,
-"at": "15:30",
-"pub": "co_monthly",
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-06",
-"late": true,
-"days": 6
-},
-{
-"key": "i:7640:mo",
-"type": "월차",
-"own": true,
-"n": "월차: 기존점 매출 YoY",
-"cos": [
-"7640"
-],
-"file": "docs/data/jp/lead/7640.json",
-"item": "mo",
-"src": "회사 月次 공시(TDnet·회사 IR) — jp_monthly 원장",
-"url": "https://www.release.tdnet.info/inbs/140120261103563388.pdf",
-"rule": "회사 월차(일반) — 상장사 월차 대부분 15:30(장 마감 뒤), 1~5영업일",
-"slot": 14,
-"at": "15:30",
-"pub": "co_monthly",
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-06",
-"late": true,
-"days": 6
-},
-{
-"key": "i:7625:mo",
-"type": "월차",
-"own": true,
-"n": "월차: 기존점 매출 YoY",
-"cos": [
-"7625"
-],
-"file": "docs/data/jp/lead/7625.json",
-"item": "mo",
-"src": "회사 月次 공시(TDnet·회사 IR) — jp_monthly 원장",
-"url": "https://www.release.tdnet.info/inbs/140120261104564029.pdf",
-"rule": "회사 월차(일반) — 상장사 월차 대부분 15:30(장 마감 뒤), 1~5영업일",
-"slot": 14,
-"at": "15:30",
-"pub": "co_monthly",
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-06",
-"late": true,
-"days": 6
-},
-{
-"key": "i:3317:mo",
-"type": "월차",
-"own": true,
-"n": "월차: 기존점 매출 YoY",
-"cos": [
-"3317"
-],
-"file": "docs/data/jp/lead/3317.json",
-"item": "mo",
-"src": "회사 月次 공시(TDnet·회사 IR) — jp_monthly 원장",
-"url": "https://www.release.tdnet.info/inbs/140120261102562453.pdf",
-"rule": "회사 월차(일반) — 상장사 월차 대부분 15:30(장 마감 뒤), 1~5영업일",
-"slot": 14,
-"at": "15:30",
-"pub": "co_monthly",
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-06",
-"late": true,
-"days": 6
-},
-{
-"key": "i:428A:mo",
-"type": "월차",
-"own": true,
-"n": "월차: 기존점 매출 YoY",
-"cos": [
-"428A"
-],
-"file": "docs/data/jp/lead/428A.json",
-"item": "mo",
-"src": "회사 月次 공시(TDnet·회사 IR) — jp_monthly 원장",
-"url": "https://www.release.tdnet.info/inbs/140120261105565151.pdf",
 "rule": "회사 월차(일반) — 상장사 월차 대부분 15:30(장 마감 뒤), 1~5영업일",
 "slot": 14,
 "at": "15:30",
