@@ -373,6 +373,14 @@ def secret():
 
 
 def tg(method, tok, data=None, files=None):
+    # chat_id 가 「a,b」처럼 여러 방이면 방마다 보냄(2026-12-09 사용자: 100억 방에도 알림) — 모두 성공해야 ok
+    if data and "," in str(data.get("chat_id") or ""):
+        res = {"ok": True}
+        for c in [x.strip() for x in str(data["chat_id"]).split(",") if x.strip()]:
+            r = tg(method, tok, dict(data, chat_id=c), files)
+            if not r.get("ok"):
+                res = r
+        return res
     url = f"https://api.telegram.org/bot{tok}/{method}"
     if files:
         bd = uuid.uuid4().hex
@@ -414,12 +422,20 @@ def main():
         if not tok:
             sys.exit("telegram_bot.json 에 token 이 없음")
         ups = tg("getUpdates", tok).get("result") or []
-        ids = [u["message"]["chat"]["id"] for u in ups if u.get("message")]
+        ids = []   # 봇에 말 건 방 + 봇이 초대된 단체방(기존 방은 남기고 새 방을 덧붙임)
+        for u in ups:
+            for k in ("message", "my_chat_member", "channel_post"):
+                if u.get(k) and u[k]["chat"]["id"] not in ids:
+                    if k == "my_chat_member" and u[k].get("new_chat_member", {}).get("status") in ("left", "kicked"):
+                        continue
+                    ids.append(u[k]["chat"]["id"])
         if not ids:
-            sys.exit("봇에 아직 말 건 기록이 없음 — 텔레그램에서 봇에 아무 말이나 보낸 뒤 다시")
-        d["chat_id"] = str(ids[-1])
+            sys.exit("봇에 아직 말 건 기록이 없음 — 텔레그램에서 봇에 아무 말이나(단체방은 /start@봇이름) 보낸 뒤 다시")
+        have = [x.strip() for x in str(d.get("chat_id") or "").split(",") if x.strip()]
+        add = [str(i) for i in ids if str(i) not in have]
+        d["chat_id"] = ",".join(have + add)
         json.dump(d, open(SECRET, "w", encoding="utf-8"), ensure_ascii=False)
-        print("chat_id 저장함")
+        print("방", len(have), "→", len(have) + len(add), "곳")
         return
     if a.test:
         print(tg("sendMessage", tok, {"chat_id": chat, "text": "✅ 선행지표 알림 봇 연결됨"}).get("ok"))
