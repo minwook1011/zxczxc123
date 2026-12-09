@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-09 18:36",
+ "updated": "2026-12-09 18:54",
  "items": [
   {
    "ticker": "DHI",
@@ -216,6 +216,18 @@
    "ann": "2026-11-02",
    "period": "FY26 4Q (26.7~9)",
    "verdict": "아이폰 값 인상·중화권 회복으로 EPS +20%, PER 39배는 메모리 원가 충격 뒤 FY28 회복까지 이미 반영"
+  },
+  {
+   "ticker": "NVDA",
+   "exchange": "나스닥",
+   "name": "엔비디아",
+   "sector": "반도체(AI 가속기)",
+   "stage": 2,
+   "html": "research/us/NVDA/stage2.html",
+   "date": "2026-12-09",
+   "ann": "2026-11-19",
+   "period": "FY27 3Q (26.8~10)",
+   "verdict": "이익은 분기 20%씩 느는데 CEO 사태·10-Q 지연으로 PER 13.9배, 3년 바닥까지 깎였다"
   }
  ]
 }
