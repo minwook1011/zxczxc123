@@ -442,8 +442,8 @@
   /* ---------- 미국 전체 종목 = 일본 스크리닝 탭과 같은 틀(2026-12-09 사용자: "미국 기업으로, 디자인만 저렇게", 클릭 패널도 똑같이).
      일본 스크리닝 화면 함수를 그대로 쓰고, 자료(S.list·S.q3·S.px …)와 단위만 시장별로 바꿔 끼운다. 미국 자료 = data/us/sc/(tools/build_us_sc.py) ---------- */
   var MKU = {
-    jp: { m: "jp", cur: "엔", big: "억엔", ex: "TSE", favk: "es-fav", fgk: "es-favg", bk: "es-board", hash: "jps", co: "data/jp/co/", pxd: "data/jp/px/" },
-    us: { m: "us", cur: "달러", big: "억달러", ex: "US", favk: "us-fav", fgk: "us-favg", bk: "us-board", hash: "usa", co: "data/us/sc/co/", pxd: "data/us/sc/px/" }
+    jp: { m: "jp", cur: "엔", big: "억엔", ex: "TSE", favk: "es-fav", fgk: "es-favg", bk: "es-board", hash: "jps", co: "data/jp/co/", pxd: "data/jp/px/", xl: "data/jp/xlsx/" },
+    us: { m: "us", cur: "달러", big: "억달러", ex: "US", favk: "us-fav", fgk: "us-favg", bk: "us-board", hash: "usa", co: "data/us/sc/co/", pxd: "data/us/sc/px/", xl: "data/us/xlsx/" }
   };
   var MK = MKU.jp, MKS = {};
   var MKK = ["list", "cos", "q3", "px", "scr", "qy", "fs", "ret", "s1rows", "res", "sec", "pdf", "xl", "bm", "mo", "irc", "board", "q", "q3s", "q3d", "q3f", "ssort", "sdir", "smart", "sq", "minmc", "favonly"];
@@ -1522,7 +1522,7 @@
       (o.res["2"] || (!US && o.stage >= 2 && !o.study && !o.res.m) || moDone ? '<div class="dsec">2단계 리서치</div><div id="r2"></div>' +
         (moDone ? '<div class="box"><p><b>월차 리포트</b> · <a href="' + esc(ver(moDone.html, moDone.written)) + '" target="_blank" rel="noopener">리포트 전문 열기 ↗</a></p></div>' : "") : "") +   // 월차 리포트도 2단계 리서치 아래(2026-11-17 사용자)
       '<div class="dsec">주가 · 1년<span class="hint">점선 = 실적 발표일</span></div>' + chart(d.px, o.pre ? null : o.d) +   // 순서: 주가 → 재무제표 → 데이터(2026-11-13 사용자)
-      '<div class="dsec"><span>분기 재무제표' + (S.xl[o.c] ? ' <a class="xl" href="data/jp/xlsx/' + esc(o.c) + '.xlsx?v=' + encodeURIComponent(S.xl[o.c]) + '" download>xlsx 다운로드</a>' : '') + '</span><span class="hint">' + MK.big + ' · 오른쪽이 최근</span></div>' + fsGrid(o, d) +
+      '<div class="dsec"><span>분기 재무제표' + (S.xl[o.c] ? ' <a class="xl" href="' + MK.xl + esc(o.c) + '.xlsx?v=' + encodeURIComponent(S.xl[o.c]) + '" download>xlsx 다운로드</a>' : '') + '</span><span class="hint">' + MK.big + ' · 오른쪽이 최근</span></div>' + fsGrid(o, d) +
       (fr.length > 1 ? '<div class="charts" id="fsc">' + barLine(fr, 0, "매출액") + barLine(fr, 1, "영업이익") + "</div>" : "") +
       '<div class="charts" id="kd-key"></div><div id="kd-main"></div>' +   // 기업 데이터 차트(kd.js · data/jp/kd/<코드>.json) — 자료 있는 회사만 채워짐
       (S.mo[o.c] ? '<details class="mo" id="mo"><summary><b>월차</b><span id="mo-sum">' + esc(S.mo[o.c]) + ' 까지 · 눌러서 펼치기</span></summary><div id="mo-body" class="mo-body"><p class="na">불러오는 중…</p></div></details>' : "") +
@@ -2049,7 +2049,7 @@
       (d.sum ? "<p>" + esc(d.sum) + "</p>" : "") +
       (full ? '<div class="rd-q">' + spark(d.c) + (S.qy[d.c] && S.qy[d.c].length ? qline(d.c) : "") + "</div>" : "") + '<div class="rd-act">' + docLink(d) +
       (S.cos[d.c] ? '<a class="rbtn ghost" href="#jp/c/' + esc(d.c) + '">재무·주가 보기</a>' : "") +
-      (S.xl[d.c] ? '<a class="rbtn ghost" href="data/jp/xlsx/' + esc(d.c) + '.xlsx?v=' + encodeURIComponent(S.xl[d.c]) + '" download>xlsx 다운로드</a>' : "") + "</div></article>";
+      (S.xl[d.c] ? '<a class="rbtn ghost" href="' + MK.xl + esc(d.c) + '.xlsx?v=' + encodeURIComponent(S.xl[d.c]) + '" download>xlsx 다운로드</a>' : "") + "</div></article>";
   }
   function roomView() {
     var t = S.roomTab, q = (S.rq || "").trim().toLowerCase(), docs = roomDocs(), body = "";
@@ -2061,7 +2061,7 @@
         return '<tr><td class="rn"><b>' + esc(x.n) + '</b><span class="mono">' + esc(x.c) + "</span>" + (x.cat ? '<span class="cat2">' + esc(x.cat) + "</span>" : "") + "</td>" +
           '<td class="ra">' + (ann ? '<span class="ann">' + esc(dlab(ann)) + " 발표</span>" : '<span class="na">발표일 미정</span>') + "</td>" +
           '<td class="rm">' + esc(x.memo || "") + "<small>" + esc(x.added || "") + " 추가</small></td>" +
-          '<td class="rl">' + mine.map(docLink).join("") + (S.xl[x.c] ? '<a class="rbtn ghost" href="data/jp/xlsx/' + esc(x.c) + '.xlsx?v=' + encodeURIComponent(S.xl[x.c]) + '" download>xlsx</a>' : "") +
+          '<td class="rl">' + mine.map(docLink).join("") + (S.xl[x.c] ? '<a class="rbtn ghost" href="' + MK.xl + esc(x.c) + '.xlsx?v=' + encodeURIComponent(S.xl[x.c]) + '" download>xlsx</a>' : "") +
           (S.cos[x.c] ? '<a class="rbtn ghost" href="#jp/c/' + esc(x.c) + '">재무·주가</a>' : "") + (mine.length ? "" : '<span class="na">자료 없음</span>') + "</td></tr>";
       }).join("") + "</tbody></table>" : '<div class="empty-stage"><b>관심 기업이 없습니다</b>Claude 에게 "OOO 리서치룸에 추가"라고 말하면 여기에 올라갑니다.</div>';
     } else if (t === "res") {
@@ -2152,7 +2152,7 @@
     app.innerHTML = '<div class="loading">불러오는 중…</div>';
     var j = function (f, d) { return getJSON("data/us/sc/" + f).catch(function () { return d; }); };
     Promise.all([S.ua || getJSON("data/us/all.json"), j("q3.json", { items: {} }), j("index.json", { items: {} }), j("qy.json", {}), j("fs.json", {}), j("scr.json", { items: {} }), j("ret.json", { items: {} }),
-      getJSON("data/us/research.json").catch(function () { return { items: [] }; }), getJSON("data/us/scr.json").catch(function () { return { items: {} }; })]).then(function (r) {
+      getJSON("data/us/research.json").catch(function () { return { items: [] }; }), getJSON("data/us/scr.json").catch(function () { return { items: {} }; }), getJSON("data/us/xlsx/index.json").catch(function () { return {}; })]).then(function (r) {
       S.ua = r[0]; S.uidx = {}; (S.ua.stocks || []).forEach(function (s) { S.uidx[s.tk] = s; });
       var T = S.mkt === "us" ? S : (MKS.us = MKS.us || usBlank());
       var res = {}; (r[7].items || []).forEach(function (x) { if (x.ticker && x.html) res[x.ticker] = { "2": { status: "완료", html: x.html, written: x.date, verdict: x.verdict, title: x.name, kind: "2단계 실적 분석" } }; });
@@ -2163,7 +2163,7 @@
         sec[s.tk] = { s: s.sector };
         var y = (r[3][s.tk] || []).slice(-1)[0]; if (y && y.p) s1[s.tk] = { fy: "20" + y.p.slice(0, 2), p: y.p.slice(3) };
       });
-      T.q3 = r[1]; T.px = r[2]; T.qy = r[3]; T.fs = r[4]; T.scr = r[5]; T.ret = r[6]; T.res = { items: res }; T.cos = cos; T.sec = { items: sec }; T.s1rows = s1;
+      T.q3 = r[1]; T.px = r[2]; T.qy = r[3]; T.fs = r[4]; T.scr = r[5]; T.ret = r[6]; T.res = { items: res }; T.xl = r[9] || {}; T.cos = cos; T.sec = { items: sec }; T.s1rows = s1;
       T.list = Object.keys(cos).map(function (c) { return cos[c]; });
       S.usReady = true; S.usL = 0;
       if (S.mode === "usa") { app.innerHTML = ""; route(); }

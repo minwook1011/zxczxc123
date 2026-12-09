@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-08",
+ "updated": "2026-12-09 18:32",
  "items": [
   {
    "ticker": "DHI",
@@ -192,6 +192,18 @@
    "stage": 3,
    "html": "research/us/GLOB/stage3.html",
    "verdict": "시간을 팔던 회사가 결과물을 파는 중 — Glob.AI ARR 52.8백만 달러(반년 새 2.6배)지만 아직 매출의 약 2%. T&M 67%가 AI 디플레이션에 먼저 깎이는 속도와 사우디 지연·페소 강세가 리스크"
+  },
+  {
+   "ticker": "GOOGL",
+   "exchange": "나스닥",
+   "name": "알파벳",
+   "sector": "인터넷·광고·클라우드",
+   "stage": 2,
+   "html": "research/us/GOOGL/stage2.html",
+   "date": "2026-12-09",
+   "ann": "2026-10-28",
+   "period": "3Q26 (26.7~9)",
+   "verdict": "클라우드 +102.6%가 매출 증가분의 62% — 영업이익 기준 27배로 평균 밑, 검색 둔화·FCF 적자는 이미 반영"
   }
  ]
 }
