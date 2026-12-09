@@ -1,7 +1,7 @@
 {
-"updated": "2026-12-09T10:08+09:00",
+"updated": "2026-12-09T11:09+09:00",
 "n": 1478,
-"late": 262,
+"late": 259,
 "items": [
 {
 "key": "i:2264:r8",
@@ -672,29 +672,6 @@
 "days": 9
 },
 {
-"key": "i:0325:us_toy_cn",
-"type": "원장",
-"own": true,
-"n": "미국의 중국산 완구 수입(HS 9503)",
-"cos": [
-"0325"
-],
-"file": "docs/data/jp/lead/0325.json",
-"item": "us_toy_cn",
-"src": "미국 Census 통관 통계(us_trade imports, HS 9503, 중국)",
-"url": "",
-"rule": "공표일 모름 → 다음 달 말",
-"slot": 18,
-"at": "17:00",
-"pub": null,
-"rel": "2026-11-30",
-"want": "2026-10",
-"last": "2026-09",
-"next": "2026-12-31",
-"late": true,
-"days": 9
-},
-{
 "key": "i:6547:x0",
 "type": "원장",
 "own": true,
@@ -921,29 +898,6 @@
 "want": "2026-10",
 "last": "2026-09",
 "next": "2026-12-28",
-"late": true,
-"days": 9
-},
-{
-"key": "i:5121:x0",
-"type": "원장",
-"own": true,
-"n": "일본산 골프 부품",
-"cos": [
-"5121"
-],
-"file": "docs/data/jp/lead/5121.json",
-"item": "x0",
-"src": "US Census 무역통계(us_trade imports hs=950639, 원산지 일본)",
-"url": "",
-"rule": "공표일 모름 → 다음 달 말",
-"slot": 18,
-"at": "17:00",
-"pub": null,
-"rel": "2026-11-30",
-"want": "2026-10",
-"last": "2026-09",
-"next": "2026-12-31",
 "late": true,
 "days": 9
 },
@@ -1284,29 +1238,6 @@
 "slot": 14,
 "at": "14:00",
 "pub": "jma",
-"rel": "2026-12-01",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-04",
-"late": true,
-"days": 8
-},
-{
-"key": "i:7203:r7",
-"type": "원장",
-"own": true,
-"n": "토요타+렉서스(일본)",
-"cos": [
-"7203"
-],
-"file": "docs/data/jp/lead/7203.json",
-"item": "r7",
-"src": "日本自動車販売協会連合会「ブランド別新車販売台数速報」(登録車, 乗用+貨物+バス 本年当月) xlsx — https://www.jada.or.jp/pages/364/",
-"url": "",
-"rule": "自販連·全軽自協 新車販売 — 다음 달 첫 영업일",
-"slot": 14,
-"at": "14:00",
-"pub": "jada",
 "rel": "2026-12-01",
 "want": "2026-11",
 "last": "2026-10",
