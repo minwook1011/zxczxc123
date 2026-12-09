@@ -3795,6 +3795,126 @@
       "how": "조사 시점 수집(2026-11-25) — 공표: 매월 말 무렵(전전달 속보)"
      }
     ]
+   },
+   {
+    "id": "ip1",
+    "kind": "trends",
+    "grp": "ip",
+    "rank": 1.051,
+    "term": "BE:FIRST + ビーファースト",
+    "term_nm": "BE:FIRST·ビーファースト",
+    "term_ko": "BE:FIRST",
+    "region": "JP",
+    "ipk": "아티스트",
+    "t": "구글트렌드(일본): BE:FIRST + ビーファースト",
+    "short": "검색: BE:FIRST",
+    "nm": "BE:FIRST",
+    "unit": "지수",
+    "entity": "구글 트렌드(일본)",
+    "corp": "BE:FIRST",
+    "volatile": false,
+    "pts": [],
+    "why": "BMSG 소속·에이벡스 레이블 유통 그룹으로 아레나 공연·굿즈·음반 매출 견인.",
+    "note": "0~100(5년 중 최고 = 100). 일본인이 실제로 치는 표기를 더한 값(BE:FIRST·ビーファースト). 전수조사(2026-12-09)로 추가",
+    "src": [
+     {
+      "doc": "Google Trends (region=JP, 5년)",
+      "where": "검색어 「BE:FIRST + ビーファースト」 (표기 합산) 주별 → 월평균",
+      "freq": "주 단위(월로 묶음)",
+      "auto": "자동",
+      "how": "매일 구글 트렌드에서 직접 다시 받음(lead_trends_daily.py)"
+     }
+    ]
+   },
+   {
+    "id": "ip2",
+    "kind": "trends",
+    "grp": "ip",
+    "rank": 1.102,
+    "term": "NCT WISH",
+    "term_nm": "NCT WISH",
+    "term_ko": "NCT WISH",
+    "region": "JP",
+    "ipk": "아티스트",
+    "t": "구글트렌드(일본): NCT WISH",
+    "short": "검색: NCT WISH",
+    "nm": "NCT WISH",
+    "unit": "지수",
+    "entity": "구글 트렌드(일본)",
+    "corp": "NCT WISH",
+    "volatile": false,
+    "pts": [],
+    "why": "SM 그룹의 일본 활동을 에이벡스가 맡아 공연·음반 매출에 기여.",
+    "note": "0~100(5년 중 최고 = 100). 일본인이 실제로 치는 표기를 더한 값(NCT WISH). 전수조사(2026-12-09)로 추가",
+    "src": [
+     {
+      "doc": "Google Trends (region=JP, 5년)",
+      "where": "검색어 「NCT WISH」 주별 → 월평균",
+      "freq": "주 단위(월로 묶음)",
+      "auto": "자동",
+      "how": "매일 구글 트렌드에서 직접 다시 받음(lead_trends_daily.py)"
+     }
+    ]
+   },
+   {
+    "id": "ip3",
+    "kind": "trends",
+    "grp": "ip",
+    "rank": 1.153,
+    "term": "浜崎あゆみ",
+    "term_nm": "浜崎あゆみ",
+    "term_ko": "하마사키 아유미",
+    "region": "JP",
+    "ipk": "아티스트",
+    "t": "구글트렌드(일본): 浜崎あゆみ",
+    "short": "검색: 하마사키 아유미",
+    "nm": "하마사키 아유미",
+    "unit": "지수",
+    "entity": "구글 트렌드(일본)",
+    "corp": "하마사키 아유미",
+    "volatile": false,
+    "pts": [],
+    "why": "장기 소속 간판 아티스트로 투어·굿즈 매출.",
+    "note": "0~100(5년 중 최고 = 100). 일본인이 실제로 치는 표기를 더한 값(浜崎あゆみ). 전수조사(2026-12-09)로 추가",
+    "src": [
+     {
+      "doc": "Google Trends (region=JP, 5년)",
+      "where": "검색어 「浜崎あゆみ」 주별 → 월평균",
+      "freq": "주 단위(월로 묶음)",
+      "auto": "자동",
+      "how": "매일 구글 트렌드에서 직접 다시 받음(lead_trends_daily.py)"
+     }
+    ]
+   },
+   {
+    "id": "ip4",
+    "kind": "trends",
+    "grp": "ip",
+    "rank": 1.204,
+    "term": "a-nation",
+    "term_nm": "a-nation",
+    "term_ko": "a-nation",
+    "region": "JP",
+    "ipk": "브랜드",
+    "t": "구글트렌드(일본): a-nation",
+    "short": "검색: a-nation",
+    "nm": "a-nation",
+    "unit": "지수",
+    "entity": "구글 트렌드(일본)",
+    "corp": "a-nation",
+    "volatile": false,
+    "pts": [],
+    "why": "에이벡스 주최 여름 대형 페스티벌로 라이브 매출.",
+    "note": "0~100(5년 중 최고 = 100). 일본인이 실제로 치는 표기를 더한 값(a-nation). 전수조사(2026-12-09)로 추가",
+    "src": [
+     {
+      "doc": "Google Trends (region=JP, 5년)",
+      "where": "검색어 「a-nation」 주별 → 월평균",
+      "freq": "주 단위(월로 묶음)",
+      "auto": "자동",
+      "how": "매일 구글 트렌드에서 직접 다시 받음(lead_trends_daily.py)"
+     }
+    ]
    }
   ],
   "macro": [
@@ -3837,6 +3957,11 @@
  "note": "매출 예상 미공표(영업이익 60억·순이익 32억만). 아티스트별 검색은 분산돼 트렌드 미적용.",
  "log": [
   {
+   "d": "2026-12-09",
+   "by": "사용자 요청",
+   "t": "IP·브랜드·제품 검색어 전수조사 반영(구글트렌드 일본어 표기)"
+  },
+  {
    "d": "2026-11-26",
    "by": "Claude",
    "t": "매출과 안 맞는 지표 1개 뺌(2차: 일치율 55% 이하면 상관과 관계없이·환율 제외, 핫 트렌드·월차·연금은 남김, 사용자 승인) — 구글트렌드: BIGBANG(3/10)"
@@ -3861,5 +3986,6 @@
    "by": "Claude",
    "t": "선행지표 다시 고름(회사별 외부 데이터) — 인터넷 디지털 콘텐츠·티켓 지출 — 인터넷 지출: 티켓; 여가·주거·내구재(二人以上の世帯) — 가계 지출: 영화·공연"
   }
- ]
+ ],
+ "ip_note": "리포트에 개별 아티스트 매출은 없음 — 아티스트 선정은 소속·유통 관계 기준. 애니·영상(실사 영화) 흥행은 작품마다 달라 고정 지표 없음."
 }
