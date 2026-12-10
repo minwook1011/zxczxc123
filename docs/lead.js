@@ -74,7 +74,7 @@
       t.style.display = "none";
     });
   }
-  function txt(parent, x, y, s, cls, anchor) { var t = el("text", { x: x, y: y, "class": cls || null, "text-anchor": anchor || null }, parent); t.textContent = s; return t; }
+  function txt(parent, x, y, s, cls, anchor) { var t = el("text", { x: x, y: y, "class": (cls || "") + (anchor ? " ta-" + anchor : "") || null, "text-anchor": anchor || null }, parent); t.textContent = s; return t; }
   function clear(g) { while (g.firstChild) g.removeChild(g.firstChild); }
   function nice(lo, hi, n) {
     var span = hi - lo || 1, step = Math.pow(10, Math.floor(Math.log10(span / n))), m = span / n / step;

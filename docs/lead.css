@@ -1007,3 +1007,5 @@ body.home-wide .main { padding: 20px 24px 60px; }
 /* 2026-12-10 겹침 정리 — 차트 SVG 가 칸보다 넓게 그려지면(그린 뒤 창 크기가 바뀐 경우) 옆 표·차트를 덮지 않게 칸에 맞춰 줄인다 */
 #main svg[viewBox] { max-width: 100%; height: auto; }
 #main, #main .card, #main .card-b, .lead-grid > *, .fin-g > div { min-width: 0; }
+/* txt(…, anchor) 로 준 정렬이 .ibar-lab 등의 text-anchor: middle 에 덮이지 않게 */
+svg text.ta-start { text-anchor: start; } svg text.ta-end { text-anchor: end; } svg text.ta-middle { text-anchor: middle; }
