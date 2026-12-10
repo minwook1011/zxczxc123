@@ -1503,6 +1503,21 @@
     "sub": 67,
     "other": 3,
     "total": 70
+   },
+   {
+    "x": "26.11",
+    "all_s": 103.3,
+    "all_c": 104.0,
+    "all_t": 99.3,
+    "ex_s": 96.0,
+    "ex_c": 96.7,
+    "ex_t": 99.3,
+    "direct": null,
+    "consign": null,
+    "fc": null,
+    "sub": null,
+    "other": null,
+    "total": null
    }
   ],
   "b_old": [

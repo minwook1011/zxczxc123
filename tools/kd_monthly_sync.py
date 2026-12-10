@@ -91,15 +91,16 @@ def main():
         if only and c not in only:
             continue
         mp = os.path.join(MO, c + ".json")
-        if not os.path.exists(mp):
+        hasx = os.path.exists(os.path.join(EXTRA, c + ".json"))
+        if not os.path.exists(mp) and not hasx:   # 월차 탭(build_monthly)에 없는 회사도 kd_extra 가 있으면 그걸로(2026-12-10)
             continue
         kd = json.load(open(f, encoding="utf-8"))
         mm = (kd.get("tables") or {}).get("mm")
         if not mm:
             continue
-        mo = json.load(open(mp, encoding="utf-8"))
+        mo = json.load(open(mp, encoding="utf-8")) if os.path.exists(mp) else {}
         cols, units, rows = mo.get("cols") or [], mo.get("units") or [], mo.get("rows") or []
-        if not rows:
+        if not rows and not hasx:
             continue
         # kd 열 이름: table 차트 cols, 없으면 차트 lines/bars 의 l
         lab, kun = {}, {}
@@ -128,7 +129,7 @@ def main():
                     skipped.append(f"{c} {l} 단위 {ku}≠{u}")
                     continue
             src[k] = {ym2x(r[0]): (round(r[1 + i] * sc, 2) if sc != 1 else r[1 + i]) for r in rows if 1 + i < len(r) and r[1 + i] is not None}
-        if not src:
+        if not src and not hasx:
             continue
         exk = set()
         if os.path.exists(os.path.join(EXTRA, c + ".json")):

@@ -945,6 +945,16 @@
     "ra_yoy100": 104.0,
     "ra_g": 4.0,
     "yk": 0.29
+   },
+   {
+    "x": "26.11",
+    "tot": 3.03,
+    "tot_yoy100": 162.2,
+    "tot_g": null,
+    "ra": null,
+    "ra_yoy100": null,
+    "ra_g": null,
+    "yk": null
    }
   ]
  }

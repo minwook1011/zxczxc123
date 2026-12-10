@@ -1685,6 +1685,21 @@
     "ex_s_g": 1.0,
     "ex_p_g": 3.7,
     "ex_c_g": -2.5
+   },
+   {
+    "x": "26.11",
+    "all_s": 100.1,
+    "all_p": 107.1,
+    "all_c": 93.5,
+    "ex_s": 95.0,
+    "ex_p": 105.2,
+    "ex_c": 90.4,
+    "all_s_g": 100.1,
+    "all_p_g": null,
+    "all_c_g": null,
+    "ex_s_g": 95.0,
+    "ex_p_g": null,
+    "ex_c_g": null
    }
   ],
   "bq": [
