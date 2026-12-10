@@ -1,1 +1,45 @@
-{"months": {"2026-11": {"株式会社MonotaRO単体 売上高": 31140000000, "株式会社MonotaRO単体 営業日数": 19.0, "株式会社MonotaRO単体 新規顧客獲得数": 94.9, "株式会社MonotaRO単体 売上高 전년比": 108.4}}, "units": {"株式会社MonotaRO単体 売上高": "엔", "株式会社MonotaRO単体 営業日数": "日", "株式会社MonotaRO単体 新規顧客獲得数": "千アカウント", "株式会社MonotaRO単体 売上高 전년比": "전년 같은 달=100"}, "src": "https://www.release.tdnet.info/inbs/140120261210594390.pdf", "asof": "jp_monthly 원장 2026-12-09 18:50"}
+{
+ "months": {
+  "2026-11": {
+   "株式会社MonotaRO単体 売上高": 31140000000,
+   "株式会社MonotaRO単体 営業日数": 19.0,
+   "株式会社MonotaRO単体 新規顧客獲得数": 94.9,
+   "株式会社MonotaRO単体 売上高 전년比": 108.4
+  },
+  "2026-10": {
+   "株式会社MonotaRO単体 売上高": 32749000000,
+   "株式会社MonotaRO単体 営業日数": 21.0,
+   "株式会社MonotaRO単体 新規顧客獲得数": 99.5,
+   "株式会社MonotaRO単体 売上高 전년比": 111.3
+  },
+  "2026-09": {
+   "株式会社MonotaRO単体 売上高": 30136000000,
+   "株式会社MonotaRO単体 営業日数": 19.0,
+   "株式会社MonotaRO単体 新規顧客獲得数": 99.7,
+   "株式会社MonotaRO単体 売上高 전년比": 113.5
+  },
+  "2026-08": {
+   "株式会社MonotaRO単体 売上高": 26985000000,
+   "株式会社MonotaRO単体 営業日数": 20.0,
+   "株式会社MonotaRO単体 新規顧客獲得数": 99.5,
+   "株式会社MonotaRO単体 売上高 전년比": 119.3
+  }
+ },
+ "units": {
+  "株式会社MonotaRO単体 売上高": "엔",
+  "株式会社MonotaRO単体 営業日数": "日",
+  "株式会社MonotaRO単体 新規顧客獲得数": "千アカウント",
+  "株式会社MonotaRO単体 売上高 전년比": "전년 같은 달=100"
+ },
+ "src": "https://www.release.tdnet.info/inbs/140120261210594390.pdf",
+ "asof": "jp_monthly 원장 2026-12-10 19:08",
+ "map": {
+  "sales": {
+   "from": "株式会社MonotaRO単体 売上高",
+   "scale": 1e-08
+  },
+  "yoy": "株式会社MonotaRO単体 売上高 전년比",
+  "cust": "株式会社MonotaRO単体 新規顧客獲得数",
+  "days": "株式会社MonotaRO単体 営業日数"
+ }
+}

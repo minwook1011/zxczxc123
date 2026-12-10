@@ -1219,6 +1219,16 @@
     "per_day": 15.59,
     "cust_yoy": -9.4,
     "per_day_yoy": 16.6
+   },
+   {
+    "x": "26.11",
+    "sales": 311.4,
+    "yoy": 108.4,
+    "cust": 94.9,
+    "days": 19.0,
+    "per_day": null,
+    "cust_yoy": null,
+    "per_day_yoy": null
    }
   ],
   "b": [
