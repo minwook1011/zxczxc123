@@ -50,6 +50,30 @@
   function nxD(L) { if (L.daily) return "매일"; if (!L.date) return L.txt || "—"; var nd = dday(L.date); return L.late ? "갱신 대기" : nd > 0 ? "D-" + nd : nd === 0 ? "오늘" : "갱신 대기"; }
   function nxS(L) { if (L.daily) return L.sise ? "일별 시세 · 매일 갱신" : "구글 트렌드 · 매일 다시 받음"; if (!L.date) return L.note || ""; return md(tOf(L.date)) + (L.at ? " " + L.at : "") + " · " + (L.late ? ymLab(L.want) + "분 공표일 지남" : L.basis ? L.basis.slice(5).replace("-", "/") + " 무렵 기준" : L.want ? ymLab(L.want) + "분" : "공표 예정"); }
   function el(tag, attrs, parent) { var e = document.createElementNS(NS, tag); for (var k in attrs) if (attrs[k] != null) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+  /* 글자 겹침 정리(2026-12-10 사용자: 「글자 겹치는 거 전부 깔끔하게」) — 그린 뒤 SVG 안 숫자·이름표가 겹치면 위·아래로 비켜 놓고, 자리가 없으면 덜 중요한 쪽을 숨긴다.
+     축 눈금·축 제목(fix)은 움직이지 않는다. 먼저 그린(=중요한) 글자부터 자리를 잡는다. */
+  function declutter(svg) {
+    if (!svg || !svg.isConnected) return;
+    var all = [].slice.call(svg.querySelectorAll("text")).filter(function (t) { return t.textContent.trim() && t.style.display !== "none"; });
+    var fixed = function (t) { var c = t.getAttribute("class") || ""; return !c || /sub-ax|yax|q-lab|fg-t|fg-l|fg-x|axl|ax-/.test(c); };
+    var prio = function (t) { var c = t.getAttribute("class") || ""; return fixed(t) ? 0 : /est|ind-lab|fpe/.test(c) && /·|추정/.test(t.textContent) ? 1 : 2; };
+    var order = all.map(function (t, i) { return [t, i]; }).sort(function (a, b) { return prio(a[0]) - prio(b[0]) || a[1] - b[1]; });
+    var placed = [], H = (svg.viewBox && svg.viewBox.baseVal && svg.viewBox.baseVal.height) || 9999;
+    var bx = function (t) { try { var b = t.getBBox(); return { l: b.x - 1, t: b.y - 1, r: b.x + b.width + 1, b: b.y + b.height + 1 }; } catch (e) { return null; } };
+    var hit = function (b) { for (var i = 0; i < placed.length; i++) { var p = placed[i]; if (b.l < p.r && b.r > p.l && b.t < p.b && b.b > p.t) return p; } return null; };
+    order.forEach(function (o) {
+      var t = o[0], b = bx(t); if (!b || b.r - b.l < 2) return;
+      if (prio(t) === 0) { placed.push(b); return; }
+      var p = hit(b); if (!p) { placed.push(b); return; }
+      var y0 = +t.getAttribute("y"), h = b.b - b.t, tries = [p.t - b.b - 1, p.b - b.t + 1, p.t - b.b - h - 3, p.b - b.t + h + 3];
+      for (var k = 0; k < tries.length; k++) {
+        var nb = { l: b.l, r: b.r, t: b.t + tries[k], b: b.b + tries[k] };
+        if (nb.t < 0 || nb.b > H || hit(nb)) continue;
+        t.setAttribute("y", (y0 + tries[k]).toFixed(1)); placed.push(nb); return;
+      }
+      t.style.display = "none";
+    });
+  }
   function txt(parent, x, y, s, cls, anchor) { var t = el("text", { x: x, y: y, "class": cls || null, "text-anchor": anchor || null }, parent); t.textContent = s; return t; }
   function clear(g) { while (g.firstChild) g.removeChild(g.firstChild); }
   function nice(lo, hi, n) {
@@ -812,7 +836,7 @@
     var Qs = []; for (var k = i0; k <= i1; k++) Qs.push(qs(k));
     var months = []; Qs.forEach(function (q) { months = months.concat(qMonthsList(co, q)); });
     var mIdx = {}; months.forEach(function (m, i) { mIdx[m] = i; });
-    var W = Math.max(320, host.clientWidth), pL = 56, pR = 50, IW = W - pL - pR, n = months.length, bw = IW / n, top = 30, h1 = W < 600 ? 260 : 340, H = top + h1 + 34;
+    var W = Math.max(320, host.clientWidth), pL = 56, pR = 50, IW = W - pL - pR, n = months.length, bw = IW / n, top = 50, h1 = W < 600 ? 260 : 340, H = top + h1 + 34;
     var X = function (i) { return pL + bw * (i + 0.5); };
     var svg = el("svg", { viewBox: "0 0 " + W + " " + H, width: W, height: H }), gg = el("g", { "class": "g-grid" }, svg), ga = el("g", { "class": "g-ax" }, svg), gB = el("g", {}, svg), gT = el("g", {}, svg);
     var defs = el("defs", {}, svg), gs = el("linearGradient", { id: "gLS", x1: 0, y1: 0, x2: 0, y2: 1 }, defs);
@@ -875,7 +899,7 @@
       var la = ind[ind.length - 1]; el("circle", { cx: la.x, cy: Yi(la.v), r: 5, fill: "var(--b1)", stroke: "var(--panel)", "stroke-width": 2 }, gi);
       txt(gi, la.x - 6, Yi(la.v) - 9, (ymode ? pct(la.v, 1) : nf(la.v, DG(it)) + U(it)) + " · " + ymLab(la.m), "ibar-lab ind-lab", "end");
       if (!ymode) { var mx = ind.reduce(function (a, b) { return b.v > a.v ? b : a; }), mn = ind.reduce(function (a, b) { return b.v < a.v ? b : a; }); [mx, mn].forEach(function (d) { if (d !== la) txt(gi, d.x, Yi(d.v) + (d === mx ? -8 : 15), nf(d.v, DG(it)), "ibar-lab ind-lab", "middle"); }); }
-      txt(gT, ind[0].x, top - 12, "▸ " + NM(it) + (ymode ? " YoY(오른쪽 축)" : " 값(자체 눈금)") + " " + ymLab(ind[0].m) + "부터", "ibar-lab ind-lab", "start");
+      txt(gT, pL, top - 32, "▸ " + NM(it) + (ymode ? " YoY(오른쪽 축)" : " 값(자체 눈금)") + " " + ymLab(ind[0].m) + "부터", "ibar-lab ind-lab", "start");
     } else txt(gT, pL + 8, top + 12, NM(it) + ": 이 기간에 값 없음", "apr", "start");
     // 같이 보는 지표(pair) — 국제 대두값 × 달러/엔(2026-12-07 사용자: 「대두값이랑 환율이랑 같이 넣어서 보여주자」). 자체 눈금, 값은 점 옆 숫자
     var pm = null;
@@ -2019,7 +2043,9 @@
     if (S.prevH !== undefined) history.back(); else location.hash = "";
   }, true);
   var rT = null;
-  window.addEventListener("resize", function () { clearTimeout(rT); rT = setTimeout(function () { var c = cur(); if (!c || !S.co[c]) return; drawLead(S.co[c], false); drawMain(S.co[c], false); drawFpeBand(S.co[c]); }, 150); });
+  window.addEventListener("resize", function () { clearTimeout(rT); rT = setTimeout(function () { var c = cur(); if (!c || !S.co[c]) return; drawLead(S.co[c], false); drawMain(S.co[c], false); drawFpeBand(S.co[c]); try { finSection(S.co[c]); } catch (e) {} try { if (S.co[c].live || S.co[c].artist_note) { drawArtist(S.co[c]); drawLive(S.co[c]); } } catch (e) {} }, 150); });
+  // 새로 그린 SVG 는 한 번씩 글자 겹침 정리(그리는 함수마다 넣지 않고 한 곳에서)
+  var dcT; new MutationObserver(function () { clearTimeout(dcT); dcT = setTimeout(function () { main.querySelectorAll("svg").forEach(function (g) { if (g.__dc || g.getBoundingClientRect().width < 120) return; g.__dc = 1; declutter(g); }); }, 80); }).observe(main, { childList: true, subtree: true });
   document.getElementById("sideTg").onclick = function () { var sd = document.getElementById("side"), o = sd.classList.toggle("open"); this.setAttribute("aria-expanded", o); };
   document.getElementById("tree").addEventListener("click", function (e) { if (e.target.closest("a") && !e.defaultPrevented) { document.getElementById("side").classList.remove("open"); document.getElementById("sideTg").setAttribute("aria-expanded", false); } });
   document.getElementById("q").addEventListener("input", function () { var c = cur(), h = location.hash.split("/"); renderTree(c ? { sec: S.idx.cos[c].sec, c: c } : h[0] === "#s" ? { sec: h[1] + "/" + h[2] } : null); });
