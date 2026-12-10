@@ -718,7 +718,7 @@
         var L = it.pts[it.pts.length - 1], s3 = sum3(it, L[0]), s3y = sum3(it, ymAdd(L[0], -12)), yy = mm(it)[ymAdd(L[0], -12)], wk = it.wk && it.wk.length ? it.wk[it.wk.length - 1] : null;
         var g3 = s3 != null && s3y ? (s3 / s3y - 1) * 100 : null, gy = yy && yy[1] ? (L[1] / yy[1] - 1) * 100 : null;
         return '<button type="button" class="tcard" data-tli="' + it.id + '"><div class="tc-h"><b>' + esc((it.term_ko || it.nm || it.short).replace(/^검색:\s*/, "")) + "</b><small>" + esc(it.term_nm ? it.term_nm + " (주제·표기 합산)" : it.term || "") + " · " + esc(it.region === "JP" ? "일본" : it.region === "US" ? "미국" : it.region && it.region !== "world" ? it.region : "전 세계") + "</small></div>" +
-          spark(it.pts.slice(-36).map(function (p) { return [p[0], p[1]]; }), 160, 44, "var(--ind)") +
+          spark((it.wk && it.wk.length > 8 ? it.wk.slice(-156) : it.pts.slice(-36)).map(function (p) { return [p[0], p[1]]; }), 160, 44, "var(--ind)") +
           '<div class="tc-kv"><div><span>' + ymLab(L[0]) + "</span><b>" + nf(L[1], 1) + '</b></div><div><span>전년 대비</span><b class="' + ud(gy) + '">' + pct(gy, 0) + '</b></div><div><span>3개월 합 전년비</span><b class="' + ud(g3) + '">' + pct(g3, 0) + "</b></div></div>" +
           (wk ? '<div class="tc-wk">이번 주 ' + esc(String(wk[0]).slice(5).replace("-", "/")) + "~ · " + nf(wk[1]) + (wk[2] ? " (진행 중)" : "") + "</div>" : "") + "</button>";
       }).join("") + "</div>" + risingCards(co, T);
@@ -840,7 +840,7 @@
     var X = function (i) { return pL + bw * (i + 0.5); };
     var svg = el("svg", { viewBox: "0 0 " + W + " " + H, width: W, height: H }), gg = el("g", { "class": "g-grid" }, svg), ga = el("g", { "class": "g-ax" }, svg), gB = el("g", {}, svg), gT = el("g", {}, svg);
     var defs = el("defs", {}, svg), gs = el("linearGradient", { id: "gLS", x1: 0, y1: 0, x2: 0, y2: 1 }, defs);
-    el("stop", { offset: "0", "stop-color": "var(--b2)", "stop-opacity": ".75" }, gs); el("stop", { offset: "1", "stop-color": "var(--b2)", "stop-opacity": ".22" }, gs);
+    el("stop", { offset: "0", "stop-color": "var(--b2)", "stop-opacity": "1" }, gs); el("stop", { offset: "1", "stop-color": "var(--b2)", "stop-opacity": ".72" }, gs);   // 2026-12-10 사용자: 더 진하게
     var hp = el("pattern", { id: "hLS", width: 6, height: 6, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" }, defs);
     el("rect", { width: 6, height: 6, fill: "var(--acc-soft)" }, hp); el("line", { x1: 0, y1: 0, x2: 0, y2: 6, stroke: "var(--b2)", "stroke-width": 2, "stroke-opacity": ".7" }, hp);
     // 매출(왼쪽 축)
@@ -861,7 +861,7 @@
     // 분기 띠·막대
     var lk = Math.ceil(Qs.length / 14), hits = [];
     Qs.forEach(function (q, j) {
-      var a = pL + bw * j * 3, w = bw * 3, v = sv(co, SK(co), q), qp = Math.min(5, w * 0.14);
+      var a = pL + bw * j * 3, w = bw * 3, v = sv(co, SK(co), q), qp = w * 0.3;   // 막대는 칸의 40%(2026-12-10 사용자: 매출 막대가 너무 굵어 가독성 나쁨)
       if (q.slice(3) === "1Q" || j === 0) { el("line", { x1: a, x2: a, y1: top - 4, y2: base, stroke: "var(--line)", "stroke-dasharray": "2 4" }, gg); }
       if (HF(co)) { if (qi(q) % 2 === 0) return; a -= w; w *= 2; }   // 반기 회사 — 두 분기 칸을 합친 막대 하나
       if ((Qs.length - 1 - j) % (HF(co) ? Math.max(2, lk + lk % 2) : lk) === 0 || q === pq) txt(gT, a + w / 2, base + 16, QL(co, q), "q-lab" + (q === pq ? " cur" : ""), "middle");
@@ -890,15 +890,16 @@
     // 선행지표 — 굵은 꺾은선(있는 곳부터)
     if (ind.length) {
       if (!ymode) { var iv = ind.map(function (d) { return d.v; }).concat(wks.map(function (d) { return d.v; })), ilo = Math.min.apply(null, iv), ihi = Math.max.apply(null, iv), ip = (ihi - ilo) * 0.12 || Math.abs(ihi) * 0.05 || 1; Yi = function (v) { return top + 8 + (1 - (v - (ilo - ip)) / ((ihi - ilo + 2 * ip) || 1)) * (h1 - 16); }; }
+      var raw = it.kind === "trends" && wks.length > 1;   // 구글 트렌드는 월평균 선 대신 주 값 그대로(2026-12-10 사용자: 추세선 잇지 말고 있는 그대로)
       var seg = [], cur2 = [];
       ind.forEach(function (d, i) { if (i && !it.annual && mIdx[d.m] - mIdx[ind[i - 1].m] > 2) { seg.push(cur2); cur2 = []; } cur2.push(d); }); seg.push(cur2);
       var gi = el("g", {}, svg);
-      seg.forEach(function (sg) { if (sg.length > 1) el("path", { d: sg.map(function (d, i) { return (i ? "L" : "M") + d.x.toFixed(1) + "," + Yi(d.v).toFixed(1); }).join(""), fill: "none", stroke: "var(--b1)", "stroke-width": 3, "stroke-linejoin": "round", "stroke-linecap": "round", "class": "draw" }, gi); });
+      if (!raw) seg.forEach(function (sg) { if (sg.length > 1) el("path", { d: sg.map(function (d, i) { return (i ? "L" : "M") + d.x.toFixed(1) + "," + Yi(d.v).toFixed(1); }).join(""), fill: "none", stroke: "var(--b1)", "stroke-width": 3, "stroke-linejoin": "round", "stroke-linecap": "round", "class": "draw" }, gi); });
       if (it.annual) ind.forEach(function (d) { el("circle", { cx: d.x, cy: Yi(d.v), r: 4, fill: "var(--b1)", stroke: "var(--panel)", "stroke-width": 1.5 }, gi); txt(gi, d.x, Yi(d.v) - 9, nf(d.v, DG(it)), "ibar-lab ind-lab", "middle"); });
-      if (wks.length > 1) el("path", { d: wks.map(function (d, i) { return (i ? "L" : "M") + d.x.toFixed(1) + "," + Yi(d.v).toFixed(1); }).join(""), fill: "none", stroke: "var(--b1)", "stroke-width": 1.2, opacity: ".55", "class": "draw" }, gi);
-      var la = ind[ind.length - 1]; el("circle", { cx: la.x, cy: Yi(la.v), r: 5, fill: "var(--b1)", stroke: "var(--panel)", "stroke-width": 2 }, gi);
-      txt(gi, la.x - 6, Yi(la.v) - 9, (ymode ? pct(la.v, 1) : nf(la.v, DG(it)) + U(it)) + " · " + ymLab(la.m), "ibar-lab ind-lab", "end");
-      if (!ymode) { var mx = ind.reduce(function (a, b) { return b.v > a.v ? b : a; }), mn = ind.reduce(function (a, b) { return b.v < a.v ? b : a; }); [mx, mn].forEach(function (d) { if (d !== la) txt(gi, d.x, Yi(d.v) + (d === mx ? -8 : 15), nf(d.v, DG(it)), "ibar-lab ind-lab", "middle"); }); }
+      if (wks.length > 1) el("path", { d: wks.map(function (d, i) { return (i ? "L" : "M") + d.x.toFixed(1) + "," + Yi(d.v).toFixed(1); }).join(""), fill: "none", stroke: "var(--b1)", "stroke-width": raw ? 1.8 : 1.2, opacity: raw ? "1" : ".55", "stroke-linejoin": "round", "class": "draw" }, gi);
+      var la = raw ? { x: wks[wks.length - 1].x, v: wks[wks.length - 1].v, m: wks[wks.length - 1].d.slice(0, 7) } : ind[ind.length - 1]; el("circle", { cx: la.x, cy: Yi(la.v), r: 5, fill: "var(--b1)", stroke: "var(--panel)", "stroke-width": 2 }, gi);
+      txt(gi, la.x - 6, Yi(la.v) - 9, (ymode ? pct(la.v, 1) : nf(la.v, DG(it)) + U(it)) + " · " + (raw ? wks[wks.length - 1].d.slice(2).replace(/-/g, ".") + " 주" : ymLab(la.m)), "ibar-lab ind-lab", "end");
+      if (!ymode) { var src2 = raw ? wks.map(function (d) { return { x: d.x, v: d.v, m: d.d.slice(0, 7) }; }) : ind, mx = src2.reduce(function (a, b) { return b.v > a.v ? b : a; }), mn = src2.reduce(function (a, b) { return b.v < a.v ? b : a; }); [mx, mn].forEach(function (d) { if (d !== la) txt(gi, d.x, Yi(d.v) + (d === mx ? -8 : 15), nf(d.v, DG(it)), "ibar-lab ind-lab", "middle"); }); }
       txt(gT, pL, top - 32, "▸ " + NM(it) + (ymode ? " YoY(오른쪽 축)" : " 값(자체 눈금)") + " " + ymLab(ind[0].m) + "부터", "ibar-lab ind-lab", "start");
     } else txt(gT, pL + 8, top + 12, NM(it) + ": 이 기간에 값 없음", "apr", "start");
     // 같이 보는 지표(pair) — 국제 대두값 × 달러/엔(2026-12-07 사용자: 「대두값이랑 환율이랑 같이 넣어서 보여주자」). 자체 눈금, 값은 점 옆 숫자
