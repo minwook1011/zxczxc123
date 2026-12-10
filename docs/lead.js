@@ -861,7 +861,7 @@
     // 분기 띠·막대
     var lk = Math.ceil(Qs.length / 14), hits = [];
     Qs.forEach(function (q, j) {
-      var a = pL + bw * j * 3, w = bw * 3, v = sv(co, SK(co), q), qp = w * 0.3;   // 막대는 칸의 40%(2026-12-10 사용자: 매출 막대가 너무 굵어 가독성 나쁨)
+      var a = pL + bw * j * 3, w = bw * 3, v = sv(co, SK(co), q), qp = Math.min(5, w * 0.14);   // 넓은 막대(2026-12-10 사용자: 얇게 했다가 다시 넓게)
       if (q.slice(3) === "1Q" || j === 0) { el("line", { x1: a, x2: a, y1: top - 4, y2: base, stroke: "var(--line)", "stroke-dasharray": "2 4" }, gg); }
       if (HF(co)) { if (qi(q) % 2 === 0) return; a -= w; w *= 2; }   // 반기 회사 — 두 분기 칸을 합친 막대 하나
       if ((Qs.length - 1 - j) % (HF(co) ? Math.max(2, lk + lk % 2) : lk) === 0 || q === pq) txt(gT, a + w / 2, base + 16, QL(co, q), "q-lab" + (q === pq ? " cur" : ""), "middle");
