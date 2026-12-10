@@ -1085,6 +1085,13 @@
     "stores": 80,
     "ex_s": 111.8,
     "gap": 15.2
+   },
+   {
+    "x": "26.11",
+    "all_s": null,
+    "stores": 80.0,
+    "ex_s": null,
+    "gap": null
    }
   ],
   "bq": [

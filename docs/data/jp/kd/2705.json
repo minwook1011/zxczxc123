@@ -2008,6 +2008,20 @@
     "ex_st": 307,
     "ex_fc": 160,
     "per_store": 1400.0
+   },
+   {
+    "x": "26.11",
+    "sales_m": 42.87,
+    "all": 110.6,
+    "ex": null,
+    "ex_c": null,
+    "ex_p": null,
+    "stores": null,
+    "st_fc": null,
+    "st_dir": null,
+    "ex_st": null,
+    "ex_fc": null,
+    "per_store": null
    }
   ],
   "b": [

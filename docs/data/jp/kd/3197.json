@@ -1572,6 +1572,19 @@
     "ex_s_g": 10.1,
     "ex_c_g": 3.8,
     "ex_p_g": 6.0
+   },
+   {
+    "x": "26.11",
+    "all_s": 108.0,
+    "ex_s": 104.9,
+    "ex_c": 101.0,
+    "ex_p": 103.8,
+    "stores": null,
+    "gusto": 1200,
+    "all_s_g": null,
+    "ex_s_g": null,
+    "ex_c_g": null,
+    "ex_p_g": null
    }
   ],
   "bq": [

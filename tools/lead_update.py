@@ -180,6 +180,9 @@ def main():
         subprocess.run([sys.executable, "-X", "utf8", os.path.join(ROOT, "tools", "lead_brent.py")], cwd=ROOT)
         subprocess.run([sys.executable, "-X", "utf8", os.path.join(ROOT, "tools", "lead_soy.py")], cwd=ROOT)   # 국제 대두값·달러/엔(야마미)
         subprocess.run([sys.executable, "-X", "utf8", os.path.join(ROOT, "tools", "lead_fans.py")], cwd=ROOT)
+        # 월차가 들어가는 곳 전부(2026-12-10 사용자: 「월차 나오자마자 바로 다 적용」) — ① 월차 탭 원장 ② 일본 스크리닝 종목 창 표·차트(kd) ③ 선행지표
+        subprocess.run([sys.executable, "-X", "utf8", os.path.join(ROOT, "tools", "build_monthly.py")], cwd=ROOT)
+        subprocess.run([sys.executable, "-X", "utf8", os.path.join(ROOT, "tools", "kd_monthly_sync.py")], cwd=ROOT)
         subprocess.run([sys.executable, "-X", "utf8", os.path.join(ROOT, "tools", "lead_monthly_sync.py")], cwd=ROOT)   # 월차 — 100억 월차 원장에서 이어 받기(2026-12-08)   # 아티스트 공식 유튜브 구독자(엠업 팬 규모 대용)
     idx = json.load(open(os.path.join(LEAD, "index.json"), encoding="utf-8"))   # 목록용 요약(다음 지표·실적 발표일)
     for c in idx["cos"]:
@@ -199,7 +202,7 @@ def main():
         subprocess.run([sys.executable, os.path.join(ROOT, "tools", "lead_cycle.py")], cwd=ROOT)    # 사이클: 업황 현황(2026-11-25)
     subprocess.run([sys.executable, os.path.join(ROOT, "tools", "lead_home.py")], cwd=ROOT)         # 첫 화면 달력·기업 카드(2026-11-25) — 주가 수익률이 바뀌니 매번
     if "--push" in sys.argv:
-        paths = ["docs/data/jp/lead"] + [f"docs/data/jp/px/{c}.json" for c in codes if os.path.exists(os.path.join(PX, f"{c}.json"))]
+        paths = ["docs/data/jp/lead", "docs/data/jp/monthly", "docs/data/jp/kd", "tools/kd_extra"] + [f"docs/data/jp/px/{c}.json" for c in codes if os.path.exists(os.path.join(PX, f"{c}.json"))]
         subprocess.run([sys.executable, os.path.join(ROOT, "tools", "gpush.py"), f"data: 선행지표 갱신 {dt.date.today()}"] + paths, cwd=ROOT)
 
 

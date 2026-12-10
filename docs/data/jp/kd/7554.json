@@ -1940,6 +1940,18 @@
     "al_p": 103.0,
     "al_n": 348,
     "al_ny": 100.0
+   },
+   {
+    "x": "26.11",
+    "ex_s": null,
+    "ex_c": null,
+    "ex_p": null,
+    "ex_n": 329,
+    "al_s": null,
+    "al_c": null,
+    "al_p": null,
+    "al_n": 350,
+    "al_ny": null
    }
   ]
  }
