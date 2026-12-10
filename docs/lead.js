@@ -55,7 +55,7 @@
   function declutter(svg) {
     if (!svg || !svg.isConnected) return;
     var all = [].slice.call(svg.querySelectorAll("text")).filter(function (t) { return t.textContent.trim() && t.style.display !== "none"; });
-    var fixed = function (t) { var c = t.getAttribute("class") || ""; return !c || /sub-ax|yax|q-lab|fg-t|fg-l|fg-x|axl|ax-/.test(c); };
+    var fixed = function (t) { var c = (t.getAttribute("class") || "").replace(/\s*ta-\w+/g, "").trim(); return !c || /sub-ax|yax|q-lab|fg-t|fg-l|fg-x|axl|ax-/.test(c); };
     var prio = function (t) { var c = t.getAttribute("class") || ""; return fixed(t) ? 0 : /est|ind-lab|fpe/.test(c) && /·|추정/.test(t.textContent) ? 1 : 2; };
     var order = all.map(function (t, i) { return [t, i]; }).sort(function (a, b) { return prio(a[0]) - prio(b[0]) || a[1] - b[1]; });
     var placed = [], H = (svg.viewBox && svg.viewBox.baseVal && svg.viewBox.baseVal.height) || 9999;
