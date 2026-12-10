@@ -144,6 +144,21 @@ def main():
                         exk.add(k)
                     for x, v in ex[nm(l)].items():
                         cur.setdefault(x, round(v * sc, 2) if sc != 1 else v)
+            # kd_extra "map": {kd 열 키: 원문 계열 이름} — kd 표 이름과 원문 번역이 안 맞는 회사(2026-12-10).
+            # exk 에 안 넣으므로 겹치는 달 값 대조(아래)를 그대로 거친다 — 겹치는 달이 없거나 다르면 안 붙음.
+            xd = json.load(open(os.path.join(EXTRA, c + ".json"), encoding="utf-8"))
+            # 값은 원문 이름 또는 {"from": 원문 이름, "scale": 엔→억엔 1e-8, "add": 전년比 지수→YoY % 는 -100}
+            for k, jp in (xd.get("map") or {}).items():
+                if k not in lab:
+                    continue
+                sc, ad = 1, 0
+                if isinstance(jp, dict):
+                    sc, ad, jp = jp.get("scale", 1), jp.get("add", 0), jp["from"]
+                cur = src.setdefault(k, {})
+                for m, vals in (xd.get("months") or {}).items():
+                    if vals.get(jp) is not None:
+                        cur[ym2x(m)] = round(vals[jp] * sc + ad, 2) if (sc != 1 or ad) else vals[jp]
+                exk.discard(k)
         for r in mm:
             r["x"] = xnorm(r["x"])
         byx = {r["x"]: r for r in mm}
