@@ -2024,8 +2024,8 @@
     "m_tours": 761,
     "m_deals": 366,
     "m_reft": 64,
-    "m_conv": 48.1,
-    "m_refc": 62.5,
+    "m_conv": 48.3,
+    "m_refc": 62.9,
     "m_deals_yoy": -18.3,
     "m_tours_yoy": -4.2,
     "m_leads_yoy": 9.5,
@@ -2049,6 +2049,25 @@
     "m_tours_yoy": 2.1,
     "m_leads_yoy": 4.0,
     "m_sold_add": 278
+   },
+   {
+    "x": "26.11",
+    "m_newt": 2.0,
+    "m_newo": 3.0,
+    "m_temple": null,
+    "m_open": null,
+    "m_supply": null,
+    "m_sold": null,
+    "m_leads": null,
+    "m_tours": null,
+    "m_deals": null,
+    "m_reft": null,
+    "m_conv": 56.8,
+    "m_refc": 92.5,
+    "m_deals_yoy": 1.4,
+    "m_tours_yoy": null,
+    "m_leads_yoy": null,
+    "m_sold_add": null
    }
   ]
  }
