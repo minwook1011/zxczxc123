@@ -1,7 +1,7 @@
 {
-"updated": "2026-12-10T17:00+09:00",
+"updated": "2026-12-10T18:52+09:00",
 "n": 1627,
-"late": 418,
+"late": 409,
 "items": [
 {
 "key": "i:2264:r8",
@@ -5432,29 +5432,6 @@
 "days": 7
 },
 {
-"key": "i:9830:r2",
-"type": "원장",
-"own": true,
-"n": "모노타로 월차 매출 YoY",
-"cos": [
-"9830"
-],
-"file": "docs/data/jp/lead/9830.json",
-"item": "r2",
-"src": "MonotaRO 月次(단체 売上高, TDnet) — 2024년은 금액으로 전년비 계산",
-"url": "",
-"rule": "회사 월차(일반) — 상장사 월차 대부분 15:30(장 마감 뒤), 1~5영업일",
-"slot": 14,
-"at": "15:30",
-"pub": "co_monthly",
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-06",
-"late": true,
-"days": 7
-},
-{
 "key": "i:8136:x0",
 "type": "원장",
 "own": true,
@@ -5777,52 +5754,6 @@
 "days": 7
 },
 {
-"key": "i:3542:mo",
-"type": "월차",
-"own": true,
-"n": "월차: LOWYA事業全体 매출",
-"cos": [
-"3542"
-],
-"file": "docs/data/jp/lead/3542.json",
-"item": "mo",
-"src": "회사 月次 공시(TDnet·회사 IR) — jp_monthly 원장",
-"url": "https://www.release.tdnet.info/inbs/140120261109569731.pdf",
-"rule": "회사 월차(일반) — 상장사 월차 대부분 15:30(장 마감 뒤), 1~5영업일",
-"slot": 14,
-"at": "15:30",
-"pub": "co_monthly",
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-06",
-"late": true,
-"days": 7
-},
-{
-"key": "i:9956:mo",
-"type": "월차",
-"own": true,
-"n": "월차: SM기존점 バロー 매출 YoY",
-"cos": [
-"9956"
-],
-"file": "docs/data/jp/lead/9956.json",
-"item": "mo",
-"src": "회사 月次 공시(TDnet·회사 IR) — jp_monthly 원장",
-"url": "https://www.release.tdnet.info/inbs/140120261111572662.pdf",
-"rule": "회사 월차(일반) — 상장사 월차 대부분 15:30(장 마감 뒤), 1~5영업일",
-"slot": 14,
-"at": "15:30",
-"pub": "co_monthly",
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-06",
-"late": true,
-"days": 7
-},
-{
 "key": "i:3053:mo",
 "type": "월차",
 "own": true,
@@ -5892,29 +5823,6 @@
 "days": 7
 },
 {
-"key": "i:141A:mo",
-"type": "월차",
-"own": true,
-"n": "월차: トライアル전점 매출 YoY",
-"cos": [
-"141A"
-],
-"file": "docs/data/jp/lead/141A.json",
-"item": "mo",
-"src": "회사 月次 공시(TDnet·회사 IR) — jp_monthly 원장",
-"url": "https://www.release.tdnet.info/inbs/140120261109569280.pdf",
-"rule": "회사 월차(일반) — 상장사 월차 대부분 15:30(장 마감 뒤), 1~5영업일",
-"slot": 14,
-"at": "15:30",
-"pub": "co_monthly",
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-06",
-"late": true,
-"days": 7
-},
-{
 "key": "i:9045:mo",
 "type": "월차",
 "own": true,
@@ -5949,29 +5857,6 @@
 "item": "mo",
 "src": "회사 月次 공시(TDnet·회사 IR) — jp_monthly 원장",
 "url": "https://www.skymark.co.jp/ja/company/traffic_and_capacity_statistics/__icsFiles/afieldfile/2026/10/16/202609_investor_loadfactor.pdf",
-"rule": "회사 월차(일반) — 상장사 월차 대부분 15:30(장 마감 뒤), 1~5영업일",
-"slot": 14,
-"at": "15:30",
-"pub": "co_monthly",
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-06",
-"late": true,
-"days": 7
-},
-{
-"key": "i:3064:mo",
-"type": "월차",
-"own": true,
-"n": "월차: 株式会社MonotaRO단독 매출",
-"cos": [
-"3064"
-],
-"file": "docs/data/jp/lead/3064.json",
-"item": "mo",
-"src": "회사 月次 공시(TDnet·회사 IR) — jp_monthly 원장",
-"url": "https://www.release.tdnet.info/inbs/140120261110570317.pdf",
 "rule": "회사 월차(일반) — 상장사 월차 대부분 15:30(장 마감 뒤), 1~5영업일",
 "slot": 14,
 "at": "15:30",
@@ -6064,98 +5949,6 @@
 "item": "mo",
 "src": "회사 月次 공시(TDnet·회사 IR) — jp_monthly 원장",
 "url": "https://www.soir.co.jp/ir/monthly/",
-"rule": "회사 월차(일반) — 상장사 월차 대부분 15:30(장 마감 뒤), 1~5영업일",
-"slot": 14,
-"at": "15:30",
-"pub": "co_monthly",
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-06",
-"late": true,
-"days": 7
-},
-{
-"key": "i:2674:mo",
-"type": "월차",
-"own": true,
-"n": "월차: 기존점 매출 YoY",
-"cos": [
-"2674"
-],
-"file": "docs/data/jp/lead/2674.json",
-"item": "mo",
-"src": "회사 月次 공시(TDnet·회사 IR) — jp_monthly 원장",
-"url": "https://www.release.tdnet.info/inbs/140120261110570562.pdf",
-"rule": "회사 월차(일반) — 상장사 월차 대부분 15:30(장 마감 뒤), 1~5영업일",
-"slot": 14,
-"at": "15:30",
-"pub": "co_monthly",
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-09",
-"next": "2027-01-06",
-"late": true,
-"days": 7
-},
-{
-"key": "i:3178:mo",
-"type": "월차",
-"own": true,
-"n": "월차: 기존점 매출 YoY",
-"cos": [
-"3178"
-],
-"file": "docs/data/jp/lead/3178.json",
-"item": "mo",
-"src": "회사 月次 공시(TDnet·회사 IR) — jp_monthly 원장",
-"url": "https://www.release.tdnet.info/inbs/140120261110571249.pdf",
-"rule": "회사 월차(일반) — 상장사 월차 대부분 15:30(장 마감 뒤), 1~5영업일",
-"slot": 14,
-"at": "15:30",
-"pub": "co_monthly",
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-06",
-"late": true,
-"days": 7
-},
-{
-"key": "i:7918:mo",
-"type": "월차",
-"own": true,
-"n": "월차: 기존점 매출 YoY",
-"cos": [
-"7918"
-],
-"file": "docs/data/jp/lead/7918.json",
-"item": "mo",
-"src": "회사 月次 공시(TDnet·회사 IR) — jp_monthly 원장",
-"url": "https://www.release.tdnet.info/inbs/140120261109570157.pdf",
-"rule": "회사 월차(일반) — 상장사 월차 대부분 15:30(장 마감 뒤), 1~5영업일",
-"slot": 14,
-"at": "15:30",
-"pub": "co_monthly",
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-06",
-"late": true,
-"days": 7
-},
-{
-"key": "i:3399:mo",
-"type": "월차",
-"own": true,
-"n": "월차: 기존점 매출 YoY",
-"cos": [
-"3399"
-],
-"file": "docs/data/jp/lead/3399.json",
-"item": "mo",
-"src": "회사 月次 공시(TDnet·회사 IR) — jp_monthly 원장",
-"url": "https://www.release.tdnet.info/inbs/140120261110570851.pdf",
 "rule": "회사 월차(일반) — 상장사 월차 대부분 15:30(장 마감 뒤), 1~5영업일",
 "slot": 14,
 "at": "15:30",

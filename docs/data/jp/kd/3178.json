@@ -1382,6 +1382,22 @@
     "st_g": 453,
     "open_g": 1,
     "close_g": 1
+   },
+   {
+    "x": "26.11",
+    "all": null,
+    "all_c": null,
+    "all_p": null,
+    "ex": 98.0,
+    "ex_c": 98.7,
+    "ex_p": 99.3,
+    "st_d": null,
+    "st_ct": null,
+    "st_fc": null,
+    "st_sub": null,
+    "st_g": null,
+    "open_g": null,
+    "close_g": null
    }
   ],
   "ba": [
