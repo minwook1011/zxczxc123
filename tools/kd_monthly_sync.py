@@ -74,6 +74,12 @@ def extra_rows(c, ko):
             k = ko(jp)
             ser.setdefault(nm(k), {})[ym2x(m)] = v
             un[nm(k)] = ko((d.get("units") or {}).get(jp, ""))
+    real = set(ser)
+    for k in list(real):   # 「… 전년 대비」 계열은 접미어 뺀 이름으로도 — 같은 이름의 진짜 계열(수준 값)이 있으면 안 덮음
+        kk = k.replace("전년대비", "")
+        if kk and kk != k and kk not in real:
+            ser.setdefault(kk, {}).update(ser[k])
+            un[kk] = un[k]
     return ser, un
 
 
@@ -105,6 +111,8 @@ def main():
                     lab[s["k"]] = s.get("l") or ""
                     kun[s["k"]] = s.get("u") or ""
         idx = {nm(cn): i for i, cn in enumerate(cols)}
+        for i, cn in enumerate(cols):   # kd 표 이름은 「전점 매출」, 월차 파일은 「전점 매출 전년 대비」 — 접미어 빼고도 맞춰 봄(겹치는 달 값 대조는 그대로, 2026-12-10)
+            idx.setdefault(nm(cn).replace("전년대비", ""), i)
         src = {}
         for k, l in lab.items():
             i = idx.get(nm(l))

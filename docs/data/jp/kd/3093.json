@@ -1483,6 +1483,15 @@
     "m_op": 2,
     "m_cl": 0,
     "m_fc": 4
+   },
+   {
+    "x": "26.11",
+    "m_all": 110.3,
+    "m_ex": 102.8,
+    "m_st": null,
+    "m_op": null,
+    "m_cl": null,
+    "m_fc": null
    }
   ],
   "b": [
