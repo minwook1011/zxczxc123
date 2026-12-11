@@ -101,6 +101,23 @@ def ko_names():
     return nm, sec
 
 
+def vx_sync(vantage, src):
+    """월차 탭 = 100억 「일본 소비재 월차」와 같은 화면(2026-12-11 사용자) — 100억 원장을 그대로 docs/data/jp/monthly/vx/ 로.
+    index.json(회사 목록·h12·새 월차) + <코드>.json(달별 원본 표). 화면은 docs/jpm.js."""
+    vx = os.path.join(OUT, "vx")
+    os.makedirs(vx, exist_ok=True)
+    loc = os.path.join(vantage, "docs", "data", "jp", "monthly", "index.json")
+    try:
+        ix = load(loc) if os.path.exists(loc) else json.loads(_get(GH + "docs/data/jp/monthly/index.json"))
+    except Exception as e:  # noqa: BLE001
+        print("  [vx] index 못 받음", e)
+        return
+    json.dump(ix, open(os.path.join(vx, "index.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    for c, d in src.items():
+        json.dump(d, open(os.path.join(vx, f"{c}.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    print(f"  [vx] 100억 월차 원장 {len(src)}곳 복사")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--vantage", default=r"C:\devantage-0910")
@@ -118,7 +135,9 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     nm, sec = ko_names()
     index, hub = {}, []
-    for c, d in sorted(sources(a.vantage).items()):
+    SRC = sources(a.vantage)
+    vx_sync(a.vantage, SRC)
+    for c, d in sorted(SRC.items()):
         cols = d.get("cols") or []
         if "rows" in d:
             rows = d["rows"]

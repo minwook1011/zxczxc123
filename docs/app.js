@@ -1041,70 +1041,44 @@
   function moYoy(h, i) { var v = h.k[i]; if (v == null) return null; if (h.ratio[i]) return v - 100; var p = h.p && h.p[i]; return p ? (v / p - 1) * 100 : null; }
   function moNum(v) { var a = Math.abs(v); return a >= 1e8 ? num(v / 1e8, a >= 1e10 ? 0 : 1) + "억" : a >= 1e4 ? num(v / 1e4, a >= 1e6 ? 0 : 1) + "만" : num(v, v % 1 ? 1 : 0); }
   function moMon(m) { return m ? +m.slice(5) + "월" : ""; }
+  /* 월차 탭 = 100억 「일본 소비재 월차」와 같은 화면(2026-12-11 사용자) — docs/jpm.js. 회사를 펼친 뒤 「그래프·재무제표」를 누르면 moPanel */
   function renderMo() {
-    if (!S.moh) {
-      app.innerHTML = '<div class="loading">불러오는 중…</div>';
-      Promise.all([getJSON("data/jp/monthly/hub.json"), S.sec ? Promise.resolve(S.sec) : getJSON("data/jp/sectors.json").catch(function () { return null; })])
-        .then(function (r) { S.moh = r[0]; if (r[1] && !S.sec) S.sec = r[1]; if (S.mode === "jpm") renderMo(); })
-        .catch(function (e) { app.innerHTML = '<div class="empty">월차를 못 불러왔습니다(' + esc(e.message) + ")</div>"; });
-      return;
-    }
-    var q = S.moq.trim().toLowerCase(), it = (S.moh.items || []).filter(function (h) { return !q || [h.n, h.c, h.sec].join(" ").toLowerCase().indexOf(q) >= 0; });
-    it.forEach(function (h) { h._k = moPick(h); h._y = h._k.length ? moYoy(h, h._k[0]) : null; });
-    if (S.mosort === "yoy") it.sort(function (a, b) { return (b._y == null ? -1e9 : b._y) - (a._y == null ? -1e9 : a._y); });
-    else it.sort(function (a, b) { return String(b.pub || b.m + "-00").localeCompare(String(a.pub || a.m + "-00")) || String(a.n).localeCompare(String(b.n)); });
-    function row(h) {
-      var cells = h._k.map(function (i) {
-        var y = moYoy(h, i), v = h.k[i];
-        return '<span class="mo-k"><i>' + esc(moShort(h.cols[i])) + "</i>" + (h.ratio[i] ? '<b class="' + (y > 0 ? "up" : y < 0 ? "dn" : "na") + '">' + v.toFixed(1) + "</b>" :
-          "<b>" + moNum(v) + "</b>" + (y != null ? '<em class="' + (y > 0 ? "up" : "dn") + '">' + pctTxt(Math.round(y * 10) / 10) + "</em>" : "")) + "</span>";
-      }).join("");
-      return '<li><button class="mo-row" data-mo="' + esc(h.c) + '"><span class="mo-nm"><b>' + esc(h.n) + '</b><i class="mono">' + esc(h.c) + "</i>" + (h.sec ? "<em>" + esc(h.sec) + "</em>" : "") +
-        "<small>" + esc(moMon(h.m)) + "분" + (h.pre ? " · 속보" : "") + "</small></span>" + '<span class="mo-ks">' + cells + "</span></button></li>";
-    }
-    var body;
-    if (S.mosort === "yoy") body = '<ul class="mo-list">' + it.map(row).join("") + "</ul>";
-    else {
-      var g = {}, ks = [];
-      it.forEach(function (h) { var d = h.pub || ""; if (!g[d]) { g[d] = []; ks.push(d); } g[d].push(h); });
-      body = ks.map(function (d) { return '<section class="mo-day"><header><b>' + (d ? esc(dlab(d)) + " 발표" : "발표일 모름") + "</b><span>" + g[d].length + '곳</span></header><ul class="mo-list">' + g[d].map(row).join("") + "</ul></section>"; }).join("");
-    }
-    var head = '<header class="jhd"><div class="hd"><div class="jbrand"><div class="eyebrow">Tokyo Stock Exchange · Monthly Sales</div><h1><span class="kanji">月</span>월차 업데이트</h1>' +
-      '<div class="sub">월차를 내는 회사 ' + (S.moh.items || []).length + '곳 · 원장 <span class="mono">' + esc(S.moh.updated || "") + "</span></div></div></div></header>";
-    var ctl = '<div class="ctl"><div class="fld q"><label for="moq">검색</label><input type="search" id="moq" placeholder="종목명 · 코드 · 섹터" value="' + esc(S.moq) + '"></div>' +
-      '<div class="fld"><label>정렬</label><div class="seg" id="mosort"><button data-v="pub" aria-pressed="' + (S.mosort === "pub") + '">발표일 최신순</button><button data-v="yoy" aria-pressed="' + (S.mosort === "yoy") + '">첫 칸 전년 대비 높은 순</button></div></div>' +
-      '<div class="count"><b>' + it.length + "</b>곳</div></div>";
-    app.innerHTML = '<div class="wrap" id="view">' + head + ctl +
-      '<p class="stage-note">숫자 = 전년 같은 달 100 기준(빨강 = 100 위, 파랑 = 아래). 금액·인원 같은 칸은 값과 전년 대비 %. 회사를 누르면 24개월 표·그래프와 실적에서 딴 사업 지표가 열립니다.</p>' +
-      (it.length ? body : '<div class="empty">검색과 맞는 회사가 없습니다.</div>') + "</div>";
-    app.querySelectorAll("#mosort button").forEach(function (b) { b.onclick = function () { S.mosort = b.dataset.v; renderMo(); }; });
-    app.querySelectorAll("[data-mo]").forEach(function (b) { b.onclick = function () { moPanel(b.dataset.mo); }; });
-    var mq = document.getElementById("moq");
-    function go() { S.moq = mq.value; renderMo(); var n = document.getElementById("moq"); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }
-    typing(mq, go);
+    app.innerHTML = '<div class="wrap jpm-wrap" id="view"><div id="jpm-workspace"></div></div>';
+    window.JPMOpen = moPanel;
+    if (window.JPM) window.JPM.mount();
   }
-  function moChart(m, i) {   // 한 지표 24개월 — 전년 대비(100 기준)는 꺾은선, 금액·개수는 막대
-    var rows = m.rows, W = 320, H = 150, L = 8, R = 40, T = 14, B = 22, n = rows.length, st = (W - L - R) / Math.max(1, n - 1), rat = m.ratio[i];
-    var vs = rows.map(function (r) { return r[i + 1]; }), ok = vs.filter(function (v) { return v != null; });
+  /* 한 지표 24개월 차트(2026-12-11 사용자: 노란 선·점 그래프가 안 읽힘) —
+     전년 대비(100 기준)는 「+%」 막대로 바꿔 0 위는 빨강·아래는 파랑, 축은 값 범위에 맞춤. 금액·개수는 값 범위에 맞춘 선 + 점.
+     눈금 3줄, 3개월마다 달 이름, 최신 값은 글자로. 막대·점에 마우스를 올리면 그 달 값 */
+  function moChart(m, i) {
+    var rows = m.rows, W = 460, H = 210, L = 40, R = 12, T = 16, B = 26, n = rows.length, rat = m.ratio[i];
+    var vs = rows.map(function (r) { var v = r[i + 1]; return v == null ? null : rat ? v - 100 : v; }), ok = vs.filter(function (v) { return v != null; });
     if (ok.length < 2) return "";
-    var lo = Math.min.apply(null, ok.concat(rat ? [100] : [0])), hi = Math.max.apply(null, ok.concat(rat ? [100] : [0])), pad = (hi - lo) * 0.08 || 1;
-    lo -= rat ? pad : 0; hi += pad;
-    function X(j) { return L + j * st; }
+    var lo = Math.min.apply(null, ok), hi = Math.max.apply(null, ok);
+    if (rat) { lo = Math.min(lo, 0); hi = Math.max(hi, 0); }
+    var pad = (hi - lo) * 0.14 || Math.abs(hi) * 0.06 || 1; lo -= pad; hi += pad;
+    var cw = (W - L - R) / n;
+    function X(j) { return L + cw * j + cw / 2; }
     function Y(v) { return T + (hi - v) / (hi - lo) * (H - T - B); }
-    var base = rat ? 100 : 0, by = Y(base).toFixed(1), g = "";
-    g += '<line class="b" x1="' + L + '" x2="' + (W - R) + '" y1="' + by + '" y2="' + by + '"/><text class="bl" x="' + (W - R + 4) + '" y="' + (+by + 3) + '">' + base + "</text>";
+    function lab(v) { return rat ? (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(Math.abs(v) < 10 ? 1 : 0) + "%" : moNum(v); }
+    var g = "";
+    [0, 0.5, 1].forEach(function (f) { var v = lo + (hi - lo) * f, y = Y(v).toFixed(1); g += '<line class="gl" x1="' + L + '" x2="' + (W - R) + '" y1="' + y + '" y2="' + y + '"/><text class="ax" x="' + (L - 5) + '" y="' + (+y + 3) + '" text-anchor="end">' + lab(v) + "</text>"; });
     if (rat) {
-      var pts = [];
-      vs.forEach(function (v, j) { if (v == null) return; pts.push(X(j).toFixed(1) + "," + Y(v).toFixed(1)); g += '<circle class="' + (v >= 100 ? "up" : "dn") + '" cx="' + X(j).toFixed(1) + '" cy="' + Y(v).toFixed(1) + '" r="2.4"><title>' + esc(rows[j][0]) + " " + v.toFixed(1) + "</title></circle>"; });
-      g = '<polyline points="' + pts.join(" ") + '"/>' + g;
+      var z = Y(0).toFixed(1);
+      g += '<line class="z" x1="' + L + '" x2="' + (W - R) + '" y1="' + z + '" y2="' + z + '"/>';
+      vs.forEach(function (v, j) { if (v == null) return; var y = Y(Math.max(v, 0)), h = Math.abs(Y(v) - Y(0)), bw = Math.max(3, cw * 0.66);
+        g += '<rect class="' + (v >= 0 ? "up" : "dn") + '" x="' + (X(j) - bw / 2).toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + Math.max(1, h).toFixed(1) + '" rx="1.5"><title>' + esc(rows[j][0]) + " 전년 대비 " + lab(v) + "</title></rect>"; });
     } else {
-      var bw = Math.max(3, st * 0.62);
-      vs.forEach(function (v, j) { if (v == null) return; var y = Y(Math.max(v, 0)), h = Math.abs(Y(v) - Y(0)); g += '<rect class="bar" x="' + (X(j) - bw / 2).toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + Math.max(1, h).toFixed(1) + '"><title>' + esc(rows[j][0]) + " " + moNum(v) + "</title></rect>"; });
+      var pts = [];
+      vs.forEach(function (v, j) { if (v != null) pts.push(X(j).toFixed(1) + "," + Y(v).toFixed(1)); });
+      g += '<polyline class="ln" points="' + pts.join(" ") + '"/>';
+      vs.forEach(function (v, j) { if (v == null) return; g += '<circle class="pt" cx="' + X(j).toFixed(1) + '" cy="' + Y(v).toFixed(1) + '" r="2.6"><title>' + esc(rows[j][0]) + " " + moNum(v) + "</title></circle>"; });
     }
     var lj = vs.length - 1; while (lj > 0 && vs[lj] == null) lj--;
-    g += '<text class="lv" x="' + (W - R + 4) + '" y="' + (Y(vs[lj]) + 3).toFixed(1) + '">' + (rat ? vs[lj].toFixed(1) : moNum(vs[lj])) + "</text>";
-    g += '<text class="ax" x="' + L + '" y="' + (H - 6) + '">' + esc(rows[0][0].slice(2).replace("-", ".")) + '</text><text class="ax" text-anchor="end" x="' + (W - R) + '" y="' + (H - 6) + '">' + esc(rows[n - 1][0].slice(2).replace("-", ".")) + "</text>";
-    return '<figure class="mo-ch"><figcaption>' + esc(moShort(m.cols[i])) + "<small>" + (rat ? "전년 대비 · 100 기준" : esc(m.units && m.units[i] || "")) + "</small></figcaption>" +
+    var lv = vs[lj], ly = Y(rat ? (lv >= 0 ? lv : lv) : lv) + (rat && lv < 0 ? 12 : -6);
+    g += '<text class="lv ' + (rat ? (lv >= 0 ? "up" : "dn") : "") + '" x="' + Math.min(W - R, X(lj) + 2).toFixed(1) + '" y="' + Math.max(10, Math.min(H - B - 2, ly)).toFixed(1) + '" text-anchor="end">' + lab(lv) + "</text>";
+    rows.forEach(function (r, j) { if ((n - 1 - j) % 3) return; g += '<text class="xl" x="' + X(j).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle">' + esc(r[0].slice(2).replace("-", ".")) + "</text>"; });
+    return '<figure class="mo-ch"><figcaption>' + esc(moShort(m.cols[i])) + "<small>" + (rat ? "전년 같은 달 대비 증감(%)" : esc(m.units && m.units[i] || "")) + "</small></figcaption>" +
       '<svg viewBox="0 0 ' + W + " " + H + '" class="' + (rat ? "rat" : "abs") + '" role="img" aria-label="' + esc(moShort(m.cols[i])) + '">' + g + "</svg></figure>";
   }
   /* 지역별 묶음(2026-11-26 사용자) — 해외 지역으로 시작하는 지표는 지역마다 접어 둔다. 펼치면 그 묶음 위에 '2025년 11월' 처럼 연·월 줄을 다시 */
@@ -1121,6 +1095,7 @@
     return out;
   }
   function moPanel(c) {
+    if (!S.moh) { getJSON("data/jp/monthly/hub.json").then(function (d) { S.moh = d; moPanel(c); }).catch(function () { S.moh = { items: [] }; moPanel(c); }); return; }
     var h = (S.moh.items || []).filter(function (x) { return x.c === c; })[0] || { c: c, n: c };
     pin.innerHTML = '<div class="ptop"><div><div class="dtk">TSE : ' + esc(c) + "</div>" + '<h2 class="dnm" id="d-title">' + esc(h.n) + "</h2>" +
       '<div class="chips">' + (h.sec ? '<span class="chip k">' + esc(h.sec) + "</span>" : "") + '<span class="chip">' + esc(moMon(h.m)) + "분" + (h.pub ? " · " + esc(dlab(h.pub)) + " 발표" : "") + (h.pre ? " · 속보" : "") + "</span>" +
@@ -1138,7 +1113,7 @@
       function tr(i, key) {
         return '<tr' + (key ? ' class="mo-gr" data-gk="' + esc(key) + '" hidden' : "") + '><th class="l">' + esc(moShort(key ? m.cols[i].slice(key.length) : m.cols[i])) + (m.ratio[i] ? "" : "<small>" + esc(m.units && m.units[i] || "") + "</small>") + "</th>" + rows.map(function (r) {
           var v = r[i + 1];
-          return v == null ? '<td class="na">—</td>' : m.ratio[i] ? '<td class="mo-c ' + tone(v - 100) + '">' + v.toFixed(1) + "</td>" : "<td>" + moNum(v) + "</td>";
+          return v == null ? '<td class="na">—</td>' : m.ratio[i] ? '<td class="mo-c ' + (v > 100 ? "up" : v < 100 ? "dn" : "") + (Math.abs(v - 100) >= 10 ? " big" : "") + '">' + v.toFixed(1) + "</td>" : "<td>" + moNum(v) + "</td>";   // 바탕색 없이 글자색만(2026-12-11 사용자)
         }).join("") + "</tr>";
       }
       var bd = gs.map(function (g) {
@@ -1167,7 +1142,7 @@
       var w = document.getElementById("mo-kdw"); if (!w) return;
       if (!ix[c] || !window.KD) { w.innerHTML = '<div class="dsec">실적에서 딴 사업 지표</div><p class="na">아직 이 회사 자료가 없습니다.</p>'; return; }
       document.getElementById("kd-main").innerHTML = "";
-      KD.mount(c, document.getElementById("kd-key"), document.getElementById("kd-main"));
+      KD.mount(c, document.getElementById("kd-key"), document.getElementById("kd-main"), { nomo: 1 });
     });
   }
   /* 캘린더 종목 요약 재무 — 오른쪽 패널. 100억 스크리너 숫자(시총·매출·성장·OPM·ROE·PER·YTD·1Y) + 분기 자료가 있으면 10개 분기 */
@@ -2376,7 +2351,7 @@
     document.getElementById("px").onclick = closePanel;
   }
   /* 일본 스크리닝 쪽 화면 = 선행지표 모양(어두운 바탕 기본, 2026-11-17 사용자). 다른 탭은 원래대로 */
-  var LK = { jps: 1, jpa: 1, jpc: 1, jpcal: 1, jpx: 1, jpm: 1, jpsm: 1, usa: 1, uscal: 1 }, THEME0 = document.documentElement.getAttribute("data-theme");
+  var LK = { jps: 1, jpa: 1, jpc: 1, jpcal: 1, jpx: 1, jpsm: 1, usa: 1, uscal: 1 }, THEME0 = document.documentElement.getAttribute("data-theme");
   if (document.documentElement.classList.contains("lk")) THEME0 = null;
   function lkTheme() { var t = "dark"; try { t = localStorage.getItem("ld-theme") || "dark"; } catch (e) {} return t === "light" ? "light" : "dark"; }
   function lkApply(m) {
