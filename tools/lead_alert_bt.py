@@ -56,7 +56,7 @@ STYLE = {
     "건설·부동산": {"fam": "BC", "zA": 9, "zB": 2.0, "gB": None, "rise": 2,
                "why": "착공·수주는 덩어리가 커서 3개월 평균으로만 봄. 바닥 반전(C)과 3개월 가속(B)."},
 }
-SEC2STYLE = {"cons": "소비·IP", "it/game": "소비·IP", "it/content": "소비·IP", "it/platform": "소비·IP",
+SEC2STYLE = {"cons": "소비·IP", "ovs": "소비·IP", "it/game": "소비·IP", "it/content": "소비·IP", "it/platform": "소비·IP",
              "semi": "사이클", "elec": "사이클", "mach": "사이클", "auto": "사이클", "it/infra": "사이클",
              "mats": "가격·소재", "enrg": "가격·소재", "trade": "가격·소재",
              "it": "인력·서비스", "svc": "인력·서비스", "re": "건설·부동산"}
