@@ -9,6 +9,7 @@
   캐시  tools/small_cache/kb/<코드>.json(카부탄, 7일 지나면 다시) · tools/small_cache/px/<코드>.json(주가) — 깃 제외
   결과  docs/data/jp/small/index.json  {updated, n_universe, n_read, n_pass, items: {코드: {n, s, mc, per, ytd, py, q: [[분기, 매출, 매출YoY, 영업이익, OPM, 영업이익YoY, 흑전·적전·적지] ×6], tb, ld}}}
         docs/data/jp/small/<코드>.json  {d0, c: [종가…]}  — 카드 차트(사이트가 10·20·60·120일선을 계산)
+        docs/data/jp/small/co/<코드>.json — 기업 창 상세(build_small_co.py: 8개 분기·연간·개요·테마·1년 주가)
 
   python tools/build_small.py            카부탄 7일 지난 것만 다시 + 주가 갱신
   python tools/build_small.py --all      카부탄 전부 다시
@@ -241,6 +242,11 @@ def main(a):
         print("  [이름 한국어] 실패", e)
     json.dump(res, open(os.path.join(OUT, "index.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     print(f"스몰캡 {len(items)}곳 → docs/data/jp/small/index.json")
+    try:   # 기업 창 상세(2026-12-11 사용자: 스몰캡 기업을 눌러도 일본 스크리닝처럼) — docs/data/jp/small/co/
+        import build_small_co
+        build_small_co.run(res["items"])
+    except Exception as e:
+        print("  [스몰캡 상세] 실패", e)
 
 
 if __name__ == "__main__" and "--enrich" in sys.argv:   # 받지 않고 지금 파일로 칸만 다시

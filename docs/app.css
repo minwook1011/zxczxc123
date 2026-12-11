@@ -1127,3 +1127,11 @@ html.pxm-open { overflow: hidden; }
 .qp-back:hover { color: var(--accent-ink) !important; }
 .qp-badge { font: 700 13px var(--mono); padding: 4px 9px; border-radius: 8px; background: var(--accent-soft); color: var(--accent-ink); letter-spacing: 0; }
 @media (max-width: 640px) { .qp-q { font-size: 44px; } .qp-card { min-height: 190px; padding: 22px; } .qp-hd h1 { font-size: 24px; } }
+/* 스몰캡 기업 창(2026-12-11) — 테마 칩 · 연간 실적 표(회사 예상 열) */
+.sm-th { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+.sm-th span { font-size: 12px; padding: 2px 9px; border-radius: 999px; background: var(--accent-soft, rgba(80,110,220,.1)); color: var(--accent, #3557c5); }
+table.sm-ann td small { display: block; font-size: 10.5px; margin-top: 1px; }
+table.sm-ann .fc { background: rgba(214, 160, 40, .08); }
+table.sm-ann th small { display: block; font-size: 10px; color: #b08a1e; font-weight: 600; }
+table.sm-ann tr.b td { font-weight: 700; }
+table.sm-ann td:first-child, table.sm-ann th:first-child { text-align: left; position: sticky; left: 0; background: var(--surface, #fff); }
