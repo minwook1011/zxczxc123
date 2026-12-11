@@ -103,7 +103,7 @@
     var n = counts();
     return '<header class="jhd"><div class="hd"><div class="jbrand">' +
       '<div class="eyebrow">Tokyo Stock Exchange · Earnings</div>' +
-      '<h1><span class="kanji">決</span>일본 리포트 아카이빙</h1>' +
+      '<a class="qp-back" href="#jp">‹ 분기 선택</a><h1><span class="kanji">決</span>일본 실적 <span class="qp-badge">3Q26</span></h1>' +
       '<div class="sub">2단계에 올라온 회사의 실적 리포트를 쌓아 둡니다 &nbsp;|&nbsp; 실적 <span class="mono">' + esc(S.upd1) + "</span> · 텔레 <span class=\"mono\">" + esc(S.upd2) + "</span></div></div>" +
       '<div class="stats"><div class="stat"><b>' + n[2] + "</b><span>리포트</span></div></div></div></header>" +
       // 2→3→4단계만, 1단계 퀵은 일단 뺌(2026-10-27 사용자: 사이트 = 일본 리포트 아카이빙)
@@ -433,6 +433,8 @@
     { k: "new", t: "신고가", f: function (p) { return p && p.new; }, note: "최근 5거래일 안에 52주 신고가(고가 기준)를 새로 쓴 종목." },
     { k: "near", t: "신고가 근접", f: function (p) { return p && p.near; }, note: "52주 최고가에서 15% 이내까지 올라온 종목(신고가 종목 제외)." },
     { k: "turn", t: "턴어라운드", f: function (p) { return p && p.turn; }, note: "최근 52주 안에 이동평균 20·60·120일이 역배열이었다가 지금 정배열로 바뀐 종목. 세로 점선이 바뀐 날. 차트는 2년치, 10일선도 함께." },
+    { k: "jx", t: "전 종목 기준 통과" },   // 2026-12-11 사용자: 전 종목 실적 스크리닝 탭을 지우고 그 기준을 3Q26 일본 스크리닝 안으로
+    { k: "up10", t: "10% 이상 상승" },   // 2026-12-11 사용자: 하루 10% 이상 오른 회사 — 달별로 쌓고 안에서 날짜별로
     { k: "fav", t: "★ 즐겨찾기 목록" }
   ];
   /* 즐겨찾기 목록 — ★ 종목을 내가 만든 목록에 나눠 담고 끌어서 옮김(2026-10-29 사용자). 이 브라우저에 저장(es-favg) */
@@ -519,8 +521,9 @@
   S.mkt = "jp"; S.board = (function () { try { var b = localStorage.getItem("es-board"); return BOARDS.some(function (x) { return x.k === b; }) ? b : "q3"; } catch (e) { return "q3"; } })();
   function boardTabs() {
     var all = S.list.filter(inScr);
-    return '<nav class="boards" id="boards">' + BOARDS.map(function (b) {
-      var n = b.k === "q3" ? (S.q3 ? Object.keys(S.q3.items || {}).length : "") : b.k === "fav" ? all.filter(function (o) { return FAV[o.c]; }).length : b.f ? all.filter(function (o) { return b.f((S.px.items || {})[o.c]); }).length : all.length;
+    if (!S.u10l && MK.m !== "us") { S.u10l = 1; getJSON("data/jp/px/up10.json").then(function (d) { S.u10 = d; if (S.mode === "jps") rerender(); }).catch(function () { S.u10 = { items: [] }; }); }
+    return '<nav class="boards" id="boards">' + BOARDS.filter(function (b) { return (b.k !== "up10" && b.k !== "jx") || MK.m !== "us"; }).map(function (b) {
+      var n = b.k === "jx" ? (S.jx ? Object.keys(S.jx.items || {}).filter(function (c) { return S.jx.items[c].st === "pass"; }).length : "") : b.k === "up10" ? (S.u10 ? up10Month(S.u10.items[0] ? S.u10.items[0].d.slice(0, 7) : "").length : "") : b.k === "q3" ? (S.q3 ? Object.keys(S.q3.items || {}).length : "") : b.k === "fav" ? all.filter(function (o) { return FAV[o.c]; }).length : b.f ? all.filter(function (o) { return b.f((S.px.items || {})[o.c]); }).length : all.length;
       return '<button data-board="' + b.k + '" aria-pressed="' + (S.board === b.k) + '">' + (b.k === "q3" && MK.m === "us" ? ((S.q3 && S.q3.cq) || "3Q26") + " 미국 스크리닝" : b.t) + "<span>" + n + "</span></button>";
     }).join("") + "</nav>";
   }
@@ -888,9 +891,10 @@
   var JXH = { 1: "① 매출 성장", 2: "② 이익 성장", 3: "③ 성장 가속", 4: "④ 턴어라운드" };
   var JXD = { a: "ⓐ 매출·이익 증가율 둘 다 둔화", b: "ⓑ 매출 2분기 연속 감소", c: "ⓒ GPM 20% 미만", d: "ⓓ 분기 영업이익 1억 엔 미만" };
   function renderJpx() {
+    var tgt = document.getElementById("jxv");
+    if (!tgt) return;
     if (!S.jx) {
-      app.innerHTML = '<div class="loading">불러오는 중…</div>';
-      getJSON("data/jp/jx.json").catch(function () { return { items: {} }; }).then(function (d) { S.jx = d; if (S.mode === "jpx") renderJpx(); });
+      getJSON("data/jp/jx.json").catch(function () { return { items: {} }; }).then(function (d) { S.jx = d; if (S.mode === "jps" && S.board === "jx") renderJpx(); else if (S.mode === "jps") { var bt = app.querySelector('[data-board="jx"] span'); if (bt) bt.textContent = Object.keys(d.items || {}).filter(function (c) { return d.items[c].st === "pass"; }).length; } });
       return;
     }
     var D = S.jx, it = D.items || {}, codes = Object.keys(it), q = JXS.q.trim().toLowerCase();
@@ -931,7 +935,7 @@
           '<td class="jx-tags">' + (tags || '<span class="na">—</span>') + "</td>" +
           "<td>" + (o.pdf ? '<a class="kbl" href="' + esc(o.pdf) + '" target="_blank" rel="noopener noreferrer" download>PDF ↓</a>' : "") + ' <a class="kbl" href="https://kabutan.jp/stock/?code=' + encodeURIComponent(o.c) + '" target="_blank" rel="noopener noreferrer">카부탄↗</a></td></tr>';
       }).join("") + "</tbody></table></div>" + (rows.length > JXS.n ? '<button class="more jx-more" id="jxmore">+' + Math.min(300, rows.length - JXS.n) + "개 더 보기 (" + (rows.length - JXS.n) + "개 남음)</button>" : "");
-    app.innerHTML = head + crit + ctl + body;
+    tgt.innerHTML = '<p class="stage-note">일본 주요 전 종목 ' + (D.n_universe || codes.length) + "개의 가장 최근 분기 결산단신에 1단계 기준을 돌린 결과입니다. 갱신 " + esc(D.updated || "—") + "</p>" + crit + ctl + body;
     app.querySelectorAll("#jxst button").forEach(function (b) { b.onclick = function () { JXS.st = b.dataset.v; JXS.n = 200; renderJpx(); }; });
     document.getElementById("jxsort").onchange = function () { JXS.sort = this.value; renderJpx(); };
     document.getElementById("jxprev").onchange = function () { JXS.prev = this.checked; JXS.n = 200; renderJpx(); };
@@ -1307,9 +1311,46 @@
     }).join("");
     return head + '<div class="tblwrap"><table class="q3-t"><thead>' + th + "</thead><tbody>" + body + "</tbody></table></div>";
   }
+  /* ---------- 10% 이상 상승(2026-12-11 사용자) — data/jp/px/up10.json(tools/build_up10.py). 달을 고르면 그 달을 날짜별로 ---------- */
+  function up10Month(m) { return ((S.u10 || {}).items || []).filter(function (x) { return x.d.slice(0, 7) === m; }); }
+  function up10View() {
+    if (!S.u10) {
+      if (!S.u10l) { S.u10l = 1; getJSON("data/jp/px/up10.json").then(function (d) { S.u10 = d; if (S.mode === "jps" && S.board === "up10") rerender(); }).catch(function () { S.u10 = { items: [] }; if (S.mode === "jps") rerender(); }); }
+      return boardTabs() + '<div class="loading">불러오는 중…</div>';
+    }
+    var all = S.u10.items || [], months = [];
+    all.forEach(function (x) { var m = x.d.slice(0, 7); if (months.indexOf(m) < 0) months.push(m); });
+    if (!S.u10m || months.indexOf(S.u10m) < 0) S.u10m = months[0];
+    var L = up10Month(S.u10m), days = [], by = {};
+    L.forEach(function (x) { if (!by[x.d]) { by[x.d] = []; days.push(x.d); } by[x.d].push(x); });
+    var q3 = (S.q3 && S.q3.items) || {};
+    var mlab = function (m) { return (+m.slice(5)) + "월"; };
+    var h = boardTabs() +
+      '<p class="stage-note">일본 스크리닝 종목이 <b>하루에 10% 이상</b>(종가 기준, 전날 종가 대비) 오른 날을 달별로 모았습니다. 달을 고르면 날짜별로 보입니다. 거래량 배수 = 그날 거래량 ÷ 직전 20일 평균. 줄을 누르면 재무·리포트가 열립니다. 기록 ' + esc(md(S.u10.updated)) + " " + esc((S.u10.updated || "").slice(11)) + "</p>" +
+      '<div class="u10-ms">' + months.map(function (m) {
+        var x = up10Month(m), nc = {}; x.forEach(function (y) { nc[y.c] = 1; });
+        return '<button class="u10-m" data-u10m="' + m + '" aria-pressed="' + (m === S.u10m) + '"><small>' + m.slice(0, 4) + "</small><b>" + mlab(m) + "</b><span>" + x.length + "건 · " + Object.keys(nc).length + "곳</span></button>";
+      }).join("") + "</div>";
+    if (!days.length) return h + '<div class="empty">이 달에는 10% 이상 오른 날이 없습니다.</div>';
+    h += days.map(function (d) {
+      return '<section class="u10-day"><header><b>' + esc(dlab(d)) + "</b><span>" + by[d].length + "곳</span></header>" +
+        '<div class="u10-list">' + by[d].map(function (x) {
+          var o = q3[x.c] || {};
+          return '<div class="u10-row" data-q3c="' + esc(x.c) + '" tabindex="0" role="button"><span class="u10-nm"><b>' + esc(x.n) + '</b><i class="mono">' + esc(x.c) + "</i></span>" +
+            '<span class="u10-r">+' + x.r.toFixed(1) + "%</span>" +
+            '<span class="u10-k"><i>종가</i>' + num(x.cl, x.cl < 100 ? 1 : 0) + "엔</span>" +
+            '<span class="u10-k"><i>거래량</i>' + (x.vx != null ? x.vx.toFixed(1) + "배" : "—") + "</span>" +
+            '<span class="u10-k"><i>시총</i>' + (o.mc != null ? mcap(o.mc) + "억엔" : "—") + "</span>" +
+            '<span class="u10-sp">' + (o.sp ? q3spark(Object.assign({ c: x.c }, o)) : "") + "</span></div>";
+        }).join("") + "</div></section>";
+    }).join("");
+    return h;
+  }
   function scrView() {
     if (S.board === "q3") return q3View();
     if (S.board === "fav") return favView();
+    if (S.board === "up10") return up10View();
+    if (S.board === "jx") return boardTabs() + '<div id="jxv"><div class="loading">불러오는 중…</div></div>';
     var q = S.q.trim().toLowerCase(), sm = S.smart, minmc = S.minmc || 0;
     var rows = S.list.filter(function (o) {
       if (!inScr(o)) return false;
@@ -1709,7 +1750,7 @@
       '<p class="note">분기는 결산기 기준(27.2Q = 2027년 결산기 2분기). 원천: 결산단신' + (xs.length ? "(" + esc(xs[0]) + "~" + esc(xs[xs.length - 1]) + "는 결산설명자료 분기 추이)" : "") + "." + (mg.length ? " 인수 = " + esc(mg.join(" · ")) + " — 그 분기부터 인수한 회사가 실적에 더해짐." : "") + "</p>";
   }
   function closePanel() { panel.classList.remove("on"); scrim.classList.remove("on"); document.body.style.overflow = ""; }
-  function back() { return S.mode === "jps" ? "jps" : S.mode === "usa" ? "usa" : "jp/" + S.stage; }
+  function back() { return S.mode === "jps" ? "jps/3Q26" : S.mode === "usa" ? "usa" : "jp/" + S.stage; }
   function shut() { if (/^#(jps?|usa)\/c\//.test(location.hash)) location.hash = back(); else closePanel(); }   // 일본 회사(#jp/c/…)만 주소로 열림 — 캘린더·미국 전체 종목 패널은 주소 없이 열려 그냥 닫는다(2026-11-24 사용자: 미국에서 esc → 일본으로 넘어감)
   scrim.onclick = shut;
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && panel.classList.contains("on")) shut(); });
@@ -1923,10 +1964,32 @@
       '<div class="sub">' + (ix.v ? "<b>" + esc(ix.n) + "</b> " + num(ix.v, 2) + " " + pct(ix.c) + " &nbsp;|&nbsp; " : "") + '주가 <span class="mono">' + esc((S.q3 && S.q3.as_of) || A.as_of || "") + "</span> · 업데이트 <span class=\"mono\">" + esc((S.q3 && S.q3.updated) || A.updated || "") + "</span></div></div>" +
       '<div class="stats"><div class="stat"><b>' + n + '</b><span>종목</span></div><div class="stat"><b>' + ns + "</b><span>" + esc((S.q3 && S.q3.cq) || "3Q26") + " 스크리닝 통과</span></div></div></div></header>" + utabs("usa");
   }
+  /* ---------- 분기 고르기(2026-12-11 사용자) — 일본 실적·일본 스크리닝 첫 화면. 분기마다 리포트·스크리닝을 따로 모은다 ---------- */
+  var QTRS = [
+    { q: "3Q26", span: "2026년 7~9월 분기", pub: "2026년 10~11월 발표", live: true },
+    { q: "4Q26", span: "2026년 10~12월 분기", pub: "2027년 1~2월 발표", live: false }
+  ];
+  function qPick(m) {
+    var jps = m === "jps", n = S.ready ? (jps ? S.list.filter(inScr).length : counts()[2]) : null;
+    var t = jps ? "일본 스크리닝" : "일본 실적", kj = jps ? "選" : "決";
+    return '<div class="wrap qp"><header class="qp-hd"><div class="eyebrow">Tokyo Stock Exchange · ' + (jps ? "Screening" : "Earnings") + '</div><h1><span class="kanji">' + kj + "</span>" + t + "</h1>" +
+      '<p class="sub">분기를 고르세요. ' + (jps ? "그 분기 실적으로 1단계 기준을 통과한 회사와 리포트를 쓴 회사를 한 표로 봅니다." : "그 분기 실적 발표 때 쓴 2·3단계 리포트를 모아 둡니다.") + "</p></header>" +
+      '<div class="qp-grid">' + QTRS.map(function (x, i) {
+        var href = jps ? "#jps/" + x.q : "#jp/2";
+        var stat = x.live ? (n == null ? "불러오는 중…" : "<b>" + n + "</b>" + (jps ? "종목" : "개 리포트")) : "실적 발표가 시작되면 모입니다";
+        return (x.live ? '<a class="qp-card on" href="' + href + '">' : '<div class="qp-card off" aria-disabled="true">') +
+          '<span class="qp-wm">' + x.q.slice(0, 2) + "</span>" +
+          '<span class="qp-tag">' + (x.live ? (i === 0 ? "최근 실적" : "") : "다음 실적") + "</span>" +
+          '<span class="qp-q">' + x.q + "</span>" +
+          '<span class="qp-sp">' + x.span + " · " + x.pub + "</span>" +
+          '<span class="qp-st">' + stat + "</span>" +
+          (x.live ? '<span class="qp-go">열기 ›</span></a>' : '<span class="qp-go">준비 중</span></div>');
+      }).join("") + "</div></div>";
+  }
   function scrHead() {
     var n = S.list.filter(inScr).length;
     return '<header class="jhd"><div class="hd"><div class="jbrand"><div class="eyebrow">Tokyo Stock Exchange · Screening</div>' +
-      '<h1><span class="kanji">選</span>일본 스크리닝</h1>' +
+      '<a class="qp-back" href="#jps">‹ 분기 선택</a><h1><span class="kanji">選</span>일본 스크리닝 <span class="qp-badge">3Q26</span></h1>' +
       '<div class="sub">2단계에 올라온 회사와 리포트를 쓴 회사를 한 표에 모읍니다 &nbsp;|&nbsp; 실적 <span class="mono">' + esc(S.upd1) + "</span> · 텔레 <span class=\"mono\">" + esc(S.upd2) + "</span></div></div>" +
       '<div class="stats"><div class="stat"><b>' + n + "</b><span>종목</span></div></div></div></header>";
   }
@@ -1937,6 +2000,8 @@
   function rerender() { document.getElementById("view").innerHTML = body(); bindView(); }
   function dots(root) { (root || app).querySelectorAll(".plast-d[data-y]").forEach(function (i) { i.style.top = i.dataset.y + "%"; }); (root || app).querySelectorAll(".ovd[data-x]").forEach(function (i) { i.style.left = i.dataset.x + "%"; i.style.top = i.dataset.y + "%"; }); }
   function bindView() {
+    if (document.getElementById("jxv")) renderJpx();
+    app.querySelectorAll("[data-u10m]").forEach(function (b) { b.onclick = function () { S.u10m = b.dataset.u10m; rerender(); }; });
     dots();
     var rl = app.querySelector(".rail"); if (rl) document.documentElement.style.setProperty("--railh", rl.offsetHeight + "px");
     app.querySelectorAll("td.mc i[data-w]").forEach(function (i) { i.style.width = i.dataset.w + "px"; });
@@ -2344,15 +2409,17 @@
     }
     useMkt("jp");
     if (m === "uscal") { closePanel(); S.mode = m; renderUSCal(); return; }
-    if (m === "kr") { closePanel(); app.innerHTML = soon("한국"); return; }
+    // 2026-12-11 사용자: 한국·리서치룸·트래킹·일본 주요 전 종목·전 종목 실적 스크리닝 탭을 지움 — 옛 주소는 새 자리로
+    if (m === "kr" || m === "room" || m === "jpa" || m === "track") { location.replace("#jp"); return; }
+    if (m === "jpx") { location.replace("#jps/3Q26"); return; }
     if (!S.ready) return;
     if (m === "room") { closePanel(); S.roomTab = ["watch", "res", "pre", "mo"].indexOf(h[1]) >= 0 ? h[1] : "watch"; renderRoom(); return; }
-    if (m === "jpa") { closePanel(); S.mode = "jpa"; renderAll(); return; }
     if (m === "jpc") { closePanel(); S.mode = "jpc"; renderCon(); return; }
-    if (m === "jpx") { closePanel(); S.mode = "jpx"; renderJpx(); return; }
     if (m === "jpsm") { closePanel(); S.mode = "jpsm"; renderSmall(); return; }
     if (m === "jpcal") { closePanel(); S.mode = "jpcal"; renderCal(); return; }
     if (m === "jpm") { closePanel(); S.mode = "jpm"; renderMo(); return; }
+    // 분기 고르기(2026-12-11 사용자: 들어가면 바로 리포트가 아니라 3Q26·4Q26 을 고르게)
+    if ((m === "jp" || m === "jps") && !h[1]) { closePanel(); S.mode = m + "q"; app.innerHTML = qPick(m); return; }
     var md0 = m === "jps" ? "jps" : "jp", sw = S.mode !== md0;
     S.mode = md0;
     if (h[1] === "c") {

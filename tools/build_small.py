@@ -208,6 +208,14 @@ def main(a):
             os.remove(os.path.join(OUT, f))
     res = {"updated": datetime.now(KST).strftime("%Y-%m-%d %H:%M"), "rule": {"per_max": PER_MAX, "mc_max": MC_MAX},
            "n_universe": len(U), "n_read": len(K), "n_pass": len(items), "items": dict(sorted(items.items(), key=lambda x: -x[1]["mc"]))}
+    try:   # 한국어 이름(2026-12-11 사용자: 일본어를 못 읽음) — tools/small_names_ko.json 캐시 + 번역
+        import small_names_ko
+        ko = small_names_ko.fill({c: v.get("jn") or v.get("n") for c, v in res["items"].items()})
+        for c, v in res["items"].items():
+            if ko.get(c):
+                v["n"] = ko[c]
+    except Exception as e:
+        print("  [이름 한국어] 실패", e)
     json.dump(res, open(os.path.join(OUT, "index.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     print(f"스몰캡 {len(items)}곳 → docs/data/jp/small/index.json")
 

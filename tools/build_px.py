@@ -172,6 +172,11 @@ def main():
         build_q3.main()
     except Exception as e:
         print("  [q3] 실패", e)
+    try:   # 10% 이상 상승 기록(px/up10.json, 2026-12-11)
+        import build_up10
+        build_up10.main()
+    except Exception as e:
+        print("  [up10] 실패", e)
     print(f"주가 {ok}개 받음 · 실패 {bad} · 신고가 {sum(1 for x in it if x.get('new'))} · 근접 {sum(1 for x in it if x.get('near'))} · 턴어라운드 {sum(1 for x in it if x.get('turn'))}")
 
 
