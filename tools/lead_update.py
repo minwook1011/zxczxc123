@@ -174,7 +174,7 @@ def main():
             pr = px(s, c, d.get("yh"))
         except Exception as e:
             pr = f"실패 {e}"
-        last = [it["pts"][-1][:2] for it in d["lead"]["items"]]
+        last = [it["pts"][-1][:2] for it in d["lead"]["items"] if it.get("pts")]   # 빈 지표(새로 넣고 아직 못 받은 것)는 건너뜀
         print(f"  {c} {d['n']} 지표 {last} · 주가 {pr}")
     if not only:   # 브렌트유 — 일별 시세로 월평균(2026-12-02 사용자). 실패해도 갱신은 그대로
         subprocess.run([sys.executable, "-X", "utf8", os.path.join(ROOT, "tools", "lead_brent.py")], cwd=ROOT)

@@ -79,20 +79,32 @@
     var split = bars.length && right.length && !ch.max;   // 막대 + 오른쪽 꺾은선: 막대는 아래, 선은 위
     var lmin = Math.min(0, Math.min.apply(null, lv)), lmax = ch.max || nice(Math.max.apply(null, lv) * (split ? 1.55 : 1.12));
     if (lmin < 0) lmin = -nice(-lmin);
+    /* 2026-12-11 사용자: 0~200 축이라 일자로 보이는 차트를 다 고침 — 꺾은선만 있는 차트는 값 범위에 맞추고(100 기준 전년비 포함),
+       막대도 값이 위쪽에 몰려(최소 ÷ 최대 > 0.6) 차이가 안 보이면 축 아래를 올린다. 축 눈금에 시작값을 적어 둔다 */
+    var lo0 = Math.min.apply(null, lv), hi0 = Math.max.apply(null, lv), auto = false;
+    if (ch.min == null && !ch.max && lv.length && !split) {
+      if (!bars.length) { var pd = (hi0 - lo0) * 0.18 || Math.abs(hi0) * 0.05 || 1; lmin = lo0 - pd; lmax = hi0 + pd; auto = true; }
+      else if (!ch.stack && lo0 > 0 && lo0 / hi0 > 0.6) { lmin = Math.max(0, lo0 - (hi0 - lo0) * 0.8); lmax = hi0 + (hi0 - lo0) * 0.25; auto = true; }
+    }
     if (ch.min != null) lmin = ch.min;   // 0에서 시작하면 납작해지는 선(환율 등) — 축 아래 끝을 직접 지정
+    if (lmax <= lmin) lmax = lmin + 1;
     var rv = []; rows.forEach(function (r) { right.forEach(function (s) { var v = n(r[s.k]); if (v != null) rv.push(Math.min(v, 300)); }); });
     var rmin = Math.min(0, Math.min.apply(null, rv.concat([0]))), rmax = Math.max.apply(null, rv.concat([10])); var pad = (rmax - rmin) * 0.15; rmax += pad; if (rmin < 0) rmin -= pad;
+    if (rv.length) {   // 오른쪽 축도 값 범위에 맞춤(2026-12-11 — 전년비 100 안팎이 0~200 축에서 납작하던 것)
+      var rlo = Math.min.apply(null, rv), rhi = Math.max.apply(null, rv), rp = (rhi - rlo) * 0.18 || Math.abs(rhi) * 0.05 || 2;
+      rmin = rlo - rp; rmax = rhi + rp;
+    }
     if (split) rmin -= (rmax - rmin) * 0.9;   // 선을 위쪽 절반에
     var bw = (W - L - R) / nn, x = function (i) { return L + bw * i + bw / 2; };
     var yl = function (v) { return T + (H - T - B) * (1 - (v - lmin) / (lmax - lmin)); };
     var yr = function (v) { return T + (H - T - B) * (1 - (Math.min(v, 300) - rmin) / (rmax - rmin)); };
     var unitL = (bars[0] || left[0] || {}).u || "";
     var g = "";
-    [0.5, 1].forEach(function (f) { var v = lmin + (lmax - lmin) * f, y = yl(v); g += '<line class="kd-gl" x1="' + L + '" x2="' + (W - R) + '" y1="' + y.toFixed(1) + '" y2="' + y.toFixed(1) + '"/><text class="kd-ax" x="' + (L - 4) + '" y="' + (y + 3).toFixed(1) + '" text-anchor="end">' + esc(axisTxt(v, unitL)) + "</text>"; });
+    (auto ? [0, 0.5, 1] : [0.5, 1]).forEach(function (f) { var v = lmin + (lmax - lmin) * f, y = yl(v); g += '<line class="kd-gl" x1="' + L + '" x2="' + (W - R) + '" y1="' + y.toFixed(1) + '" y2="' + y.toFixed(1) + '"/>' + (lv.length ? '<text class="kd-ax" x="' + (L - 4) + '" y="' + (y + 3).toFixed(1) + '" text-anchor="end">' + esc(axisTxt(v, unitL)) + "</text>" : ""); });   // 왼쪽 계열이 없으면 왼쪽 눈금 글자 없음
     // 선을 위로 올린 차트는 오른쪽 축 맨 위 값만
-    if (right.length) (split ? [1] : [0.5, 1]).forEach(function (f) { var v = rmin + (rmax - rmin) * f; g += '<text class="kd-ax" x="' + (W - R + 4) + '" y="' + (yr(v) + 3).toFixed(1) + '">' + Math.round(v) + "%</text>"; });
+    if (right.length) (split ? [1] : [0, 0.5, 1]).forEach(function (f) { var v = rmin + (rmax - rmin) * f; g += '<text class="kd-ax" x="' + (W - R + 4) + '" y="' + (yr(v) + 3).toFixed(1) + '">' + Math.round(v) + "%</text>"; });
     var z = yl(Math.max(0, lmin));
-    g += '<line class="kd-z" x1="' + L + '" x2="' + (W - R) + '" y1="' + z.toFixed(1) + '" y2="' + z.toFixed(1) + '"/>';
+    if (lmin <= 0 && lv.length) g += '<line class="kd-z" x1="' + L + '" x2="' + (W - R) + '" y1="' + z.toFixed(1) + '" y2="' + z.toFixed(1) + '"/>';
     var step = Math.max(1, Math.ceil((nn * 34) / (W - L - R)));
     var gw = bw * (ch.stack ? 0.62 : 0.74), sub = ch.stack ? gw : gw / Math.max(1, bars.length);
     rows.forEach(function (r, i) {
@@ -101,7 +113,7 @@
         var v = n(r[b.k]); if (v == null) return;
         var y0, y1, xx;
         if (ch.stack) { y0 = yl(acc); y1 = yl(acc + v); acc += v; xx = x(i) - gw / 2; }
-        else { y0 = yl(0); y1 = yl(v); xx = x(i) - gw / 2 + sub * j; }
+        else { y0 = yl(Math.max(0, lmin)); y1 = yl(v); xx = x(i) - gw / 2 + sub * j; }   // 축 아래를 올린 차트는 축 바닥에서
         g += '<rect class="kd-b c' + b.c + (b.f ? " m" : mut) + '" x="' + (xx + (ch.stack ? 0 : 0.6)).toFixed(1) + '" y="' + Math.min(y0, y1).toFixed(1) + '" width="' + Math.max(1, sub - (ch.stack ? 0 : 1.2)).toFixed(1) + '" height="' + Math.max(0.8, Math.abs(y1 - y0)).toFixed(1) + '" rx="1.5"/>';
       });
       var lab = String(r[xk]) + (ch.xs || "");
@@ -167,7 +179,8 @@
       var vals = q.map(sp[1]); if (vals.every(function (v) { return v == null; })) return;
       body += '<tr class="' + sp[3] + '"><td>' + esc(sp[0]) + "</td>" + vals.map(function (v, i) {
         var t = sp[2] === "num" ? fmt(v, "억엔") : pc(v, sp[2] === "yoy"), ring = i === last && sp[2] === "yoy" && (major === "매출액" || major === "영업이익") && v != null;
-        return '<td class="n' + (ring ? " hl" : "") + cur(i) + '">' + (ring ? "<span>" + esc(t) + "</span>" : esc(t)) + "</td>";
+        var tone = sp[2] === "yoy" && v != null ? (v > 0 ? " up" : v < 0 ? " dn" : "") : "";   // YoY 는 글자색(2026-12-11 사용자: 표가 안 읽힘)
+        return '<td class="n' + (ring ? " hl" : "") + tone + cur(i) + '">' + esc(t) + "</td>";
       }).join("") + "</tr>";
     });
     return '<div class="dsec"><span>분기 재무제표 · 최근 ' + q.length + '분기</span><span class="hint">억엔 · 오른쪽이 최근</span></div><div class="tw kdq-w"><table class="fst kdq"><thead>' + head + "</thead><tbody>" + body + "</tbody></table></div>";
@@ -202,8 +215,8 @@
       });
     });
   }
-  function draw(doc, keyEl, mainEl) {
-    var T = doc.tables || {}, charts = doc.charts || [];
+  function draw(doc, keyEl, mainEl, opt) {
+    var T = doc.tables || {}, charts = (doc.charts || []).filter(function (c) { return !(opt && opt.nomo && c.table && /월차|24개월/.test(c.t || "")); });   // 월차 탭 창: 위에 이미 24개월 표가 있어 KD 월차 표는 뺌(2026-12-11 사용자: 왜 두 개)
     var rows = function (ch) { return T[ch.d] || []; };
     var fsc = document.getElementById("fsc"); if (fsc && keyEl && charts.some(function (c) { return c.sec === "key"; })) fsc.remove();   // 데이터 차트에 매출·영업이익이 있으면 위쪽 같은 차트는 지운다(중복, 2026-11-16 사용자)
     if (keyEl) keyEl.innerHTML = charts.filter(function (c) { return c.sec === "key"; }).map(function (c) { return chart(c, rows(c)); }).join("");
@@ -222,14 +235,14 @@
   }
 
   window.KD = {
-    mount: function (c, keyEl, mainEl) {
+    mount: function (c, keyEl, mainEl, opt) {
       if (!keyEl && !mainEl) return;
       var idx = CACHE._idx || (CACHE._idx = fetch("data/jp/kd/index.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }));
       var p = CACHE[c] || (CACHE[c] = idx.then(function (ix) {   // 자료 있는 회사만 부름(없는 회사는 404 없이 조용히 빠짐)
         if (!ix[c]) throw new Error("none");
         return fetch("data/jp/kd/" + encodeURIComponent(c) + ".json?v=" + encodeURIComponent(ix[c]), { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
       }));
-      p.then(function (doc) { draw(doc, keyEl, mainEl); }).catch(function () { if (keyEl) keyEl.remove(); if (mainEl) mainEl.remove(); });
+      p.then(function (doc) { draw(doc, keyEl, mainEl, opt); }).catch(function () { if (keyEl) keyEl.remove(); if (mainEl) mainEl.remove(); });
     },
   };
 })();

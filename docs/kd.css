@@ -159,3 +159,23 @@ table.kdq { border-collapse: collapse; font-size: 13px; background: var(--surfac
 /* 월차 표 가로형(2026-11-16 사용자 - 달을 가로, 항목을 세로) */
 .kd-tblh .kd-tw th { min-width: 4.2em; text-align: right; }
 .kd-tblh .kd-tw tbody th.kd-rh { position: sticky; left: 0; z-index: 1; background: var(--surface); color: var(--ink); text-align: left; font-weight: 600; min-width: 9em; max-width: 13em; padding: 4px 8px; border-bottom: 1px solid var(--line-soft); vertical-align: middle; }
+
+/* 12분기 표 읽기 쉽게(2026-12-11 사용자) — 머리칸은 테마 색, 이번 실적 칸은 빨간 테두리 대신 옅은 바탕 한 줄, YoY 는 빨강·파랑 글자, 줄마다 구분선 */
+table.kdq { font-size: 13.5px; border-collapse: separate; border-spacing: 0; }
+.kdq th { background: var(--head); color: var(--ink-mid); border-bottom: 1px solid var(--line); padding: 8px 10px; }
+.kdq th small.qs { color: var(--accent-ink); }
+.kdq tr.curl th { border-bottom: 0; }
+.kdq th.curt { color: var(--accent-ink); }
+.kdq .cur, .kdq thead tr:nth-child(2) th.cur, .kdq tbody tr:last-child td.cur { box-shadow: none; }
+.kdq td.cur, .kdq th.cur { background: var(--accent-soft); }
+.kdq td { padding: 7px 10px; border-bottom: 1px solid var(--line-soft); }
+.kdq td.n { font-size: 13px; }
+.kdq tr.mj td { font-size: 14px; color: var(--ink); }
+.kdq tr.g td { color: var(--ink-mute); font-size: 12px; }
+.kdq tr.g td.up { color: #b4232f; font-weight: 700; } .kdq tr.g td.dn { color: #1d4fb8; font-weight: 700; }
+html.lk[data-theme="dark"] .kdq tr.g td.up { color: #ff8f96; } html.lk[data-theme="dark"] .kdq tr.g td.dn { color: #7fb0ff; }
+.kdq td.hl { font-weight: 800; font-size: 13.5px; }
+.kdq td.hl span { border: 0; padding: 0; margin: 0; }
+.kdq tr.sep td { border-top: 1px solid var(--line); }
+.kdq tbody tr:hover td { background: var(--surface-2); }
+.kdq tbody tr:hover td.cur { background: var(--accent-soft); }

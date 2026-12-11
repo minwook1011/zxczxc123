@@ -1,0 +1,78 @@
+/* jpm.css — 200억 월차 탭. 100억 jp-monthly.css 를 옮기고 200억 색 토큰에 맞춤. 12개월 칸은 바탕색 없이 글자색만(2026-12-11 사용자) */
+#jpm-workspace { --border: var(--line); --border-strong: var(--line); --muted: var(--ink-mute); --text: var(--ink); --card: var(--surface); --bg-soft: var(--surface-2); }
+#jpm-workspace { --up:#b4232f; --dn:#1d4fb8; background:var(--card,#fff); border:1px solid var(--border); border-radius:14px; padding:18px 20px; }
+.jpm-empty { color:var(--muted); padding:24px 0; }
+.jpm-head h2 { margin:2px 0 4px; font-size:20px; }
+.jpm-sub { margin:0; color:var(--muted); font-size:12.5px; }
+.jpm-new { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:14px 0 4px; padding:10px 12px; background:rgba(47,111,228,.06); border-radius:10px; font-size:12.5px; }
+.jpm-new > b { margin-right:4px; }
+.jpm-chip { font:inherit; font-size:12px; border:1px solid var(--border); background:var(--card,#fff); border-radius:999px; padding:3px 10px; cursor:pointer; color:var(--text); }
+.jpm-chip small { color:var(--muted); font-family:var(--mono); }
+.jpm-chip:hover { border-color:var(--accent); }
+.jpm-ctl { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:14px 0 8px; }
+.jpm-ctl input, .jpm-ctl select { font:inherit; font-size:12.5px; border:1px solid var(--border); border-radius:8px; padding:6px 10px; background:var(--card,#fff); color:var(--text); }
+.jpm-ctl input { min-width:180px; }
+.jpm-seg { display:inline-flex; border:1px solid var(--border); border-radius:8px; overflow:hidden; }
+.jpm-seg button { font:inherit; font-size:12px; font-weight:600; border:0; background:var(--card,#fff); color:var(--muted); padding:6px 11px; cursor:pointer; }
+.jpm-seg button[aria-pressed="true"] { background:#2f6fe4; color:#fff; }
+.jpm-n { color:var(--muted); font-size:12px; }
+.jpm-tbl { display:flex; flex-direction:column; }
+.jpm-row { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(0,.9fr) 78px 56px minmax(330px,3fr) 130px; gap:10px; align-items:center; padding:8px 4px; border-bottom:1px solid var(--border); font-size:13px; cursor:pointer; }
+.jpm-row:hover, .jpm-row.on { background:rgba(47,111,228,.05); }
+.jpm-row.head { font-size:11.5px; font-weight:700; color:var(--muted); cursor:default; background:none; }
+.jpm-row .nm b { display:block; }
+.jpm-row .nm small { color:var(--faint); font-size:11px; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.jpm-row .cat { color:var(--muted); font-size:12px; }
+.jpm-row .hk { color:var(--muted); font-size:11.5px; }
+.jpm-row .mono { font-family:var(--mono); font-size:12px; color:var(--muted); }
+#jpm-workspace .up { color:var(--up); font-weight:700; } #jpm-workspace .dn { color:var(--dn); font-weight:700; }
+#jpm-workspace .pre { font-style:normal; font-size:10.5px; color:#b26a00; border:1px solid #e8c56a; border-radius:4px; padding:0 4px; }
+.jpm-det { padding:10px 4px 16px; border-bottom:1px solid var(--border-strong); background:rgba(47,111,228,.03); }
+.jpm-dh { display:flex; flex-wrap:wrap; gap:6px 14px; font-size:12px; color:var(--muted); margin-bottom:8px; }
+.jpm-dh a { color:#0045d6; }
+.jpm-scroll { overflow-x:auto; }
+.jpm-t { border-collapse:collapse; font-size:12px; min-width:100%; }
+.jpm-t th { font-weight:600; color:var(--muted); text-align:right; padding:6px 9px; border-bottom:1px solid var(--border-strong); white-space:nowrap; max-width:160px; overflow:hidden; text-overflow:ellipsis; }
+.jpm-t td { text-align:right; padding:5px 9px; border-bottom:1px solid var(--border); font-variant-numeric:tabular-nums; white-space:nowrap; }
+.jpm-t th:first-child, .jpm-t td.m { text-align:left; font-family:var(--mono); position:sticky; left:0; background:var(--card,#fff); }
+.jpm-note { margin-top:14px; color:var(--muted); font-size:11.5px; line-height:1.8; }
+@media (max-width:720px) { .jpm-row { grid-template-columns:minmax(0,1.6fr) 60px minmax(0,1.2fr); } .jpm-row .hm { display:none; } #jpm-workspace { padding:14px 12px; } }
+
+/* 데이터 허브 탭이 4개가 되어서(일본 월차 추가) */
+@media (min-width:721px) { .dh-views { grid-template-columns:repeat(4,minmax(0,1fr)); } }
+@media (max-width:720px) { .dh-views { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+.jpm-blk { margin-top:14px; font-size:12.5px; }
+.jpm-blk summary { cursor:pointer; color:var(--muted); font-weight:600; }
+.jpm-blk ul { margin:8px 0 0; padding-left:18px; line-height:1.9; color:var(--muted); }
+.jpm-blk b { color:var(--text); }
+.jpm-blk a { color:#0045d6; }
+/* 최근 12개월 한 줄 + 주가 6개월(2026-10-13) */
+.m12 { display:flex; gap:2px; }
+.m12 i { flex:1; min-width:24px; font-style:normal; text-align:center; font-size:10.5px; font-weight:700; font-variant-numeric:tabular-nums; padding:3px 0; border-radius:3px; color:#1a2231; background:#f1f4f9; }
+.m12n { display:block; font-size:10.5px; color:var(--faint); margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.px6 { display:flex; align-items:center; gap:6px; }
+.px6 svg { width:90px; height:24px; display:block; }
+.px6 path { fill:none; stroke-width:1.4; vector-effect:non-scaling-stroke; }
+.px6 path.up { stroke:#d6334a; } .px6 path.dn { stroke:#2f6fe4; }
+.px6 b { font-size:11px; font-variant-numeric:tabular-nums; }
+#jpm-workspace .na { color:var(--faint); }
+@media (max-width:720px) { .jpm-row { grid-template-columns:minmax(0,1fr); } .m12 i { min-width:0; font-size:9.5px; } }
+.jpm-t.tr th.mh { font-family:var(--mono); }
+.jpm-t.tr td.m { font-family:inherit; font-weight:600; color:var(--muted); white-space:nowrap; }
+
+/* 지역별 묶음(2026-11-26 사용자) — 접고 펼치기, 펼치면 묶음 위에 연·월 줄 */
+.jpm-t tr.jpm-gh td { background:var(--card,#fff); border-top:1px solid var(--border-strong); padding-top:8px; }
+.jpm-t tr.jpm-gh button { all:unset; cursor:pointer; font-weight:700; color:var(--text,inherit); white-space:nowrap; }
+.jpm-t tr.jpm-gh button:hover { text-decoration:underline; }
+.jpm-t tr.jpm-gh small { font-weight:500; color:var(--muted); }
+.jpm-t tr.jpm-gm td.mh { font-family:var(--mono); font-size:11px; color:var(--muted); font-weight:600; background:var(--bg-soft, rgba(127,127,127,.06)); }
+.jpm-t tr.jpm-gr td.m { padding-left:20px; }
+
+/* 200억 — 12개월 칸: 바탕 없음, 진한 빨강·파랑 글자. 10% 넘으면 굵게 */
+.m12 i { background: none !important; color: var(--ink-mid); border-right: 1px solid var(--line-soft); border-radius: 0; font-size: 11.5px; }
+.m12 i:last-child { border-right: 0; }
+.m12 i.up { color: #b4232f; } .m12 i.dn { color: #1d4fb8; } .m12 i.na { color: var(--ink-mute); font-weight: 500; }
+.m12 i.big { font-weight: 800; }
+.jpm-wrap { max-width: 1320px; padding-top: 22px; padding-bottom: 60px; }
+.jpm-go { font: inherit; font-size: 12px; font-weight: 700; border: 1px solid var(--accent); color: var(--accent-ink); background: var(--surface); border-radius: 999px; padding: 3px 11px; cursor: pointer; margin-left: 6px; }
+.jpm-go:hover { background: var(--accent); color: var(--on-accent); }

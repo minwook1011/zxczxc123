@@ -151,6 +151,28 @@ def rnd(v):
     return int(round(v)) if v >= 100 else round(v, 1)
 
 
+def enrich(items):
+    """일본 스크리닝(3Q26) 표와 같은 칸(2026-12-11 사용자: 스몰캡을 일본 스크리닝과 완전히 똑같이) —
+    1D·3D·1W·1M·3M 수익률(거래일 1·3·5·21·63), YTD, 주가 미니 차트(sp 0~100, 10거래일 간격)·기간 수익률(c3)."""
+    for c, o in items.items():
+        try:
+            ch = json.load(open(os.path.join(OUT, f"{c}.json"), encoding="utf-8"))
+        except Exception:
+            continue
+        cl = [x for x in ch.get("c") or [] if x]
+        if len(cl) < 2:
+            continue
+        def r(n):
+            return round((cl[-1] / cl[-1 - n] - 1) * 100, 1) if len(cl) > n and cl[-1 - n] else None
+        o.update({"t1": r(1), "t3": r(3), "tw": r(5), "tm": r(21), "t3m": r(63), "ty": o.get("ytd"), "px": cl[-1], "p0": ch.get("d0"), "pd": ch.get("d1")})
+        smp = cl[::-10][::-1] if (len(cl) - 1) % 10 else cl[::10]
+        if smp[-1] != cl[-1]:
+            smp.append(cl[-1])
+        lo, hi = min(smp), max(smp)
+        o["sp"] = [round((v - lo) / (hi - lo) * 100) if hi > lo else 50 for v in smp]
+        o["c3"] = round((cl[-1] / cl[0] - 1) * 100, 1) if cl[0] else None
+
+
 def main(a):
     os.makedirs(KB, exist_ok=True)
     os.makedirs(PX, exist_ok=True)
@@ -208,6 +230,7 @@ def main(a):
             os.remove(os.path.join(OUT, f))
     res = {"updated": datetime.now(KST).strftime("%Y-%m-%d %H:%M"), "rule": {"per_max": PER_MAX, "mc_max": MC_MAX},
            "n_universe": len(U), "n_read": len(K), "n_pass": len(items), "items": dict(sorted(items.items(), key=lambda x: -x[1]["mc"]))}
+    enrich(res["items"])
     try:   # 한국어 이름(2026-12-11 사용자: 일본어를 못 읽음) — tools/small_names_ko.json 캐시 + 번역
         import small_names_ko
         ko = small_names_ko.fill({c: v.get("jn") or v.get("n") for c, v in res["items"].items()})
@@ -220,5 +243,11 @@ def main(a):
     print(f"스몰캡 {len(items)}곳 → docs/data/jp/small/index.json")
 
 
-if __name__ == "__main__":
+if __name__ == "__main__" and "--enrich" in sys.argv:   # 받지 않고 지금 파일로 칸만 다시
+    _p = os.path.join(OUT, "index.json")
+    _d = json.load(open(_p, encoding="utf-8"))
+    enrich(_d["items"])
+    json.dump(_d, open(_p, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    print("칸 채움", sum(1 for v in _d["items"].values() if v.get("sp")), "/", len(_d["items"]))
+elif __name__ == "__main__":
     main(sys.argv[1:])
