@@ -1,6 +1,6 @@
 @echo off
 chcp 65001 >nul
-rem 트레이딩 탭(한국 테마·밸류체인·수급·뉴스) — tools/build_trade.py. 작업 스케줄러: 평일 15:50(장 마감 직후), 18:40(기관 확정치). 토큰 안 씀.
+rem 트레이딩 탭(한국 테마·밸류체인·수급·뉴스) — tools/build_trade.py. 작업 스케줄러: 평일 08:00·13:00·16:00 (2026-12-11 사용자 지정). 토큰 안 씀.
 cd /d "%~dp0.."
 python tools\gpush.py --pull
 python -X utf8 tools\build_trade.py || exit /b 1
