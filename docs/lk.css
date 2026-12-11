@@ -424,3 +424,24 @@ html.lk .pc-ch .pm20 { stroke: var(--qy-r); } html.lk .pc-ch .pm60 { stroke: #4c
 .u10-k i { font: 500 10.5px var(--jsans); color: var(--ink-mute); font-style: normal; }
 .u10-sp .q3sp { width: 100%; }
 @media (max-width: 760px) { .u10-list { grid-template-columns: 1fr; } .u10-row { grid-template-columns: 1fr 70px 80px; } .u10-row .u10-k:nth-of-type(4), .u10-row .u10-k:nth-of-type(5), .u10-sp { display: none; } }
+
+/* 월차 창 차트·표(2026-12-11 사용자: 노란 선·점 그래프와 바탕색 표가 안 읽힘) — 밝고 굵게, 바탕색 없음 */
+.mo-grid { gap: 14px; }
+.mo-ch { padding: 12px 12px 6px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.mo-ch figcaption { font: 700 13.5px var(--jsans); margin-bottom: 4px; }
+.mo-ch figcaption small { font-size: 11px; }
+.mo-ch svg line.gl { stroke: var(--line); stroke-width: 1; }
+.mo-ch svg line.z { stroke: var(--ink-mute); stroke-width: 1.2; }
+.mo-ch svg rect.up { fill: #c8343f; } .mo-ch svg rect.dn { fill: #2b62c9; }
+.mo-ch svg polyline.ln { fill: none; stroke: #2b62c9; stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; }
+.mo-ch svg circle.pt { fill: var(--surface); stroke: #2b62c9; stroke-width: 1.6; }
+.mo-ch svg text { font: 600 10.5px var(--mono); fill: var(--ink-mid); }
+.mo-ch svg text.ax, .mo-ch svg text.xl { font-size: 10px; font-weight: 500; fill: var(--ink-mute); }
+.mo-ch svg text.lv { font-size: 12px; font-weight: 800; fill: var(--ink); }
+.mo-ch svg text.lv.up { fill: #b4232f; } .mo-ch svg text.lv.dn { fill: #1d4fb8; }
+.mo-ch svg rect:hover, .mo-ch svg circle:hover { opacity: .75; }
+.mo-t td.mo-c { background: none !important; font-size: 12px; }
+.mo-t td.mo-c.up { color: #b4232f; } .mo-t td.mo-c.dn { color: #1d4fb8; } .mo-t td.mo-c.big { font-weight: 800; }
+html.lk[data-theme="dark"] .mo-t td.mo-c.up, html.lk[data-theme="dark"] .mo-ch svg text.lv.up { color: #ff8f96; fill: #ff8f96; }
+html.lk[data-theme="dark"] .mo-t td.mo-c.dn, html.lk[data-theme="dark"] .mo-ch svg text.lv.dn { color: #7fb0ff; fill: #7fb0ff; }
+.mo-t tbody tr:nth-child(even) th.l, .mo-t tbody tr:nth-child(even) td { border-bottom: 1px solid var(--line-soft); }
