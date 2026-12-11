@@ -2401,7 +2401,7 @@
     document.getElementById("px").onclick = closePanel;
   }
   /* 일본 스크리닝 쪽 화면 = 선행지표 모양(어두운 바탕 기본, 2026-11-17 사용자). 다른 탭은 원래대로 */
-  var LK = { jps: 1, jpa: 1, jpc: 1, jpcal: 1, jpx: 1, jpsm: 1, usa: 1, uscal: 1 }, THEME0 = document.documentElement.getAttribute("data-theme");
+  var LK = { jps: 1, jpa: 1, jpc: 1, jpcal: 1, jpx: 1, jpsm: 1, usa: 1, uscal: 1, trd: 1 }, THEME0 = document.documentElement.getAttribute("data-theme");
   if (document.documentElement.classList.contains("lk")) THEME0 = null;
   function lkTheme() { var t = "dark"; try { t = localStorage.getItem("ld-theme") || "dark"; } catch (e) {} return t === "light" ? "light" : "dark"; }
   function lkApply(m) {
@@ -2424,6 +2424,8 @@
       closePanel(); if (swu || !app.querySelector("#view")) render(); return;
     }
     useMkt("jp");
+    // 트레이딩(2026-12-11 사용자) — 한국 테마·밸류체인·수급·뉴스. docs/trd.js, 데이터 data/kr/trade/(tools/build_trade.py)
+    if (m === "trd") { closePanel(); S.mode = "trd"; if (window.TRD) window.TRD.route(h, app); return; }
     if (m === "uscal") { closePanel(); S.mode = m; renderUSCal(); return; }
     // 2026-12-11 사용자: 한국·리서치룸·트래킹·일본 주요 전 종목·전 종목 실적 스크리닝 탭을 지움 — 옛 주소는 새 자리로
     if (m === "kr" || m === "room" || m === "jpa" || m === "track") { location.replace("#jp"); return; }
