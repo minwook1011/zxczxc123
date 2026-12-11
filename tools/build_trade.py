@@ -154,6 +154,70 @@ def market():
     return o
 
 
+# ---------------------------------------------------------------- 기업 창(2026-12-11 사용자: 트레이딩 기업을 누르면 일본 스크리닝 창처럼)
+CACHE = os.path.join(ROOT, "tools", "trade_cache")
+
+
+def fin(code, period):
+    """네이버 재무 요약 → {"cols": [{"k", "t", "e"(컨센서스)}], "rows": {항목: [값…]}} (억원·%·원)"""
+    try:
+        d = get(f"https://m.stock.naver.com/api/stock/{code}/finance/{period}")["financeInfo"]
+    except Exception:
+        return None
+    cols = [{"k": t["key"], "t": t["title"].rstrip("."), "e": t.get("isConsensus") == "Y"} for t in d.get("trTitleList", [])]
+    rows = {}
+    for r in d.get("rowList", []):
+        rows[r["title"]] = [num((r["columns"].get(c["k"]) or {}).get("value")) for c in cols]
+    return {"cols": cols, "rows": rows}
+
+
+def about(code):
+    """와이즈리포트 기업 개요(「동사는 …」 3줄)·WICS 업종 — 30일 캐시"""
+    p = os.path.join(CACHE, "wr", code + ".json")
+    o = load(p, None)
+    if o and time.time() - o.get("at", 0) < 30 * 86400:
+        return o
+    try:
+        t = urllib.request.urlopen(urllib.request.Request(f"https://navercomp.wisereport.co.kr/v2/company/c1010001.aspx?cmp_cd={code}",
+                                                          headers={"User-Agent": "Mozilla/5.0"}), timeout=20).read().decode("utf-8", "replace")
+    except Exception:
+        return o or {"about": [], "wics": ""}
+    m = re.search(r'<ul class="dot_cmp">(.*?)</ul>', t, re.S)
+    lines = [html.unescape(re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", x))).strip() for x in re.findall(r"<li[^>]*>(.*?)</li>", m.group(1), re.S)] if m else []
+    w = re.search(r"WICS\s*:\s*([^<&]+)", t)
+    o = {"about": [x for x in lines if x], "wics": w.group(1).strip() if w else "", "at": time.time()}
+    save(p, o)
+    return o
+
+
+def company(code):
+    try:
+        it = get(f"https://m.stock.naver.com/api/stock/{code}/integration")
+    except Exception:
+        it = {}
+    info = {x.get("code"): x.get("value") for x in it.get("totalInfos") or []}
+    try:
+        mkt = (get(f"https://m.stock.naver.com/api/stock/{code}/basic").get("stockExchangeType") or {}).get("code")
+    except Exception:
+        mkt = None
+    cons = it.get("consensusInfo") or {}
+
+    def mc(v):   # "2조 6,338억" → 억
+        if not v:
+            return None
+        m = re.match(r"(?:([\d,]+)조)?\s*(?:([\d,]+)억)?", v.replace(" ", ""))
+        return (num(m.group(1)) or 0) * 10000 + (num(m.group(2)) or 0) if m else None
+    return {"info": {"mc": mc(info.get("marketValue")), "per": num(info.get("per")), "eps": num((info.get("eps") or "").replace("원", "")),
+                     "cper": num((info.get("cnsPer") or "").replace("배", "")), "ceps": num((info.get("cnsEps") or "").replace("원", "")),
+                     "pbr": num((info.get("pbr") or "").replace("배", "")), "bps": num((info.get("bps") or "").replace("원", "")),
+                     "dy": num(info.get("dividendYieldRatio")), "dps": num((info.get("dividend") or "").replace("원", "")),
+                     "fr": num(info.get("foreignRate")), "hi52": num(info.get("highPriceOf52Weeks")), "lo52": num(info.get("lowPriceOf52Weeks")),
+                     "tp": num(cons.get("priceTargetMean")), "rec": num(cons.get("recommMean"))},
+            "mkt": "KOSDAQ" if mkt == "KQ" else "KOSPI" if mkt == "KS" else None,
+            "res": [{"id": r.get("id"), "b": r.get("bnm"), "t": r.get("tit"), "d": r.get("wdt")} for r in (it.get("researches") or [])][:8],
+            "fq": fin(code, "quarter"), "fa": fin(code, "annual"), **about(code)}
+
+
 # ---------------------------------------------------------------- 계산
 def ret(cl, n):
     if len(cl) <= n or not cl[-1 - n]:
@@ -214,6 +278,56 @@ def rs_scores(members, px):
     return raw, pct, tr
 
 
+TR = {}   # 테마 id → {날짜: 테마 동일가중 일간 수익률}
+BUCKETS = [(-99, -3), (-3, -1), (-1, 0), (0, 1), (1, 3), (3, 99)]
+
+
+def rel(sp, base, n=60):
+    """종목 vs 기준(테마·지수) 일간 수익률 비교 — 최근 n거래일.
+    up/dn = 기준이 오른·빠진 날 평균(기준·종목, %), cap = 종목 ÷ 기준(%), win = 기준보다 나은 날 비율,
+    buckets = 기준 등락 구간별 평균, beta = 기울기, pts = 날마다 [기준, 종목](%)"""
+    ds = sorted(d for d in base if d in sp)
+    prev = {}
+    days = sorted(sp)
+    for a, b in zip(days, days[1:]):
+        prev[b] = a
+    pairs = []
+    for d in ds[-n:]:
+        pd_ = prev.get(d)
+        if pd_ and sp.get(pd_):
+            pairs.append((base[d] * 100, (sp[d] / sp[pd_] - 1) * 100, d))
+    if len(pairs) < 10:
+        return None
+
+    def side(xs):
+        if not xs:
+            return None
+        b = sum(x[0] for x in xs) / len(xs)
+        s_ = sum(x[1] for x in xs) / len(xs)
+        return {"n": len(xs), "b": round(b, 2), "s": round(s_, 2), "cap": round(s_ / b * 100) if b else None,
+                "win": round(100 * sum(1 for x in xs if x[1] > x[0]) / len(xs))}
+    up = side([x for x in pairs if x[0] > 0])
+    dn = side([x for x in pairs if x[0] < 0])
+    mx = sum(x[0] for x in pairs) / len(pairs)
+    my = sum(x[1] for x in pairs) / len(pairs)
+    vx = sum((x[0] - mx) ** 2 for x in pairs)
+    vy = sum((x[1] - my) ** 2 for x in pairs)
+    cv = sum((x[0] - mx) * (x[1] - my) for x in pairs)
+    bk = []
+    for lo, hi in BUCKETS:
+        xs = [x for x in pairs if lo <= x[0] < hi]
+        bk.append({"lo": lo, "hi": hi, "n": len(xs), "b": round(sum(x[0] for x in xs) / len(xs), 2) if xs else None,
+                   "s": round(sum(x[1] for x in xs) / len(xs), 2) if xs else None})
+    cb = cs = 1.0
+    for x in pairs:
+        cb *= 1 + x[0] / 100
+        cs *= 1 + x[1] / 100
+    return {"n": len(pairs), "up": up, "dn": dn, "beta": round(cv / vx, 2) if vx else None,
+            "corr": round(cv / (vx * vy) ** 0.5, 2) if vx and vy else None, "buckets": bk,
+            "cum": {"b": round((cb - 1) * 100, 1), "s": round((cs - 1) * 100, 1)},
+            "pts": [[round(x[0], 2), round(x[1], 2), dnum(x[2])] for x in pairs]}
+
+
 def theme_build(t, S, PX, FL, NEWS):
     members = [c for g in t["chain"] for c in g["codes"] if c in S]
     raw, pct, tr = rs_scores(members, PX)
@@ -241,6 +355,7 @@ def theme_build(t, S, PX, FL, NEWS):
             x = fd.setdefault(d, [0.0, 0.0, 0.0])
             x[0] += f; x[1] += i; x[2] += p
     fser = [[dnum(d), round(v[0], 1), round(v[1], 1), round(v[2], 1)] for d, v in sorted(fd.items())][-120:]
+    TR[t["id"]] = tr
 
     def avg(k, cs=None):
         xs = [S[c][k] for c in (cs or members) if S[c].get(k) is not None]
@@ -347,7 +462,7 @@ def main():
     codes = sorted({c for t in allt for g in t["chain"] for c in g["codes"]})
     print(f"테마 {len(themes)} + 자동 후보 {len(autos)} · 종목 {len(codes)}")
 
-    S, PX, FL, RAWN = {}, {}, {}, {}
+    S, PX, FL, RAWN, CO = {}, {}, {}, {}, {}
 
     def one(c):
         try:
@@ -356,6 +471,10 @@ def main():
             return c, None, None, None, None, str(e)
         fl = flows(c)
         nw = news(c, 5 if BACKFILL else 1)
+        try:
+            CO[c] = company(c)
+        except Exception as e:
+            print("  기업 정보 못 받음", c, e)
         return c, name, rows, fl, nw, None
 
     with cf.ThreadPoolExecutor(8) as ex:
@@ -372,6 +491,11 @@ def main():
             FL[c] = fl
             RAWN[c] = nw
     mk = market()
+    CMP = {}
+    MIDX = {}
+    for mname in ("KOSPI", "KOSDAQ"):
+        rr = mk[mname]["rows"]
+        MIDX[mname] = {b[0]: b[4] / a[4] - 1 for a, b in zip(rr, rr[1:]) if a[4]}
 
     # 뉴스 아카이브 — 테마별·월별로 쌓기. 같은 기사가 여러 종목에 걸리면 종목 코드를 합친다
     NEWS = {}
@@ -427,6 +551,7 @@ def main():
         # 상세 파일
         mem = [c for g in t["chain"] for c in g["codes"] if c in S]
         detail = {"id": t["id"], "idx": ser["idx"], "flow": ser["flow"], "px": {}, "fl": {}, "rs": {}}
+        CMP[t["id"]] = ser["idx"][-61:]
         nc = {}
         for x in NEWS.get(t["id"], []):
             k = x["d"][:8]
@@ -471,13 +596,44 @@ def main():
         cl = [r[4] for r in rr]
         mkt[mname] = {"c": cl[-1] if cl else None, "d1": ret(cl, 1), "w1": ret(cl, 5), "m1": ret(cl, 21),
                       "spark": cl[-60:], "flow": mk[mname]["flow"]}
+        CMP[mname] = [[dnum(r[0]), r[4]] for r in rr[-61:]]
+
+    # 기업 창 파일 — data/kr/trade/co/<코드>.json
+    mem = {}
+    for t in out_t:
+        for g in t["chain"]:
+            for c in g["codes"]:
+                mem.setdefault(c, []).append({"id": t["id"], "t": t["name"], "g": g["name"], "lead": c in (t.get("lead") or [])})
+    seen_co = set()
+    for c, s in S.items():
+        co = CO.get(c)
+        if not co:
+            continue
+        mine = sorted(RAWN.get(c, []), key=lambda x: x.get("d") or "", reverse=True)[:15]
+        o = {"c": c, "n": s["n"], "upd": now.strftime("%Y-%m-%d %H:%M"), "st": {k: v for k, v in s.items() if not k.startswith("_") and k != "rs"},
+             "rs": s.get("rs", {}), "themes": mem.get(c, []), "px": [[dnum(r[0]), r[4]] for r in s["_rows"][-250:]],
+             "fl": [[dnum(d), f, i] for d, f, i, p in FL.get(c, [])[-60:]],
+             "news": [{"d": x["d"], "t": x["t"], "o": x.get("o"), "u": x["u"]} for x in mine], **co}
+        sp = PX.get(c, {})
+        o["rsd"] = {}
+        for m_ in mem.get(c, []):
+            r_ = rel(sp, TR.get(m_["id"], {}))
+            if r_:
+                o["rsd"][m_["id"]] = r_
+        ix = MIDX.get(o.get("mkt") or "KOSPI") or {}
+        o["rsm"] = rel(sp, ix)
+        save(os.path.join(OUT, "co", c + ".json"), o)
+        seen_co.add(c)
+    for p in glob.glob(os.path.join(OUT, "co", "*.json")):
+        if os.path.basename(p)[:-5] not in seen_co:
+            os.remove(p)
 
     stocks = {}
     for c, s in S.items():
         x = {k: v for k, v in s.items() if not k.startswith("_")}
         stocks[c] = x
     idx = {"updated": now.strftime("%Y-%m-%d %H:%M"), "asof": lastd, "market": mkt, "picks": picks,
-           "themes": out_t, "stocks": stocks,
+           "themes": out_t, "stocks": stocks, "cmp": CMP,
            "rule": {"rs": "최근 60거래일, 테마 동일가중 일간 수익률 대비. 하락일 방어·상승일 탄력 각 35%, 52주 최고가 위치(최근 20일 신고가 가산) 30% — 테마 안 백분위.",
                     "pick": "1주 수익률 30 · 오늘 10 · 외국인+기관 5일 순매수 20 · 거래량 배수 15 · 1주 상승 비율 10 · 20일 신고가 10 · 특징주 기사 5"}}
     save(os.path.join(OUT, "index.json"), idx)

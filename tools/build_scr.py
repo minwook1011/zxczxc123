@@ -66,6 +66,39 @@ def co_px(c, today):
     return px
 
 
+def co_fill(c, q, verdict=""):
+    """리포트만 쓰고 텔레 단계에 없는 회사 — 누르면 빈 화면이던 것(2026-12-11 사용자: 타이미).
+    co 파일에 분기표(qs)가 없으면 qhist(단독 분기, 백만엔)로, 회사 소개가 없으면 선행지표 원장 about 으로 채운다."""
+    p = os.path.join(JP, "co", c + ".json")
+    d = rd(p, {}) or {}
+    ch = False
+    if not d.get("qs") and q:
+        import build_q3 as b3
+        rows = [r for r in reversed(q) if b3.qkey(r[0])][-12:]
+        qs = []
+        for i, r in enumerate(rows):
+            k = b3.qkey(r[0])
+            rev, op, ni = r[1], r[2], (r[3] if len(r) > 3 else None)
+            def g(a, b):
+                return round((a / b - 1) * 100, 1) if a is not None and b and b > 0 else None
+            py = rows[i - 4] if i >= 4 else None
+            pq = rows[i - 1] if i >= 1 else None
+            qs.append({"label": b3.period(k),"cq": b3.cal_q(k), "rev": rev, "op": op, "ni": ni or None,
+                       "opm": round(op / rev * 100, 1) if rev else None,
+                       "yoy": {"rev": g(rev, py and py[1]), "op": g(op, py and py[2]), "ni": g(ni, py and py[3]) if ni else None},
+                       "qoq": {"rev": g(rev, pq and pq[1]), "op": g(op, pq and pq[2]), "ni": g(ni, pq and pq[3]) if ni else None}})
+        d["qs"], d["unit"], ch = qs[-8:], "백만엔", True
+    if not (d.get("note") or {}).get("about"):
+        ld = rd(os.path.join(JP, "lead", c + ".json"), {}) or {}
+        about = ld.get("about") or ""
+        if about or verdict:
+            d["note"] = {**(d.get("note") or {}), **({"about": about} if about else {}), **({"headline": verdict} if verdict and not (d.get("note") or {}).get("headline") else {})}
+            ch = True
+    if ch:
+        d["c"] = c
+        json.dump(d, open(p, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+
+
 def shares(c):
     """결산단신의 기말 발행주식수. 못 구하면 None."""
     import build_xlsx as bx
@@ -75,6 +108,8 @@ def shares(c):
 
 def main():
     rep = reported()
+    global RIX
+    RIX = rd(os.path.join(JP, "research", "index.json"), {}).get("items", {})
     tg = rd(os.path.join(JP, "pipeline.json"), {}).get("companies", {})
     pipe = {**{c: {"stage": 2, "cards": {}} for c in rep}, **tg}   # 리포트만 쓰고 텔레 단계에 없는 회사도 넣는다
     s1 = {r["c"]: r for r in rd(os.path.join(JP, "stage1.json"), {}).get("rows", [])}
@@ -89,6 +124,10 @@ def main():
         o = {"mc": r.get("mc", card.get("mc")), "per": r.get("per", card.get("per")), "cat": r.get("cat")}
         if c not in tg:
             co_px(c, today)
+            try:
+                co_fill(c, qh.get(c) or [], ((RIX.get(c) or {}).get("2") or {}).get("verdict", ""))
+            except Exception as e:
+                print(" ", c, "상세 채우기 실패", e)
         if o["mc"] is None:   # 시총 자료가 없으면 종가 × 발행주식수(주식수는 이전 값 재사용)
             px0 = (rd(os.path.join(JP, "co", c + ".json"), {}) or {}).get("px") or []
             sh = old.get(c, {}).get("sh")
