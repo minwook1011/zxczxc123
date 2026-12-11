@@ -5100,6 +5100,21 @@
    "file": "zenkeijikyo_motorcycle.json",
    "key": "kei",
    "yoy": false
+  },
+  "sg_fnb_index#index": {
+   "file": "sg_fnb_index.json",
+   "key": "index",
+   "yoy": false
+  },
+  "sg_fnb_index#yoy": {
+   "file": "sg_fnb_index.json",
+   "key": "yoy",
+   "yoy": false
+  },
+  "sg_fnb_index": {
+   "file": "sg_fnb_index.json",
+   "key": "index",
+   "yoy": false
   }
  }
 }

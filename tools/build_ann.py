@@ -48,7 +48,12 @@ def load(p):
 
 
 def main(a):
-    U = universe()
+    U = set(universe())
+    try:   # 2단계 리포트 쓴 회사도 실적 발표일·분기표에(2026-12-11 사용자)
+        from sector import stage2_codes
+        U |= stage2_codes()
+    except Exception as e:
+        print(f"2단계 회사 못 더함: {e}")
     ann, kq, cal = load(ANN) or {"items": {}}, load(KQ), load(CAL).get("days", {})
     it = ann.setdefault("items", {})
     today = datetime.now(KST).date()
