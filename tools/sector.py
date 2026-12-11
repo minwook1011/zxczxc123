@@ -90,6 +90,36 @@ def site_codes():
     return out
 
 
+def stage2_codes():
+    """2단계 리포트를 '완료'로 올린 회사 코드(research/index.json) — 텔레 카드 없이 쓴 회사(타이미 등)도 사이트 곳곳에 넣는 기준(2026-12-11 사용자)"""
+    try:
+        it = json.load(open(os.path.join(ROOT, "docs", "data", "jp", "research", "index.json"), encoding="utf-8")).get("items", {})
+    except (OSError, ValueError):
+        return set()
+    return {c for c, v in it.items() if ((v or {}).get("2") or {}).get("status") == "완료"}
+
+
+def stage2_items(ji=None):
+    """2단계 회사 → 섹터 항목 {n, s, cat, mc, per, …} — 이름은 리포트 제목, 숫자는 scr.json(리포트 회사 스크리닝)"""
+    ji = ji if ji is not None else jpx_ind()
+    def rd(*rel):
+        try:
+            return json.load(open(os.path.join(ROOT, "docs", "data", "jp", *rel), encoding="utf-8"))
+        except (OSError, ValueError):
+            return {}
+    res, scr = rd("research", "index.json").get("items", {}), rd("scr.json").get("items", {})
+    out = {}
+    for c in stage2_codes():
+        s = "반도체" if c in SEMI else OVR.get(c) or J33.get(ji.get(c))
+        if not s:
+            continue
+        t = ((res.get(c) or {}).get("2") or {}).get("title") or ""
+        o = {"n": re.sub(r"\s*(기업분석|2단계|실적 분석).*$", "", t).strip() or c, "s": s, "cat": None}
+        o.update({k: (scr.get(c) or {})[k] for k in ("mc", "ytd", "py", "revg", "opm", "per") if (scr.get(c) or {}).get(k) is not None})
+        out[c] = o
+    return out
+
+
 def sector(code, cat, s=""):
     if code in OVR:
         return OVR[code]
@@ -116,6 +146,8 @@ def build(U=None):
             o["s"] = J33[ji[c]]
         o.update({k: u[k] for k in ("mc", "ytd", "py", "revg", "opm", "per") if u.get(k) is not None})
         items[c] = o
+    for c, o in stage2_items(ji).items():   # 2단계 리포트 쓴 회사는 100억 목록 밖이어도 섹터·전 종목 판에(2026-12-11 사용자)
+        items.setdefault(c, o)
     from build_pxall import KST
     x = {c: ("반도체" if c in SEMI else OVR.get(c) or J33[ji[c]]) for c in sorted(site_codes()) if c not in items and J33.get(ji.get(c))}
     json.dump({"updated": datetime.now(KST).strftime("%Y-%m-%d %H:%M"), "sectors": SECTORS, "items": items, "x": x},
