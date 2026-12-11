@@ -491,6 +491,7 @@ def main():
             FL[c] = fl
             RAWN[c] = nw
     mk = market()
+    CMP = {}
     MIDX = {}
     for mname in ("KOSPI", "KOSDAQ"):
         rr = mk[mname]["rows"]
@@ -550,6 +551,7 @@ def main():
         # 상세 파일
         mem = [c for g in t["chain"] for c in g["codes"] if c in S]
         detail = {"id": t["id"], "idx": ser["idx"], "flow": ser["flow"], "px": {}, "fl": {}, "rs": {}}
+        CMP[t["id"]] = ser["idx"][-61:]
         nc = {}
         for x in NEWS.get(t["id"], []):
             k = x["d"][:8]
@@ -594,6 +596,7 @@ def main():
         cl = [r[4] for r in rr]
         mkt[mname] = {"c": cl[-1] if cl else None, "d1": ret(cl, 1), "w1": ret(cl, 5), "m1": ret(cl, 21),
                       "spark": cl[-60:], "flow": mk[mname]["flow"]}
+        CMP[mname] = [[dnum(r[0]), r[4]] for r in rr[-61:]]
 
     # 기업 창 파일 — data/kr/trade/co/<코드>.json
     mem = {}
@@ -630,7 +633,7 @@ def main():
         x = {k: v for k, v in s.items() if not k.startswith("_")}
         stocks[c] = x
     idx = {"updated": now.strftime("%Y-%m-%d %H:%M"), "asof": lastd, "market": mkt, "picks": picks,
-           "themes": out_t, "stocks": stocks,
+           "themes": out_t, "stocks": stocks, "cmp": CMP,
            "rule": {"rs": "최근 60거래일, 테마 동일가중 일간 수익률 대비. 하락일 방어·상승일 탄력 각 35%, 52주 최고가 위치(최근 20일 신고가 가산) 30% — 테마 안 백분위.",
                     "pick": "1주 수익률 30 · 오늘 10 · 외국인+기관 5일 순매수 20 · 거래량 배수 15 · 1주 상승 비율 10 · 20일 신고가 10 · 특징주 기사 5"}}
     save(os.path.join(OUT, "index.json"), idx)

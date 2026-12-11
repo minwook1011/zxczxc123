@@ -294,3 +294,35 @@ a.td-hr:hover { background: var(--surface-2); }
 .kr-li em { font-style: normal; font-size: 11px; color: var(--ink-mute); white-space: nowrap; }
 .td-rs { cursor: pointer; } .td-rs:hover b { color: var(--accent-ink); text-decoration: underline; }
 @media (max-width: 900px) { .kr-rcs, .kr-rg { grid-template-columns: 1fr; } .kr-sc0 { grid-template-columns: 1fr; } .kr-sc0-n { grid-row: auto; } }
+
+/* 밸류체인 묶음 구분(2026-12-11 사용자: 완성 로봇·휴머노이드 등 묶음이 잘 안 보임) */
+.td-gap td { padding: 0 !important; height: 14px; background: transparent !important; border: 0 !important; }
+.td-tb tbody tr.td-gap:first-child { display: none; }
+.td-grp td { background: color-mix(in srgb, var(--accent) 9%, var(--surface-2)) !important; border-left: 4px solid var(--accent); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 10px 12px !important; font-size: 12.5px; }
+.td-grp b { font-size: 14.5px; font-weight: 800; margin-right: 14px; }
+.td-gno { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--ink); color: var(--surface); font: 700 11px var(--mono); font-style: normal; margin-right: 8px; vertical-align: 1px; }
+/* 선 범례 */
+.td-leg { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 2px 0 8px; font-size: 12px; color: var(--ink-mute); }
+.td-leg span { display: inline-flex; align-items: center; gap: 6px; }
+.td-leg span.b { color: var(--ink); font-weight: 700; }
+.td-leg i { display: inline-block; width: 18px; height: 3px; border-radius: 2px; }
+.td-leg span.b i { height: 4px; }
+.td-leg i.d { height: 0; border-top: 2px dashed; background: none; }
+.td-lv.b { font-weight: 800; }
+/* 테마 지수 한눈에 */
+.td-cmp { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(260px, 1fr); gap: 20px; align-items: start; }
+.td-crs { display: flex; flex-direction: column; }
+.td-cr-h { font-size: 12px; font-weight: 700; color: var(--ink-mid); margin-bottom: 6px; }
+.td-cr { display: grid; grid-template-columns: 118px 1fr 62px; gap: 8px; align-items: center; padding: 4px 4px; border-radius: 6px; text-decoration: none; color: inherit; font-size: 12.5px; }
+a.td-cr[href]:hover { background: var(--surface-2); }
+.td-cr.top .td-cr-n { font-weight: 800; color: var(--ink); }
+.td-cr.mk { border-top: 1px dashed var(--line); margin-top: 2px; color: var(--ink-mute); }
+.td-cr-n { display: flex; align-items: center; gap: 6px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--ink-mid); }
+.td-cr-n i { flex: none; width: 10px; height: 10px; border-radius: 3px; }
+.td-cr-b { position: relative; height: 10px; }
+.td-cr-b::before { content: ""; position: absolute; left: 50%; top: -2px; bottom: -2px; width: 1px; background: var(--line); }
+.td-cr-b i { position: absolute; top: 0; bottom: 0; border-radius: 2px; }
+.td-cr-b i.p { left: 50%; background: var(--up); } .td-cr-b i.n { right: 50%; background: var(--down); }
+.td-cr.mk .td-cr-b i { opacity: .5; }
+.td-cr b { font: 700 12.5px var(--mono); text-align: right; }
+@media (max-width: 1100px) { .td-cmp { grid-template-columns: 1fr; } }
