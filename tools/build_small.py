@@ -54,7 +54,7 @@ def parse(code, h):
     if not h or "3ヵ月決算" not in h:
         return None
     m = re.search(r"<title>([^（【<]*)", h)
-    name = m.group(1).strip() if m else ""
+    name = re.split(r"[【〔\[（(｜|]", m.group(1))[0].strip() if m else ""   # 제목 꼬리(【코드】の業績…)가 붙는 경우 잘라냄
     t = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", h.replace("&nbsp;", " ")))
     m = re.search(r"PER PBR 利回り 信用倍率 (\S+)", t)
     per = None
