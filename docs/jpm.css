@@ -76,3 +76,8 @@
 .jpm-wrap { max-width: 1320px; padding-top: 22px; padding-bottom: 60px; }
 .jpm-go { font: inherit; font-size: 12px; font-weight: 700; border: 1px solid var(--accent); color: var(--accent-ink); background: var(--surface); border-radius: 999px; padding: 3px 11px; cursor: pointer; margin-left: 6px; }
 .jpm-go:hover { background: var(--accent); color: var(--on-accent); }
+/* 2026-12-11 사용자: 최근 12개월 칸 경계선이 안 보임 → 칸마다 또렷한 테두리 */
+.m12 { gap: 0; border: 1px solid #b9c3d3; border-radius: 4px; overflow: hidden; background: #fff; }
+.m12 i { border-right: 1px solid #b9c3d3 !important; padding: 4px 0; }
+.m12 i:last-child { border-right: 0 !important; }
+.m12 i:nth-child(3n):not(:last-child) { border-right-color: #8e9bb0 !important; }

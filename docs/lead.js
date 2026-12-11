@@ -350,9 +350,80 @@
     if (!es.length) { box.innerHTML = '<div class="cdh"><b>' + md(tOf(d)) + " (" + dlab(d) + ')</b><span>이 날 나오는 지표가 없습니다.</span></div>'; return; }
     var nm = function (c) { var o = S.idx.cos[c]; return o ? o.n : c; };
     box.innerHTML = '<div class="cdh"><b>' + md(tOf(d)) + " (" + dlab(d) + ")</b><span>" + es.length + "개 지표 · 누르면 해당 기업</span></div>" + es.map(function (e, i) {
-      return '<details class="cde"' + (i < 2 ? " open" : "") + '><summary><i class="' + (CAT[e.cat] || "c1") + '"></i><b>' + esc(e.n) + "</b>" + (e.m ? '<small>' + esc(e.m.replace("-", ".")) + "월 자료</small>" : "") + (e.est ? '<em class="est">추정</em>' : '<em class="fix">확정</em>') + '<span class="cc">' + e.cos.length + "곳" + (e.bt.length ? ' · <em class="btg b1">등급 ' + e.bt.length + "</em>" : "") + "</span></summary>" +
+      return '<details class="cde"' + (i < 2 ? " open" : "") + '><summary><i class="' + (CAT[e.cat] || "c1") + '"></i><b>' + esc(e.n) + "</b>" + '<a class="cde-go" href="#ev/' + d + "/" + encodeURIComponent(e.k) + '" title="이 지표 데이터만 모아 보기">데이터만 보기 ›</a>' + (e.m ? '<small>' + esc(e.m.replace("-", ".")) + "월 자료</small>" : "") + (e.est ? '<em class="est">추정</em>' : '<em class="fix">확정</em>') + '<span class="cc">' + e.cos.length + "곳" + (e.bt.length ? ' · <em class="btg b1">등급 ' + e.bt.length + "</em>" : "") + "</span></summary>" +
         (e.src ? '<p class="cds">' + esc(e.src) + "</p>" : "") + '<div class="cdc">' + e.cos.map(function (c) { return '<a href="#c/' + c + '">' + esc(nm(c)) + '<small class="mono">' + c + "</small>" + (e.bt.indexOf(c) >= 0 ? '<em class="btg b1">등급</em>' : "") + "</a>"; }).join("") + "</div></details>";
     }).join("");
+  }
+  /* ---------- 달력 지표 하나만(2026-12-11 사용자: 달력 아래 「언제 뭐 떴고」를 누르면 그 데이터만) — #ev/<날짜>/<키> ----------
+     키: m:<공용 통계 파일> · i:<지표 이름> · trends · pension · monthly(lead_home.py 달력과 같은 규칙).
+     공용 통계(m:)는 기업마다 같은 계열이라 큰 차트 하나 + 쓰는 기업 목록, 나머지는 기업마다 그 지표 하나(차트·이번 달 값·전년비) */
+  function evItems(co, k) {
+    var its = ((co && co.lead) || {}).items || [];
+    if (k.indexOf("m:") === 0) return its.filter(function (x) { return x.kind === "macro" && x.mf === k.slice(2) + ".json"; });
+    if (k === "trends") return its.filter(function (x) { return x.kind === "trends" || /^구글트렌드/.test(x.t || ""); });
+    if (k === "pension") return its.filter(function (x) { return x.kind === "pension"; });
+    if (k === "monthly") return its.filter(function (x) { return x.kind === "monthly"; });
+    var nm = k.slice(2); return its.filter(function (x) { return x.kind !== "macro" && String(x.t || x.short || "").replace(/\s+/g, "") === nm; });
+  }
+  function evChart(pts, hm, unit, big) {   // 최근 36개월(2021~22 코로나 기저 급등이 축을 눌러 납작해지지 않게) — 값 범위에 맞춘 축, 이번에 나온 달(hm)은 빨간 점
+    pts = (pts || []).filter(function (p) { return p && p[1] != null; }).slice(-36);
+    if (pts.length < 2) return '<div class="ev-na">그릴 값이 모자랍니다.</div>';
+    var W = big ? 900 : 440, H = big ? 260 : 170, L = 44, R = 14, T = 14, B = 24, n = pts.length;
+    var v = pts.map(function (p) { return p[1]; }), lo = Math.min.apply(null, v), hi = Math.max.apply(null, v), pd = (hi - lo) * 0.14 || Math.abs(hi) * 0.05 || 1; lo -= pd; hi += pd;
+    var X = function (i) { return L + i * (W - L - R) / (n - 1); }, Y = function (x) { return T + (hi - x) / (hi - lo) * (H - T - B); };
+    var dg = Math.abs(hi - lo) < 20 ? 1 : 0, vd = function (x) { return Math.abs(x) < 100 ? 1 : 0; }, g = "";
+    [0, 0.5, 1].forEach(function (f) { var x = lo + (hi - lo) * f, y = Y(x).toFixed(1); g += '<line class="gl" x1="' + L + '" x2="' + (W - R) + '" y1="' + y + '" y2="' + y + '"/><text class="ax" x="' + (L - 6) + '" y="' + (+y + 3) + '" text-anchor="end">' + nf(x, dg) + "</text>"; });
+    if (lo < 0 && hi > 0) g += '<line class="z" x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(0).toFixed(1) + '" y2="' + Y(0).toFixed(1) + '"/>';
+    var d = pts.map(function (p, i) { return (i ? "L" : "M") + X(i).toFixed(1) + "," + Y(p[1]).toFixed(1); }).join("");
+    g += '<path class="ar" d="' + d + "L" + X(n - 1).toFixed(1) + "," + (H - B) + "L" + L + "," + (H - B) + 'Z"/><path class="ln" d="' + d + '"/>';
+    pts.forEach(function (p, i) { if (i % 6 === (n - 1) % 6) g += '<text class="xl" x="' + X(i).toFixed(1) + '" y="' + (H - 7) + '" text-anchor="middle">' + ymLab(p[0]) + "</text>"; });
+    pts.forEach(function (p, i) { g += '<circle class="pt' + (p[0] === hm ? " hm" : "") + '" cx="' + X(i).toFixed(1) + '" cy="' + Y(p[1]).toFixed(1) + '" r="' + (p[0] === hm ? 4.5 : big ? 2.4 : 2) + '"><title>' + ymLab(p[0]) + " " + nf(p[1], vd(p[1])) + (unit ? " " + esc(unit) : "") + "</title></circle>"; });
+    var hi_ = -1; pts.forEach(function (p, i) { if (p[0] === hm) hi_ = i; }); if (hi_ < 0) hi_ = n - 1;
+    g += '<text class="lv" x="' + Math.min(W - R, X(hi_) + 4).toFixed(1) + '" y="' + Math.max(12, Y(pts[hi_][1]) - 8).toFixed(1) + '" text-anchor="' + (hi_ > n * 0.8 ? "end" : "start") + '">' + nf(pts[hi_][1], vd(pts[hi_][1])) + "</text>";
+    return '<svg class="ev-ch" viewBox="0 0 ' + W + " " + H + '" role="img">' + g + "</svg>";
+  }
+  function evVals(it, hm) {   // 이번 달 값 · 전년 같은 달 대비
+    var m = mm(it), p = m[hm] || it.pts[it.pts.length - 1], ym = p ? p[0] : hm, v = p ? p[1] : null, b = mv(it, ymAdd(ym, -12));
+    var pctU = it.unit === "%" || /YoY|전년비/.test((it.t || "") + (it.short || ""));
+    var y = pctU ? null : v != null && b ? (v / b - 1) * 100 : null;
+    return { ym: ym, v: v, y: y, pctU: pctU };
+  }
+  function viewEvent(d, k) {
+    main.innerHTML = '<div class="boot"><i></i><i></i><i></i></div>';
+    (S.cal ? Promise.resolve(S.cal) : getJSON("data/jp/lead/calendar.json").then(function (x) { return (S.cal = x); })).then(function () {
+      var e = S.cal.ev.filter(function (x) { return x.d === d && x.k === k; })[0];
+      if (!e) { main.innerHTML = '<div class="empty">이 날짜에 그 지표가 없습니다. <a href="#cal/' + d + '">달력으로 ›</a></div>'; return; }
+      return ensureCo(e.cos).then(function () {
+        if (location.hash.indexOf("#ev/") !== 0) return;
+        var macro = k.indexOf("m:") === 0, cards = (S.cards && S.cards.cards) || [], cd = {}; cards.forEach(function (x) { cd[x.c] = x; });
+        var head = '<div class="ev"><a class="ev-back" href="#cal/' + d + '">‹ 달력 ' + esc(d.slice(5).replace("-", ".")) + "</a>" +
+          '<div class="ev-h"><span class="eyebrow">LEADING INDICATOR · ' + esc(e.cat) + '</span><h1><i class="' + (CAT[e.cat] || "c1") + '"></i>' + esc(e.n) + "</h1>" +
+          '<div class="ev-chips"><span>' + esc(d) + " 공표" + (e.est ? " (추정)" : "") + "</span>" + (e.m ? "<span>" + esc(e.m.replace("-", "년 ")) + "월 자료</span>" : "") + "<span>" + e.cos.length + "곳이 쓰는 지표</span>" + (e.bt.length ? '<span class="g">백테스트 등급 ' + e.bt.length + "곳</span>" : "") + "</div>" +
+          (e.src ? '<p class="ev-src">' + esc(e.src) + "</p>" : "") + "</div>";
+        var body = "";
+        if (macro) {   // 같은 공용 통계 파일이라도 기업마다 쓰는 계열이 다름(예: 외식 — 패스트푸드·패밀리레스토랑) → 계열별 차트 하나 + 그 계열을 쓰는 기업
+          var grp = {}, order = [];
+          e.cos.forEach(function (c) { evItems(S.co[c], k).forEach(function (it) { if (!grp[it.t]) { grp[it.t] = { it: it, cos: [] }; order.push(it.t); } if (grp[it.t].cos.indexOf(c) < 0) grp[it.t].cos.push(c); }); });
+          order.sort(function (a, b) { return grp[b].cos.length - grp[a].cos.length; });
+          var coA = function (c) { var o = S.idx.cos[c] || {}, x = cd[c] || {};
+            return '<a class="ev-co" href="#c/' + c + '"><b>' + esc(o.n || c) + '</b><i class="mono ' + ud(x.r1m) + '">1M ' + (x.r1m == null ? "—" : pct(x.r1m, 1)) + '</i><span>' + esc(secName(c)) + ' · <small class="mono">' + c + "</small></span>" + (e.bt.indexOf(c) >= 0 ? '<em class="btg b1">등급</em>' : "") + "</a>"; };
+          body += order.map(function (t) { var G = grp[t], it0 = G.it, vv = evVals(it0, e.m);
+            return '<section class="ev-big"><div class="ev-bh"><b>' + esc(it0.t) + '</b><span><em>' + esc(ymLab(vv.ym)) + "</em> " + nf(vv.v, Math.abs(vv.v) < 100 ? 1 : 0) + (it0.unit ? " " + esc(it0.unit) : "") + (vv.y != null ? ' <em class="' + ud(vv.y) + '">전년 대비 ' + pct(vv.y, 1) + "</em>" : "") + "</span></div>" + evChart(it0.pts, e.m, it0.unit, true) +
+              '<h2 class="ev-sub">이 계열을 쓰는 기업 ' + G.cos.length + '곳</h2><div class="ev-cos">' + G.cos.map(coA).join("") + "</div></section>"; }).join("");
+        } else {
+          body += '<div class="ev-grid">' + e.cos.map(function (c) {
+            var co = S.co[c], o = S.idx.cos[c] || {}, its = evItems(co, k);
+            if (!its.length) return "";
+            return its.map(function (it) { var vv = evVals(it, e.m);
+              return '<section class="ev-card"><div class="ev-ch-h"><a href="#c/' + c + '"><b>' + esc(o.n || c) + '</b><small class="mono">' + c + "</small></a>" + (e.bt.indexOf(c) >= 0 ? '<em class="btg b1">등급</em>' : "") + "<span>" + esc(secName(c)) + "</span></div>" +
+                '<div class="ev-it">' + esc(it.short || it.t) + "</div>" +
+                '<div class="ev-v"><em>' + esc(ymLab(vv.ym)) + "</em><b>" + nf(vv.v, DG(it) || (Math.abs(vv.v) < 100 ? 1 : 0)) + "</b>" + (it.unit ? "<small>" + esc(it.unit) + "</small>" : "") + (vv.y != null ? '<i class="' + ud(vv.y) + '">전년 대비 ' + pct(vv.y, 1) + "</i>" : "") + "</div>" +
+                evChart(it.pts, e.m, it.unit, false) + "</section>"; }).join("");
+          }).join("") + "</div>";
+        }
+        main.innerHTML = head + body + "</div>";
+      });
+    }).catch(function (er) { main.innerHTML = '<div class="empty">불러오지 못했습니다 — ' + esc(er.message || er) + "</div>"; });
   }
   /* 섹터 고르기(2026-11-26 사용자) — 왼쪽 섹터 목록: 큰 단위(소비재 등)·작은 단위(외식 등) 모두 누르면 켜고 끔, 여러 개 함께 가능 */
   function hmQ(x) { var q = (S.hm.q || "").trim().toLowerCase(); return !q || (x.n + " " + (x.jp || "") + " " + x.c + " " + (x.key || "") + " " + x.s + " " + x.g).toLowerCase().indexOf(q) >= 0; }
@@ -2025,6 +2096,7 @@
     if (S.hm && p[0] !== "c" && h) S.hm.cpRet = null;
     document.body.classList.remove("home-wide");   // 첫 화면만 왼쪽 목록을 숨기고 넓게
     if (p[0] === "c" && p[1] && S.idx.cos[p[1]]) { renderTree({ sec: S.idx.cos[p[1]].sec, c: p[1] }); main.innerHTML = '<div class="boot"><i></i><i></i><i></i></div>'; ensureCo([p[1]], true).then(function () { return attachMacro(S.co[p[1]]); }).then(function () { if (cur() === p[1]) viewCompany(p[1]); }); }
+    else if (p[0] === "ev" && p[1] && p[2]) { renderTree(null); viewEvent(p[1], decodeURIComponent(p.slice(2).join("/"))); }
     else if (p[0] === "all") { renderTree(null); viewAll(); }
     else if (p[0] === "spike") { renderTree(null); viewSpike(); }
     else if (p[0] === "cal") {   // #cal 또는 #cal/YYYY-MM-DD = 기업 카드 대신 달력을 바로(텔레그램 일정 알림 링크, 2026-12-02 사용자)
