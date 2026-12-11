@@ -1009,3 +1009,38 @@ body.home-wide .main { padding: 20px 24px 60px; }
 #main, #main .card, #main .card-b, .lead-grid > *, .fin-g > div { min-width: 0; }
 /* txt(…, anchor) 로 준 정렬이 .ibar-lab 등의 text-anchor: middle 에 덮이지 않게 */
 svg text.ta-start { text-anchor: start; } svg text.ta-end { text-anchor: end; } svg text.ta-middle { text-anchor: middle; }
+
+/* ---------- 달력 지표 하나만 보기(#ev, 2026-12-11) ---------- */
+.cde summary .cde-go { margin-left: auto; order: 9; font-size: 11.5px; font-weight: 600; color: var(--acc, #7c6cf0); text-decoration: none; border: 1px solid var(--line-2); border-radius: 999px; padding: 2px 9px; white-space: nowrap; }
+.cde summary .cde-go:hover { background: var(--glow); }
+.ev { max-width: 1180px; margin: 0 auto; padding: 18px 22px 60px; }
+.ev-back { display: inline-block; font-size: 13px; color: var(--ink-3); text-decoration: none; margin-bottom: 10px; }
+.ev-back:hover { color: var(--ink); }
+.ev-h h1 { font-size: 24px; margin: 4px 0 8px; display: flex; align-items: center; gap: 9px; }
+.ev-h h1 i { width: 12px; height: 12px; border-radius: 3px; background: var(--cc); display: inline-block; }
+.ev-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.ev-chips span { font-size: 12px; padding: 3px 10px; border: 1px solid var(--line-2); border-radius: 999px; color: var(--ink-2); }
+.ev-chips span.g { border-color: #c9a646; color: #b08a1e; }
+.ev-src { font-size: 12px; color: var(--ink-3); margin: 8px 0 0; line-height: 1.5; }
+.ev-big { margin-top: 18px; border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px 8px; background: var(--card, transparent); }
+.ev-bh { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: baseline; margin-bottom: 6px; }
+.ev-bh b { font-size: 15px; } .ev-bh span { font-size: 14px; font-variant-numeric: tabular-nums; } .ev-bh em { font-style: normal; color: var(--ink-3); }
+.ev-sub { font-size: 15px; margin: 22px 0 10px; }
+.ev-cos { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; }
+.ev-co { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; text-decoration: none; color: var(--ink); }
+.ev-co:hover { border-color: var(--line-2); background: var(--glow); }
+.ev-co b { font-size: 14px; } .ev-co small { color: var(--ink-3); font-size: 11px; } .ev-co span { font-size: 11.5px; color: var(--ink-3); } .ev-co i { font-style: normal; font-size: 12px; justify-self: end; }
+.ev-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 12px; margin-top: 18px; }
+.ev-card { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px 6px; }
+.ev-ch-h { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.ev-ch-h a { text-decoration: none; color: var(--ink); } .ev-ch-h a:hover b { text-decoration: underline; }
+.ev-ch-h b { font-size: 15px; } .ev-ch-h small { margin-left: 5px; color: var(--ink-3); font-size: 11px; } .ev-ch-h span { margin-left: auto; font-size: 11.5px; color: var(--ink-3); }
+.ev-it { font-size: 12.5px; color: var(--ink-2); margin: 3px 0 6px; }
+.ev-v { display: flex; align-items: baseline; gap: 6px; font-variant-numeric: tabular-nums; }
+.ev-v em { font-style: normal; font-size: 12px; color: var(--ink-3); } .ev-v b { font-size: 20px; } .ev-v small { font-size: 12px; color: var(--ink-3); } .ev-v i { font-style: normal; font-size: 12.5px; margin-left: 6px; }
+.ev-ch { width: 100%; height: auto; display: block; margin-top: 4px; }
+.ev-ch .gl { stroke: var(--line); stroke-width: 1; } .ev-ch .z { stroke: var(--ink-3); stroke-dasharray: 3 3; }
+.ev-ch .ax, .ev-ch .xl { fill: var(--ink-3); font-size: 10px; } .ev-ch .lv { fill: var(--ink); font-size: 11px; font-weight: 700; }
+.ev-ch .ln { fill: none; stroke: #4a7bd8; stroke-width: 2; } .ev-ch .ar { fill: #4a7bd8; opacity: .08; }
+.ev-ch .pt { fill: #4a7bd8; } .ev-ch .pt.hm { fill: #d92f3b; stroke: #fff; stroke-width: 1.5; }
+.ev-na { font-size: 12px; color: var(--ink-3); padding: 20px 0; }
