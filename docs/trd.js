@@ -383,5 +383,14 @@
       .then(function (r) { D = r[0]; PK = r[1]; MK = r[2]; run(); })
       .catch(function (e) { host.innerHTML = '<div class="td-empty">트레이딩 자료를 못 불러왔습니다(' + esc(e.message) + ")</div>"; });
   }
+  // ESC = 한 단계 뒤로(2026-12-11 사용자): 검색칸 → 칸에서 빠짐, 펼친 종목 → 접음, 테마 화면 → 트레이딩 첫 화면
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape" || !/^#trd(\/|$)/.test(location.hash) || !host) return;
+    var a = document.activeElement;
+    if (a && (a.tagName === "INPUT" || a.tagName === "TEXTAREA")) { a.blur(); return; }
+    var dr = host.querySelector(".td-drw");
+    if (dr) { var row = dr.previousElementSibling; dr.remove(); if (row) row.classList.remove("open"); e.preventDefault(); return; }
+    if (/^#trd\/t\//.test(location.hash)) { location.hash = "trd"; e.preventDefault(); }
+  });
   window.TRD = { route: route };
 })();
