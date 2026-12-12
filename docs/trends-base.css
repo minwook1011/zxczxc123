@@ -1,0 +1,26 @@
+/* 검색 트렌드(trends.html) — 100억 사이트 화면을 그대로 옮김(2026-12-12 사용자). 위쪽 메뉴는 lead.css(200억), 아래 보드는 100억 theme.css 값.
+   100억 변수 이름(--bg·--up 등)이 200억과 겹쳐서 보드(main.tb) 안에만 둔다. 밝게 = 100억과 같음, 어둡게 = 200억 어두운 색. */
+body.tb-page { margin: 0; }
+html[data-theme="light"] body.tb-page {
+  background: radial-gradient(760px 440px at 100% -9%, rgba(82,116,255,.16), transparent 64%), radial-gradient(620px 380px at -11% 105%, rgba(231,177,52,.075), transparent 68%), linear-gradient(118deg, #f2f5fa 0%, #f1f4f9 48%, #f2f5fa 100%);
+}
+main.tb {
+  --bg: #f3f6fb; --bg2: #e9eef7; --card: #ffffff; --card-hover: #f6f9fe; --border: #dde4ef; --border-strong: #c3cddc;
+  --text: #172033; --muted: #4f5b70; --faint: #7f8aa0; --accent: #2563eb; --gold: #b7791f; --radius: 10px;
+  --sans: "Pretendard Variable", "Pretendard", "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace; --navh: 52px;
+  color: var(--text); font-family: var(--sans); font-size: 15px; line-height: 1.65; letter-spacing: -0.01em;
+  margin: 0 auto; padding: 24px 16px 78px; position: relative;
+}
+main.tb * { box-sizing: border-box; }
+main.tb h1, main.tb h2, main.tb h3, main.tb p { margin: 0; }
+main.tb a { color: var(--accent); text-decoration: none; }
+main.tb a:hover { text-decoration: underline; }
+main.tb .kicker { font-size: 11px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; color: var(--accent); margin: 14px 0 6px; }
+html[data-theme="dark"] main.tb {
+  --bg: #0f1522; --bg2: #131b2b; --card: #172033; --card-hover: #1d2840; --border: #2a3550; --border-strong: #3a4766;
+  --text: #e6ebf5; --muted: #b5bfd2; --faint: #8f9ab0; --accent: #6ea0ff; --up: #f08f9a; --dn: #86a8f0;
+}
+html[data-theme="dark"] main.tb .tb-seg button[aria-pressed="true"] { background: #e6ebf5; color: #0f1522; }
+html[data-theme="dark"] main.tb a.tc-tk:hover { color: #8fb4ff !important; }
+@media (max-width: 720px) { main.tb { padding: 14px 10px 50px; } }
