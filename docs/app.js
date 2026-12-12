@@ -868,8 +868,7 @@
     send: [["매출 성장", "당분기 매출 +20% 이상, 영업이익은 작년보다 안 줄어듦"],
       ["이익 성장", "당분기 영업이익 +30% 이상, 매출 +5% 이상"],
       ["성장 가속", "당분기 영업이익 +10~30%이고, 증가율이 직전 분기보다 20%p 이상 빨라짐"],
-      ["턴어라운드", "매출 +10% 이상이면서 흑자 전환(전년 같은 분기, 또는 직전 2개 분기 연속 적자)"],
-      ["수주잔고 가속", "설명회 자료의 수주잔고 YoY 증가율이 3개 분기 연속 높아짐(수주잔고를 공개하는 회사만)"]],
+      ["턴어라운드", "매출 +10% 이상이면서 흑자 전환(전년 같은 분기, 또는 직전 2개 분기 연속 적자)"]],
     drop: ["매출 증가율과 영업이익 증가율이 둘 다 직전 분기보다 낮아진 회사", "매출이 2개 분기 연속 직전 분기보다 줄어든 회사",
       "당분기 GPM(매출총이익률) 20% 미만", "분기 영업이익 1억 엔 미만"],
     exc: ["SW 업종은 분기 매출 5억 엔 이상이면 봄"],
@@ -880,6 +879,15 @@
     exsec: ["제외 섹터", "금융·의약품·철강·펄프종이·목재·화학"], nodata: ["자료 없음", "결산단신 XBRL 을 못 읽음"], all: ["전체", ""] };
   var JXH = { 1: "① 매출 성장", 2: "② 이익 성장", 3: "③ 성장 가속", 4: "④ 턴어라운드" };
   var JXD = { a: "ⓐ 매출·이익 증가율 둘 다 둔화", b: "ⓑ 매출 2분기 연속 감소", c: "ⓒ GPM 20% 미만", d: "ⓓ 분기 영업이익 1억 엔 미만" };
+  function ol(a, f) { return '<ol class="jx-ol">' + a.map(function (x) { return "<li>" + f(x) + "</li>"; }).join("") + "</ol>"; }
+  /* 1단계 기준 상자 — 전 종목 기준 통과 칸과 3Q26 일본 스크리닝 첫 화면에 같이(2026-12-12 사용자) */
+  function jxCrit(open) {
+    return '<details class="jx-det"' + (open ? " open" : "") + '><summary>스크리닝 기준 보기</summary><div class="jx">' +
+      '<section class="jx-c jx-send"><h3>1단계 발송 기준 <small>하나라도 맞으면 발송</small></h3>' + ol(JPX.send, function (x) { return "<b>" + esc(x[0]) + "</b> — " + esc(x[1]); }) + "</section>" +
+      '<section class="jx-c jx-drop"><h3>제외 조건 <small>하나라도 해당하면 뺌</small></h3>' + ol(JPX.drop, esc) + '<h3 class="jx-h2">예외</h3>' + ol(JPX.exc, esc) + "</section>" +
+      '<section class="jx-c jx-sec"><h3>제외 섹터</h3>' + ol(JPX.sec, function (x) { return "<b>" + esc(x[0]) + "</b>" + (x[1] ? " — " + esc(x[1]) : ""); }) + "</section>" +
+      '<section class="jx-c"><h3>계산 방법</h3><p class="jx-n">회사마다 가장 최근 결산단신(XBRL)의 누계를 분기 단독으로 바꿔 계산합니다. 증가율은 전년 같은 분기 대비(YoY), "직전 분기보다 빨라짐·둔화"는 직전 분기의 YoY 와 비교. 분기 이름(3Q26)은 그 분기가 끝난 달의 달력 분기. 매일 새 결산단신이 올라온 회사만 다시 계산합니다.</p></section></div></details>';
+  }
   function renderJpx() {
     var tgt = document.getElementById("jxv");
     if (!tgt) return;
@@ -888,7 +896,6 @@
       return;
     }
     var D = S.jx, it = D.items || {}, codes = Object.keys(it), q = JXS.q.trim().toLowerCase();
-    function ol(a, f) { return '<ol class="jx-ol">' + a.map(function (x) { return "<li>" + f(x) + "</li>"; }).join("") + "</ol>"; }
     var cnt = { all: codes.length }; codes.forEach(function (c) { var t = it[c].st; cnt[t] = (cnt[t] || 0) + 1; });
     var prevN = codes.filter(function (c) { return it[c].prev && (JXS.st === "all" || it[c].st === JXS.st); }).length;
     var rows = codes.filter(function (c) { var o = it[c]; return (JXS.st === "all" || o.st === JXS.st) && (!JXS.prev || o.prev) && (!q || [o.n, c, o.s, o.ind].join(" ").toLowerCase().indexOf(q) >= 0); })
@@ -899,11 +906,7 @@
       '<h1><span class="kanji">選</span>전 종목 실적 스크리닝<a class="calbtn" href="#jpa">‹ 일본 주요 전 종목</a></h1>' +
       '<div class="sub">일본 주요 전 종목 ' + (D.n_universe || codes.length) + '개의 가장 최근 분기 결산단신에 1단계 기준을 돌린 결과 &nbsp;|&nbsp; 갱신 <span class="mono">' + esc(D.updated || "—") + "</span></div></div>" +
       '<div class="stats"><div class="stat"><b>' + (cnt.pass || 0) + '</b><span>통과</span></div><div class="stat"><b>' + codes.filter(function (c) { return it[c].prev && it[c].st === "pass"; }).length + "</b><span>통과 중 " + esc(D.prev_label || "3Q26") + " 스크리닝과 겹침</span></div></div></div></header>";
-    var crit = '<details class="jx-det"' + (codes.length ? "" : " open") + '><summary>스크리닝 기준 보기</summary><div class="jx">' +
-      '<section class="jx-c jx-send"><h3>1단계 발송 기준 <small>하나라도 맞으면 발송</small></h3>' + ol(JPX.send, function (x) { return "<b>" + esc(x[0]) + "</b> — " + esc(x[1]); }) + '<p class="jx-n">⑤ 수주잔고는 설명회 자료 숫자라 아직 자동 판정하지 않습니다.</p></section>' +
-      '<section class="jx-c jx-drop"><h3>제외 조건 <small>하나라도 해당하면 뺌</small></h3>' + ol(JPX.drop, esc) + '<h3 class="jx-h2">예외</h3>' + ol(JPX.exc, esc) + "</section>" +
-      '<section class="jx-c jx-sec"><h3>제외 섹터</h3>' + ol(JPX.sec, function (x) { return "<b>" + esc(x[0]) + "</b>" + (x[1] ? " — " + esc(x[1]) : ""); }) + "</section>" +
-      '<section class="jx-c"><h3>계산 방법</h3><p class="jx-n">회사마다 가장 최근 결산단신(XBRL)의 누계를 분기 단독으로 바꿔 계산합니다. 증가율은 전년 같은 분기 대비(YoY), "직전 분기보다 빨라짐·둔화"는 직전 분기의 YoY 와 비교. 분기 이름(3Q26)은 그 분기가 끝난 달의 달력 분기. 매일 새 결산단신이 올라온 회사만 다시 계산합니다.</p></section></div></details>';
+    var crit = jxCrit(!codes.length);
     var ctl = '<div class="ctl"><div class="fld"><span>판정</span><div class="seg" id="jxst">' + ["pass", "drop", "none", "exsec", "nodata", "all"].map(function (k) { return '<button data-v="' + k + '" aria-pressed="' + (JXS.st === k) + '" title="' + esc(JXST[k][1]) + '">' + JXST[k][0] + " " + (cnt[k] || 0) + "</button>"; }).join("") + "</div></div>" +
       '<div class="fld"><label for="jxsort">정렬</label><select id="jxsort">' + [["d", "발표일 최근 순"], ["mc", "시가총액"], ["gs", "매출 YoY"], ["go", "영업이익 YoY"]].map(function (x) { return '<option value="' + x[0] + '"' + (K === x[0] ? " selected" : "") + ">" + x[1] + "</option>"; }).join("") + "</select></div>" +
       '<label class="ovchk jx-pv"><input type="checkbox" id="jxprev"' + (JXS.prev ? " checked" : "") + "> " + esc(D.prev_label || "3Q26") + " 스크리닝과 겹친 곳만 (" + prevN + ")</label>" +
@@ -1252,7 +1255,7 @@
     function val(o) { return k === "d" ? o.d || "" : k === "o" ? (o.ot === "흑전" ? 1e6 : o.ot === "적전" ? -1e6 : o.ot ? -5e5 : o.o) : o[k]; }
     rows.sort(function (a, b) { var x = val(a), y = val(b); if (x == null || x === "") return 1; if (y == null || y === "") return -1; return k === "d" ? dir * String(x).localeCompare(String(y)) : dir * (x - y); });
     var nq = all.filter(function (o) { return o.cq === CQ; }).length;
-    var head = BT +
+    var head = BT + (S.mode === "jps" && MK.m !== "us" ? jxCrit(true) : "") +
       '<div class="ctl"><div class="fld"><span>보기</span><div class="seg" id="q3f">' + (MK.m === "us" ? [["sc", "◎ " + CQ + " 실적 스크리닝 통과 " + all.filter(function (o) { return o.sc; }).length]] : []).concat([["all", "전체 " + all.length], ["q3", CQ + " 분기만 " + nq], ["up", "매출·이익 둘 다 ↑"], ["hot", "매출 10%↑ · 이익 30%↑"], ["dn", "어느 쪽이든 ↓"]]).map(function (v) { return '<button data-v="' + v[0] + '" aria-pressed="' + (S.q3f === v[0]) + '">' + v[1] + "</button>"; }).join("") + "</div></div>" +
       '<div class="fld q"><label for="q">검색</label><input type="search" id="q" placeholder="종목명 · 코드 · 업종" value="' + esc(S.q) + '"></div>' +
       '<div class="count"><span class="today">' + todayKo() + "</span> · <b>" + rows.length + "</b>개 종목</div></div>" +
@@ -1279,6 +1282,57 @@
   }
   /* ---------- 10% 이상 상승(2026-12-11 사용자) — data/jp/px/up10.json(tools/build_up10.py). 달을 고르면 그 달을 날짜별로 ---------- */
   function up10Month(m) { return ((S.u10 || {}).items || []).filter(function (x) { return x.d.slice(0, 7) === m; }); }
+  /* 10% 이상 상승 — 달 분석(2026-12-12 사용자: 달을 누르면 섹터별로 어디가 좋은지). 날짜별 목록 위에 요약·섹터 막대·날짜 막대·달×섹터 흐름표 */
+  S.u10k = "n"; S.u10s = "";
+  function u10Ana(all, months, L) {
+    var q3 = (S.q3 && S.q3.items) || {}, uni = {};
+    Object.keys(q3).forEach(function (c) { var k = secOf(c) || "기타"; uni[k] = (uni[k] || 0) + 1; });
+    function agg(list) {
+      var m = {};
+      list.forEach(function (x) { var k = secOf(x.c) || "기타", o = m[k] || (m[k] = { s: k, co: {}, ev: 0, sum: 0, best: {} }); o.ev++; o.sum += x.r; o.co[x.c] = 1; if (!o.best[x.c] || o.best[x.c].r < x.r) o.best[x.c] = x; });
+      return Object.keys(m).map(function (k) { var o = m[k]; o.n = Object.keys(o.co).length; o.avg = o.sum / o.ev; o.u = uni[k] || 0; o.rate = o.u ? o.n / o.u * 100 : 0; o.top = Object.keys(o.best).map(function (c) { return o.best[c]; }).sort(function (a, b) { return b.r - a.r; }); return o; });
+    }
+    var co = {}, rep = 0, best = null, sum = 0;
+    L.forEach(function (x) { co[x.c] = (co[x.c] || 0) + 1; sum += x.r; if (!best || x.r > best.r) best = x; });
+    Object.keys(co).forEach(function (c) { if (co[c] > 1) rep++; });
+    var rows = agg(L), K = S.u10k;
+    rows.sort(function (a, b) { return K === "rate" ? b.rate - a.rate || b.n - a.n : K === "avg" ? b.avg - a.avg : b.n - a.n || b.ev - a.ev; });
+    var mx = Math.max.apply(null, rows.map(function (o) { return K === "rate" ? o.rate : K === "avg" ? o.avg : o.n; }).concat([1]));
+    var lead = rows.slice().sort(function (a, b) { return b.n - a.n || b.ev - a.ev; })[0];
+    var tile = function (v, l, sub) { return '<div class="u10a-t"><b>' + v + "</b><span>" + l + "</span>" + (sub ? "<small>" + sub + "</small>" : "") + "</div>"; };
+    var h = '<section class="u10a"><header class="u10a-hd"><h3>' + (+S.u10m.slice(5)) + "월 한눈에</h3><span>섹터를 누르면 아래 날짜별 목록이 그 섹터만 남습니다</span></header>" +
+      '<div class="u10a-tiles">' + tile(L.length + "건", "10% 이상 상승") + tile(Object.keys(co).length + "곳", "오른 회사") + tile("+" + (L.length ? (sum / L.length).toFixed(1) : "0") + "%", "평균 상승률") + tile(rep + "곳", "두 번 이상 오름") +
+      (lead ? tile(esc(lead.s), "가장 많이 오른 섹터", lead.n + "곳 · 섹터 안 " + lead.rate.toFixed(0) + "%") : "") + (best ? tile("+" + best.r.toFixed(1) + "%", "가장 크게 오름", esc(best.n) + " · " + esc(md(best.d))) : "") + "</div>";
+    // 섹터 막대
+    h += '<div class="u10a-blk"><div class="u10a-bh"><h4>섹터별 10% 이상 오른 회사</h4><div class="seg u10a-sort">' + [["n", "회사 수"], ["rate", "섹터 안 비율"], ["avg", "평균 상승률"]].map(function (x) { return '<button data-u10k="' + x[0] + '" aria-pressed="' + (K === x[0]) + '">' + x[1] + "</button>"; }).join("") + "</div></div>" +
+      '<p class="u10a-note">섹터 안 비율 = 이 달 오른 회사 ÷ 일본 스크리닝 종목 중 그 섹터 회사 수. 막대 길이 = 고른 기준.</p><div class="u10a-bars">' +
+      rows.map(function (o) {
+        var v = K === "rate" ? o.rate : K === "avg" ? o.avg : o.n, w = Math.max(1.5, v / mx * 100);
+        return '<button class="u10a-r' + (S.u10s === o.s ? " on" : "") + '" data-u10s="' + esc(o.s) + '" aria-pressed="' + (S.u10s === o.s) + '"><span class="u10a-s">' + esc(o.s) + "</span>" +
+          '<span class="u10a-bar"><svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><rect class="bg" x="0" y="0" width="100" height="10"/><rect class="v" x="0" y="0" width="' + w.toFixed(1) + '" height="10"/></svg></span>' +
+          '<span class="u10a-v"><b>' + o.n + "곳</b><i>" + o.ev + "건</i></span>" +
+          '<span class="u10a-v"><b>' + o.rate.toFixed(1) + "%</b><i>섹터 안 " + o.u + "곳 중</i></span>" +
+          '<span class="u10a-v"><b class="up">+' + o.avg.toFixed(1) + "%</b><i>평균</i></span>" +
+          '<span class="u10a-top">' + o.top.slice(0, 3).map(function (x) { return esc(x.n) + ' <em>+' + x.r.toFixed(0) + "%</em>"; }).join(" · ") + (o.top.length > 3 ? " 외 " + (o.top.length - 3) + "곳" : "") + "</span></button>";
+      }).join("") + "</div></div>";
+    // 날짜별 막대
+    var days = [], by = {};
+    L.forEach(function (x) { if (!by[x.d]) { by[x.d] = {}; days.push(x.d); } by[x.d][x.c] = 1; });
+    days.sort();
+    var dm = Math.max.apply(null, days.map(function (d) { return Object.keys(by[d]).length; }).concat([1]));
+    h += '<div class="u10a-blk"><div class="u10a-bh"><h4>날짜별 오른 회사 수</h4><span class="u10a-note">막대를 누르면 그날로 내려갑니다</span></div><div class="u10a-days">' +
+      days.map(function (d) { var n = Object.keys(by[d]).length, hh = Math.max(3, n / dm * 100); return '<button class="u10a-d" data-u10d="' + d + '" title="' + esc(dlab(d)) + " " + n + '곳"><b>' + n + '</b><svg viewBox="0 0 10 100" preserveAspectRatio="none" aria-hidden="true"><rect x="0" y="' + (100 - hh).toFixed(1) + '" width="10" height="' + hh.toFixed(1) + '"/></svg><span>' + (+d.slice(8)) + "</span><small>" + "일월화수목금토"[new Date(d + "T00:00:00").getDay()] + "</small></button>"; }).join("") + "</div></div>";
+    // 달×섹터 흐름표
+    var mons = months.slice().sort(), cell = {}, tot = {}, cm = 1;
+    mons.forEach(function (m) { agg(up10Month(m)).forEach(function (o) { cell[o.s + "|" + m] = o.n; tot[o.s] = (tot[o.s] || 0) + o.n; if (o.n > cm) cm = o.n; }); });
+    var secs = Object.keys(tot).sort(function (a, b) { return (cell[b + "|" + S.u10m] || 0) - (cell[a + "|" + S.u10m] || 0) || tot[b] - tot[a]; });
+    h += '<div class="u10a-blk"><div class="u10a-bh"><h4>섹터 흐름 — 달별 오른 회사 수</h4><span class="u10a-note">진할수록 많음 · 칸을 누르면 그 달·섹터로</span></div><div class="u10a-hmw"><table class="u10a-hm"><colgroup><col class="sc">' + mons.map(function () { return "<col>"; }).join("") + '<col class="tc"></colgroup><thead><tr><th></th>' +
+      mons.map(function (m) { return '<th class="' + (m === S.u10m ? "on" : "") + '"><button data-u10m="' + m + '">' + (m.slice(5) === "01" || m === mons[0] ? "<small>" + m.slice(2, 4) + "년</small>" : "") + (+m.slice(5)) + "월</button></th>"; }).join("") + '<th class="tot">합계</th></tr></thead><tbody>' +
+      secs.map(function (k) {
+        return "<tr" + (S.u10s === k ? ' class="on"' : "") + '><th scope="row">' + esc(k) + "</th>" + mons.map(function (m) { var n = cell[k + "|" + m] || 0, lv = n ? Math.min(5, Math.ceil(n / cm * 5)) : 0; return '<td class="lv' + lv + (m === S.u10m ? " on" : "") + '"><button data-u10m="' + m + '" data-u10hs="' + esc(k) + '"' + (n ? "" : " tabindex=\"-1\"") + ">" + (n || "") + "</button></td>"; }).join("") + '<td class="tot">' + tot[k] + "</td></tr>";
+      }).join("") + "</tbody></table></div></div></section>";
+    return h;
+  }
   function up10View() {
     if (!S.u10) {
       if (!S.u10l) { S.u10l = 1; getJSON("data/jp/px/up10.json").then(function (d) { S.u10 = d; if (S.mode === "jps" && S.board === "up10") rerender(); }).catch(function () { S.u10 = { items: [] }; if (S.mode === "jps") rerender(); }); }
@@ -1287,7 +1341,9 @@
     var all = S.u10.items || [], months = [];
     all.forEach(function (x) { var m = x.d.slice(0, 7); if (months.indexOf(m) < 0) months.push(m); });
     if (!S.u10m || months.indexOf(S.u10m) < 0) S.u10m = months[0];
-    var L = up10Month(S.u10m), days = [], by = {};
+    if (!S.q3 && !S.q3l) { S.q3l = 1; getJSON("data/jp/px/q3.json").then(function (d) { S.q3 = d; if (S.mode === "jps" && S.board === "up10") rerender(); }).catch(function () { S.q3 = { items: {} }; }); }
+    if (!S.sec && !S.secl) { S.secl = 1; getJSON("data/jp/sectors.json").catch(function () { return { sectors: [], items: {} }; }).then(function (d) { S.sec = d; if (S.mode === "jps" && S.board === "up10") rerender(); }); }
+    var LM = up10Month(S.u10m), L = S.u10s ? LM.filter(function (x) { return (secOf(x.c) || "기타") === S.u10s; }) : LM, days = [], by = {};
     L.forEach(function (x) { if (!by[x.d]) { by[x.d] = []; days.push(x.d); } by[x.d].push(x); });
     var q3 = (S.q3 && S.q3.items) || {};
     var mlab = function (m) { return (+m.slice(5)) + "월"; };
@@ -1297,12 +1353,14 @@
         var x = up10Month(m), nc = {}; x.forEach(function (y) { nc[y.c] = 1; });
         return '<button class="u10-m" data-u10m="' + m + '" aria-pressed="' + (m === S.u10m) + '"><small>' + m.slice(0, 4) + "</small><b>" + mlab(m) + "</b><span>" + x.length + "건 · " + Object.keys(nc).length + "곳</span></button>";
       }).join("") + "</div>";
+    if (LM.length) h += u10Ana(all, months, LM);
+    if (S.u10s) h += '<div class="u10a-flt">섹터 <b>' + esc(S.u10s) + "</b> 만 보는 중 · " + L.length + '건 <button data-u10s="">✕ 전체 보기</button></div>';
     if (!days.length) return h + '<div class="empty">이 달에는 10% 이상 오른 날이 없습니다.</div>';
     h += days.map(function (d) {
-      return '<section class="u10-day"><header><b>' + esc(dlab(d)) + "</b><span>" + by[d].length + "곳</span></header>" +
+      return '<section class="u10-day" id="u10d-' + d + '"><header><b>' + esc(dlab(d)) + "</b><span>" + by[d].length + "곳</span></header>" +
         '<div class="u10-list">' + by[d].map(function (x) {
           var o = q3[x.c] || {};
-          return '<div class="u10-row" data-q3c="' + esc(x.c) + '" tabindex="0" role="button"><span class="u10-nm"><b>' + esc(x.n) + '</b><i class="mono">' + esc(x.c) + "</i></span>" +
+          return '<div class="u10-row" data-q3c="' + esc(x.c) + '" tabindex="0" role="button"><span class="u10-nm"><b>' + esc(x.n) + '</b><i class="mono">' + esc(x.c) + " · " + esc(secOf(x.c) || "기타") + "</i></span>" +
             '<span class="u10-r">+' + x.r.toFixed(1) + "%</span>" +
             '<span class="u10-k"><i>종가</i>' + num(x.cl, x.cl < 100 ? 1 : 0) + "엔</span>" +
             '<span class="u10-k"><i>거래량</i>' + (x.vx != null ? x.vx.toFixed(1) + "배" : "—") + "</span>" +
@@ -2137,7 +2195,10 @@
   function dots(root) { (root || app).querySelectorAll(".plast-d[data-y]").forEach(function (i) { i.style.top = i.dataset.y + "%"; }); (root || app).querySelectorAll(".ovd[data-x]").forEach(function (i) { i.style.left = i.dataset.x + "%"; i.style.top = i.dataset.y + "%"; }); }
   function bindView() {
     if (document.getElementById("jxv")) renderJpx();
-    app.querySelectorAll("[data-u10m]").forEach(function (b) { b.onclick = function () { S.u10m = b.dataset.u10m; rerender(); }; });
+    app.querySelectorAll("[data-u10m]").forEach(function (b) { b.onclick = function () { S.u10m = b.dataset.u10m; if (b.dataset.u10hs != null) S.u10s = b.dataset.u10hs; rerender(); }; });
+    app.querySelectorAll("[data-u10s]").forEach(function (b) { b.onclick = function () { S.u10s = S.u10s === b.dataset.u10s ? "" : b.dataset.u10s; rerender(); var t = document.querySelector(".u10a-flt") || document.querySelector(".u10-day"); if (S.u10s && t) t.scrollIntoView({ behavior: "smooth", block: "start" }); }; });
+    app.querySelectorAll("[data-u10k]").forEach(function (b) { b.onclick = function () { S.u10k = b.dataset.u10k; rerender(); }; });
+    app.querySelectorAll("[data-u10d]").forEach(function (b) { b.onclick = function () { var t = document.getElementById("u10d-" + b.dataset.u10d); if (t) t.scrollIntoView({ behavior: "smooth", block: "start" }); }; });
     dots();
     var rl = app.querySelector(".rail"); if (rl) document.documentElement.style.setProperty("--railh", rl.offsetHeight + "px");
     app.querySelectorAll("td.mc i[data-w]").forEach(function (i) { i.style.width = i.dataset.w + "px"; });
