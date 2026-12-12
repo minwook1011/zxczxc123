@@ -1282,6 +1282,57 @@
   }
   /* ---------- 10% 이상 상승(2026-12-11 사용자) — data/jp/px/up10.json(tools/build_up10.py). 달을 고르면 그 달을 날짜별로 ---------- */
   function up10Month(m) { return ((S.u10 || {}).items || []).filter(function (x) { return x.d.slice(0, 7) === m; }); }
+  /* 10% 이상 상승 — 달 분석(2026-12-12 사용자: 달을 누르면 섹터별로 어디가 좋은지). 날짜별 목록 위에 요약·섹터 막대·날짜 막대·달×섹터 흐름표 */
+  S.u10k = "n"; S.u10s = "";
+  function u10Ana(all, months, L) {
+    var q3 = (S.q3 && S.q3.items) || {}, uni = {};
+    Object.keys(q3).forEach(function (c) { var k = secOf(c) || "기타"; uni[k] = (uni[k] || 0) + 1; });
+    function agg(list) {
+      var m = {};
+      list.forEach(function (x) { var k = secOf(x.c) || "기타", o = m[k] || (m[k] = { s: k, co: {}, ev: 0, sum: 0, best: {} }); o.ev++; o.sum += x.r; o.co[x.c] = 1; if (!o.best[x.c] || o.best[x.c].r < x.r) o.best[x.c] = x; });
+      return Object.keys(m).map(function (k) { var o = m[k]; o.n = Object.keys(o.co).length; o.avg = o.sum / o.ev; o.u = uni[k] || 0; o.rate = o.u ? o.n / o.u * 100 : 0; o.top = Object.keys(o.best).map(function (c) { return o.best[c]; }).sort(function (a, b) { return b.r - a.r; }); return o; });
+    }
+    var co = {}, rep = 0, best = null, sum = 0;
+    L.forEach(function (x) { co[x.c] = (co[x.c] || 0) + 1; sum += x.r; if (!best || x.r > best.r) best = x; });
+    Object.keys(co).forEach(function (c) { if (co[c] > 1) rep++; });
+    var rows = agg(L), K = S.u10k;
+    rows.sort(function (a, b) { return K === "rate" ? b.rate - a.rate || b.n - a.n : K === "avg" ? b.avg - a.avg : b.n - a.n || b.ev - a.ev; });
+    var mx = Math.max.apply(null, rows.map(function (o) { return K === "rate" ? o.rate : K === "avg" ? o.avg : o.n; }).concat([1]));
+    var lead = rows.slice().sort(function (a, b) { return b.n - a.n || b.ev - a.ev; })[0];
+    var tile = function (v, l, sub) { return '<div class="u10a-t"><b>' + v + "</b><span>" + l + "</span>" + (sub ? "<small>" + sub + "</small>" : "") + "</div>"; };
+    var h = '<section class="u10a"><header class="u10a-hd"><h3>' + (+S.u10m.slice(5)) + "월 한눈에</h3><span>섹터를 누르면 아래 날짜별 목록이 그 섹터만 남습니다</span></header>" +
+      '<div class="u10a-tiles">' + tile(L.length + "건", "10% 이상 상승") + tile(Object.keys(co).length + "곳", "오른 회사") + tile("+" + (L.length ? (sum / L.length).toFixed(1) : "0") + "%", "평균 상승률") + tile(rep + "곳", "두 번 이상 오름") +
+      (lead ? tile(esc(lead.s), "가장 많이 오른 섹터", lead.n + "곳 · 섹터 안 " + lead.rate.toFixed(0) + "%") : "") + (best ? tile("+" + best.r.toFixed(1) + "%", "가장 크게 오름", esc(best.n) + " · " + esc(md(best.d))) : "") + "</div>";
+    // 섹터 막대
+    h += '<div class="u10a-blk"><div class="u10a-bh"><h4>섹터별 10% 이상 오른 회사</h4><div class="seg u10a-sort">' + [["n", "회사 수"], ["rate", "섹터 안 비율"], ["avg", "평균 상승률"]].map(function (x) { return '<button data-u10k="' + x[0] + '" aria-pressed="' + (K === x[0]) + '">' + x[1] + "</button>"; }).join("") + "</div></div>" +
+      '<p class="u10a-note">섹터 안 비율 = 이 달 오른 회사 ÷ 일본 스크리닝 종목 중 그 섹터 회사 수. 막대 길이 = 고른 기준.</p><div class="u10a-bars">' +
+      rows.map(function (o) {
+        var v = K === "rate" ? o.rate : K === "avg" ? o.avg : o.n, w = Math.max(1.5, v / mx * 100);
+        return '<button class="u10a-r' + (S.u10s === o.s ? " on" : "") + '" data-u10s="' + esc(o.s) + '" aria-pressed="' + (S.u10s === o.s) + '"><span class="u10a-s">' + esc(o.s) + "</span>" +
+          '<span class="u10a-bar"><svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><rect class="bg" x="0" y="0" width="100" height="10"/><rect class="v" x="0" y="0" width="' + w.toFixed(1) + '" height="10"/></svg></span>' +
+          '<span class="u10a-v"><b>' + o.n + "곳</b><i>" + o.ev + "건</i></span>" +
+          '<span class="u10a-v"><b>' + o.rate.toFixed(1) + "%</b><i>섹터 안 " + o.u + "곳 중</i></span>" +
+          '<span class="u10a-v"><b class="up">+' + o.avg.toFixed(1) + "%</b><i>평균</i></span>" +
+          '<span class="u10a-top">' + o.top.slice(0, 3).map(function (x) { return esc(x.n) + ' <em>+' + x.r.toFixed(0) + "%</em>"; }).join(" · ") + (o.top.length > 3 ? " 외 " + (o.top.length - 3) + "곳" : "") + "</span></button>";
+      }).join("") + "</div></div>";
+    // 날짜별 막대
+    var days = [], by = {};
+    L.forEach(function (x) { if (!by[x.d]) { by[x.d] = {}; days.push(x.d); } by[x.d][x.c] = 1; });
+    days.sort();
+    var dm = Math.max.apply(null, days.map(function (d) { return Object.keys(by[d]).length; }).concat([1]));
+    h += '<div class="u10a-blk"><div class="u10a-bh"><h4>날짜별 오른 회사 수</h4><span class="u10a-note">막대를 누르면 그날로 내려갑니다</span></div><div class="u10a-days">' +
+      days.map(function (d) { var n = Object.keys(by[d]).length, hh = Math.max(3, n / dm * 100); return '<button class="u10a-d" data-u10d="' + d + '" title="' + esc(dlab(d)) + " " + n + '곳"><b>' + n + '</b><svg viewBox="0 0 10 100" preserveAspectRatio="none" aria-hidden="true"><rect x="0" y="' + (100 - hh).toFixed(1) + '" width="10" height="' + hh.toFixed(1) + '"/></svg><span>' + (+d.slice(8)) + "</span><small>" + "일월화수목금토"[new Date(d + "T00:00:00").getDay()] + "</small></button>"; }).join("") + "</div></div>";
+    // 달×섹터 흐름표
+    var mons = months.slice().sort(), cell = {}, tot = {}, cm = 1;
+    mons.forEach(function (m) { agg(up10Month(m)).forEach(function (o) { cell[o.s + "|" + m] = o.n; tot[o.s] = (tot[o.s] || 0) + o.n; if (o.n > cm) cm = o.n; }); });
+    var secs = Object.keys(tot).sort(function (a, b) { return (cell[b + "|" + S.u10m] || 0) - (cell[a + "|" + S.u10m] || 0) || tot[b] - tot[a]; });
+    h += '<div class="u10a-blk"><div class="u10a-bh"><h4>섹터 흐름 — 달별 오른 회사 수</h4><span class="u10a-note">진할수록 많음 · 칸을 누르면 그 달·섹터로</span></div><div class="u10a-hmw"><table class="u10a-hm"><colgroup><col class="sc">' + mons.map(function () { return "<col>"; }).join("") + '<col class="tc"></colgroup><thead><tr><th></th>' +
+      mons.map(function (m) { return '<th class="' + (m === S.u10m ? "on" : "") + '"><button data-u10m="' + m + '">' + (m.slice(5) === "01" || m === mons[0] ? "<small>" + m.slice(2, 4) + "년</small>" : "") + (+m.slice(5)) + "월</button></th>"; }).join("") + '<th class="tot">합계</th></tr></thead><tbody>' +
+      secs.map(function (k) {
+        return "<tr" + (S.u10s === k ? ' class="on"' : "") + '><th scope="row">' + esc(k) + "</th>" + mons.map(function (m) { var n = cell[k + "|" + m] || 0, lv = n ? Math.min(5, Math.ceil(n / cm * 5)) : 0; return '<td class="lv' + lv + (m === S.u10m ? " on" : "") + '"><button data-u10m="' + m + '" data-u10hs="' + esc(k) + '"' + (n ? "" : " tabindex=\"-1\"") + ">" + (n || "") + "</button></td>"; }).join("") + '<td class="tot">' + tot[k] + "</td></tr>";
+      }).join("") + "</tbody></table></div></div></section>";
+    return h;
+  }
   function up10View() {
     if (!S.u10) {
       if (!S.u10l) { S.u10l = 1; getJSON("data/jp/px/up10.json").then(function (d) { S.u10 = d; if (S.mode === "jps" && S.board === "up10") rerender(); }).catch(function () { S.u10 = { items: [] }; if (S.mode === "jps") rerender(); }); }
@@ -1290,7 +1341,9 @@
     var all = S.u10.items || [], months = [];
     all.forEach(function (x) { var m = x.d.slice(0, 7); if (months.indexOf(m) < 0) months.push(m); });
     if (!S.u10m || months.indexOf(S.u10m) < 0) S.u10m = months[0];
-    var L = up10Month(S.u10m), days = [], by = {};
+    if (!S.q3 && !S.q3l) { S.q3l = 1; getJSON("data/jp/px/q3.json").then(function (d) { S.q3 = d; if (S.mode === "jps" && S.board === "up10") rerender(); }).catch(function () { S.q3 = { items: {} }; }); }
+    if (!S.sec && !S.secl) { S.secl = 1; getJSON("data/jp/sectors.json").catch(function () { return { sectors: [], items: {} }; }).then(function (d) { S.sec = d; if (S.mode === "jps" && S.board === "up10") rerender(); }); }
+    var LM = up10Month(S.u10m), L = S.u10s ? LM.filter(function (x) { return (secOf(x.c) || "기타") === S.u10s; }) : LM, days = [], by = {};
     L.forEach(function (x) { if (!by[x.d]) { by[x.d] = []; days.push(x.d); } by[x.d].push(x); });
     var q3 = (S.q3 && S.q3.items) || {};
     var mlab = function (m) { return (+m.slice(5)) + "월"; };
@@ -1300,12 +1353,14 @@
         var x = up10Month(m), nc = {}; x.forEach(function (y) { nc[y.c] = 1; });
         return '<button class="u10-m" data-u10m="' + m + '" aria-pressed="' + (m === S.u10m) + '"><small>' + m.slice(0, 4) + "</small><b>" + mlab(m) + "</b><span>" + x.length + "건 · " + Object.keys(nc).length + "곳</span></button>";
       }).join("") + "</div>";
+    if (LM.length) h += u10Ana(all, months, LM);
+    if (S.u10s) h += '<div class="u10a-flt">섹터 <b>' + esc(S.u10s) + "</b> 만 보는 중 · " + L.length + '건 <button data-u10s="">✕ 전체 보기</button></div>';
     if (!days.length) return h + '<div class="empty">이 달에는 10% 이상 오른 날이 없습니다.</div>';
     h += days.map(function (d) {
-      return '<section class="u10-day"><header><b>' + esc(dlab(d)) + "</b><span>" + by[d].length + "곳</span></header>" +
+      return '<section class="u10-day" id="u10d-' + d + '"><header><b>' + esc(dlab(d)) + "</b><span>" + by[d].length + "곳</span></header>" +
         '<div class="u10-list">' + by[d].map(function (x) {
           var o = q3[x.c] || {};
-          return '<div class="u10-row" data-q3c="' + esc(x.c) + '" tabindex="0" role="button"><span class="u10-nm"><b>' + esc(x.n) + '</b><i class="mono">' + esc(x.c) + "</i></span>" +
+          return '<div class="u10-row" data-q3c="' + esc(x.c) + '" tabindex="0" role="button"><span class="u10-nm"><b>' + esc(x.n) + '</b><i class="mono">' + esc(x.c) + " · " + esc(secOf(x.c) || "기타") + "</i></span>" +
             '<span class="u10-r">+' + x.r.toFixed(1) + "%</span>" +
             '<span class="u10-k"><i>종가</i>' + num(x.cl, x.cl < 100 ? 1 : 0) + "엔</span>" +
             '<span class="u10-k"><i>거래량</i>' + (x.vx != null ? x.vx.toFixed(1) + "배" : "—") + "</span>" +
@@ -2140,7 +2195,10 @@
   function dots(root) { (root || app).querySelectorAll(".plast-d[data-y]").forEach(function (i) { i.style.top = i.dataset.y + "%"; }); (root || app).querySelectorAll(".ovd[data-x]").forEach(function (i) { i.style.left = i.dataset.x + "%"; i.style.top = i.dataset.y + "%"; }); }
   function bindView() {
     if (document.getElementById("jxv")) renderJpx();
-    app.querySelectorAll("[data-u10m]").forEach(function (b) { b.onclick = function () { S.u10m = b.dataset.u10m; rerender(); }; });
+    app.querySelectorAll("[data-u10m]").forEach(function (b) { b.onclick = function () { S.u10m = b.dataset.u10m; if (b.dataset.u10hs != null) S.u10s = b.dataset.u10hs; rerender(); }; });
+    app.querySelectorAll("[data-u10s]").forEach(function (b) { b.onclick = function () { S.u10s = S.u10s === b.dataset.u10s ? "" : b.dataset.u10s; rerender(); var t = document.querySelector(".u10a-flt") || document.querySelector(".u10-day"); if (S.u10s && t) t.scrollIntoView({ behavior: "smooth", block: "start" }); }; });
+    app.querySelectorAll("[data-u10k]").forEach(function (b) { b.onclick = function () { S.u10k = b.dataset.u10k; rerender(); }; });
+    app.querySelectorAll("[data-u10d]").forEach(function (b) { b.onclick = function () { var t = document.getElementById("u10d-" + b.dataset.u10d); if (t) t.scrollIntoView({ behavior: "smooth", block: "start" }); }; });
     dots();
     var rl = app.querySelector(".rail"); if (rl) document.documentElement.style.setProperty("--railh", rl.offsetHeight + "px");
     app.querySelectorAll("td.mc i[data-w]").forEach(function (i) { i.style.width = i.dataset.w + "px"; });
