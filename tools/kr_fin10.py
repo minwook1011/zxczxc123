@@ -86,6 +86,9 @@ def ingest():
         for c, x in b.items():
             rows = x.get("rows") or {}
             per = x.get("p") or []
+            if x.get("unit") and "KRW" not in str(x.get("unit")) and "원" not in str(x.get("unit")):
+                o["done"][c] = "통화 다름(" + str(x.get("unit")) + ")"   # 원화 아닌 보고(두산밥캣 USD 등) — 억원으로 못 바꿈
+                continue
             out = {"c": c, "n": (o.get("names") or {}).get(c, ""), "basis": x.get("basis"), "u": "억원",
                    "p": [s.replace("FY", "") for s in per], "at": dt.date.today().isoformat()}
             for k, v in rows.items():
