@@ -1712,7 +1712,8 @@
     pin.innerHTML = '<div class="loading">불러오는 중…</div>';
     panel.classList.add("on"); scrim.classList.add("on"); document.body.style.overflow = "hidden";
     var ck = "data/kr/trade/co/" + c;
-    (CO[ck] ? Promise.resolve(CO[ck]) : getJSON(ck + ".json").catch(function () { return null; })).then(function (d) {
+    var ak = "data/kr/all/co/" + c;   // 테마 밖 종목 = 한국 전 종목 기업 창
+    (CO[ck] ? Promise.resolve(CO[ck]) : CO[ak] ? Promise.resolve(CO[ak]) : getJSON(ck + ".json").catch(function () { return getJSON(ak + ".json").then(function (x) { CO[ak] = x; return x; }); }).catch(function () { return null; })).then(function (d) {
       if (!d) { pin.innerHTML = '<div class="ptop"><div><h2 class="dnm">' + esc(c) + '</h2><p class="na">기업 자료가 아직 없습니다.</p></div><button class="x" id="px" aria-label="닫기">✕</button></div>'; document.getElementById("px").onclick = closePanel; return; }
       CO[ck] = d; drawKr(c, d, tid); panel.focus();
       if (toRs) { var r = document.getElementById("kr-rs"); if (r) r.scrollIntoView({ block: "start" }); } else panel.scrollTop = 0;
@@ -1803,14 +1804,15 @@
     var kv = [["종가", num(st.c, 0) + "원"], ["시가총액", mcap(inf.mc) + "억"], ["PER", inf.per != null ? inf.per.toFixed(1) + "배" : "—"], ["추정 PER", inf.cper != null ? inf.cper.toFixed(1) + "배" : "—"],
       ["PBR", inf.pbr != null ? inf.pbr.toFixed(2) + "배" : "—"], ["배당수익률", inf.dy != null ? inf.dy.toFixed(2) + "%" : "—"], ["52주 최고 / 최저", num(inf.hi52, 0) + " / " + num(inf.lo52, 0)],
       ["목표주가(평균)", inf.tp ? num(inf.tp, 0) + "원" + (st.c ? " (" + pctTxt((inf.tp / st.c - 1) * 100) + ")" : "") : "—"], ["외국인 보유", inf.fr != null ? inf.fr.toFixed(1) + "%" : "—"],
-      ["외국인 5일 / 20일", num(st.f5, 0) + " / " + num(st.f20, 0) + "억"], ["기관 5일 / 20일", num(st.i5, 0) + " / " + num(st.i20, 0) + "억"], ["거래량(20일 평균 대비)", st.vr != null ? st.vr.toFixed(1) + "배" : "—"]];
+      ["외국인 5일 / 20일", num(st.f5, 0) + " / " + num(st.f20, 0) + "억"], ["기관 5일 / 20일", num(st.i5, 0) + " / " + num(st.i20, 0) + "억"], ["거래량(평소 대비)", st.vr != null ? st.vr.toFixed(1) + "배" : "—"]];
+    if (d.all) kv = kv.filter(function (k) { return k[0].indexOf("외국인") < 0 && k[0].indexOf("기관") < 0 && k[0] !== "추정 PER" && k[0] !== "목표주가(평균)" && k[0] !== "배당수익률"; });
     var res = (d.res || []).map(function (r) { return '<a class="kr-li" href="https://finance.naver.com/research/company_read.naver?nid=' + encodeURIComponent(r.id) + '" target="_blank" rel="noopener"><span>' + esc((r.d || "").replace(/(\d{4})(\d\d)(\d\d)/, "$1.$2.$3")) + "</span><b>" + esc(r.t) + "</b><em>" + esc(r.b) + "</em></a>"; }).join("");
     var nw = (d.news || []).map(function (x) { return '<a class="kr-li" href="' + esc(x.u) + '" target="_blank" rel="noopener"><span>' + esc(x.d.slice(4, 6) + "." + x.d.slice(6, 8) + " " + x.d.slice(8, 10) + ":" + x.d.slice(10, 12)) + "</span><b>" + esc(x.t) + "</b><em>" + esc(x.o || "") + "</em></a>"; }).join("");
     pin.innerHTML = head +
       (about ? '<div class="dsec">기업 개요' + (d.wics ? '<span class="hint">업종 ' + esc(d.wics) + "</span>" : "") + '</div><div class="box">' + about + "</div>" : "") +
       '<div class="dsec" id="kr-rs">상대강도<span class="hint">최근 60거래일 · 하루하루 등락 비교</span></div><div class="box kr-rsbox">' + rsHead + rsTabs + rsBody + "</div>" +
       '<div class="dsec">주가 · 1년</div>' + chart(d.px, null) +
-      '<div class="dsec"><span>외국인 · 기관 순매수 60일</span><span class="hint">억원 · 하루씩</span></div><div class="box" id="kr-fl"></div>' +
+      (d.fl ? '<div class="dsec"><span>외국인 · 기관 순매수 60일</span><span class="hint">억원 · 하루씩</span></div><div class="box" id="kr-fl"></div>' : "") +
       (cols.length ? '<div class="dsec"><span>분기 재무제표</span><span class="hint">억원 · 오른쪽 끝 = 다음 분기 컨센서스</span></div>' + ftable(cols, { unit: "억원", planLab: "컨센서스" }) +
         '<p class="note">네이버 증권 재무 요약(연결 우선). YoY 는 1년 전 분기가 표 안에 있을 때만.</p>' +
         (rows.length > 1 ? '<div class="charts">' + barLine(rows, 0, "매출액") + barLine(rows, 1, "영업이익") + "</div><p class=\"note\">막대 위 선 = 전 분기 대비(%)</p>" : "") : "") +
@@ -2583,7 +2585,7 @@
     document.getElementById("px").onclick = closePanel;
   }
   /* 일본 스크리닝 쪽 화면 = 선행지표 모양(어두운 바탕 기본, 2026-11-17 사용자). 다른 탭은 원래대로 */
-  var LK = { jps: 1, jpa: 1, jpc: 1, jpcal: 1, jpx: 1, jpsm: 1, usa: 1, uscal: 1, trd: 1 }, THEME0 = document.documentElement.getAttribute("data-theme");
+  var LK = { jps: 1, jpa: 1, jpc: 1, jpcal: 1, jpx: 1, jpsm: 1, usa: 1, uscal: 1, trd: 1, kra: 1 }, THEME0 = document.documentElement.getAttribute("data-theme");
   if (document.documentElement.classList.contains("lk")) THEME0 = null;
   function lkTheme() { var t = "dark"; try { t = localStorage.getItem("ld-theme") || "dark"; } catch (e) {} return t === "light" ? "light" : "dark"; }
   function lkApply(m) {
@@ -2608,6 +2610,8 @@
     useMkt("jp");
     // 트레이딩(2026-12-11 사용자) — 한국 테마·밸류체인·수급·뉴스. docs/trd.js, 데이터 data/kr/trade/(tools/build_trade.py)
     if (m === "trd") { closePanel(); S.mode = "trd"; if (window.TRD) window.TRD.route(h, app); return; }
+    // 한국 전 종목(2026-12-12 사용자) — docs/kra.js, 데이터 data/kr/all/(tools/build_kr_all.py)
+    if (m === "kra") { closePanel(); S.mode = "kra"; if (window.KRA) window.KRA.route(h, app); return; }
     if (m === "uscal") { closePanel(); S.mode = m; renderUSCal(); return; }
     // 2026-12-11 사용자: 한국·리서치룸·트래킹·일본 주요 전 종목·전 종목 실적 스크리닝 탭을 지움 — 옛 주소는 새 자리로
     if (m === "kr" || m === "room" || m === "jpa" || m === "track") { location.replace("#jp"); return; }

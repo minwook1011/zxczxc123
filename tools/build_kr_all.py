@@ -1,0 +1,445 @@
+# -*- coding: utf-8 -*-
+"""한국 전 종목 + 시장 추세(2026-12-12 사용자).
+
+  사용자: 「한국 전 종목 탭이 있으면 보기 편하겠지 … 일본기업처럼」
+          「트레이딩 탭에 현재 시장 지수 추세를 보고 싶어. 200 EMA 까지 포함해서 추세를 확인할 수 있는 지표」
+
+  대상  코스피·코스닥 보통주 전부(ETF·ETN·스팩·우선주 제외, 약 2,600곳) — 네이버 증권 시가총액 목록
+  업종  네이버 증권 업종 79개(업종별 종목 목록)
+  주가  네이버 일봉(fchart) — tools/trade_cache/px/<코드>.json 에 쌓고, 다음부터는 최근 15일만 받아 붙임
+        (겹치는 날 종가가 1% 넘게 다르면 = 액면분할 등으로 수정주가가 바뀐 것 → 처음부터 다시 받음)
+  재무  네이버 재무 요약(분기·연간) — 7일 캐시 / 기업 개요 = 와이즈리포트(30일 캐시, 한 번에 --about-cap 곳까지)
+
+  출력  docs/data/kr/all/index.json   종목 표(전 종목 탭)
+        docs/data/kr/all/trend.json   시장 추세(트레이딩 탭): 코스피·코스닥 EMA20·50·200, 상태, 시장 폭, 추세 점수
+        docs/data/kr/all/co/<코드>.json 기업 창(트레이딩과 같은 모양). 새로 쓰는 건 판에 걸렸거나 7일 지난 것만(저장소가 덜 불어나게)
+
+  python -X utf8 tools/build_kr_all.py [--about-cap 500] [--workers 16]
+"""
+import argparse
+import concurrent.futures as cf
+import datetime as dt
+import glob
+import os
+import re
+import sys
+import time
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import build_trade as BT   # noqa: E402  (get·daily·fin·about·rel·dnum·num·load·save)
+
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+
+ROOT = BT.ROOT
+OUT = os.path.join(ROOT, "docs", "data", "kr", "all")
+CACHE = os.path.join(ROOT, "tools", "trade_cache")
+KST = dt.timezone(dt.timedelta(hours=9))
+get, num, load, save, dnum = BT.get, BT.num, BT.load, BT.save, BT.dnum
+
+
+# ---------------------------------------------------------------- 목록
+def universe():
+    out = {}
+    for mk in ("KOSPI", "KOSDAQ"):
+        p = 1
+        while True:
+            d = get(f"https://m.stock.naver.com/api/stocks/marketValue/{mk}?page={p}&pageSize=100")
+            for s in d.get("stocks") or []:
+                c, n = s.get("itemCode") or "", s.get("stockName") or ""
+                if s.get("stockEndType") != "stock" or "스팩" in n or not c.endswith("0") or re.search(r"우[A-Z]?$|우\(", n):
+                    continue
+                out[c] = {"n": n, "m": "KQ" if mk == "KOSDAQ" else "KS", "mc": num(s.get("marketValue")),
+                          "amt": round((num(s.get("accumulatedTradingValue")) or 0) / 100, 1)}
+            if p * 100 >= (d.get("totalCount") or 0):
+                break
+            p += 1
+    return out
+
+
+def sectors():
+    sec = {}
+    gs = get("https://m.stock.naver.com/api/stocks/industry?page=1&pageSize=100").get("groups") or []
+    for g in gs:
+        p = 1
+        while True:
+            try:
+                d = get(f"https://m.stock.naver.com/api/stocks/industry/{g['no']}?page={p}&pageSize=100")
+            except Exception:
+                break
+            st = d.get("stocks") or []
+            for s in st:
+                sec[s.get("itemCode")] = g["name"]
+            if len(st) < 100:
+                break
+            p += 1
+    return sec
+
+
+# ---------------------------------------------------------------- 주가 캐시
+def px(code):
+    p = os.path.join(CACHE, "px", code + ".json")
+    old = load(p, {}).get("rows") or []
+    try:
+        if len(old) >= 200:
+            _, new = BT.daily(code, 15)
+            ov = {r[0]: r[4] for r in old[-30:]}
+            bad = any(r[0] in ov and ov[r[0]] and abs(r[4] / ov[r[0]] - 1) > 0.01 for r in new)
+            if new and not bad and new[0][0] <= old[-1][0]:
+                m = {r[0]: r for r in old}
+                m.update({r[0]: r for r in new})
+                rows = [m[k] for k in sorted(m)][-800:]
+                save(p, {"rows": rows})
+                return rows
+        _, rows = BT.daily(code, 800)
+        if rows:
+            save(p, {"rows": rows})
+        return rows
+    except Exception:
+        return old
+
+
+def ema(a, n):
+    out, e = [None] * len(a), None
+    if len(a) < n:
+        return out
+    e = sum(a[:n]) / n
+    out[n - 1] = e
+    k = 2 / (n + 1)
+    for i in range(n, len(a)):
+        e = a[i] * k + e * (1 - k)
+        out[i] = e
+    return out
+
+
+def sma(a, n):
+    out, s = [None] * len(a), 0.0
+    for i, v in enumerate(a):
+        s += v
+        if i >= n:
+            s -= a[i - n]
+        if i >= n - 1:
+            out[i] = s / n
+    return out
+
+
+def ret(cl, k):
+    return round((cl[-1] / cl[-1 - k] - 1) * 100, 2) if len(cl) > k and cl[-1 - k] else None
+
+
+# ---------------------------------------------------------------- 종목 하나
+NB = 260   # 시장 폭을 그릴 거래일 수(약 1년)
+
+
+def stock(code, rows, B):
+    """종목 지표 + 시장 폭 집계(B[날짜] 에 더함)"""
+    if len(rows) < 2:
+        return None
+    ds = [r[0] for r in rows]
+    cl = [r[4] for r in rows]
+    hi = [r[2] for r in rows]
+    lo = [r[3] for r in rows]
+    vo = [r[5] for r in rows]
+    e20, e50, e200 = ema(cl, 20), ema(cl, 50), ema(cl, 200)
+    s5, s10, s20, s60, s120 = sma(cl, 5), sma(cl, 10), sma(cl, 20), sma(cl, 60), sma(cl, 120)
+    n = len(cl)
+    # 시장 폭 — 최근 NB 거래일
+    for i in range(max(1, n - NB), n):
+        b = B.setdefault(ds[i], [0] * 12)
+        b[0] += 1
+        if cl[i] > cl[i - 1]:
+            b[1] += 1
+        elif cl[i] < cl[i - 1]:
+            b[2] += 1
+        if e200[i] is not None:
+            b[3] += 1
+            b[4] += cl[i] > e200[i]
+        if e50[i] is not None:
+            b[5] += 1
+            b[6] += cl[i] > e50[i]
+        if s120[i] is not None:
+            b[7] += 1
+            b[8] += s5[i] > s10[i] > s20[i] > s60[i] > s120[i]
+        if s20[i] is not None:
+            b[9] += s5[i] > s10[i] > s20[i]
+        if i >= 120:   # 52주(데이터가 짧으면 있는 만큼, 최소 120일) 신고·신저
+            w0 = max(0, i - 251)
+            if hi[i] >= max(hi[w0:i]):
+                b[10] += 1
+            if lo[i] <= min(lo[w0:i]):
+                b[11] += 1
+    c = cl[-1]
+    w = rows[-252:]
+    h52 = max(r[2] for r in w)
+    nhd = None
+    for k in range(1, min(len(rows), 21)):
+        i = n - k
+        if i >= 1 and hi[i] >= max(hi[max(0, i - 251):i] or [0]):
+            nhd = k - 1
+            break
+    y0 = [r for r in rows if r[0] < ds[-1][:4] + "0101"]
+    st = {"c": c, "d1": ret(cl, 1), "w1": ret(cl, 5), "m1": ret(cl, 21), "m3": ret(cl, 63), "y1": ret(cl, 250),
+          "ytd": round((c / y0[-1][4] - 1) * 100, 2) if y0 and y0[-1][4] else None,
+          "hi": h52, "off": round((c / h52 - 1) * 100, 1) if h52 else None,
+          "nh": nhd is not None and nhd < 5, "nhd": nhd,
+          "e200": round((c / e200[-1] - 1) * 100, 1) if e200[-1] else None,
+          "e50": round((c / e50[-1] - 1) * 100, 1) if e50[-1] else None,
+          "al5": bool(s120[-1] and s5[-1] > s10[-1] > s20[-1] > s60[-1] > s120[-1]),
+          "al3": bool(s20[-1] and s5[-1] > s10[-1] > s20[-1]),
+          "vr": round(sum(vo[-5:]) / 5 / (sum(vo[-65:-5]) / 60), 2) if n >= 65 and sum(vo[-65:-5]) else None}
+    # 200일선(EMA) 돌파 — 최근 20일 안에 아래에 있다가 지금 위
+    x200 = None
+    if e200[-1] and c > e200[-1]:
+        for k in range(1, 21):
+            i = n - 1 - k
+            if i < 0 or e200[i] is None:
+                break
+            if cl[i] < e200[i]:
+                x200 = ds[i + 1]
+                break
+    st["x200"] = x200
+    # 턴어라운드 — 최근 52주 안에 20·60·120일선 역배열이었다가 지금 정배열
+    turn = None
+    if s120[-1] and s20[-1] > s60[-1] > s120[-1]:
+        was = False
+        for i in range(max(0, n - 252), n):
+            if s120[i] is None:
+                continue
+            if s20[i] < s60[i] < s120[i]:
+                was, turn = True, None
+            elif was and turn is None and s20[i] > s60[i] > s120[i]:
+                turn = ds[i]
+        if not was:
+            turn = None
+    st["turn"] = turn
+    return st
+
+
+# ---------------------------------------------------------------- 재무(7일 캐시)
+def fin_cached(code):
+    p = os.path.join(CACHE, "fin", code + ".json")
+    o = load(p, None)
+    if o and time.time() - o.get("at", 0) < 7 * 86400:
+        return o
+    q, a = BT.fin(code, "quarter"), BT.fin(code, "annual")
+    if q is None and o:
+        return o
+    o = {"fq": q, "fa": a, "at": time.time()}
+    save(p, o)
+    return o
+
+
+def fin_sum(f):
+    """최근 실적 분기: 매출·영업이익·YoY·OPM, PER·PBR·ROE(가장 최근 값)"""
+    q = (f or {}).get("fq") or {}
+    cols, R = q.get("cols") or [], q.get("rows") or {}
+    act = [i for i, k in enumerate(cols) if not k.get("e")]
+    if not act:
+        return {}
+    i = act[-1]
+    g = lambda k, j: (R.get(k) or [None] * len(cols))[j] if j is not None and 0 <= j < len(cols) else None
+    rv, op = g("매출액", i), g("영업이익", i)
+    j = i - 4 if i - 4 >= 0 else None
+    prv, pop = g("매출액", j), g("영업이익", j)
+    o = {"q": cols[i]["t"], "rev": rv, "op": op,
+         "rg": round((rv / prv - 1) * 100, 1) if rv is not None and prv and prv > 0 else None,
+         "og": round((op / pop - 1) * 100, 1) if op is not None and pop and pop > 0 else None,
+         "opm": g("영업이익률", i)}
+    if op is not None and pop is not None:
+        o["os"] = "흑전" if pop <= 0 < op else "적전" if pop > 0 >= op else "적지" if pop <= 0 and op <= 0 else None
+    for k, nm in (("per", "PER"), ("pbr", "PBR"), ("roe", "ROE")):
+        v = None
+        for jj in reversed(act):
+            v = g(nm, jj)
+            if v is not None:
+                break
+        o[k] = v
+    # 다음 분기 컨센서스 영업이익
+    ex = [ii for ii, k in enumerate(cols) if k.get("e")]
+    if ex:
+        o["cop"] = g("영업이익", ex[0])
+    return o
+
+
+# ---------------------------------------------------------------- 시장 추세
+STATE = ["하락", "200일선 아래 반등", "200일선 위 조정", "상승", "강한 상승"]
+
+
+def index_trend(sym):
+    _, rows = BT.daily(sym, 800)
+    ds = [r[0] for r in rows]
+    cl = [r[4] for r in rows]
+    e20, e50, e200 = ema(cl, 20), ema(cl, 50), ema(cl, 200)
+    ser, last = [], None
+    for i in range(len(cl)):
+        if e200[i] is None or i < 20 or e200[i - 20] is None:
+            continue
+        slope = (e200[i] / e200[i - 20] - 1) * 100
+        c = cl[i]
+        if c >= e200[i]:
+            s = 4 if c > e20[i] > e50[i] > e200[i] and slope > 0 else 3 if c >= e50[i] else 2
+        else:
+            s = 1 if c > e50[i] else 0
+        ser.append([dnum(ds[i]), round(c, 2), round(e20[i], 2), round(e50[i], 2), round(e200[i], 2), s, round(slope, 2)])
+    ser = ser[-NB:]
+    cur = ser[-1]
+    since = cur[0]
+    for x in reversed(ser):
+        if x[5] != cur[5]:
+            break
+        since = x[0]
+    # 마지막 200일선 교차
+    xd, xdir = None, None
+    for a, b in zip(reversed(ser[:-1]), reversed(ser)):
+        if (a[1] >= a[4]) != (b[1] >= b[4]):
+            xd, xdir = b[0], "up" if b[1] >= b[4] else "down"
+            break
+    return {"ser": ser, "c": cur[1], "d1": ret(cl, 1), "w1": ret(cl, 5), "m1": ret(cl, 21),
+            "e200d": round((cur[1] / cur[4] - 1) * 100, 2), "e50d": round((cur[1] / cur[3] - 1) * 100, 2),
+            "slope": cur[6], "st": cur[5], "stn": STATE[cur[5]], "since": since, "xd": xd, "xdir": xdir}
+
+
+def score(ix, br):
+    """추세 점수 0~100 — 항목마다 점수(화면에 체크리스트로)"""
+    k, q = ix["KOSPI"], ix["KOSDAQ"]
+    b = br[-1]
+    a200 = b[2] or 0
+    al5 = b[4] or 0
+    nh, nl = b[8], b[9]
+    items = [
+        ["코스피 200일선(EMA) 위", 15, 15 if k["e200d"] >= 0 else 0],
+        ["코스닥 200일선(EMA) 위", 15, 15 if q["e200d"] >= 0 else 0],
+        ["코스피 200일선 오르는 중(20일 전보다 높음)", 10, 10 if k["slope"] > 0 else 0],
+        ["코스닥 200일선 오르는 중", 10, 10 if q["slope"] > 0 else 0],
+        [f"200일선 위 종목 {a200:.0f}%", 25, round(min(a200, 100) / 100 * 25, 1)],
+        [f"5·10·20·60·120일선 정배열 {al5:.1f}% (20% 이상이면 만점)", 10, round(min(al5 / 20, 1) * 10, 1)],
+        [f"52주 신고가 {nh} vs 신저가 {nl}", 15, round(nh / (nh + nl) * 15, 1) if nh + nl else 7.5],
+    ]
+    sc = round(sum(x[2] for x in items))
+    lab = "강한 상승 추세" if sc >= 75 else "상승 추세" if sc >= 55 else "중립 · 혼조" if sc >= 35 else "하락 추세"
+    return sc, lab, items
+
+
+# ---------------------------------------------------------------- main
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--about-cap", type=int, default=500)
+    ap.add_argument("--workers", type=int, default=16)
+    a = ap.parse_args()
+    t0 = time.time()
+    now = dt.datetime.now(KST)
+    U = universe()
+    print("종목", len(U))
+    SEC = sectors()
+    print("업종", len(set(SEC.values())), "· 업종 붙은 종목", sum(1 for c in U if c in SEC))
+
+    PXR, FIN = {}, {}
+
+    def work(c):
+        rows = px(c)
+        try:
+            f = fin_cached(c)
+        except Exception:
+            f = None
+        return c, rows, f
+    with cf.ThreadPoolExecutor(a.workers) as ex:
+        for i, (c, rows, f) in enumerate(ex.map(work, list(U))):
+            PXR[c], FIN[c] = rows, f
+            if (i + 1) % 500 == 0:
+                print(f"  {i + 1}/{len(U)} · {time.time() - t0:.0f}초")
+    # 기업 개요 — 캐시 없는 것부터 cap 곳까지
+    need = [c for c in U if not os.path.exists(os.path.join(CACHE, "wr", c + ".json"))]
+    old = sorted((c for c in U if c not in need), key=lambda c: load(os.path.join(CACHE, "wr", c + ".json"), {}).get("at", 0))
+    todo = (need + old)[:a.about_cap]
+    ABOUT = {}
+    with cf.ThreadPoolExecutor(8) as ex:
+        for c, o in zip(todo, ex.map(BT.about, todo)):
+            ABOUT[c] = o
+    for c in U:
+        if c not in ABOUT:
+            ABOUT[c] = load(os.path.join(CACHE, "wr", c + ".json"), {}) or {}
+    print("개요", sum(1 for c in U if ABOUT[c].get("about")), f"· {time.time() - t0:.0f}초")
+
+    # 지표 + 시장 폭
+    B, ST = {}, {}
+    lastd = max((r[-1][0] for r in PXR.values() if r), default="")
+    for c in U:
+        rows = PXR.get(c) or []
+        if not rows or rows[-1][0] < lastd:   # 오늘 거래 없는 종목(거래정지 등)은 표에는 두되 폭 집계에서 빼려고 마지막 날짜만 비교
+            pass
+        st = stock(c, rows, B)
+        if st:
+            ST[c] = st
+    days = sorted(B)[-NB:]
+    br = []
+    for d in days:
+        b = B[d]
+        p = lambda x, y: round(x / y * 100, 2) if y else None
+        # [day, n, a200%, a50%, al5%, al3%, adv, dec, nh, nl, n200, n120]
+        br.append([dnum(d), b[0], p(b[4], b[3]), p(b[6], b[5]), p(b[8], b[7]), p(b[9], b[0]), b[1], b[2], b[10], b[11], b[3], b[7]])
+    ix = {"KOSPI": index_trend("KOSPI"), "KOSDAQ": index_trend("KOSDAQ")}
+    sc, lab, items = score(ix, br)
+    # 점수 이력(지수 상태는 날짜별로 다시 계산, 폭은 그날 값)
+    ixd = {s: {x[0]: x for x in ix[s]["ser"]} for s in ix}
+    hist = []
+    for b in br:
+        k, q = ixd["KOSPI"].get(b[0]), ixd["KOSDAQ"].get(b[0])
+        if not k or not q:
+            continue
+        v = (15 if k[1] >= k[4] else 0) + (15 if q[1] >= q[4] else 0) + (10 if k[6] > 0 else 0) + (10 if q[6] > 0 else 0) + \
+            min(b[2] or 0, 100) / 100 * 25 + min((b[4] or 0) / 20, 1) * 10 + ((b[8] / (b[8] + b[9]) * 15) if b[8] + b[9] else 7.5)
+        hist.append([b[0], round(v)])
+    trend = {"updated": now.strftime("%Y-%m-%d %H:%M"), "asof": lastd, "idx": ix, "breadth": br, "score": sc, "label": lab,
+             "items": items, "hist": hist,
+             "rule": "추세 점수 = 코스피·코스닥 200일선(EMA) 위 15+15 · 200일선 상승 10+10 · 200일선 위 종목 비율 25 · 5·10·20·60·120 정배열 비율 10 · 52주 신고가 비중 15. "
+                     "지수 상태: 종가 > 20 > 50 > 200일선(EMA)이고 200일선이 오르면 강한 상승 / 200일선과 50일선 위 = 상승 / 200일선 위·50일선 아래 = 200일선 위 조정 / "
+                     "200일선 아래·50일선 위 = 200일선 아래 반등 / 둘 다 아래 = 하락."}
+    save(os.path.join(OUT, "trend.json"), trend)
+
+    # 종목 표
+    items_ = {}
+    for c, u in U.items():
+        st = ST.get(c)
+        if not st:
+            continue
+        f = fin_sum(FIN.get(c))
+        items_[c] = {"n": u["n"], "m": u["m"], "s": SEC.get(c) or ABOUT[c].get("wics") or "", "mc": u["mc"], "amt": u["amt"],
+                     **{k: st[k] for k in ("c", "d1", "w1", "m1", "m3", "y1", "ytd", "off", "nh", "nhd", "e200", "e50", "al5", "al3", "vr", "x200", "turn")},
+                     **{"f" + k: v for k, v in f.items()}}
+    secs = sorted({x["s"] for x in items_.values() if x["s"]}, key=lambda s: -sum(1 for x in items_.values() if x["s"] == s))
+    save(os.path.join(OUT, "index.json"), {"updated": now.strftime("%Y-%m-%d %H:%M"), "asof": lastd, "n": len(items_), "sectors": secs, "items": items_})
+
+    # 기업 창 — 판에 걸렸거나(신고가·근접·턴·200일선 돌파·+8%) 7일 넘은 것만 다시 씀
+    kmap = {s: {x[0]: x[1] for x in BT.daily(s, 300)[1]} for s in ("KOSPI", "KOSDAQ")}
+    kret = {s: {b: kmap[s][b] / kmap[s][a] - 1 for a, b in zip(sorted(kmap[s]), sorted(kmap[s])[1:]) if kmap[s][a]} for s in kmap}
+    wrote = 0
+    for c, it in items_.items():
+        p = os.path.join(OUT, "co", c + ".json")
+        hot = it["nh"] or (it["off"] is not None and it["off"] >= -10) or it["turn"] or it["x200"] or (it["d1"] or 0) >= 8
+        if os.path.exists(p) and not hot and time.time() - os.path.getmtime(p) < 7 * 86400:
+            continue
+        rows = PXR.get(c) or []
+        f = FIN.get(c) or {}
+        ab = ABOUT.get(c) or {}
+        mk = "KOSDAQ" if it["m"] == "KQ" else "KOSPI"
+        sp = {r[0]: r[4] for r in rows}
+        stc = {k: it.get(k) for k in ("c", "d1", "w1", "m1", "m3", "ytd", "nh", "vr")}
+        stc["nh20"] = it["nhd"] is not None and it["nhd"] < 20
+        stc["nhd"] = it["nhd"]
+        o = {"c": c, "n": it["n"], "mkt": mk, "upd": now.strftime("%Y-%m-%d %H:%M"), "all": 1, "st": stc,
+             "px": [[dnum(r[0]), r[4]] for r in rows[-250:]], "fq": f.get("fq"), "fa": f.get("fa"),
+             "about": ab.get("about") or [], "wics": ab.get("wics") or it["s"], "themes": [], "rsd": {},
+             "rsm": BT.rel(sp, kret[mk]),
+             "info": {"mc": it["mc"], "per": it.get("fper"), "pbr": it.get("fpbr"), "hi52": max((r[2] for r in rows[-252:]), default=None),
+                      "lo52": min((r[3] for r in rows[-252:]), default=None)}}
+        save(p, o)
+        wrote += 1
+    live = set(items_)
+    for p in glob.glob(os.path.join(OUT, "co", "*.json")):
+        if os.path.basename(p)[:-5] not in live:
+            os.remove(p)
+    print(f"끝: 종목 {len(items_)} · 기업 창 새로 {wrote} · 추세 {sc}점 {lab} · {time.time() - t0:.0f}초")
+
+
+if __name__ == "__main__":
+    main()

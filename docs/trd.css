@@ -326,3 +326,54 @@ a.td-cr[href]:hover { background: var(--surface-2); }
 .td-cr.mk .td-cr-b i { opacity: .5; }
 .td-cr b { font: 700 12.5px var(--mono); text-align: right; }
 @media (max-width: 1100px) { .td-cmp { grid-template-columns: 1fr; } }
+
+/* 시장 추세(2026-12-12) */
+.td-tr-top { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 18px; align-items: start; }
+.td-sc { border: 1px solid var(--line); border-radius: 12px; padding: 14px; background: var(--surface-2); }
+.td-sc-n { display: flex; align-items: baseline; gap: 6px; }
+.td-sc-n em { font-style: normal; font-size: 12px; color: var(--ink-mute); margin-right: auto; }
+.td-sc-n b { font: 800 46px var(--mono); line-height: 1; }
+.td-sc-n small { color: var(--ink-mute); }
+.td-sc-l { font-weight: 800; font-size: 16px; margin: 4px 0 6px; text-align: right; }
+.td-scis { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.td-sci { display: grid; grid-template-columns: 1fr 54px 46px; gap: 6px; align-items: center; font-size: 11.5px; color: var(--ink-mid); }
+.td-sci > i { height: 6px; border-radius: 3px; background: var(--surface); border: 1px solid var(--line-soft); overflow: hidden; }
+.td-sci > i > i { display: block; height: 100%; background: var(--accent); }
+.td-sci.ok > span::before { content: "✓ "; color: var(--up); font-weight: 800; }
+.td-sci.no > span::before { content: "✗ "; color: var(--down); font-weight: 800; }
+.td-sci b { font: 700 12px var(--mono); text-align: right; } .td-sci b small { color: var(--ink-mute); font-weight: 500; }
+.td-ixs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.td-ix { border: 1px solid var(--line); border-radius: 12px; padding: 12px 12px 8px; }
+.td-ix-h { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.td-ix-h b { font-size: 16px; } .td-ix-h .mono { font: 700 16px var(--mono); }
+.td-ix-h .td-note { margin-left: auto; }
+.td-ix-c { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; align-items: center; }
+.td-st { font-weight: 800; font-size: 12.5px; padding: 3px 10px; border-radius: 999px; }
+.td-tch { font-size: 11.5px; color: var(--ink-mute); border: 1px solid var(--line); border-radius: 999px; padding: 2px 8px; }
+.td-tch b { font-family: var(--mono); }
+.td-band { display: block; width: 100%; height: 10px; margin-top: 2px; }
+.td-band-l { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 10.5px; color: var(--ink-mute); margin-top: 6px; }
+.td-band-l span { display: inline-flex; align-items: center; gap: 4px; } .td-band-l i { width: 10px; height: 8px; border-radius: 2px; display: inline-block; }
+.td-brs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 16px; }
+.td-brb { border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+.td-brb-h { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.td-brb-h em { font-style: normal; font-weight: 700; font-size: 13px; }
+.td-brb-h b { font: 800 20px var(--mono); }
+.td-brb-h > span { font-size: 11.5px; color: var(--ink-mute); }
+.td-hl { display: block; width: 100%; }
+@media (max-width: 1200px) { .td-tr-top { grid-template-columns: 1fr; } .td-brs { grid-template-columns: 1fr; } }
+@media (max-width: 900px) { .td-ixs { grid-template-columns: 1fr; } }
+
+/* 한국 전 종목(#kra, kra.js) */
+.kr-secs { max-height: 92px; overflow: auto; }
+.kr-t td, .kr-t th { white-space: nowrap; }
+.kr-t tbody tr { cursor: pointer; }
+.kr-t tbody tr:hover td { background: var(--surface-2); }
+.kr-mk { margin-left: 6px; font-size: 10.5px; padding: 1px 6px; border-radius: 4px; border: 1px solid var(--line); color: var(--ink-mute); }
+.kr-mk.KQ { color: #0e9f6e; border-color: color-mix(in srgb, #0e9f6e 40%, transparent); }
+.cb.x2 { background: color-mix(in srgb, #f59e0b 18%, transparent); color: #b45309; }
+.cb.al { background: color-mix(in srgb, #14b8a6 18%, transparent); color: #0f766e; }
+.kr-more { display: block; margin: 14px auto 30px; padding: 10px 22px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-weight: 700; cursor: pointer; }
+.kr-more:hover { background: var(--surface-2); }
+.td-tr-top > *, .td-ixs > *, .td-brs > * { min-width: 0; }
+.td-ix, .td-brb { overflow: hidden; }

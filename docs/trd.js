@@ -5,8 +5,8 @@
 (function () {
   "use strict";
   var BASE = "data/kr/trade/";
-  var D = null, PK = null, MK = null, T = {}, NW = {};
-  var V = { heat: "d1", sort: "rs", nf: "all", q: "" };
+  var D = null, PK = null, MK = null, TR = null, T = {}, NW = {};
+  var V = { heat: "d1", sort: "rs", nf: "all", q: "", tr: 130 };
   var host = null;
 
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -231,6 +231,86 @@
       });
     });
   }
+  /* ---------- 시장 추세(2026-12-12 사용자: 지수 추세를 200 EMA 까지 넣어서) — data/kr/all/trend.json(tools/build_kr_all.py) ---------- */
+  var STC = ["#2563eb", "#93c5fd", "#f9a8a8", "#ef4444", "#b91c1c"];   // 하락 · 200선 아래 반등 · 200선 위 조정 · 상승 · 강한 상승(한국: 빨강 = 오름)
+  var STN = ["하락", "200일선 아래 반등", "200일선 위 조정", "상승", "강한 상승"];
+  function band(days, st, r) {   // 날마다 상태 색 띠 — lineChart 와 같은 가로 눈금
+    var W = 760, L = 44, R = r || 58, n = days.length; if (n < 2) return "";
+    var x = function (i) { return L + i / (n - 1) * (W - L - R); }, g = "";
+    for (var i = 0; i < n; i++) { var x0 = i ? (x(i - 1) + x(i)) / 2 : L, x1 = i < n - 1 ? (x(i) + x(i + 1)) / 2 : W - R; g += '<rect x="' + x0.toFixed(1) + '" y="0" width="' + Math.max(0.6, x1 - x0).toFixed(1) + '" height="10" fill="' + STC[st[i]] + '"><title>' + md(days[i]) + " " + STN[st[i]] + "</title></rect>"; }
+    return '<svg class="td-band" viewBox="0 0 ' + W + ' 10" preserveAspectRatio="none">' + g + "</svg>";
+  }
+  function ixCard(name, x, n) {
+    var s = x.ser.slice(-n);
+    var series = [
+      { name: name, short: "종가", col: "var(--ink)", pts: s.map(function (p) { return [p[0], p[1]]; }), w: 2.4 },
+      { name: "20일선", short: "20", col: "#a3a3a3", pts: s.map(function (p) { return [p[0], p[2]]; }), w: 1 },
+      { name: "50일선", short: "50", col: "#8b5cf6", pts: s.map(function (p) { return [p[0], p[3]]; }), w: 1.3 },
+      { name: "200일선(EMA)", short: "200", col: "#f59e0b", pts: s.map(function (p) { return [p[0], p[4]]; }), w: 2.6 }];
+    var chips = '<span class="td-st" data-st="background:' + STC[x.st] + ";color:" + (x.st === 1 || x.st === 2 ? "#111" : "#fff") + '">' + esc(x.stn) + "</span>" +
+      '<span class="td-tch">' + md(x.since) + "부터</span>" +
+      '<span class="td-tch">200일선 대비 <b class="' + cls(x.e200d) + '">' + pct(x.e200d) + "</b></span>" +
+      '<span class="td-tch">200일선 기울기(20일) <b class="' + cls(x.slope) + '">' + pct(x.slope, 2) + "</b></span>" +
+      (x.xd ? '<span class="td-tch">200일선 ' + (x.xdir === "up" ? "상향 돌파" : "하향 이탈") + " " + ymdN(x.xd) + "</span>" : "");
+    return '<div class="td-ix"><div class="td-ix-h"><b>' + name + '</b><span class="mono">' + x.c.toLocaleString("ko-KR", { maximumFractionDigits: 2 }) + '</span><span class="' + cls(x.d1) + '">' + pct(x.d1, 2) + '</span><span class="td-note">1주 ' + P(x.w1) + " · 1개월 " + P(x.m1) + "</span></div>" +
+      '<div class="td-ix-c">' + chips + "</div>" + legend(series) +
+      lineChart(series, { h: 210, r: 70, names: 1, fmt: function (v) { return Math.round(v).toLocaleString("ko-KR"); } }) + band(s.map(function (p) { return p[0]; }), s.map(function (p) { return p[5]; }), 70) +
+      '<div class="td-band-l">' + STN.map(function (t, i) { return '<span><i data-st="background:' + STC[i] + '"></i>' + t + "</span>"; }).join("") + "</div></div>";
+  }
+  function brBox(title, sub, cur, prev, body) {
+    var d = cur != null && prev != null ? cur - prev : null;
+    return '<div class="td-brb"><div class="td-brb-h"><em>' + title + '</em><b>' + (cur == null ? "—" : cur.toFixed(1) + "%") + '</b><span class="' + cls(d) + '">' + (d == null ? "" : "1주 전보다 " + (d > 0 ? "+" : "") + d.toFixed(1) + "%p") + "</span></div>" +
+      '<p class="td-note">' + sub + "</p>" + body + "</div>";
+  }
+  function hlBars(rows) {   // 52주 신고가(위) · 신저가(아래) 종목 수
+    var W = 760, Hh = 150, L = 44, R = 58, T = 8, B = 20, n = rows.length, mx = 1, g = "";
+    rows.forEach(function (r) { mx = Math.max(mx, r[8], r[9]); });
+    var mid = T + (Hh - T - B) / 2, sc = (Hh - T - B) / 2 / mx, bw = (W - L - R) / n;
+    g += '<line class="td-base" x1="' + L + '" x2="' + (W - R) + '" y1="' + mid + '" y2="' + mid + '"/>';
+    g += '<text class="td-ax" x="' + (L - 6) + '" y="' + (T + 8) + '" text-anchor="end">' + mx + '</text><text class="td-ax" x="' + (L - 6) + '" y="' + (Hh - B) + '" text-anchor="end">' + mx + "</text>";
+    rows.forEach(function (r, i) {
+      var x = L + i * bw + bw * 0.1, w = Math.max(0.8, bw * 0.8);
+      g += '<rect x="' + x.toFixed(1) + '" y="' + (mid - r[8] * sc).toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + (r[8] * sc).toFixed(1) + '" fill="var(--up)"><title>' + md(r[0]) + " 신고가 " + r[8] + " · 신저가 " + r[9] + "</title></rect>";
+      g += '<rect x="' + x.toFixed(1) + '" y="' + mid.toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + (r[9] * sc).toFixed(1) + '" fill="var(--down)"><title>' + md(r[0]) + " 신고가 " + r[8] + " · 신저가 " + r[9] + "</title></rect>";
+    });
+    [0, Math.floor(n / 2), n - 1].forEach(function (i, k) { g += '<text class="td-ax" x="' + (L + i * bw + bw / 2).toFixed(1) + '" y="' + (Hh - 5) + '" text-anchor="' + (k === 0 ? "start" : k === 2 ? "end" : "middle") + '">' + md(rows[i][0]) + "</text>"; });
+    var l = rows[n - 1];
+    g += '<text class="td-lv up" x="' + (W - R + 6) + '" y="' + (T + 14) + '">고 ' + l[8] + '</text><text class="td-lv dn" x="' + (W - R + 6) + '" y="' + (Hh - B) + '">저 ' + l[9] + "</text>";
+    return '<svg class="td-hl" viewBox="0 0 ' + W + " " + Hh + '" preserveAspectRatio="none" data-st="height:' + Hh + 'px">' + g + "</svg>";
+  }
+  function trendBoard() {
+    if (!TR || !TR.idx) return "";
+    var n = +V.tr, br = TR.breadth.slice(-n), last = br[br.length - 1], wk = br[br.length - 6] || br[0];
+    var scC = TR.score >= 75 ? "#b91c1c" : TR.score >= 55 ? "#ef4444" : TR.score >= 35 ? "#a3a3a3" : "#2563eb";
+    var hist = (TR.hist || []).slice(-n);
+    var items = TR.items.map(function (x) { var r = x[1] ? x[2] / x[1] * 100 : 0; return '<div class="td-sci' + (r >= 99 ? " ok" : r <= 1 ? " no" : "") + '"><span>' + esc(x[0]) + '</span><i><i data-st="width:' + r.toFixed(0) + '%"></i></i><b>' + (Math.round(x[2] * 10) / 10) + "<small>/" + x[1] + "</small></b></div>"; }).join("");
+    var seg = '<div class="td-seg">' + [[130, "6개월"], [260, "1년"]].map(function (k) { return '<button data-trn="' + k[0] + '"' + (k[0] === n ? ' class="on"' : "") + ">" + k[1] + "</button>"; }).join("") + "</div>";
+    var b200 = [{ name: "200일선(EMA) 위 종목", short: "200위", col: "#f59e0b", pts: br.map(function (r) { return [r[0], r[2]]; }), w: 2.6 },
+      { name: "50일선(EMA) 위 종목", short: "50위", col: "#8b5cf6", pts: br.map(function (r) { return [r[0], r[3]]; }), w: 1.3 }];
+    var bal = [{ name: "5·10·20·60·120일선 정배열", short: "장기", col: "#14b8a6", pts: br.map(function (r) { return [r[0], r[4]]; }), w: 2.6 },
+      { name: "5·10·20일선 정배열", short: "단기", col: "#eab308", pts: br.map(function (r) { return [r[0], r[5]]; }), w: 1.3 }];
+    return '<section class="td-card td-trend" id="td-trendcard"><div class="td-ch"><h2>시장 추세 <small>200일선(EMA) 기준 · ' + ymd(TR.asof) + " 마감 · 코스피·코스닥 보통주 " + last[1].toLocaleString("ko-KR") + "곳</small></h2>" + seg + "</div>" +
+      '<div class="td-tr-top"><div class="td-sc"><div class="td-sc-n"><em>추세 점수</em><b data-st="color:' + scC + '">' + TR.score + "</b><small>/ 100</small></div>" +
+      '<div class="td-sc-l" data-st="color:' + scC + '">' + esc(TR.label) + "</div>" +
+      (hist.length > 1 ? lineChart([{ name: "추세 점수", short: "점수", col: scC, pts: hist, w: 2 }], { h: 90, r: 40, fmt: function (v) { return Math.round(v); } }) : "") +
+      '<div class="td-scis">' + items + '</div><p class="td-note">75↑ 강한 상승 · 55↑ 상승 · 35↑ 중립·혼조 · 그 아래 하락 추세</p></div>' +
+      '<div class="td-ixs">' + ixCard("코스피", TR.idx.KOSPI, n) + ixCard("코스닥", TR.idx.KOSDAQ, n) + "</div></div>" +
+      '<div class="td-brs">' +
+      brBox("200일선 위 종목", "종가가 자기 200일 지수이동평균(EMA) 위에 있는 종목 비율. 50% 위면 시장 절반 이상이 장기 상승 추세.", last[2], wk[2], legend(b200) + lineChart(b200, { h: 170, r: 70, hline: 50, names: 1, fmt: function (v) { return v.toFixed(0) + "%"; } })) +
+      brBox("정배열 종목", "5>10>20>60>120일선(단순이동평균)이 차례로 놓인 종목 = 장기 상승 추세 완성. 5>10>20 = 단기 상승.", last[4], wk[4], legend(bal) + lineChart(bal, { h: 170, r: 70, names: 1, fmt: function (v) { return v.toFixed(0) + "%"; } })) +
+      '<div class="td-brb"><div class="td-brb-h"><em>52주 신고가 · 신저가</em><b><span class="up">' + last[8] + '</span> / <span class="dn">' + last[9] + "</span></b><span>오른 " + last[6] + " · 내린 " + last[7] + "</span></div>" +
+      '<p class="td-note">그날 52주 최고가를 새로 쓴 종목(위, 빨강)과 최저가를 새로 쓴 종목(아래, 파랑) 수.</p>' + hlBars(br) + "</div></div>" +
+      '<p class="td-foot">' + esc(TR.rule) + " 갱신 " + esc(TR.updated) + " KST · 자료 네이버 증권 일봉.</p></section>";
+  }
+  function bindTrend() {
+    host.querySelectorAll("[data-trn]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        V.tr = +b.dataset.trn;
+        var old = host.querySelector("#td-trendcard"); if (!old) return;
+        old.insertAdjacentHTML("afterend", trendBoard()); old.remove(); bindCharts(host.querySelector("#td-trendcard")); bindTrend();
+      });
+    });
+  }
   function bindHeat() {   // 기간 버튼 = 그 칸만 다시 그림(2026-12-11 사용자: 누르면 위로 올라가지 말고 그 자리에서)
     host.querySelectorAll("[data-heat]").forEach(function (b) {
       b.addEventListener("click", function () {
@@ -243,6 +323,7 @@
   function renderHome() {
     var core = D.themes.filter(function (t) { return t.core; }), rest = D.themes.filter(function (t) { return !t.core; }).sort(function (a, b) { return b.score - a.score; });
     host.innerHTML = head("勢", "트레이딩", "KRX · Theme Trading", "한국 테마 · 밸류체인 · 수급 · 기준일 " + ymd(D.asof) + " · 갱신 " + esc(D.updated) + " KST") +
+      trendBoard() +
       '<div class="td-mks">' + mktCard("코스피", D.market.KOSPI) + mktCard("코스닥", D.market.KOSDAQ) + mktHist() + "</div>" +
       '<section class="td-sec"><div class="td-sh"><h2>오늘의 추천 테마</h2><span class="td-note">수급·거래량·뉴스·주가로 매긴 점수 상위 3 — 장 마감 후 갱신</span></div><div class="td-pks">' + D.picks.map(pickCard).join("") + "</div></section>" +
       cmpBoard() +
@@ -253,6 +334,7 @@
       '<p class="td-foot">상대강도: ' + esc(D.rule.rs) + "<br>추천 점수: " + esc(D.rule.pick) + "<br>자료: 네이버 증권(일봉·투자자별 매매·종목 뉴스). 수급은 외국인·기관 순매수 수량 × 그날 종가로 계산한 억원.</p>";
     bindHeat();
     bindCmp();
+    bindTrend();
     bindCharts(host);
   }
   function head(kanji, title, eyebrow, sub, back) {
@@ -436,8 +518,9 @@
     };
     if (D) return run();
     host.innerHTML = '<div class="loading">불러오는 중…</div>';
-    Promise.all([getJSON(BASE + "index.json"), getJSON(BASE + "picks.json").catch(function () { return { days: {} }; }), getJSON(BASE + "mkt.json").catch(function () { return { days: {} }; })])
-      .then(function (r) { D = r[0]; PK = r[1]; MK = r[2]; run(); })
+    Promise.all([getJSON(BASE + "index.json"), getJSON(BASE + "picks.json").catch(function () { return { days: {} }; }), getJSON(BASE + "mkt.json").catch(function () { return { days: {} }; }),
+      getJSON("data/kr/all/trend.json").catch(function () { return null; })])
+      .then(function (r) { D = r[0]; PK = r[1]; MK = r[2]; TR = r[3]; run(); })
       .catch(function (e) { host.innerHTML = '<div class="td-empty">트레이딩 자료를 못 불러왔습니다(' + esc(e.message) + ")</div>"; });
   }
   // ESC = 한 단계 뒤로(2026-12-11 사용자): 검색칸 → 칸에서 빠짐, 펼친 종목 → 접음, 테마 화면 → 트레이딩 첫 화면
