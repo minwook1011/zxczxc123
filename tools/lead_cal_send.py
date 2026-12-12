@@ -4,7 +4,7 @@
   사용자: 「매주 일요일 저녁 6시에 그 일주일 달력 보내 주고, 매일 오전 5시에 그날 뭐뭐 지표 뜨는지 일정 보내 줘」
 
   자료  docs/data/jp/lead/calendar.json(사이트 선행지표 달력, lead_home.py) + 연금 가입자 갱신일(6532 원장 lead.next)
-  매일  그날 나오는 지표를 시간대(lead_due.slot_of — 아침 정부 통계 / 오후 / 저녁 월차·JNTO)와 종류별로, 쓰는 기업 많은 순
+  매일  (평일만, 2026-12-12 사용자: 주말에는 안 오게) 그날 나오는 지표를 시간대(lead_due.slot_of — 아침 정부 통계 / 오후 / 저녁 월차·JNTO)와 종류별로, 쓰는 기업 많은 순
   매주  월~일 7칸 달력 사진(날마다 개수·종류·주요 지표) + 한 줄 요약
 
   python tools/lead_cal_send.py --daily [YYYY-MM-DD]     (기본 오늘)
@@ -178,9 +178,16 @@ def main():
     send = not a.dry and tok and chat
     if a.daily is not None:
         day = date.fromisoformat(a.daily) if a.daily else date.today()
-        txt = daily(day, ev, names)
-        print(txt)
-        if send:
+        # 주말(토·일)에는 그날 일정을 보내지 않는다(2026-12-12 사용자) — 일요일 18시 다음 주 달력(--weekly)은 그대로
+        if day.weekday() >= 5:
+            print(f"{md(day)} 주말이라 그날 일정은 보내지 않음")
+            send_d = False
+            txt = None
+        else:
+            send_d = send
+            txt = daily(day, ev, names)
+            print(txt)
+        if send_d:
             print("보냄" if S.tg("sendMessage", tok, {"chat_id": chat, "text": txt, "disable_web_page_preview": "true"}).get("ok") else "실패")
     if a.weekly is not None:
         day = date.fromisoformat(a.weekly) if a.weekly else (date.today() + timedelta(days=1) if date.today().weekday() == 6 else date.today())
