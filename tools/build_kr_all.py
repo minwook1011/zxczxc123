@@ -186,7 +186,9 @@ def stock(code, rows, B):
           "e50": round((c / e50[-1] - 1) * 100, 1) if e50[-1] else None,
           "al5": bool(s120[-1] and s5[-1] > s10[-1] > s20[-1] > s60[-1] > s120[-1]),
           "al3": bool(s20[-1] and s5[-1] > s10[-1] > s20[-1]),
-          "vr": round(sum(vo[-5:]) / 5 / (sum(vo[-65:-5]) / 60), 2) if n >= 65 and sum(vo[-65:-5]) else None}
+          "vr": round(sum(vo[-5:]) / 5 / (sum(vo[-65:-5]) / 60), 2) if n >= 65 and sum(vo[-65:-5]) else None,
+          # 최근 20거래일 평균 거래대금(억, 종가×거래량) — 10년 재무 대상 고를 때(tools/kr_fin10.py)
+          "a20": round(sum(r[4] * r[5] for r in rows[-20:]) / min(20, n) / 1e8, 1)}
     # 200일선(EMA) 돌파 — 최근 20일 안에 아래에 있다가 지금 위
     x200 = None
     if e200[-1] and c > e200[-1]:
@@ -404,7 +406,7 @@ def main():
             continue
         f = fin_sum(FIN.get(c))
         items_[c] = {"n": u["n"], "m": u["m"], "s": SEC.get(c) or ABOUT[c].get("wics") or "", "mc": u["mc"], "amt": u["amt"],
-                     **{k: st[k] for k in ("c", "d1", "w1", "m1", "m3", "y1", "ytd", "off", "nh", "nhd", "e200", "e50", "al5", "al3", "vr", "x200", "turn")},
+                     **{k: st[k] for k in ("c", "d1", "w1", "m1", "m3", "y1", "ytd", "off", "nh", "nhd", "e200", "e50", "al5", "al3", "vr", "x200", "turn", "a20")},
                      **{"f" + k: v for k, v in f.items()}}
     secs = sorted({x["s"] for x in items_.values() if x["s"]}, key=lambda s: -sum(1 for x in items_.values() if x["s"] == s))
     save(os.path.join(OUT, "index.json"), {"updated": now.strftime("%Y-%m-%d %H:%M"), "asof": lastd, "n": len(items_), "sectors": secs, "items": items_})

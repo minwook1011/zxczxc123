@@ -1816,6 +1816,7 @@
       (cols.length ? '<div class="dsec"><span>분기 재무제표</span><span class="hint">억원 · 오른쪽 끝 = 다음 분기 컨센서스</span></div>' + ftable(cols, { unit: "억원", planLab: "컨센서스" }) +
         '<p class="note">네이버 증권 재무 요약(연결 우선). YoY 는 1년 전 분기가 표 안에 있을 때만.</p>' +
         (rows.length > 1 ? '<div class="charts">' + barLine(rows, 0, "매출액") + barLine(rows, 1, "영업이익") + "</div><p class=\"note\">막대 위 선 = 전 분기 대비(%)</p>" : "") : "") +
+      '<div id="kr-f10"></div>' +
       (at ? '<div class="dsec"><span>연간 실적 · 컨센서스</span><span class="hint">억원 · 작은 글씨 = 전년 대비</span></div>' + at : "") +
       '<div class="dsec">기본 정보</div><div class="kmini">' + kv.map(function (k) { return "<div><span>" + k[0] + "</span><b>" + k[1] + "</b></div>"; }).join("") + "</div>" +
       (res ? '<div class="dsec">증권사 리포트</div><div class="box kr-list">' + res + "</div>" : "") +
@@ -1829,6 +1830,32 @@
       b.onclick = function () { pin.querySelectorAll("[data-rt]").forEach(function (x) { x.classList.toggle("on", x === b); }); pin.querySelectorAll("[data-rp]").forEach(function (p) { p.hidden = p.dataset.rp !== b.dataset.rt; }); };
     });
     pin.querySelectorAll(".fswrap").forEach(function (fw) { fw.scrollLeft = fw.scrollWidth; });
+    krF10(c);
+  }
+  /* 10년 연간 재무(DART · tools/kr_fin10.py, 2026-12-12 사용자) — data/kr/fin10/<코드>.json 이 있는 기업만 */
+  function krF10(c) {
+    var k = "data/kr/fin10/" + c;
+    (CO[k] !== undefined ? Promise.resolve(CO[k]) : getJSON(k + ".json").catch(function () { return null; })).then(function (f) {
+      CO[k] = f; var box = document.getElementById("kr-f10"); if (!f || !box || !f.p || !f.p.length) return;
+      var n = f.p.length, ix = []; for (var i = n - 1; i >= 0; i--) ix.push(i);   // 오래된 해 → 최근
+      var g = function (key, i) { return f[key] ? f[key][i] : null; };
+      var yo = function (key, i) { var v = g(key, i), pv = i + 1 < n ? g(key, i + 1) : null; return v != null && pv > 0 ? (v / pv - 1) * 100 : null; };
+      var rt = function (a, b) { return a != null && b ? a / b * 100 : null; };
+      var am = function (v) { return v == null ? "—" : num(v, Math.abs(v) < 10 ? 1 : 0); }, pc = function (v) { return v == null ? "—" : v.toFixed(1) + "%"; };
+      var R = [["매출액", "b", function (i) { return am(g("rev", i)); }, function (i) { return yo("rev", i); }], ["영업이익", "b", function (i) { return am(g("op", i)); }, function (i) { return yo("op", i); }],
+        ["영업이익률", "r", function (i) { return pc(rt(g("op", i), g("rev", i))); }], ["순이익", "", function (i) { return am(g("ni", i)); }], ["지배주주순이익", "", function (i) { return am(g("cni", i)); }],
+        ["자산총계", "", function (i) { return am(g("ta", i)); }], ["부채총계", "", function (i) { return am(g("tl", i)); }], ["자본총계", "", function (i) { return am(g("te", i)); }],
+        ["부채비율", "r", function (i) { return pc(rt(g("tl", i), g("te", i))); }], ["ROE(지배)", "r", function (i) { return pc(rt(g("cni", i), g("ce", i))); }],
+        ["영업활동현금흐름", "", function (i) { return am(g("ocf", i)); }], ["설비투자(capex)", "", function (i) { return am(g("capex", i)); }],
+        ["잉여현금흐름(FCF)", "b", function (i) { var o = g("ocf", i), cx = g("capex", i); return o == null || cx == null ? "—" : am(o - cx); }]];
+      var t = '<div class="fswrap"><table class="ft sm-ann"><thead><tr><th>결산기</th>' + ix.map(function (i) { return "<th>" + esc(f.p[i]) + "</th>"; }).join("") + "</tr></thead><tbody>" +
+        R.map(function (r) { if (r[0] !== "영업이익률" && r[0] !== "부채비율" && r[0] !== "ROE(지배)" && r[0] !== "잉여현금흐름(FCF)" && ix.every(function (i) { return r[2](i) === "—"; })) return "";
+          return '<tr class="' + r[1] + '"><td>' + r[0] + "</td>" + ix.map(function (i) { var y = r[3] ? r[3](i) : null; return "<td>" + r[2](i) + (y != null ? '<small class="' + (y > 0 ? "up" : y < 0 ? "dn" : "") + '">' + pctTxt(y) + "</small>" : "") + "</td>"; }).join("") + "</tr>"; }).join("") + "</tbody></table></div>";
+      var rows = ix.map(function (i) { return { p: f.p[i].slice(2), v: [g("rev", i), g("op", i), g("ni", i)], yoy: [yo("rev", i), yo("op", i), null] }; });
+      box.innerHTML = '<div class="dsec"><span>연간 실적 10년</span><span class="hint">억원 · DART 사업보고서(' + (f.basis === "OFS" ? "별도" : "연결") + ") · 작은 글씨 = 전년 대비</span></div>" + t +
+        (rows.length > 1 ? '<div class="charts">' + barLine(rows, 0, "매출액") + barLine(rows, 1, "영업이익") + "</div>" : "");
+      box.querySelectorAll(".fswrap").forEach(function (fw) { fw.scrollLeft = fw.scrollWidth; });
+    });
   }
   function drawSmall(c, it, d) {
     var qs = d.qs || [], lq = qs[qs.length - 1] || {}, last = d.px && d.px.length ? d.px[d.px.length - 1][1] : it.px;

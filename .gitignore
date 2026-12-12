@@ -23,3 +23,4 @@ tools/lead_trends_daily.log
 
 # 트레이딩 탭 기업 개요 캐시(wisereport)
 tools/trade_cache/
+tools/kr_fin10_inbox/
