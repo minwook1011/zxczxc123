@@ -182,6 +182,8 @@ def stock(code, rows, B):
           "ytd": round((c / y0[-1][4] - 1) * 100, 2) if y0 and y0[-1][4] else None,
           "hi": h52, "off": round((c / h52 - 1) * 100, 1) if h52 else None,
           "nh": nhd is not None and nhd < 5, "nhd": nhd,
+          # 최근 5거래일 안에 52주 최저가(저가 기준)를 새로 썼나 — 트레이딩 「신고가·신저가」 상세(2026-12-13)
+          "nl": n >= 60 and min(r[3] for r in rows[-5:]) <= min(r[3] for r in rows[-250:]),
           "e200": round((c / e200[-1] - 1) * 100, 1) if e200[-1] else None,
           "e50": round((c / e50[-1] - 1) * 100, 1) if e50[-1] else None,
           "al5": bool(s120[-1] and s5[-1] > s10[-1] > s20[-1] > s60[-1] > s120[-1]),
@@ -406,7 +408,7 @@ def main():
             continue
         f = fin_sum(FIN.get(c))
         items_[c] = {"n": u["n"], "m": u["m"], "s": SEC.get(c) or ABOUT[c].get("wics") or "", "mc": u["mc"], "amt": u["amt"],
-                     **{k: st[k] for k in ("c", "d1", "w1", "m1", "m3", "y1", "ytd", "off", "nh", "nhd", "e200", "e50", "al5", "al3", "vr", "x200", "turn", "a20")},
+                     **{k: st[k] for k in ("c", "d1", "w1", "m1", "m3", "y1", "ytd", "off", "nh", "nhd", "e200", "e50", "al5", "al3", "vr", "x200", "turn", "a20", "nl")},
                      **{"f" + k: v for k, v in f.items()}}
     secs = sorted({x["s"] for x in items_.values() if x["s"]}, key=lambda s: -sum(1 for x in items_.values() if x["s"] == s))
     save(os.path.join(OUT, "index.json"), {"updated": now.strftime("%Y-%m-%d %H:%M"), "asof": lastd, "n": len(items_), "sectors": secs, "items": items_})
