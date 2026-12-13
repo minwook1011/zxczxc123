@@ -2134,7 +2134,7 @@
   var ND_ST = ["", "언급", "시작", "숫자 등장", "본격화", "실적 기여", "축소"];
   var ND_STH = ["", "검토·준비 중이라고만 말함", "시험 판매·출시·1호점", "매출·점포 수·수주가 처음 붙음", "증설·투자·채용, 계획·가이던스에 포함", "회사가 성장 이유로 직접 지목", "언급이 줄거나 사라짐"];
   var ND_KIND = ["새 사업", "제품군", "판로", "고객층", "지역", "방식"];
-  S.ndK = ""; S.ndV = ""; S.ndSort = "grp"; S.ndN = 60; S.ndG = 0;
+  S.ndK = ""; S.ndV = ""; S.ndSort = "grp"; S.ndTab = ""; S.ndSec = ""; S.ndN = 60; S.ndG = 0;
   function ndMarks() { return load("es-newdx-mark"); }
   function ndCur(x) { return (x.h || [])[x.h.length - 1] || {}; }
   function ndUp(x, per) {   // 이번 분기에 처음 나왔거나 단계가 올라간 시도
@@ -2146,32 +2146,67 @@
       '<b class="nd-stl s' + st + '">' + esc(ND_ST[st] || "—") + "</b></span>";
   }
   var ND_RULE = ["매출 YoY +10% 이상", "영업이익 YoY +20% 이상", "영업이익률 YoY +1%p 이상 개선", "매출 성장률 +2%p 이상 가속(직전 분기 대비)", "영업이익 성장률 +10%p 이상 가속"];
-  function ndVerdict(D) {   // 에이전트 토론 판정(2026-12-13 사용자: 나열 말고 판단, 숫자로 조금이라도 확인된 것만)
-    var V = D.verdict;
-    var rule = '<details class="nd-rule"' + (V ? "" : " open") + '><summary><b>판정 기준</b> — 아래 다섯 가지 중 <b>하나라도</b> 맞으면 숫자로 확인된 것으로 봅니다</summary><ol>' + ND_RULE.map(function (r) { return "<li>" + esc(r) + "</li>"; }).join("") + "</ol>" +
-      "<p>숫자는 가장 좁은 단위부터 봅니다: <b>시도 자체 숫자</b>(그 사업의 매출·점포·수주) → 없으면 <b>그 시도가 들어 있는 부문</b>(결산단신 부문 실적, 누적) → 그래도 없으면 <b>회사 전체</b>(분기 단독). 회사 숫자를 쓸 때는 그 시도가 회사에서 의미 있는 크기인지 함께 봅니다.</p>" +
-      "<p>판정은 에이전트끼리 토론해 냅니다: 업종별 분석가가 <b>제안</b>(왜 확장이 시작됐나 + 숫자) → 반박 담당이 <b>공격</b>(숫자가 정말 그 시도에서 나왔나, 인수·가격 인상·환율·일회성은 아닌가) → 심사가 <b>최종 판정</b>.</p></details>";
-    if (!V) return '<h3 class="nd-h">판정</h3>' + rule + '<div class="nd-empty"><b>판정 준비 중입니다.</b><p>아래 시도 장부를 바탕으로 에이전트 토론 판정을 돌리는 중입니다.</p></div>';
+  function ndVerdict(D, ledger, intro) {   // 2026-12-13 사용자: 처음엔 한눈에 보는 시각자료 → 누르면 목록 → 줄을 누르면 세부
+    var V = D.verdict || { picks: [], inds: [], drop: [] }, all = D.items || [];
     function chips(n) { return (n && n.pass || []).map(function (x) { return '<span class="nd-pass">' + esc(x) + "</span>"; }).join(""); }
     function lvl(n) { return n && n.level ? '<span class="nd-lv">' + esc(n.level) + " 숫자</span>" : ""; }
-    var inds = (V.inds || []).length ? '<h3 class="nd-h">확장이 시작되는 산업 <small>여러 회사가 같은 걸 시작했고 숫자도 따라온 것</small></h3><div class="nd-inds">' + V.inds.map(function (x) {
-      return '<div class="nd-ind"><div class="nd-indh"><b>' + esc(x.name) + '</b><span class="nd-v v' + (x.v === "확장 시작" ? "1" : "2") + '">' + esc(x.v || "") + "</span></div><p>" + esc(x.why || "") + "</p>" +
-        (x.num ? '<p class="nd-num">' + esc(x.num) + "</p>" : "") + '<div class="nd-cos">' + (x.cos || []).map(function (c) { var o = (D.items || []).filter(function (y) { return y.c === c; })[0]; return '<a class="chip" data-c="' + esc(c) + '">' + esc(o ? o.n : c) + " " + esc(c) + "</a>"; }).join("") + "</div>" +
-        (x.judge ? '<p class="nd-jd"><b>심사</b> ' + esc(x.judge) + "</p>" : "") + "</div>";
-    }).join("") + "</div>" : "";
     function card(x) {
-      return '<article class="nd-pick"><div class="nd-pkh"><span class="nd-v v' + (x.v === "확장 시작" ? "1" : "2") + '">' + esc(x.v || "") + '</span><a class="nd-co" data-c="' + esc(x.c) + '">' + esc(x.n) + ' <small class="mono">' + esc(x.c) + "</small></a>" +
+      return '<article class="nd-pick"><div class="nd-pkh"><span class="nd-v v' + (x.v === "확장 시작" ? "1" : "2") + '">' + esc(x.v || "") + '</span>' + (x.f === 3 ? '<span class="nd-fr" title="' + esc(x.fresh || "") + '">신선</span>' : "") + '<a class="nd-co" data-c="' + esc(x.c) + '">' + esc(x.n) + ' <small class="mono">' + esc(x.c) + "</small></a>" +
         (x.sec ? '<span class="nd-bm">' + esc(x.sec) + "</span>" : "") + '<button type="button" class="chip nd-led" data-ndq="' + esc(x.c) + '">시도 장부 보기</button></div>' +
-        '<h4>' + esc(x.title || "") + "</h4><p>" + esc(x.why || "") + "</p>" +
+        '<h4>' + esc(x.title || "") + "</h4>" + (x.f >= 2 && x.fresh ? '<p class="nd-frt"><b>' + (x.f === 3 ? "신선한 점" : "새로운 점") + "</b> " + esc(x.fresh) + "</p>" : "") + "<p>" + esc(x.why || "") + "</p>" +
         '<div class="nd-numrow">' + lvl(x.num) + chips(x.num) + '<span class="nd-numt">' + esc((x.num && x.num.text) || "") + "</span></div>" +
         ((x.con || x.judge) ? '<details class="nd-deb"><summary>반박과 심사</summary>' + (x.con ? '<p><b>반박</b> ' + esc(x.con) + "</p>" : "") + (x.judge ? '<p><b>심사</b> ' + esc(x.judge) + "</p>" : "") + "</details>" : "") + "</article>";
     }
-    var row = function (x) { return '<details class="nd-wt"><summary><span class="nd-v v' + (x.v === "확장 시작" ? "1" : "2") + '">' + esc(x.v || "") + '</span><b class="nd-wtn">' + esc(x.n) + ' <small class="mono">' + esc(x.c) + '</small></b><span class="nd-wtt">' + esc(x.title || "") + '</span><span class="nd-wtc">' + chips({ pass: ((x.num && x.num.pass) || []).slice(0, 2) }) + (((x.num && x.num.pass) || []).length > 2 ? '<span class="nd-pass">+' + (x.num.pass.length - 2) + "</span>" : "") + "</span></summary>" + card(x) + "</details>"; };
-    var go = (V.picks || []).filter(function (x) { return x.v === "확장 시작"; }), wt = (V.picks || []).filter(function (x) { return x.v !== "확장 시작"; });
-    return '<h3 class="nd-h">판정 <small>' + esc(V.updated || "") + " · 제안 " + (V.nProp || "") + "건 → 확장 시작 " + go.length + " · 지켜봄 " + wt.length + "</small></h3>" + rule + inds +
-      (go.length ? '<h3 class="nd-h">확장 시작 — 기업</h3><div class="nd-picks">' + go.slice(0, 10).map(card).join("") + "</div>" + (go.length > 10 ? '<div class="nd-wts nd-gol">' + go.slice(10).map(row).join("") + "</div>" : "") : "") +
-      (wt.length ? '<h3 class="nd-h">지켜볼 것 <small>시작은 보이는데 숫자나 귀속이 아직 약함</small></h3><div class="nd-wts">' + wt.map(row).join("") + "</div>" : "") +
-      ((V.drop || []).length ? '<details class="nd-drop"><summary>아깝게 탈락 ' + V.drop.length + "건</summary>" + V.drop.map(function (x) { return '<div class="nd-dr"><a class="nd-co" data-c="' + esc(x.c) + '">' + esc(x.n) + ' <small class="mono">' + esc(x.c) + "</small></a> <b>" + esc(x.title || "") + "</b><p>" + esc(x.reason || "") + "</p></div>"; }).join("") + "</details>" : "");
+    var row = function (x, fr) { return '<details class="nd-wt"><summary><span class="nd-v v' + (x.v === "확장 시작" ? "1" : "2") + '">' + esc(x.v || "") + '</span><b class="nd-wtn">' + (x.f === 3 ? '<span class="nd-fr" title="' + esc(x.fresh || "") + '">신선</span>' : "") + esc(x.n) + ' <small class="mono">' + esc(x.c) + '</small></b><span class="nd-wtt">' + esc((fr && x.fresh) || x.title || "") + '</span><span class="nd-wtc">' + chips({ pass: ((x.num && x.num.pass) || []).slice(0, 2) }) + (((x.num && x.num.pass) || []).length > 2 ? '<span class="nd-pass">+' + (x.num.pass.length - 2) + "</span>" : "") + "</span></summary>" + card(x) + "</details>"; };
+    var sec = S.ndSec || "", P = V.picks || [];
+    var coSec = {}; all.forEach(function (x) { coSec[x.c] = x.sec || ""; });
+    var inSec = function (x) { return !sec || (x.sec || coSec[x.c] || "") === sec; };
+    var isGo = function (x) { return x.v === "확장 시작"; };
+    var fr = P.filter(function (x) { return x.f === 3; }), go = P.filter(isGo), wt = P.filter(function (x) { return !isGo(x); }), inds = V.inds || [];
+    var tab = S.ndTab || (fr.length ? "fr" : "go");
+    var tabs = [["fr", "신선한 것", fr.length, "업계에서도 드문 새 시도"], ["go", "확장 시작", go.length, "새 시도 + 숫자 기준 통과"], ["wt", "지켜봄", wt.length, "시작은 했는데 숫자가 아직"],
+      ["ind", "산업 테마", inds.length, "여러 회사가 같이 시작한 것"], ["led", "시도 장부", all.length, "결산단신에 처음 나온 시도 전부"]];
+    var tiles = '<div class="nd-tiles">' + tabs.map(function (t) { return '<button type="button" class="nd-tile t-' + t[0] + '" data-ndtab="' + t[0] + '" aria-pressed="' + (tab === t[0]) + '"><b>' + t[2] + "</b><span>" + esc(t[1]) + "</span><em>" + esc(t[3]) + "</em></button>"; }).join("") + "</div>";
+    // 업종별 판정 수 — 막대(확장 시작 민트 → 지켜봄 보라), 누르면 아래 목록이 그 업종만
+    var SC = {}; P.forEach(function (x) { var k = x.sec || coSec[x.c] || "기타", r = SC[k] || (SC[k] = { go: 0, wt: 0, fr: 0 }); if (isGo(x)) r.go++; else r.wt++; if (x.f === 3) r.fr++; });
+    var secs = Object.keys(SC).sort(function (a, b) { return (SC[b].go + SC[b].wt) - (SC[a].go + SC[a].wt) || SC[b].go - SC[a].go; });
+    var mx = Math.max.apply(null, secs.map(function (k) { return SC[k].go + SC[k].wt; }).concat([1]));
+    var W = 900, L = 132, BW = 560, RH = 24, T = 36, H = T + secs.length * RH + 28;
+    var svg = secs.length ? '<div class="nd-chart"><svg class="nd-sc" viewBox="0 0 ' + W + " " + H + '" width="100%" role="img" aria-label="업종별 판정 수">' +
+      '<g class="lg"><rect x="' + L + '" y="9" width="12" height="12" rx="3" class="b1"/><text x="' + (L + 18) + '" y="19">확장 시작</text><rect x="' + (L + 92) + '" y="9" width="12" height="12" rx="3" class="b2"/><text x="' + (L + 110) + '" y="19">지켜봄</text>' +
+      '<text x="' + (L + 172) + '" y="19" class="mut">막대 끝 숫자 = 확장 시작 · 지켜봄 · 신선 — 업종을 누르면 아래 목록이 그 업종만</text></g>' +
+      secs.map(function (k, i) {
+        var r = SC[k], y = T + i * RH, w1 = r.go / mx * BW, w2 = r.wt / mx * BW, x2 = L + w1 + (r.go ? 2 : 0);
+        return '<g class="sr' + (sec === k ? " on" : sec ? " dim" : "") + '" data-ndsec="' + esc(k) + '"><rect class="hit" x="0" y="' + (y - 3) + '" width="' + W + '" height="' + RH + '"/>' +
+          '<text x="' + (L - 10) + '" y="' + (y + 13) + '" text-anchor="end" class="lb">' + esc(k) + "</text>" +
+          (r.go ? '<rect class="b1" x="' + L + '" y="' + (y + 2) + '" width="' + Math.max(w1, 3).toFixed(1) + '" height="14" rx="4"/>' : "") +
+          (r.wt ? '<rect class="b2" x="' + x2.toFixed(1) + '" y="' + (y + 2) + '" width="' + Math.max(w2, 3).toFixed(1) + '" height="14" rx="4"/>' : "") +
+          '<text x="' + (x2 + (r.wt ? Math.max(w2, 3) : 0) + 8).toFixed(1) + '" y="' + (y + 13) + '" class="vl">' + r.go + " · " + r.wt + (r.fr ? " · 신선 " + r.fr : "") + "</text></g>";
+      }).join("") +
+      '<text x="0" y="' + (H - 6) + '" class="src">출처: 결산단신(TDnet) 경영성과 글·분기 실적 · 판정 ' + esc(V.updated || "") + " 에이전트 토론(제안 → 반박 → 심사)</text></svg></div>" : "";
+    var rule = '<details class="nd-rule"><summary><b>숫자 기준</b> — 하나만 넘어도 통과: 매출 +10% · 영업이익 +20% · 이익률 +1%p · 매출 가속 +2%p · 영업이익 가속 +10%p <u>자세히</u></summary>' + '<ol>' + ND_RULE.map(function (r) { return "<li>" + esc(r) + "</li>"; }).join("") + "</ol>" +
+      "<p>숫자는 가장 좁은 단위부터 봅니다: <b>시도 자체 숫자</b>(그 사업의 매출·점포·수주) → 없으면 <b>그 시도가 들어 있는 부문</b>(결산단신 부문 실적, 누적) → 그래도 없으면 <b>회사 전체</b>(분기 단독). 회사 숫자를 쓸 때는 그 시도가 회사에서 의미 있는 크기인지 함께 봅니다.</p>" +
+      "<p>판정은 에이전트끼리 토론해 냅니다: 업종별 분석가가 <b>제안</b>(왜 확장이 시작됐나 + 숫자) → 반박 담당이 <b>공격</b>(숫자가 정말 그 시도에서 나왔나, 인수·가격 인상·환율·일회성은 아닌가) → 심사가 <b>최종 판정</b>.</p>" + intro + "</details>";
+    var secNote = sec ? '<div class="nd-secf">업종 <b>' + esc(sec) + '</b>만 보는 중 <button type="button" class="chip" data-ndsec="">전체 업종</button></div>' : "";
+    var lst = function (arr, f) { arr = arr.filter(inSec); return arr.length ? '<div class="nd-wts' + (f ? " nd-frl" : "") + '">' + arr.map(function (x) { return row(x, f); }).join("") + "</div>" : '<div class="empty">이 업종에는 없습니다.</div>'; };
+    var note = function (t) { return '<p class="nd-tabn">' + t + "</p>"; };
+    var body;
+    if (tab === "fr") body = note("업계에서도 드문 새 형태·조합만 모았습니다. 숫자 판정과 따로, 아이디어가 새로운 것 — 그중 <b>" + fr.filter(isGo).length + "</b>곳은 숫자도 기준을 넘었습니다. 줄을 누르면 근거가 펼쳐집니다.") + lst(fr, 1);
+    else if (tab === "go") body = note("새 시도가 실제로 진행 중이고, 시도 → 부문 → 회사 순으로 가장 좁은 숫자가 기준 하나를 넘은 곳입니다. 강한 순서, 줄을 누르면 근거가 펼쳐집니다.") + lst(go);
+    else if (tab === "wt") {
+      var dr = (V.drop || []).filter(inSec);
+      body = note("시작은 보이는데 숫자가 모든 기준에 못 미치거나, 아직 말만 있는 단계, 또는 회사가 너무 커서 숫자가 이 시도를 말해 주지 못하는 곳입니다.") + lst(wt) +
+        (dr.length ? '<details class="nd-drop"><summary>아깝게 탈락 ' + dr.length + "건 — 숫자의 주인이 따로 있는 것(인수·시세·환율·일회성)</summary>" + dr.map(function (x) { return '<div class="nd-dr"><a class="nd-co" data-c="' + esc(x.c) + '">' + esc(x.n) + ' <small class="mono">' + esc(x.c) + "</small></a><b>" + esc(x.title || "") + "</b><p>" + esc(x.reason || "") + "</p></div>"; }).join("") + "</details>" : "");
+    } else if (tab === "ind") {
+      var ii = inds.filter(function (x) { return !sec || (x.cos || []).some(function (c) { return coSec[c] === sec; }); });
+      body = note("여러 회사가 같은 걸 시작했고 숫자도 따라온 것. 줄을 누르면 이유와 회사가 나옵니다.") + (ii.length ? '<div class="nd-wts">' + ii.map(function (x) {
+        return '<details class="nd-wt ind"><summary><span class="nd-v v' + (x.v === "확장 시작" ? "1" : "2") + '">' + esc(x.v || "") + '</span><b class="nd-wtn">' + esc(x.name) + '</b><span class="nd-wtt">' + esc(x.num || "") + '</span><span class="nd-wtc"><span class="nd-pass">' + (x.cos || []).length + "곳</span></span></summary>" +
+          '<div class="nd-ind"><p>' + esc(x.why || "") + "</p>" + (x.num ? '<p class="nd-num">' + esc(x.num) + "</p>" : "") + '<div class="nd-cos">' + (x.cos || []).map(function (c) { var o = all.filter(function (y) { return y.c === c; })[0]; return '<a class="chip" data-c="' + esc(c) + '">' + esc(o ? o.n : c) + " " + esc(c) + "</a>"; }).join("") + "</div>" +
+          (x.judge ? '<p class="nd-jd"><b>심사</b> ' + esc(x.judge) + "</p>" : "") + "</div></details>";
+      }).join("") + "</div>" : '<div class="empty">이 업종에는 없습니다.</div>');
+    } else body = ledger;
+    return '<div class="nd-top0"><span>결산단신 ' + esc(D.period || "") + " · 판정 " + esc(V.updated || "") + " · " + Object.keys(coSec).length + "개사 " + all.length + "개 시도에서 제안 " + (V.nProp || "") + "건을 토론으로 판정</span></div>" +
+      tiles + rule + svg + '<div class="nd-body" id="ndbody">' + secNote + body + "</div>";
   }
   function newView() {
     if (!S.newdx) {
@@ -2205,11 +2240,14 @@
         (rows.length > 8 ? '<details class="nd-gmore"><summary>나머지 ' + (rows.length - 8) + "곳</summary>" + rows.slice(8).map(row).join("") + "</details>" : "") + "</div>";
     }).join("") + "</div>" + (groups.length > 12 ? '<button type="button" class="chip nd-more" data-ndg="1">' + (S.ndG ? "접기" : "묶음 " + groups.length + "개 모두 보기") + "</button>" : "") : "";
     var q = (S.q || "").trim().toLowerCase();
+    var note0 = '<p class="nd-tabn">판정의 재료 — 결산단신에 처음 나온 시도 전부, 잡음 포함. 분기마다 단계를 다시 매깁니다.</p>';
     var rows = all.filter(function (x) {
+      if (S.ndSec && (x.sec || "") !== S.ndSec) return false;
       if (S.ndK && x.kind !== S.ndK) return false;
       var m = M[x.id] || "";
       if (S.ndV === "up" && !ndUp(x, per)) return false;
       if (S.ndV === "none" && m) return false;
+      if (S.ndV === "f3" && x.f !== 3) return false;
       if ((S.ndV === "y" || S.ndV === "n") && m !== S.ndV) return false;
       return !q || [x.n, x.c, x.t, x.grp, x.bm, x.kind, x.sec].join(" ").toLowerCase().indexOf(q) >= 0;
     });
@@ -2220,13 +2258,13 @@
     });
     function seg(id, cur, opts) { return '<div class="seg" id="' + id + '">' + opts.map(function (o) { return '<button data-v="' + esc(o[0]) + '" aria-pressed="' + (cur === o[0]) + '">' + esc(o[1]) + "</button>"; }).join("") + "</div>"; }
     var ctl = '<div class="ctl nd-ctl"><div class="fld"><span>종류</span>' + seg("ndk", S.ndK, [["", "전체"]].concat(ND_KIND.map(function (k) { return [k, k]; }))) + "</div>" +
-      '<div class="fld"><span>보기</span>' + seg("ndv", S.ndV, [["", "전체"], ["up", "단계 올라감"], ["none", "표시 안 함"], ["y", "볼 만함"], ["n", "잡음"]]) + "</div>" +
+      '<div class="fld"><span>보기</span>' + seg("ndv", S.ndV, [["", "전체"], ["f3", "신선한 것"], ["up", "단계 올라감"], ["none", "표시 안 함"], ["y", "볼 만함"], ["n", "잡음"]]) + "</div>" +
       '<div class="fld"><span>정렬</span>' + seg("ndsort", S.ndSort, [["grp", "같이 말한 회사 많은 순"], ["st", "이번 분기 변화 순"], ["new", "최근 처음 나온 순"]]) + "</div>" +
       '<div class="fld q"><label for="q">검색</label><input type="search" id="q" placeholder="회사 · 코드 · 시도 · 사업" value="' + esc(S.q) + '"></div>' +
       '<div class="count">' + esc(D.updated || "") + " 기준 · <b>" + rows.length + "</b>개 시도</div></div>";
     var list = rows.length ? '<div class="nd-list">' + rows.slice(0, S.ndN).map(function (x) {
       var cur = ndCur(x), m = M[x.id] || "", n = gco(x.grp || x.t);
-      return '<article class="nd-card' + (m === "n" ? " noise" : "") + '"><div class="nd-top"><a class="nd-co" data-c="' + esc(x.c) + '">' + esc(x.n) + ' <small class="mono">' + esc(x.c) + "</small></a>" + (x.sec ? '<span class="nd-bm">' + esc(x.sec) + "</span>" : "") +
+      return '<article class="nd-card' + (m === "n" ? " noise" : "") + '"><div class="nd-top"><a class="nd-co" data-c="' + esc(x.c) + '">' + esc(x.n) + ' <small class="mono">' + esc(x.c) + "</small></a>" + (x.f === 3 ? '<span class="nd-fr" title="' + esc(x.fresh || "") + '">신선</span>' : "") + (x.sec ? '<span class="nd-bm">' + esc(x.sec) + "</span>" : "") +
         '<span class="chip k">' + esc(x.kind || "") + "</span>" + (x.bm ? '<span class="nd-bm">' + esc(x.bm) + " 안에서</span>" : "") +
         (n >= 2 ? '<span class="chip">같이 말한 곳 ' + n + "</span>" : "") + (ndUp(x, per) ? '<em class="nd-up">↑ ' + esc(per) + (x.h.length === 1 ? " 처음" : " 올라감") + "</em>" : "") +
         '<span class="nd-mk"><button type="button" data-ndm="y" data-ndid="' + esc(x.id) + '" aria-pressed="' + (m === "y") + '">볼 만함</button><button type="button" data-ndm="n" data-ndid="' + esc(x.id) + '" aria-pressed="' + (m === "n") + '">잡음</button></span></div>' +
@@ -2236,7 +2274,7 @@
             (h.src ? ' <span class="nd-src">— ' + (h.u ? '<a href="' + esc(h.u) + '" target="_blank" rel="noopener">' + esc(h.src) + " ↗</a>" : esc(h.src)) + "</span>" : "") + "</p></li>";
         }).join("") + "</ol></article>";
     }).join("") + "</div>" + (rows.length > S.ndN ? '<button type="button" class="chip nd-more" data-ndmore="1">' + (rows.length - S.ndN) + "개 더 보기</button>" : "") : '<div class="empty">조건과 맞는 시도가 없습니다.</div>';
-    return intro + ndVerdict(D) + '<h2 class="nd-h2">시도 장부 <small>판정의 재료 — 결산단신에 처음 나온 시도 전부, 잡음 포함</small></h2>' + kpi + gx + '<h3 class="nd-h">시도 목록</h3>' + ctl + list + '<details class="nd-how"><summary>단계 읽는 법</summary>' + legend + "</details>";
+    return ndVerdict(D, note0 + kpi + gx + '<h3 class="nd-h">시도 목록</h3>' + ctl + list + '<details class="nd-how"><summary>단계 읽는 법</summary>' + legend + "</details>", intro);
   }
   /* 오프라인 스터디(2026-11-16 사용자) — 팀 대시보드 3단계 종목(data/jp/study.json, 팀 대시보드에서 가져옴).
    * 맨 앞 칸 = 팀 점수·코멘트, 1·2·3·4 표시(2단계와 같은 es-grade), 내 코멘트 = 메모 칸(키 "o:<코드>", 이 브라우저에 저장) */
@@ -2383,7 +2421,9 @@
     app.querySelectorAll("#ndv button").forEach(function (b) { b.onclick = function () { S.ndV = b.dataset.v; S.ndN = 60; rerender(); }; });
     app.querySelectorAll("#ndsort button").forEach(function (b) { b.onclick = function () { S.ndSort = b.dataset.v; S.ndN = 60; rerender(); }; });
     app.querySelectorAll("[data-ndmore]").forEach(function (b) { b.onclick = function () { var y = window.scrollY; S.ndN += 100; rerender(); window.scrollTo(0, y); }; });
-    app.querySelectorAll("[data-ndq]").forEach(function (b) { b.onclick = function () { S.q = b.dataset.ndq; S.ndV = ""; S.ndK = ""; S.ndN = 60; rerender(); var l = document.querySelector(".nd-ctl"); if (l) l.scrollIntoView(); }; });
+    app.querySelectorAll("[data-ndq]").forEach(function (b) { b.onclick = function () { S.q = b.dataset.ndq; S.ndV = ""; S.ndK = ""; S.ndN = 60; S.ndSec = ""; S.ndTab = "led"; rerender(); var l = document.querySelector(".nd-ctl"); if (l) l.scrollIntoView(); }; });
+    app.querySelectorAll("[data-ndtab]").forEach(function (b) { b.onclick = function () { var y = window.scrollY; S.ndTab = b.dataset.ndtab; S.ndN = 60; rerender(); window.scrollTo(0, y); }; });
+    app.querySelectorAll("[data-ndsec]").forEach(function (b) { b.onclick = function () { var y = window.scrollY, v = b.getAttribute("data-ndsec"); S.ndSec = S.ndSec === v ? "" : v; S.ndN = 60; rerender(); window.scrollTo(0, y); }; });
     app.querySelectorAll("[data-ndg]").forEach(function (b) { b.onclick = function () { S.ndG = S.ndG ? 0 : 1; rerender(); }; });
     app.querySelectorAll("[data-ndm]").forEach(function (b) {
       b.onclick = function () { var M = ndMarks(), id = b.dataset.ndid; M[id] = M[id] === b.dataset.ndm ? "" : b.dataset.ndm; if (!M[id]) delete M[id]; try { localStorage.setItem("es-newdx-mark", JSON.stringify(M)); } catch (e) {} rerender(); };

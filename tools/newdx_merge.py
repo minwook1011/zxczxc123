@@ -7,6 +7,8 @@ def J(p): return json.load(open(os.path.join(ROOT, p), encoding="utf-8"))
 sec = J("sectors.json")["items"]; s1 = {r["c"]: r for r in J("stage1.json")["rows"]}; rs = J("research/index.json")["items"]
 NAMEFIX = {"6845": "아즈빌"}   # 사이트 자료에 일본어 이름만 있는 곳
 def name(c):
+    return re.sub(r"\s*(실적 브리프|실적 리포트|기업분석 보고서)$", "", name0(c))   # 리포트 제목이 이름 자리에 들어간 곳
+def name0(c):
     if c in NAMEFIX: return NAMEFIX[c]
     if c in sec and sec[c].get("n"): return sec[c]["n"]
     if c in s1: return s1[c]["n"]
