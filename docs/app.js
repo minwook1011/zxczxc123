@@ -2724,7 +2724,8 @@
     // 트레이딩(2026-12-11 사용자) — 한국 테마·밸류체인·수급·뉴스. docs/trd.js, 데이터 data/kr/trade/(tools/build_trade.py)
     if (m === "trd") { closePanel(); S.mode = "trd"; if (window.TRD) window.TRD.route(h, app); return; }
     // 한국 전 종목(2026-12-12 사용자) — docs/kra.js, 데이터 data/kr/all/(tools/build_kr_all.py)
-    if (m === "idx") { closePanel(); S.mode = "idx"; if (window.IDX) window.IDX.route(h, app); return; }
+    if (m !== "trd") { try { if (history.scrollRestoration === "manual") history.scrollRestoration = "auto"; } catch (e) {} }   // 트레이딩만 위치를 직접 복원(ta.js), 나머지는 브라우저에 맡김
+    if (m === "idx") { location.replace("#trd/idx" + (h[1] ? "/" + h[1] : "")); return; }   // 예전 주소 → 트레이딩 안의 지수 탭
     if (m === "kra") { closePanel(); S.mode = "kra"; if (window.KRA) window.KRA.route(h, app); return; }
     if (m === "uscal") { closePanel(); S.mode = m; renderUSCal(); return; }
     // 2026-12-11 사용자: 한국·리서치룸·트래킹·일본 주요 전 종목·전 종목 실적 스크리닝 탭을 지움 — 옛 주소는 새 자리로

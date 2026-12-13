@@ -292,14 +292,17 @@
   }
   function idxBlock() {
     if (!IX || !window.IDX) return "";
-    return '<div class="td-sh"><h2>대표 지수</h2><span class="td-note">한국 · 미국 · 일본 — 누르면 지수 탭의 그 차트로</span><a class="x-btn sm" href="#idx">지수 ' + Object.keys(IX.items).length + "개 전부 보기 ›</a></div>" +
+    return '<div class="td-sh"><h2>대표 지수</h2><span class="td-note">한국 · 미국 · 일본 — 누르면 지수 탭의 그 차트로</span><a class="x-btn sm" href="#trd/idx">지수 ' + Object.keys(IX.items).length + "개 전부 보기 ›</a></div>" +
       IDX.tiles() + IDX.consensus(null, "여러 지수 합의 — 하나만 보지 말고 같이") +
       '<div class="td-sh"><h2>코스피 · 코스닥 읽기</h2><span class="td-note">① 방향 → ② 고점·저점 → ③ 매물대·추세선 → ④ 뚫었나 막혔나</span></div>' + IDX.row("KOSPI") + IDX.row("KOSDAQ");
   }
+  function tabs(on) { return '<nav class="x-tabs">' + [["", "테마 · 시장"], ["idx", "지수"]].map(function (t) { return '<a href="#trd' + (t[0] ? "/" + t[0] : "") + '"' + (t[0] === on ? ' class="on"' : "") + ">" + t[1] + "</a>"; }).join("") + "</nav>"; }
+  var RY = null;   // 뒤로가기로 돌아왔을 때 보던 위치(ta.js navEnter)
+  function fin(def) { var y = RY; RY = null; TA.navDone(y, def); }
   function renderHome() {
     var core = D.themes.filter(function (t) { return t.core; }), rest = D.themes.filter(function (t) { return !t.core; }).sort(function (a, b) { return b.score - a.score; });
     var tone = !TR ? "neu" : TR.score >= 55 ? "up" : TR.score >= 35 ? "neu" : "dn";
-    host.innerHTML = '<header class="x-hero" data-io><div><div class="x-eyebrow">KRX · Theme Trading</div><h1>트레이딩</h1><p>한국 테마 · 밸류체인 · 수급 · 기준일 ' + ymd(D.asof) + ' <span class="x-live"><i></i>갱신 ' + esc(D.updated) + " KST</span></p></div>" +
+    host.innerHTML = tabs("") + '<header class="x-hero" data-io><div><div class="x-eyebrow">KRX · Theme Trading</div><h1>트레이딩</h1><p>한국 테마 · 밸류체인 · 수급 · 기준일 ' + ymd(D.asof) + ' <span class="x-live"><i></i>갱신 ' + esc(D.updated) + " KST</span></p></div>" +
       (TR ? '<div class="x-verdict ' + tone + '"><em>지금 시장</em><b>' + esc(TR.label) + "</b><span>추세 점수 " + TR.score + " / 100</span></div>" : "") + "</header>" +
       idxBlock() +
       trendBoard() +
@@ -364,7 +367,7 @@
       bindCharts(host);
       host.querySelectorAll(".td-row").forEach(function (tr) { tr.onclick = function () { if (window.KROpen) KROpen(tr.dataset.code); }; });
       host.querySelectorAll("[data-more]").forEach(function (b) { b.onclick = function () { V.bn += 200; var y = window.scrollY; renderBreadth(kind, 1); window.scrollTo(0, y); }; });
-      if (!keep) window.scrollTo(0, 0);
+      if (!keep) fin(function () { window.scrollTo(0, 0); });
     };
     if (KA) return go();
     host.innerHTML = '<div class="loading">불러오는 중…</div>';
@@ -537,7 +540,7 @@
       var q = host.querySelector(".td-q"); if (q) q.addEventListener("input", function () { V.q = q.value.trim(); fillNews(t); });
       fillNews(t);
       if (sub === "c" && arg && window.KROpen) KROpen(arg, t.id);
-      if (sub === "n") { var nn = host.querySelector("#td-news"); if (nn) nn.scrollIntoView({ block: "start" }); } else window.scrollTo(0, 0);
+      fin(function () { if (sub === "n") { var nn = host.querySelector("#td-news"); if (nn) nn.scrollIntoView({ block: "start" }); } else window.scrollTo(0, 0); });
     };
     if (T[id]) go(T[id]);
     else { host.innerHTML = '<div class="loading">불러오는 중…</div>'; getJSON(BASE + "t/" + id + ".json").then(function (d) { T[id] = d; go(d); }).catch(function (e) { host.innerHTML = '<div class="td-empty">테마 자료를 못 불러왔습니다(' + esc(e.message) + ")</div>"; }); }
@@ -546,11 +549,12 @@
   function route(h, app) {
     var root = app.querySelector("#td-root");
     if (!root) { app.innerHTML = '<div class="wrap xv2 td-wrap" id="view"><div id="td-root"></div></div>'; root = app.querySelector("#td-root"); }
-    host = root;
+    host = root; RY = TA.navEnter();
+    if (h[1] === "idx") { if (window.IDX) IDX.show(host, h[2], fin, tabs("idx")); return; }
     var run = function () {
       if (h[1] === "b" && h[2]) renderBreadth(h[2]);
       else if (h[1] === "t" && h[2]) renderTheme(decodeURIComponent(h[2]), h[3], h[4] ? decodeURIComponent(h[4]) : null);
-      else { renderHome(); window.scrollTo(0, 0); }
+      else { renderHome(); fin(function () { window.scrollTo(0, 0); }); }
     };
     if (D) return run();
     host.innerHTML = '<div class="loading">불러오는 중…</div>';

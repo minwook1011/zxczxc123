@@ -72,6 +72,12 @@ html.lk[data-theme="light"]:has(.xv2) {
 .x-tick a b { font-weight: 700; color: var(--ink-mid); } .x-tick a > span:nth-child(2) { font-weight: 600; } .x-tick a > span:last-child { font-weight: 700; }
 .x-tick a:hover b { color: var(--accent-ink); }
 
+/* 트레이딩 안의 탭(테마 · 시장 / 지수) */
+.x-tabs { display: inline-flex; gap: 4px; padding: 5px; margin: 0 0 16px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); }
+.x-tabs a { padding: 10px 26px; border-radius: 11px; font-size: 15.5px; font-weight: 800; letter-spacing: -.02em; color: var(--ink-mute); text-decoration: none; transition: color .12s, background .12s; }
+.x-tabs a:hover { color: var(--ink); }
+.x-tabs a.on { background: var(--ink); color: var(--ground); }
+
 /* 제목 줄 · 카드 */
 .x-sh, .td-sh { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin: 34px 0 14px; }
 .x-sh h2, .td-sh h2 { margin: 0; font-size: 21px; font-weight: 800; letter-spacing: -.025em; }
