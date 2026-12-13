@@ -87,7 +87,7 @@
     var gs = X.groups.filter(function (g) { return !V.g || g[0] === V.g; }), all = []; gs.forEach(function (g) { all = all.concat(g[1]); });
     var chips = '<nav class="x-chips" id="ixg"><button data-g=""' + (!V.g ? ' class="on"' : "") + ">전체<span>" + Object.keys(X.items).length + "</span></button>" + X.groups.map(function (g) { return '<button data-g="' + esc(g[0]) + '"' + (V.g === g[0] ? ' class="on"' : "") + ">" + esc(g[0]) + "<span>" + g[1].length + "</span></button>"; }).join("") + "</nav>";
     host.innerHTML = '<header class="x-hero" data-io><div><div class="x-eyebrow">Index Board · Korea · US · Japan</div><h1>지수</h1><p>한국·미국·일본 대표 지수와 섹터·금리·원자재·코인·변동성 ' + Object.keys(X.items).length + '개 <span class="x-live"><i></i>갱신 ' + esc(X.updated) + ' KST</span></p></div><a class="x-btn" href="#trd">트레이딩 ›</a></header>' +
-      ticker() + guide() + consensus(null, "⑤ 여러 지수 합의 — 한국·미국·일본 주식 지수") + chips + matrix(all) +
+      guide() + consensus(null, "⑤ 여러 지수 합의 — 한국·미국·일본 주식 지수") + chips + matrix(all) +
       gs.map(function (g) { return '<div class="x-sh"><h2>' + esc(g[0]) + "</h2><span>" + g[1].length + "개</span></div>" + g[1].map(function (k) { return row(k); }).join(""); }).join("") +
       '<p class="x-foot">방향 = 종가와 20·50·200일 지수이동평균의 위아래. 고점·저점 = 하루 변동 폭의 약 3배 이상 되돌리면 고점·저점으로 확정(지그재그), 직전 고점·저점과 비교. 매물대 = 최근 1년 가격대별 거래량이 몰린 구간(거래량이 없는 지수·금리는 머문 날 수). 추세선 = 확정된 마지막 두 고점 / 두 저점을 이은 선. 「지금」 = 최근 10거래일에 그 라인을 뚫었는지·닿고 밀렸는지. 자동 계산이라 참고용입니다.<br>자료: ' + esc(X.src) + " · 금리는 야후 금리 지수(20년물은 자료가 없어 뺌) · TOPIX 는 지수 대신 ETF(1306).</p>";
     TA.mount(host); bind(host); TA.count(host);

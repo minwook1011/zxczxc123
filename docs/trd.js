@@ -301,7 +301,6 @@
     var tone = !TR ? "neu" : TR.score >= 55 ? "up" : TR.score >= 35 ? "neu" : "dn";
     host.innerHTML = '<header class="x-hero" data-io><div><div class="x-eyebrow">KRX · Theme Trading</div><h1>트레이딩</h1><p>한국 테마 · 밸류체인 · 수급 · 기준일 ' + ymd(D.asof) + ' <span class="x-live"><i></i>갱신 ' + esc(D.updated) + " KST</span></p></div>" +
       (TR ? '<div class="x-verdict ' + tone + '"><em>지금 시장</em><b>' + esc(TR.label) + "</b><span>추세 점수 " + TR.score + " / 100</span></div>" : "") + "</header>" +
-      (IX && window.IDX ? IDX.ticker() : "") +
       idxBlock() +
       trendBoard() +
       '<div class="td-sh"><h2>수급</h2><span class="td-note">투자자별 순매수 · 장 마감 기준</span></div><div class="td-mks">' + mktCard("코스피", D.market.KOSPI) + mktCard("코스닥", D.market.KOSDAQ) + mktHist() + "</div>" +
