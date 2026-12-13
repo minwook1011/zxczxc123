@@ -596,3 +596,14 @@ p.u10a-note { margin: 0 0 8px; }
 .nd-drop { margin-top: 14px; background: var(--surface); border: 1px solid var(--line-soft); border-radius: 12px; padding: 10px 16px; }
 .nd-dr { padding: 8px 0; border-top: 1px solid var(--line-soft); font-size: 13px; }
 .nd-dr p { margin: 4px 0 0; color: var(--ink-mid); }
+.nd-wts { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line-soft); border-radius: 12px; overflow: hidden; }
+.nd-wt { border-top: 1px solid var(--line-soft); }
+.nd-wt:first-child { border-top: 0; }
+.nd-wt > summary { display: grid; grid-template-columns: auto minmax(130px, 200px) 1fr auto; gap: 10px; align-items: center; padding: 8px 14px; cursor: pointer; list-style: none; font-size: 13px; }
+.nd-wt > summary::-webkit-details-marker { display: none; }
+.nd-wt > summary:hover { background: var(--surface-2); }
+.nd-wtn { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nd-wtt { color: var(--ink-mid); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nd-wtc { display: flex; gap: 4px; font-size: 11.5px; }
+.nd-wt .nd-pick { border: 0; border-top: 1px dashed var(--line-soft); border-radius: 0; }
+@media (max-width: 760px) { .nd-wt > summary { grid-template-columns: auto 1fr; } .nd-wtt { grid-column: 1 / -1; white-space: normal; } .nd-wtc { grid-column: 1 / -1; flex-wrap: wrap; } }

@@ -2166,10 +2166,11 @@
         '<div class="nd-numrow">' + lvl(x.num) + chips(x.num) + '<span class="nd-numt">' + esc((x.num && x.num.text) || "") + "</span></div>" +
         ((x.con || x.judge) ? '<details class="nd-deb"><summary>반박과 심사</summary>' + (x.con ? '<p><b>반박</b> ' + esc(x.con) + "</p>" : "") + (x.judge ? '<p><b>심사</b> ' + esc(x.judge) + "</p>" : "") + "</details>" : "") + "</article>";
     }
+    var row = function (x) { return '<details class="nd-wt"><summary><span class="nd-v v' + (x.v === "확장 시작" ? "1" : "2") + '">' + esc(x.v || "") + '</span><b class="nd-wtn">' + esc(x.n) + ' <small class="mono">' + esc(x.c) + '</small></b><span class="nd-wtt">' + esc(x.title || "") + '</span><span class="nd-wtc">' + chips({ pass: ((x.num && x.num.pass) || []).slice(0, 2) }) + (((x.num && x.num.pass) || []).length > 2 ? '<span class="nd-pass">+' + (x.num.pass.length - 2) + "</span>" : "") + "</span></summary>" + card(x) + "</details>"; };
     var go = (V.picks || []).filter(function (x) { return x.v === "확장 시작"; }), wt = (V.picks || []).filter(function (x) { return x.v !== "확장 시작"; });
     return '<h3 class="nd-h">판정 <small>' + esc(V.updated || "") + " · 제안 " + (V.nProp || "") + "건 → 확장 시작 " + go.length + " · 지켜봄 " + wt.length + "</small></h3>" + rule + inds +
-      (go.length ? '<h3 class="nd-h">확장 시작 — 기업</h3><div class="nd-picks">' + go.map(card).join("") + "</div>" : "") +
-      (wt.length ? '<h3 class="nd-h">지켜볼 것 <small>시작은 보이는데 숫자나 귀속이 아직 약함</small></h3><div class="nd-picks">' + wt.slice(0, 8).map(card).join("") + "</div>" + (wt.length > 8 ? '<details class="nd-drop"><summary>지켜볼 것 나머지 ' + (wt.length - 8) + '건</summary><div class="nd-picks">' + wt.slice(8).map(card).join("") + "</div></details>" : "") : "") +
+      (go.length ? '<h3 class="nd-h">확장 시작 — 기업</h3><div class="nd-picks">' + go.slice(0, 10).map(card).join("") + "</div>" + (go.length > 10 ? '<div class="nd-wts nd-gol">' + go.slice(10).map(row).join("") + "</div>" : "") : "") +
+      (wt.length ? '<h3 class="nd-h">지켜볼 것 <small>시작은 보이는데 숫자나 귀속이 아직 약함</small></h3><div class="nd-wts">' + wt.map(row).join("") + "</div>" : "") +
       ((V.drop || []).length ? '<details class="nd-drop"><summary>아깝게 탈락 ' + V.drop.length + "건</summary>" + V.drop.map(function (x) { return '<div class="nd-dr"><a class="nd-co" data-c="' + esc(x.c) + '">' + esc(x.n) + ' <small class="mono">' + esc(x.c) + "</small></a> <b>" + esc(x.title || "") + "</b><p>" + esc(x.reason || "") + "</p></div>"; }).join("") + "</details>" : "");
   }
   function newView() {
