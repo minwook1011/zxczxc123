@@ -607,3 +607,37 @@ p.u10a-note { margin: 0 0 8px; }
 .nd-wtc { display: flex; gap: 4px; font-size: 11.5px; }
 .nd-wt .nd-pick { border: 0; border-top: 1px dashed var(--line-soft); border-radius: 0; }
 @media (max-width: 760px) { .nd-wt > summary { grid-template-columns: auto 1fr; } .nd-wtt { grid-column: 1 / -1; white-space: normal; } .nd-wtc { grid-column: 1 / -1; flex-wrap: wrap; } }
+.nd-fr { display: inline-block; font-size: 11px; font-weight: 700; color: #7c3aed; background: rgba(124, 58, 237, .1); border: 1px solid rgba(124, 58, 237, .35); border-radius: 999px; padding: 1px 7px; margin-right: 6px; vertical-align: 1px; }
+.nd-frt { color: #5b21b6; }
+.nd-frl { border-left: 3px solid #7c3aed; }
+/* new 진단 — 한눈에(타일·업종 그래프) → 목록 → 세부 */
+.nd-top0 { font-size: 12.5px; color: var(--ink-mid); margin: 4px 0 10px; }
+.nd-tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-bottom: 10px; }
+.nd-tile { text-align: left; background: var(--surface); border: 1px solid var(--line-soft); border-radius: 12px; padding: 12px 14px; cursor: pointer; display: flex; flex-direction: column; gap: 2px; font: inherit; color: inherit; }
+.nd-tile b { font-size: 26px; line-height: 1.1; font-weight: 800; }
+.nd-tile span { font-weight: 700; font-size: 13.5px; }
+.nd-tile em { font-style: normal; font-size: 11.5px; color: var(--ink-mid); }
+.nd-tile:hover { border-color: #a78bfa; }
+.nd-tile[aria-pressed="true"] { border: 2px solid #7c3aed; padding: 11px 13px; background: rgba(124, 58, 237, .05); }
+.nd-tile.t-fr b { color: #7c3aed; }
+.nd-tile.t-go b { color: #0f9f84; }
+.nd-chart { background: var(--surface); border: 1px solid var(--line-soft); border-radius: 12px; padding: 10px 14px 6px; margin: 10px 0 14px; }
+.nd-sc { display: block; }
+.nd-sc text { font-size: 12.5px; fill: var(--ink-mid); }
+.nd-sc .lg text { font-size: 12px; fill: var(--ink); }
+.nd-sc .lg text.mut, .nd-sc .src { fill: var(--ink-mid); font-size: 11px; }
+.nd-sc .lb { fill: var(--ink); font-weight: 600; }
+.nd-sc .vl { font-size: 11.5px; }
+.nd-sc .b1 { fill: #4FD1B5; }
+.nd-sc .b2 { fill: #A78BFA; }
+.nd-sc .hit { fill: transparent; }
+.nd-sc .sr { cursor: pointer; }
+.nd-sc .sr:hover .hit { fill: rgba(124, 58, 237, .06); }
+.nd-sc .sr.on .hit { fill: rgba(124, 58, 237, .10); }
+.nd-sc .sr.dim { opacity: .35; }
+.nd-secf { display: flex; gap: 8px; align-items: center; font-size: 13px; margin: 0 0 8px; }
+.nd-tabn { font-size: 13px; color: var(--ink-mid); margin: 0 0 10px; }
+.nd-wt.ind > summary { grid-template-columns: auto minmax(200px, 380px) 1fr auto; }
+.nd-wt .nd-ind { border: 0; border-top: 1px dashed var(--line-soft); border-radius: 0; margin: 0; }
+.nd-rule summary u { color: #7c3aed; text-decoration: none; margin-left: 6px; font-size: 12px; }
+@media (max-width: 760px) { .nd-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } .nd-wt.ind > summary { grid-template-columns: auto 1fr; } }
