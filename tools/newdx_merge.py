@@ -34,5 +34,10 @@ per = max((h["p"] for x in items for h in x["h"]), key=qkey) if items else ""
 out = {"updated": datetime.date.today().isoformat(), "period": per,
        "src": "결산단신 경영성적 개황 글(최근 5개 분기) — 일본 실적 2단계 리포트가 있는 회사",
        "items": items}
+try:   # 장부만 다시 합칠 때 판정(verdict)은 그대로 둔다 — 판정은 tools/newdx_verdict.py
+    old = json.load(open(os.path.join(ROOT, "newdx.json"), encoding="utf-8"))
+    if old.get("verdict"): out["verdict"] = old["verdict"]
+except Exception:
+    pass
 json.dump(out, open(os.path.join(ROOT, "newdx.json"), "w", encoding="utf-8", newline="\n"), ensure_ascii=False, separators=(",", ":"))
 print("items", len(items), "companies", len({x["c"] for x in items}), "period", per, "japanese-left", warn)
