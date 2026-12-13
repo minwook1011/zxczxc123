@@ -25,7 +25,7 @@
   /* 흐르는 시세 띠 */
   function ticker(keys) {
     var one = (keys || Object.keys(X.items)).map(function (k) { var A = AN[k]; if (!A) return ""; return '<a href="#idx/' + k + '"><b>' + esc(X.items[k].n) + "</b><span>" + px(k, A.c) + "</span>" + Pc(A.d1, 2) + "</a>"; }).join("");
-    return '<div class="x-tick" aria-label="지수 시세"><div class="x-tick-in">' + one + one + "</div></div>";
+    return '<div class="x-tick" aria-label="지수 시세"><div class="x-tick-in">' + one + "</div></div>";   // 2026-12-13 사용자: 옆으로 흘러가는 것 멈춤 → 고정 띠(넘치면 손으로 넘김)
   }
   /* 어떻게 읽나 — 사용자가 준 순서 그대로 */
   function guide() {

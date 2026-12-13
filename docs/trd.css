@@ -64,11 +64,10 @@ html.lk[data-theme="light"]:has(.xv2) {
 .td-back { position: relative; z-index: 1; display: inline-block; margin-bottom: 12px; font-size: 13px; font-weight: 700; color: var(--accent-ink) !important; text-decoration: none; }
 .td-back:hover { text-decoration: underline; }
 
-/* 흐르는 시세 */
-.x-tick { overflow: hidden; margin: 0 0 22px; border-block: 1px solid var(--line-soft); -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); }
-.x-tick-in { display: flex; width: max-content; animation: x-marq 90s linear infinite; }
-.x-tick:hover .x-tick-in { animation-play-state: paused; }
-@keyframes x-marq { to { transform: translateX(-50%); } }
+/* 시세 띠 — 움직이지 않음(사용자 요청) */
+.x-tick { overflow-x: auto; margin: 0 0 22px; border-block: 1px solid var(--line-soft); scrollbar-width: none; }
+.x-tick::-webkit-scrollbar { display: none; }
+.x-tick-in { display: flex; width: max-content; }
 .x-tick a { display: inline-flex; align-items: baseline; gap: 8px; padding: 11px 22px; text-decoration: none; font-size: 13.5px; white-space: nowrap; border-right: 1px solid var(--line-soft); }
 .x-tick a b { font-weight: 700; color: var(--ink-mid); } .x-tick a > span:nth-child(2) { font-weight: 600; } .x-tick a > span:last-child { font-weight: 700; }
 .x-tick a:hover b { color: var(--accent-ink); }
