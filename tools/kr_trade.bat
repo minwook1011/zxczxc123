@@ -10,4 +10,6 @@ rem 한국 전 종목 + 시장 추세(200일선 EMA·시장 폭) — tools/build
 python -X utf8 tools\build_kr_all.py
 rem 지수 탭·대표 지수 일봉(한국·미국·일본·금리·원자재·코인) — tools/build_idx.py (2026-12-13 사용자). 30초쯤
 python -X utf8 tools\build_idx.py
-python -X utf8 tools\gpush.py "data: 트레이딩 — 한국 테마 수급·뉴스" docs/data/kr/trade docs/data/kr/all
+rem 한국 스크리닝(#krs) — 일본 스크리닝과 같은 틀, tools/build_kr_sc.py (2026-12-13 사용자). 전 종목 주가·재무 캐시를 쓰므로 build_kr_all 뒤에. 처음 5분쯤, 다음부터 1~2분
+python -X utf8 tools\build_kr_sc.py
+python -X utf8 tools\gpush.py "data: 트레이딩 — 한국 테마 수급·뉴스" docs/data/kr/trade docs/data/kr/all docs/data/kr/sc
