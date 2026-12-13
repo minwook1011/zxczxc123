@@ -4,6 +4,8 @@ rem 트레이딩 탭(한국 테마·밸류체인·수급·뉴스) — tools/buil
 cd /d "%~dp0.."
 python tools\gpush.py --pull
 python -X utf8 tools\build_trade.py || exit /b 1
+rem 시황 탭 달력 — 오늘 상위 6 테마(notes/index.json)
+python -X utf8 tools\build_notes.py daily
 rem 한국 전 종목 + 시장 추세(200일선 EMA·시장 폭) — tools/build_kr_all.py (2026-12-12 사용자). 처음엔 4분, 다음부터 2~3분
 python -X utf8 tools\build_kr_all.py
 rem 지수 탭·대표 지수 일봉(한국·미국·일본·금리·원자재·코인) — tools/build_idx.py (2026-12-13 사용자). 30초쯤

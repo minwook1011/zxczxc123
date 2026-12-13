@@ -296,7 +296,7 @@
       IDX.tiles() + IDX.consensus(null, "여러 지수 합의 — 하나만 보지 말고 같이") +
       '<div class="td-sh"><h2>코스피 · 코스닥 읽기</h2><span class="td-note">① 방향 → ② 고점·저점 → ③ 매물대·추세선 → ④ 뚫었나 막혔나</span></div>' + IDX.row("KOSPI") + IDX.row("KOSDAQ");
   }
-  function tabs(on) { return '<nav class="x-tabs">' + [["", "테마 · 시장"], ["idx", "지수"]].map(function (t) { return '<a href="#trd' + (t[0] ? "/" + t[0] : "") + '"' + (t[0] === on ? ' class="on"' : "") + ">" + t[1] + "</a>"; }).join("") + "</nav>"; }
+  function tabs(on) { return '<nav class="x-tabs">' + [["", "테마 · 시장"], ["note", "시황"], ["idx", "지수"]].map(function (t) { return '<a href="#trd' + (t[0] ? "/" + t[0] : "") + '"' + (t[0] === on ? ' class="on"' : "") + ">" + t[1] + "</a>"; }).join("") + "</nav>"; }
   var RY = null;   // 뒤로가기로 돌아왔을 때 보던 위치(ta.js navEnter)
   function fin(def) { var y = RY; RY = null; TA.navDone(y, def); }
   function renderHome() {
@@ -550,6 +550,7 @@
     var root = app.querySelector("#td-root");
     if (!root) { app.innerHTML = '<div class="wrap xv2 td-wrap" id="view"><div id="td-root"></div></div>'; root = app.querySelector("#td-root"); }
     host = root; RY = TA.navEnter();
+    if (h[1] === "note") { if (window.NOTE) NOTE.show(host, h[2], h[3], fin, tabs("note")); return; }
     if (h[1] === "idx") { if (window.IDX) IDX.show(host, h[2], fin, tabs("idx")); return; }
     var run = function () {
       if (h[1] === "b" && h[2]) renderBreadth(h[2]);

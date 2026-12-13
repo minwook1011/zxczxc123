@@ -28,6 +28,7 @@ import os
 import re
 import sys
 import time
+import urllib.parse
 import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -417,6 +418,51 @@ def pick_reason(st):
 
 
 # ---------------------------------------------------------------- 자동 후보(테마 스캔)
+KW_SKIP = {"AI", "관련주", "테마", "기대", "반등", "강세", "급등", "수혜", "확대", "본격", "정상화", "낙폭과대", "지주", "소재", "부품", "장비"}
+
+
+def auto_kw(name, subs):
+    """자동 테마 키워드(2026-12-13 사용자: 추천 테마 뉴스가 너무 안 잡힘). 'XR·AI 안경 — 메타 출시' → XR, AI 안경, 안경, 메타 출시 …"""
+    out = []
+
+    def add(w):
+        w = w.strip(" ()[]'\",.")
+        if len(w) >= 2 and w not in KW_SKIP and w not in out:
+            out.append(w)
+    for txt in [name] + list(subs):
+        head, _, tail = txt.partition(" — ")
+        for part in re.split(r"[·/,]", head):
+            add(part)
+            for w in part.split():
+                add(w)
+        for part in re.split(r"[·/,()]", tail):
+            if len(part.strip()) <= 14:
+                add(part)
+    return out[:12]
+
+
+def gnews(q, days=3):
+    """구글 뉴스 검색(키 없이 되는 RSS) — 테마 말로 직접 찾은 기사. 종목 뉴스에 안 걸리는 테마 기사(법안·기술·해외 소식)를 채움"""
+    u = "https://news.google.com/rss/search?" + urllib.parse.urlencode({"q": f"{q} when:{days}d", "hl": "ko", "gl": "KR", "ceid": "KR:ko"})
+    try:
+        t = get(u, raw=True).decode("utf-8", "replace")
+    except Exception:
+        return []
+    out = []
+    for it in re.findall(r"<item>(.*?)</item>", t, re.S)[:15]:
+        m = lambda k: (re.search(rf"<{k}[^>]*>(.*?)</{k}>", it, re.S) or [None, ""])[1]
+        title = html.unescape(m("title")); src = html.unescape(m("source"))
+        if src and title.endswith(" - " + src):
+            title = title[: -len(src) - 3]
+        try:
+            d = dt.datetime.strptime(m("pubDate")[:25], "%a, %d %b %Y %H:%M:%S").replace(tzinfo=dt.timezone.utc).astimezone(KST).strftime("%Y%m%d%H%M")
+        except Exception:
+            continue
+        link = m("link")
+        out.append({"id": "g" + hashlib.md5((title + src).encode("utf-8")).hexdigest()[:12], "d": d, "t": title, "o": src, "u": link, "b": "", "c": [], "k": q})
+    return out
+
+
 def auto_themes(known_codes):
     files = sorted(glob.glob(os.path.join(TSD, "*.json")))[-5:]
     acc = {}
@@ -447,7 +493,7 @@ def auto_themes(known_codes):
                     "name": a["name"], "auto": True, "color": AUTO_COLORS[i % len(AUTO_COLORS)],
                     "desc": " / ".join(a["subs"]), "why": a["why"], "since": a["since"],
                     "spike": "테마 스캔 " + "·".join(dict.fromkeys(a["days"])) + " 등장",
-                    "kw": [k], "chain": [{"name": "테마 스캔에 잡힌 종목", "codes": a["codes"]}]})
+                    "kw": auto_kw(a["name"], a["subs"]), "chain": [{"name": "테마 스캔에 잡힌 종목", "codes": a["codes"]}]})
     return out
 
 
@@ -519,6 +565,11 @@ def main():
                         y["c"].append(c)
                 else:
                     byid[x["id"]] = dict(x, c=[c])
+        qs = list(dict.fromkeys([t["name"].replace("·", " ")] + [k for k in kws if k not in KW_SKIP and (" " in k or len(k) >= 3)]))[:3]   # 한 단어 짧은 말(안경·해운)은 잡음이 많아 이름 전체·띄어쓴 말 위주
+        for q in qs:
+            for x in gnews(q):
+                if x["id"] not in byid and not any(y["t"] == x["t"] for y in byid.values()):
+                    byid[x["id"]] = x
         months = {}
         for x in byid.values():
             months.setdefault(x["d"][:4] + "-" + x["d"][4:6], []).append(x)
