@@ -296,7 +296,7 @@
       IDX.tiles() + IDX.consensus(null, "여러 지수 합의 — 하나만 보지 말고 같이") +
       '<div class="td-sh"><h2>코스피 · 코스닥 읽기</h2><span class="td-note">① 방향 → ② 고점·저점 → ③ 매물대·추세선 → ④ 뚫었나 막혔나</span></div>' + IDX.row("KOSPI") + IDX.row("KOSDAQ");
   }
-  function tabs(on) { return '<nav class="x-tabs">' + [["", "테마 · 시장"], ["note", "시황"], ["idx", "지수"]].map(function (t) { return '<a href="#trd' + (t[0] ? "/" + t[0] : "") + '"' + (t[0] === on ? ' class="on"' : "") + ">" + t[1] + "</a>"; }).join("") + "</nav>"; }
+  function tabs(on) { return '<nav class="x-tabs">' + [["", "테마 · 시장"], ["idx", "지수"]].map(function (t) { return '<a href="#trd' + (t[0] ? "/" + t[0] : "") + '"' + (t[0] === on ? ' class="on"' : "") + ">" + t[1] + "</a>"; }).join("") + "</nav>"; }
   var RY = null;   // 뒤로가기로 돌아왔을 때 보던 위치(ta.js navEnter)
   function fin(def) { var y = RY; RY = null; TA.navDone(y, def); }
   function renderHome() {
@@ -372,6 +372,11 @@
     if (KA) return go();
     host.innerHTML = '<div class="loading">불러오는 중…</div>';
     getJSON("data/kr/all/index.json").then(function (d) { KA = d; go(); }).catch(function (e) { host.innerHTML = '<div class="td-empty">종목 자료를 못 불러왔습니다(' + esc(e.message) + ")</div>"; });
+  }
+  /* 테마 화면 탭 — 「로봇」 | 「로봇 현재 상황」(note.js). 지금 트레이딩에 없는 테마(지난 테마 스캔)는 현재 상황만 */
+  function ttabs(id, name, on) {
+    var u = "#trd/t/" + encodeURIComponent(id);
+    return '<nav class="x-tabs nt-ttabs">' + (th(id) ? '<a href="' + u + '"' + (on === "" ? ' class="on"' : "") + ">" + esc(name) + "</a>" : "") + '<a href="' + u + '/s"' + (on === "s" ? ' class="on"' : "") + ">" + esc(name) + " 현재 상황</a></nav>";
   }
   function head(kanji, title, eyebrow, sub, back) {
     return '<header class="x-hero" data-io><div>' + (back || "") + '<div class="x-eyebrow">' + eyebrow + "</div><h1>" + title + "</h1><p>" + sub + "</p></div></header>";
@@ -503,7 +508,7 @@
       if (det.kosdaq) series.push({ name: "코스닥", short: "코스닥", col: "var(--td-k2)", pts: det.kosdaq.filter(function (p) { return p[0] >= det.idx[0][0]; }), w: 1.3, dash: 1 });
       // 지수 시작을 같은 날 100으로 맞춤
       series.slice(1).forEach(function (s) { if (s.pts.length) { var b = s.pts[0][1]; s.pts = s.pts.map(function (p) { return [p[0], +(p[1] / b * 100).toFixed(2)]; }); } });
-      var back = '<a class="td-back" href="#trd">‹ 트레이딩</a>';
+      var back = '<a class="td-back" href="#trd">‹ 트레이딩</a>' + ttabs(t.id, t.name, "");
       host.innerHTML = head("勢", esc(t.name) + " " + badge(t), "Theme · Value Chain", esc(t.desc || ""), back) +
         '<div class="chips td-chips">' + chips + "</div>" +
         (t.auto && t.why ? '<div class="td-why"><em>테마 스캔 ' + esc(t.since || "") + "</em>" + esc(t.why) + "</div>" : t.spike ? '<div class="td-why"><em>왜 넣었나</em>' + esc(t.spike) + "</div>" : "") +
@@ -550,10 +555,11 @@
     var root = app.querySelector("#td-root");
     if (!root) { app.innerHTML = '<div class="wrap xv2 td-wrap" id="view"><div id="td-root"></div></div>'; root = app.querySelector("#td-root"); }
     host = root; RY = TA.navEnter();
-    if (h[1] === "note") { if (window.NOTE) NOTE.show(host, h[2], h[3], fin, tabs("note")); return; }
+    if (h[1] === "note") { location.replace("#trd"); return; }
     if (h[1] === "idx") { if (window.IDX) IDX.show(host, h[2], fin, tabs("idx")); return; }
     var run = function () {
       if (h[1] === "b" && h[2]) renderBreadth(h[2]);
+      else if (h[1] === "t" && h[2] && h[3] === "s") { var tid = decodeURIComponent(h[2]); if (window.NOTE) NOTE.theme(host, tid, h[4], fin, function (nm) { return ttabs(tid, nm, "s"); }, !!th(tid)); }
       else if (h[1] === "t" && h[2]) renderTheme(decodeURIComponent(h[2]), h[3], h[4] ? decodeURIComponent(h[4]) : null);
       else { renderHome(); fin(function () { window.scrollTo(0, 0); }); }
     };

@@ -180,6 +180,7 @@ def fix(day):
         print("노트 없음", day); return
     ka = B.load(os.path.join(B.ROOT, "docs", "data", "kr", "all", "index.json"), {}).get("items", {})
     byname = {v.get("n"): c for c, v in ka.items()}
+    byname.update({k: v for k, v in {"삼성SDS": "018260", "한글과컴퓨터": "030520", "POSCO홀딩스": "005490", "포스코홀딩스": "005490", "LG엔솔": "373220"}.items() if v in ka})   # 흔한 다른 이름
     top = {x["id"]: x for x in load_idx()["days"].get(day, {}).get("top", [])}
     bad = []
     for t in n.get("themes", []):
