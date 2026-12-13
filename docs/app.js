@@ -12,7 +12,8 @@
     { n: 3, lab: "3단계", hint: "텔레 3단계 기록" },
     { n: 4, lab: "4단계", hint: "텔레 4단계 기록" },
     { n: "m", lab: "월차", hint: "월차 리포트 — 12개월 월차·주가 겹쳐 보기 + 2단계 본문" },   // 2026-11-02 사용자
-    { n: "o", lab: "오프라인 스터디", hint: "팀 대시보드 3단계 종목 — 팀 점수·코멘트 + 내 코멘트" }   // 2026-11-16 사용자
+    { n: "o", lab: "오프라인 스터디", hint: "팀 대시보드 3단계 종목 — 팀 점수·코멘트 + 내 코멘트" },   // 2026-11-16 사용자
+    { n: "n", lab: "new 진단", hint: "분기 자료에 처음 나온 시도 — 새 사업·같은 사업 안 새 시도, 분기마다 단계 추적" }   // 2026-12-13 사용자
   ];
   function stg(n) { return STAGES.filter(function (s) { return s.n === n; })[0] || STAGES[1]; }
   function moDocs() {   // 월차 리포트(research/index.json 의 "m") — 최신 먼저
@@ -98,7 +99,7 @@
   }
 
   /* ---------- 머리·레일 ---------- */
-  function counts() { var n = { 1: 0, 2: 0, 3: 0, 4: 0, m: S.res ? moDocs().length : 0, o: S.study ? S.study.items.length : "" }; S.list.forEach(function (o) { if (!o.pre) n[1]++; if (o.stage >= 2) n[2]++; if (stOf(o) >= 3) n[stOf(o)]++; }); if (S.res && S.res.items) n[2] = Object.keys(S.res.items).filter(function (c) { var r = S.res.items[c]["2"]; return r && r.status === "완료" && r.html; }).length; return n; }   /* 2단계 숫자 = 올라간 2단계 리포트 수(= 전체 리포트 수, 2026-11-17 사용자). 리포트 없는 회사는 세지 않음 */
+  function counts() { var n = { 1: 0, 2: 0, 3: 0, 4: 0, m: S.res ? moDocs().length : 0, o: S.study ? S.study.items.length : "", n: S.newdx ? (S.newdx.items || []).length : "" }; S.list.forEach(function (o) { if (!o.pre) n[1]++; if (o.stage >= 2) n[2]++; if (stOf(o) >= 3) n[stOf(o)]++; }); if (S.res && S.res.items) n[2] = Object.keys(S.res.items).filter(function (c) { var r = S.res.items[c]["2"]; return r && r.status === "완료" && r.html; }).length; return n; }   /* 2단계 숫자 = 올라간 2단계 리포트 수(= 전체 리포트 수, 2026-11-17 사용자). 리포트 없는 회사는 세지 않음 */
   function head() {
     var n = counts();
     return '<header class="jhd"><div class="hd"><div class="jbrand">' +
@@ -108,11 +109,11 @@
       '<div class="stats"><div class="stat"><b>' + n[2] + "</b><span>리포트</span></div></div></div></header>" +
       // 2→3→4단계만, 1단계 퀵은 일단 뺌(2026-10-27 사용자: 사이트 = 일본 리포트 아카이빙)
       '<nav class="rail"><div class="rail-in">' + [1, 2, 3].map(function (i, k) { return (k ? '<span class="rail-sep">›</span>' : "") + cat(STAGES[i], n); }).join("") +
-      '<span class="rail-sep mo">|</span>' + cat(STAGES[4], n) + cat(STAGES[5], n) +
+      '<span class="rail-sep mo">|</span>' + cat(STAGES[4], n) + cat(STAGES[5], n) + cat(STAGES[6], n) +
       '<span class="rail-hint">' + esc(stg(S.stage).hint) + "</span></div></nav>";
   }
   function cat(s, n) {
-    return '<a class="cat s' + s.n + '" href="#jp/' + s.n + '" aria-pressed="' + (S.stage === s.n) + '"><i>' + (s.n === "m" ? "月" : s.n === "o" ? "習" : s.n) + "</i>" + esc(s.lab) + '<span class="n">' + n[s.n] + "</span></a>";
+    return '<a class="cat s' + s.n + '" href="#jp/' + s.n + '" aria-pressed="' + (S.stage === s.n) + '"><i>' + (s.n === "m" ? "月" : s.n === "o" ? "習" : s.n === "n" ? "新" : s.n) + "</i>" + esc(s.lab) + '<span class="n">' + n[s.n] + "</span></a>";
   }
 
   /* ---------- 1단계: 주간 실적 캘린더(월~금, 주 단위로 넘기기) ---------- */
@@ -2127,6 +2128,85 @@
         (x.doc ? docLink(x.doc) : "") + "</div>" + (x.doc && x.doc.sum ? '<p class="msum">' + esc(x.doc.sum) + "</p>" : "") + grid + "</article>";
     }).join("") + "</div>";
   }
+  /* new 진단(2026-12-13 사용자) — 분기 자료(결산단신 글·설명회·질의응답·수시 공시)에 처음 나온 「시도」 장부(data/jp/newdx.json).
+   * 새 사업만이 아니라 같은 사업 안의 새 제품군·판로·고객층·지역·방식까지. 한 번 적은 시도는 지우지 않고 분기마다 단계를 갱신한다.
+   * 잡음은 AI가 버리지 않는다 — 전부 보여 주고 사용자가 「볼 만함 / 잡음」으로 표시(이 브라우저 es-newdx-mark). 걸러 낼 기준은 쌓인 뒤 같이 정한다. */
+  var ND_ST = ["", "언급", "시작", "숫자 등장", "본격화", "실적 기여", "축소"];
+  var ND_STH = ["", "검토·준비 중이라고만 말함", "시험 판매·출시·1호점", "매출·점포 수·수주가 처음 붙음", "증설·투자·채용, 계획·가이던스에 포함", "회사가 성장 이유로 직접 지목", "언급이 줄거나 사라짐"];
+  var ND_KIND = ["새 사업", "제품군", "판로", "고객층", "지역", "방식"];
+  S.ndK = ""; S.ndV = ""; S.ndSort = "grp";
+  function ndMarks() { return load("es-newdx-mark"); }
+  function ndCur(x) { return (x.h || [])[x.h.length - 1] || {}; }
+  function ndUp(x, per) {   // 이번 분기에 처음 나왔거나 단계가 올라간 시도
+    var h = x.h || [], a = h[h.length - 1], b = h[h.length - 2];
+    return !!a && a.p === per && (!b || (a.st !== 6 && a.st > b.st));
+  }
+  function ndLad(st) {
+    return '<span class="nd-lad" title="' + esc(ND_ST[st] || "") + '">' + [1, 2, 3, 4, 5].map(function (k) { return '<i class="' + (st === 6 ? "x" : k <= st ? "on" : "") + '"></i>'; }).join("") +
+      '<b class="nd-stl s' + st + '">' + esc(ND_ST[st] || "—") + "</b></span>";
+  }
+  function newView() {
+    if (!S.newdx) {
+      if (!S.newdxP) S.newdxP = getJSON("data/jp/newdx.json").then(function (d) { S.newdx = d; }).catch(function () { S.newdx = { items: [] }; }).then(function () { if (S.stage === "n") render(); });
+      return '<div class="loading">불러오는 중…</div>';
+    }
+    var D = S.newdx, per = D.period || "", all = D.items || [], M = ndMarks();
+    var legend = '<div class="nd-legend">' + [1, 2, 3, 4, 5, 6].map(function (k) { return '<span>' + ndLad(k) + "<em>" + esc(ND_STH[k]) + "</em></span>"; }).join("") + "</div>";
+    var intro = '<p class="stage-note">분기 자료(결산단신 글·설명회 자료·질의응답·수시 공시)에서 <b>그 회사 자료에 처음 나온 시도</b>를 모읍니다. 새 사업뿐 아니라 같은 사업 안의 새 제품군·판로·고객층·지역·방식도 적습니다. ' +
+      "한 번 적은 시도는 지우지 않고 분기마다 단계를 다시 매깁니다 — 그래서 저번 분기에 시작해 이번에 본격화한 것도 「단계 올라감」으로 잡힙니다. 잡음은 걸러 내지 않습니다. 보면서 <b>볼 만함 / 잡음</b>을 눌러 두면, 쌓인 뒤 그 표시로 기준을 같이 정합니다.</p>";
+    if (!all.length) {
+      return intro + '<div class="nd-empty"><b>아직 모은 시도가 없습니다.</b><p>' + esc(D.note || "첫 수집은 뽑기 섹터 회사들의 최근 4개 분기 자료로 시험해 본 뒤, 3Q26 592곳 → 일본 전 종목 순으로 넓힙니다.") + "</p></div>" +
+        '<h3 class="nd-h">단계 읽는 법</h3>' + legend;
+    }
+    // 회사 수로 묶음(같은 grp 를 여러 회사가 말한 것)
+    var G = {};
+    all.forEach(function (x) { var g = x.grp || x.t; (G[g] = G[g] || []).push(x); });
+    var gco = function (g) { var s = {}; (G[g] || []).forEach(function (x) { s[x.c] = 1; }); return Object.keys(s).length; };
+    var groups = Object.keys(G).filter(function (g) { return gco(g) >= 2; }).sort(function (a, b) { return gco(b) - gco(a) || a.localeCompare(b); });
+    var nCo = {}; all.forEach(function (x) { nCo[x.c] = 1; });
+    var nUp = all.filter(function (x) { return ndUp(x, per); }).length, nNew = all.filter(function (x) { return (x.h || [])[0] && x.h[0].p === per; }).length;
+    var kpi = '<div class="nd-kpi">' + [[all.length, "시도"], [Object.keys(nCo).length, "회사"], [nNew, per + " 처음 나옴"], [nUp, per + " 단계 올라감"], [groups.length, "여러 회사가 같이 말한 것"]].map(function (k) {
+      return '<div><b>' + k[0] + "</b><span>" + esc(k[1]) + "</span></div>"; }).join("") + "</div>";
+    var gx = groups.length ? '<h3 class="nd-h">여러 회사가 같이 말한 것 <small>회사마다 지금 단계 — 앞선 곳과 막 시작한 곳이 같이 보이면 퍼지는 중</small></h3><div class="nd-grps">' + groups.map(function (g) {
+      var rows = G[g].slice().sort(function (a, b) { var p = ndCur(a).st, q = ndCur(b).st; return (q === 6 ? 0 : q) - (p === 6 ? 0 : p); });
+      return '<div class="nd-grp"><div class="nd-grph"><b>' + esc(g) + "</b><span>" + gco(g) + "곳</span></div>" + rows.map(function (x) {
+        return '<div class="nd-grpr"><a data-c="' + esc(x.c) + '">' + esc(x.n) + ' <small class="mono">' + esc(x.c) + "</small></a>" + ndLad(ndCur(x).st) + (ndUp(x, per) ? '<em class="nd-up">↑ ' + esc(per) + "</em>" : "") + "</div>";
+      }).join("") + "</div>";
+    }).join("") + "</div>" : "";
+    var q = (S.q || "").trim().toLowerCase();
+    var rows = all.filter(function (x) {
+      if (S.ndK && x.kind !== S.ndK) return false;
+      var m = M[x.id] || "";
+      if (S.ndV === "up" && !ndUp(x, per)) return false;
+      if (S.ndV === "none" && m) return false;
+      if ((S.ndV === "y" || S.ndV === "n") && m !== S.ndV) return false;
+      return !q || [x.n, x.c, x.t, x.grp, x.bm, x.kind].join(" ").toLowerCase().indexOf(q) >= 0;
+    });
+    rows.sort(function (a, b) {
+      if (S.ndSort === "grp") return gco(b.grp || b.t) - gco(a.grp || a.t) || (ndUp(b, per) - ndUp(a, per)) || ndCur(b).st - ndCur(a).st;
+      if (S.ndSort === "st") return (ndUp(b, per) - ndUp(a, per)) || ndCur(b).st - ndCur(a).st;
+      return String(b.h[0].p).localeCompare(String(a.h[0].p));
+    });
+    function seg(id, cur, opts) { return '<div class="seg" id="' + id + '">' + opts.map(function (o) { return '<button data-v="' + esc(o[0]) + '" aria-pressed="' + (cur === o[0]) + '">' + esc(o[1]) + "</button>"; }).join("") + "</div>"; }
+    var ctl = '<div class="ctl nd-ctl"><div class="fld"><span>종류</span>' + seg("ndk", S.ndK, [["", "전체"]].concat(ND_KIND.map(function (k) { return [k, k]; }))) + "</div>" +
+      '<div class="fld"><span>보기</span>' + seg("ndv", S.ndV, [["", "전체"], ["up", "단계 올라감"], ["none", "표시 안 함"], ["y", "볼 만함"], ["n", "잡음"]]) + "</div>" +
+      '<div class="fld"><span>정렬</span>' + seg("ndsort", S.ndSort, [["grp", "같이 말한 회사 많은 순"], ["st", "이번 분기 변화 순"], ["new", "최근 처음 나온 순"]]) + "</div>" +
+      '<div class="fld q"><label for="q">검색</label><input type="search" id="q" placeholder="회사 · 코드 · 시도 · 사업" value="' + esc(S.q) + '"></div>' +
+      '<div class="count">' + esc(D.updated || "") + " 기준 · <b>" + rows.length + "</b>개 시도</div></div>";
+    var list = rows.length ? '<div class="nd-list">' + rows.map(function (x) {
+      var cur = ndCur(x), m = M[x.id] || "", n = gco(x.grp || x.t);
+      return '<article class="nd-card' + (m === "n" ? " noise" : "") + '"><div class="nd-top"><a class="nd-co" data-c="' + esc(x.c) + '">' + esc(x.n) + ' <small class="mono">' + esc(x.c) + "</small></a>" +
+        '<span class="chip k">' + esc(x.kind || "") + "</span>" + (x.bm ? '<span class="nd-bm">' + esc(x.bm) + " 안에서</span>" : "") +
+        (n >= 2 ? '<span class="chip">같이 말한 곳 ' + n + "</span>" : "") + (ndUp(x, per) ? '<em class="nd-up">↑ ' + esc(per) + (x.h.length === 1 ? " 처음" : " 올라감") + "</em>" : "") +
+        '<span class="nd-mk"><button type="button" data-ndm="y" data-ndid="' + esc(x.id) + '" aria-pressed="' + (m === "y") + '">볼 만함</button><button type="button" data-ndm="n" data-ndid="' + esc(x.id) + '" aria-pressed="' + (m === "n") + '">잡음</button></span></div>' +
+        '<div class="nd-t"><b>' + esc(x.t) + "</b>" + ndLad(cur.st) + "</div>" +
+        '<ol class="nd-hist">' + x.h.slice().reverse().map(function (h) {
+          return '<li><span class="nd-p mono">' + esc(h.p) + '</span><b class="nd-stl s' + h.st + '">' + esc(ND_ST[h.st] || "") + "</b><p>" + esc(h.q || "") +
+            (h.src ? ' <span class="nd-src">— ' + (h.u ? '<a href="' + esc(h.u) + '" target="_blank" rel="noopener">' + esc(h.src) + " ↗</a>" : esc(h.src)) + "</span>" : "") + "</p></li>";
+        }).join("") + "</ol></article>";
+    }).join("") + "</div>" : '<div class="empty">조건과 맞는 시도가 없습니다.</div>';
+    return intro + kpi + gx + '<h3 class="nd-h">시도 장부</h3>' + ctl + list + '<details class="nd-how"><summary>단계 읽는 법</summary>' + legend + "</details>";
+  }
   /* 오프라인 스터디(2026-11-16 사용자) — 팀 대시보드 3단계 종목(data/jp/study.json, 팀 대시보드에서 가져옴).
    * 맨 앞 칸 = 팀 점수·코멘트, 1·2·3·4 표시(2단계와 같은 es-grade), 내 코멘트 = 메모 칸(키 "o:<코드>", 이 브라우저에 저장) */
   function studyView() {
@@ -2178,7 +2258,7 @@
         '<div class="st-my"><span class="st-myh">내 코멘트</span>' + memoBox(x.c) + "</div></div></article>";
     }).join("") + "</div>";
   }
-  function body() { return S.mode === "jpsm" ? q3View() : S.mode === "jps" || S.mode === "usa" ? scrView() : S.stage === 1 ? stage1() : S.stage === "m" ? moView() : S.stage === "o" ? studyView() : stageN(S.stage); }
+  function body() { return S.mode === "jpsm" ? q3View() : S.mode === "jps" || S.mode === "usa" ? scrView() : S.stage === 1 ? stage1() : S.stage === "m" ? moView() : S.stage === "o" ? studyView() : S.stage === "n" ? newView() : stageN(S.stage); }
   /* 일본 스크리닝 탭(2026-10-29 사용자: 2단계 '보기'에서 상단 탭으로 뺌) */
   function usHead() {
     var A = S.ua || {}, ix = A.idx || {}, n = S.list.length, ns = S.list.filter(function (o) { return o.sc; }).length;
@@ -2268,6 +2348,12 @@
     if (so) so.onchange = function () { S.sort = so.value; rerender(); };
     app.querySelectorAll("#dir button").forEach(function (b) { b.onclick = function () { S.dir = +b.dataset.v; rerender(); }; });
     app.querySelectorAll("#moall button").forEach(function (b) { b.onclick = function () { S.moAll = b.dataset.v === "1"; rerender(); }; });
+    app.querySelectorAll("#ndk button").forEach(function (b) { b.onclick = function () { S.ndK = b.dataset.v; rerender(); }; });
+    app.querySelectorAll("#ndv button").forEach(function (b) { b.onclick = function () { S.ndV = b.dataset.v; rerender(); }; });
+    app.querySelectorAll("#ndsort button").forEach(function (b) { b.onclick = function () { S.ndSort = b.dataset.v; rerender(); }; });
+    app.querySelectorAll("[data-ndm]").forEach(function (b) {
+      b.onclick = function () { var M = ndMarks(), id = b.dataset.ndid; M[id] = M[id] === b.dataset.ndm ? "" : b.dataset.ndm; if (!M[id]) delete M[id]; try { localStorage.setItem("es-newdx-mark", JSON.stringify(M)); } catch (e) {} rerender(); };
+    });
     app.querySelectorAll("#stsort button").forEach(function (b) { b.onclick = function () { S.stSort = b.dataset.v; rerender(); }; });
     app.querySelectorAll("#mosort button").forEach(function (b) { b.onclick = function () { S.moSort = b.dataset.v; rerender(); }; });
     app.querySelectorAll("[data-week]").forEach(function (b) { b.onclick = function () { S.week = b.dataset.week; S.openDay = null; rerender(); }; });
@@ -2665,7 +2751,7 @@
     }
     closePanel();
     if (md0 === "jps") { if (sw || !app.querySelector("#view")) render(); return; }
-    var st = h[1] === "m" ? "m" : h[1] === "o" ? "o" : Math.min(4, Math.max(2, +h[1] || 2));   // 1단계 퀵은 일단 뺌(2026-10-27 사용자) — #jp/1 은 2단계로
+    var st = h[1] === "m" ? "m" : h[1] === "o" ? "o" : h[1] === "n" ? "n" : Math.min(4, Math.max(2, +h[1] || 2));   // 1단계 퀵은 일단 뺌(2026-10-27 사용자) — #jp/1 은 2단계로
     if (sw || st !== S.stage || !app.querySelector("#view")) { S.stage = st; if (st > 1 && S.sort === "up") S.sort = "mc"; render(); }
   }
 

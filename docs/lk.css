@@ -512,3 +512,57 @@ p.u10a-note { margin: 0 0 8px; }
   .u10a-r { grid-template-columns: 92px minmax(40px, 1fr) 54px 62px; grid-template-areas: "s b n r" "t t t t"; }
   .u10a-r .u10a-v:nth-of-type(5) { display: none; }
 }
+
+/* new 진단(#jp/n, 2026-12-13 사용자) — 시도 장부. 단계 사다리 = 민트(절댓값 아닌 순서라 칸 채우기), 축소 = 회색 */
+.cat.sn { --c: #7c3aed; --cs: rgba(124,58,237,.09); }
+.nd-kpi { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin: 12px 0 6px; }
+.nd-kpi div { background: var(--surface); border: 1px solid var(--line-soft); border-radius: 10px; padding: 10px 12px; }
+.nd-kpi b { display: block; font: 700 22px/1.2 var(--jmono, ui-monospace, monospace); }
+.nd-kpi span { font-size: 12px; color: var(--ink-mute); }
+.nd-h { margin: 22px 0 8px; font-size: 15px; }
+.nd-h small { font-weight: 400; font-size: 12px; color: var(--ink-mute); margin-left: 6px; }
+.nd-lad { display: inline-flex; align-items: center; gap: 3px; vertical-align: middle; }
+.nd-lad i { width: 14px; height: 8px; border-radius: 2px; background: var(--line); }
+.nd-lad i.on { background: #4FD1B5; }
+.nd-lad i.x { background: transparent; border: 1px dashed var(--ink-mute); }
+.nd-stl { font-size: 12px; font-weight: 700; margin-left: 6px; color: var(--ink-mid); white-space: nowrap; }
+.nd-stl.s4, .nd-stl.s5 { color: #1f9e84; }
+.nd-stl.s6 { color: var(--ink-mute); font-weight: 400; }
+.nd-up { font-style: normal; font-size: 12px; font-weight: 700; color: #e02d3c; white-space: nowrap; }
+.nd-grps { display: grid; grid-template-columns: 1fr; gap: 8px; }
+.nd-grp { background: var(--surface); border: 1px solid var(--line-soft); border-radius: 10px; padding: 10px 14px; }
+.nd-grph { display: flex; gap: 8px; align-items: baseline; margin-bottom: 6px; }
+.nd-grph span { font-size: 12px; color: var(--ink-mute); }
+.nd-grpr { display: grid; grid-template-columns: minmax(160px, 260px) auto auto; justify-content: start; gap: 12px; align-items: center; padding: 3px 0; border-top: 1px solid var(--line-soft); }
+.nd-grpr a, .nd-co { cursor: pointer; color: var(--ink); text-decoration: none; }
+.nd-grpr a:hover, .nd-co:hover { text-decoration: underline; }
+.nd-ctl { flex-wrap: wrap; }
+.nd-list { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+.nd-card { background: var(--surface); border: 1px solid var(--line-soft); border-radius: 12px; padding: 12px 16px; }
+.nd-card.noise { opacity: .55; }
+.nd-top { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.nd-co { font-weight: 700; }
+.nd-bm { font-size: 12px; color: var(--ink-mute); }
+.nd-mk { margin-left: auto; display: inline-flex; gap: 4px; }
+.nd-mk button { font-size: 12px; padding: 2px 10px; border-radius: 999px; border: 1px solid var(--line); background: transparent; cursor: pointer; color: var(--ink-mid); }
+.nd-mk button[aria-pressed="true"][data-ndm="y"] { background: #4FD1B5; border-color: #4FD1B5; color: #0f1522; }
+.nd-mk button[aria-pressed="true"][data-ndm="n"] { background: var(--ink-mute); border-color: var(--ink-mute); color: var(--surface); }
+.nd-t { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 8px 0 6px; font-size: 15px; }
+.nd-hist { list-style: none; margin: 0; padding: 0; border-left: 2px solid var(--line); }
+.nd-hist li { display: grid; grid-template-columns: 52px 76px 1fr; gap: 8px; padding: 4px 0 4px 10px; font-size: 13px; }
+.nd-hist p { margin: 0; color: var(--ink-mid); }
+.nd-p { color: var(--ink-mute); }
+.nd-src, .nd-src a { color: var(--ink-mute); font-size: 12px; }
+.nd-empty { background: var(--surface); border: 1px dashed var(--line); border-radius: 12px; padding: 18px 20px; margin: 12px 0; }
+.nd-empty p { margin: 6px 0 0; color: var(--ink-mid); }
+.nd-legend { display: flex; flex-direction: column; gap: 6px; background: var(--surface); border: 1px solid var(--line-soft); border-radius: 10px; padding: 12px 14px; }
+.nd-legend > span { display: grid; grid-template-columns: 200px 1fr; align-items: center; }
+.nd-legend em { font-style: normal; font-size: 12px; color: var(--ink-mute); }
+.nd-how { margin-top: 16px; }
+.nd-how summary { cursor: pointer; font-size: 13px; color: var(--ink-mute); }
+@media (max-width: 760px) {
+  .nd-kpi { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .nd-grpr { grid-template-columns: 1fr; gap: 2px; }
+  .nd-hist li { grid-template-columns: 46px 1fr; } .nd-hist li p { grid-column: 1 / -1; }
+  .nd-legend > span { grid-template-columns: 1fr; }
+}
