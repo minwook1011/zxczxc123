@@ -111,7 +111,7 @@ html.lk[data-theme="light"]:has(.xv2) {
 .nt-srcs { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
 .nt-src { min-width: 0; padding: 12px 14px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--line-soft); }
 .nt-src h4 { margin: 0 0 8px; font-size: 13px; font-weight: 800; color: var(--ink-mid); } .nt-src h4 small { color: var(--ink-mute); font-weight: 600; margin-left: 4px; }
-.nt-src.x h4::before { content: "𝕏 "; } .nt-src.global h4::before { content: "🌐 "; }
+.nt-src h4 { display: flex; align-items: center; gap: 6px; } .nt-src h4::before { content: ""; width: 8px; height: 8px; border-radius: 2px; background: var(--ink-mute); } .nt-src.x h4::before { background: var(--ink); } .nt-src.global h4::before { background: var(--accent); }
 .nt-src ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
 .nt-src .nl, .nt-src a { display: flex; flex-direction: column; gap: 2px; padding: 7px 8px; border-radius: 8px; text-decoration: none; } .nt-src a:hover { background: var(--surface); }
 .nt-src span { font-size: 13.5px; line-height: 1.5; } .nt-src small { font-size: 12px; color: var(--ink-mute); } .nt-src li b { font-size: 12.5px; font-weight: 800; color: var(--accent-ink); }
