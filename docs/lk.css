@@ -566,3 +566,5 @@ p.u10a-note { margin: 0 0 8px; }
   .nd-hist li { grid-template-columns: 46px 1fr; } .nd-hist li p { grid-column: 1 / -1; }
   .nd-legend > span { grid-template-columns: 1fr; }
 }
+.nd-more { display: block; margin: 10px auto 0; cursor: pointer; }
+.nd-gmore summary { cursor: pointer; font-size: 12px; color: var(--ink-mute); padding: 4px 0; border-top: 1px solid var(--line-soft); }
