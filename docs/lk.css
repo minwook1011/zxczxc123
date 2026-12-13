@@ -728,3 +728,37 @@ p.u10a-note { margin: 0 0 8px; }
 }
 .nd-lead { font-size: 12.5px; color: var(--ink-mid); margin: 6px 2px 8px; }
 .nd-lead b { color: var(--ink); }
+/* new 진단 — 색 띠·파스텔 걷어 냄(2026-12-13 사용자: 색 띠가 AI 티 난다). 사이트 기본 색만: 잉크·선·강조색 하나 */
+.nd-rule { border-left: 1px solid var(--line-soft); }
+.nd-rule summary u { color: var(--accent); }
+.nd-sh b { display: none; }
+.nd-frl { border-left: 1px solid var(--line-soft); }
+.nd-board { gap: 0; padding: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 10px; }
+.nd-board > * { border-right: 1px solid var(--line-soft); border-bottom: 1px solid var(--line-soft); border-radius: 0; }
+.nd-board > :nth-child(-n+4) { border-bottom-color: var(--line-soft); }
+.nd-board .bg, .nd-board .g1, .nd-board .g2, .nd-board .g3 { background: var(--surface-2); color: var(--ink-mid); font: 600 11.5px var(--jsans); padding: 7px 0; border-radius: 0; letter-spacing: .02em; }
+.nd-board .bg b { color: var(--ink); font-size: 13px; }
+.nd-board .bx { background: var(--surface-2); }
+.nd-board .bh { padding: 8px 6px; background: var(--surface); }
+.nd-board .bl { padding: 8px 10px; background: var(--surface); }
+.nd-board .bc, .nd-board .bc.hot, .nd-board .bc.warm, .nd-board .bc.cool, .nd-board .bc.fd, .nd-board .bc.cold { background: var(--surface); border: 0; border-right: 1px solid var(--line-soft); border-bottom: 1px solid var(--line-soft); border-radius: 0; padding: 11px 13px; transition: background .12s; }
+.nd-board .bc b, .nd-board .bc.hot b { color: var(--ink); font-family: var(--mono); font-size: 24px; }
+.nd-board .bc span, .nd-board .bc.hot span { color: var(--ink-mute); }
+.nd-board .bc.hot { background: var(--accent-soft); }
+.nd-board .bc.hot b { color: var(--accent-ink); }
+.nd-board .bc.cold b, .nd-board .bc.fd b, .nd-board .bc.cool b { color: var(--ink-mid); font-weight: 600; }
+.nd-board .bc:hover:not(:disabled) { transform: none; box-shadow: none; background: var(--surface-2); }
+.nd-board .bc[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--accent); border-color: var(--line-soft); }
+.nd-board .bc:disabled { opacity: 1; }
+.nd-board .bc:disabled b { color: var(--ink-mute); font-weight: 400; }
+.nd-ic, .nd-ic.go { border: 1px solid var(--line); border-left: 1px solid var(--line); border-radius: 10px; transition: border-color .12s; }
+.nd-ic:hover { transform: none; box-shadow: none; border-color: var(--ink-mute); }
+.nd-ic[aria-expanded="true"] { border-color: var(--accent); border-left-color: var(--accent); background: var(--surface); box-shadow: inset 0 0 0 1px var(--accent); }
+.nd-icd .nd-pick, .nd-icd .nd-ind { border: 1px solid var(--accent); border-radius: 10px; }
+.nd-v.tA, .nd-v.tB, .nd-v.tC, .nd-v.tD { background: none; border: 0; padding: 0; border-radius: 0; font: 700 11.5px var(--jsans); color: var(--ink-mute); }
+.nd-v.tA, .nd-v.tB { color: var(--accent-ink); }
+.nd-pass { background: var(--surface-2); color: var(--ink-mid); border-radius: 4px; }
+.nd-fr { color: var(--ink); background: none; border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; font-weight: 700; }
+.nd-frt { color: var(--ink-mid); }
+.nd-cn { border-radius: 4px; }
+.nd-ssel select { border-color: var(--line); border-radius: 6px; }
