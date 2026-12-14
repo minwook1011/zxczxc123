@@ -1,7 +1,7 @@
 {
-"updated": "2026-12-14T14:55+09:00",
+"updated": "2026-12-14T15:56+09:00",
 "n": 1631,
-"late": 343,
+"late": 346,
 "items": [
 {
 "key": "i:2264:r8",
@@ -6098,29 +6098,6 @@
 "days": 10
 },
 {
-"key": "i:2395:r6",
-"type": "원장",
-"own": true,
-"n": "미국←캄보디아",
-"cos": [
-"2395"
-],
-"file": "docs/data/jp/lead/2395.json",
-"item": "r6",
-"src": "US Census HTS 0106.11.0000 금액÷수량(통관 있는 달만)",
-"url": "",
-"rule": "US Census 무역 — 두 달 뒤 첫 주 08:30 ET(서머타임 21:30·겨울 22:30 KST)",
-"slot": 18,
-"at": "21:30",
-"pub": "us_trade",
-"rel": "2026-12-04",
-"want": "2026-10",
-"last": "2026-09",
-"next": "2027-01-07",
-"late": true,
-"days": 10
-},
-{
 "key": "i:2395:x2",
 "type": "원장",
 "own": true,
@@ -7880,6 +7857,51 @@
 "days": 3
 },
 {
+"key": "m:ares_jreit.json",
+"type": "공용",
+"own": true,
+"n": "J-REIT 물건 취득·운용자산",
+"cos": [
+"4389"
+],
+"file": "docs/data/jp/lead/macro/ares_jreit.json",
+"src": "一般社団法人不動産証券化協会（ARES）「ARES J-REIT Databook」物件取得・運用資産額（ポートフォリオ）・マーケット指標",
+"url": "https://www.ares.or.jp/action/jreit/",
+"rule": "ARES 不動産証券化協会 · next 2026-12 초~중순(2026-11말 기준)",
+"slot": 14,
+"at": "15:00",
+"pub": "ares",
+"rel": "2026-12-14",
+"want": "2026-11",
+"last": "2026-10",
+"next": "2027-01-12",
+"late": true,
+"days": 0
+},
+{
+"key": "i:3064:r8",
+"type": "원장",
+"own": true,
+"n": "e비즈니스 루트 매출 전년비",
+"cos": [
+"3064"
+],
+"file": "docs/data/jp/lead/3064.json",
+"item": "r8",
+"src": "トラスコ中山(9830) 月次売上 eビジネスルート(금액으로 계산)",
+"url": "",
+"rule": "トラスコ中山 월차 — TDnet 공시 시각(최근 6~8개월)",
+"slot": 14,
+"at": "15:00",
+"pub": "co_9830",
+"rel": "2026-12-14",
+"want": "2026-11",
+"last": "2026-10",
+"next": "2027-01-13",
+"late": true,
+"days": 0
+},
+{
 "key": "i:7272:r4",
 "type": "원장",
 "own": true,
@@ -7899,6 +7921,52 @@
 "want": "2026-11",
 "last": "2026-10",
 "next": "2027-01-12",
+"late": true,
+"days": 0
+},
+{
+"key": "i:3064:r4",
+"type": "원장",
+"own": true,
+"n": "전사 매출 전년비",
+"cos": [
+"3064"
+],
+"file": "docs/data/jp/lead/3064.json",
+"item": "r4",
+"src": "トラスコ中山(9830) 月次売上(회사 IR, 금액으로 계산)",
+"url": "",
+"rule": "トラスコ中山 월차 — TDnet 공시 시각(최근 6~8개월)",
+"slot": 14,
+"at": "15:00",
+"pub": "co_9830",
+"rel": "2026-12-14",
+"want": "2026-11",
+"last": "2026-10",
+"next": "2027-01-13",
+"late": true,
+"days": 0
+},
+{
+"key": "i:3064:r6",
+"type": "원장",
+"own": true,
+"n": "팩토리 루트 매출 전년비",
+"cos": [
+"3064"
+],
+"file": "docs/data/jp/lead/3064.json",
+"item": "r6",
+"src": "トラスコ中山(9830) 月次売上 ファクトリールート(금액으로 계산)",
+"url": "",
+"rule": "トラスコ中山 월차 — TDnet 공시 시각(최근 6~8개월)",
+"slot": 14,
+"at": "15:00",
+"pub": "co_9830",
+"rel": "2026-12-14",
+"want": "2026-11",
+"last": "2026-10",
+"next": "2027-01-13",
 "late": true,
 "days": 0
 }
