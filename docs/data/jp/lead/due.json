@@ -1,7 +1,7 @@
 {
-"updated": "2026-12-14T09:42+09:00",
+"updated": "2026-12-14T10:05+09:00",
 "n": 1630,
-"late": 384,
+"late": 376,
 "items": [
 {
 "key": "i:2264:r8",
@@ -5639,29 +5639,6 @@
 "days": 11
 },
 {
-"key": "i:3077:mo",
-"type": "월차",
-"own": true,
-"n": "월차: 기존점 매출 YoY",
-"cos": [
-"3077"
-],
-"file": "docs/data/jp/lead/3077.json",
-"item": "mo",
-"src": "회사 月次 공시(TDnet·회사 IR) — jp_monthly 원장",
-"url": "https://www.release.tdnet.info/inbs/140120261113579212.pdf",
-"rule": "회사 월차(일반) — 상장사 월차 대부분 15:30(장 마감 뒤), 1~5영업일",
-"slot": 14,
-"at": "15:30",
-"pub": "co_monthly",
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-06",
-"late": true,
-"days": 11
-},
-{
 "key": "i:7585:mo",
 "type": "월차",
 "own": true,
@@ -5811,29 +5788,6 @@
 "item": "mo",
 "src": "회사 月次 공시(TDnet·회사 IR) — jp_monthly 원장",
 "url": "https://www.release.tdnet.info/inbs/140120261116581222.pdf",
-"rule": "회사 월차(일반) — 상장사 월차 대부분 15:30(장 마감 뒤), 1~5영업일",
-"slot": 14,
-"at": "15:30",
-"pub": "co_monthly",
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-06",
-"late": true,
-"days": 11
-},
-{
-"key": "i:7823:mo",
-"type": "월차",
-"own": true,
-"n": "월차: 전사 総매출 YoY",
-"cos": [
-"7823"
-],
-"file": "docs/data/jp/lead/7823.json",
-"item": "mo",
-"src": "회사 月次 공시(TDnet·회사 IR) — jp_monthly 원장",
-"url": "https://www.release.tdnet.info/inbs/140120261112575659.pdf",
 "rule": "회사 월차(일반) — 상장사 월차 대부분 15:30(장 마감 뒤), 1~5영업일",
 "slot": 14,
 "at": "15:30",
@@ -6122,52 +6076,6 @@
 "days": 11
 },
 {
-"key": "i:2654:mo",
-"type": "월차",
-"own": true,
-"n": "월차: 전사 합계・単純 합계 매출",
-"cos": [
-"2654"
-],
-"file": "docs/data/jp/lead/2654.json",
-"item": "mo",
-"src": "회사 月次 공시(TDnet·회사 IR) — jp_monthly 원장",
-"url": "https://www.release.tdnet.info/inbs/140120261113579756.pdf",
-"rule": "회사 월차(일반) — 상장사 월차 대부분 15:30(장 마감 뒤), 1~5영업일",
-"slot": 14,
-"at": "15:30",
-"pub": "co_monthly",
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-06",
-"late": true,
-"days": 11
-},
-{
-"key": "i:8207:mo",
-"type": "월차",
-"own": true,
-"n": "월차: 전점 매출",
-"cos": [
-"8207"
-],
-"file": "docs/data/jp/lead/8207.json",
-"item": "mo",
-"src": "회사 月次 공시(TDnet·회사 IR) — jp_monthly 원장",
-"url": "https://www.teng.co.jp/ir/bb1051913b525dcca4eb3cd663db861c039f8e2c.pdf",
-"rule": "회사 월차(일반) — 상장사 월차 대부분 15:30(장 마감 뒤), 1~5영업일",
-"slot": 14,
-"at": "15:30",
-"pub": "co_monthly",
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-06",
-"late": true,
-"days": 11
-},
-{
 "key": "i:5888:mo",
 "type": "월차",
 "own": true,
@@ -6306,52 +6214,6 @@
 "days": 10
 },
 {
-"key": "m:us_im_851762_th.json",
-"type": "공용",
-"own": true,
-"n": "광트랜시버 등)",
-"cos": [
-"6524",
-"6666",
-"6777"
-],
-"file": "docs/data/jp/lead/macro/us_im_851762_th.json",
-"src": "U.S. Census Bureau 무역통계(us_trade)",
-"url": "https://www.census.gov/foreign-trade/",
-"rule": "US Census 무역 — 두 달 뒤 첫 주 08:30 ET(서머타임 21:30·겨울 22:30 KST) · next 2026-12-上旬(10월분)",
-"slot": 18,
-"at": "21:30",
-"pub": "us_trade",
-"rel": "2026-12-04",
-"want": "2026-10",
-"last": "2026-09",
-"next": "2027-01-07",
-"late": true,
-"days": 10
-},
-{
-"key": "m:us_im_854470_mx.json",
-"type": "공용",
-"own": true,
-"n": "미국 광케이블 수입(멕시코산)",
-"cos": [
-"5803"
-],
-"file": "docs/data/jp/lead/macro/us_im_854470_mx.json",
-"src": "U.S. Census Bureau 무역통계 HS 854470(일반수입·원산지 멕시코)",
-"url": "https://www.census.gov/foreign-trade/",
-"rule": "US Census 무역 — 두 달 뒤 첫 주 08:30 ET(서머타임 21:30·겨울 22:30 KST) · next 2026-12-上旬(10월분)",
-"slot": 18,
-"at": "21:30",
-"pub": "us_trade",
-"rel": "2026-12-04",
-"want": "2026-10",
-"last": "2026-09",
-"next": "2027-01-07",
-"late": true,
-"days": 10
-},
-{
 "key": "i:6098:x1",
 "type": "원장",
 "own": true,
@@ -6416,52 +6278,6 @@
 "want": "2026-11",
 "last": "2026-10",
 "next": "2027-01-04",
-"late": true,
-"days": 10
-},
-{
-"key": "i:7952:r6",
-"type": "원장",
-"own": true,
-"n": "미국 어쿠스틱 피아노 수입액(인도네시아산)",
-"cos": [
-"7952"
-],
-"file": "docs/data/jp/lead/7952.json",
-"item": "r6",
-"src": "US Census 수입통계 HS 9201 (원산지 Indonesia)",
-"url": "",
-"rule": "US Census 무역 — 두 달 뒤 첫 주 08:30 ET(서머타임 21:30·겨울 22:30 KST)",
-"slot": 18,
-"at": "21:30",
-"pub": "us_trade",
-"rel": "2026-12-04",
-"want": "2026-10",
-"last": "2026-09",
-"next": "2027-01-07",
-"late": true,
-"days": 10
-},
-{
-"key": "i:7952:r8",
-"type": "원장",
-"own": true,
-"n": "미국 어쿠스틱 피아노 수입액(일본산)",
-"cos": [
-"7952"
-],
-"file": "docs/data/jp/lead/7952.json",
-"item": "r8",
-"src": "US Census 수입통계 HS 9201 (원산지 Japan)",
-"url": "",
-"rule": "US Census 무역 — 두 달 뒤 첫 주 08:30 ET(서머타임 21:30·겨울 22:30 KST)",
-"slot": 18,
-"at": "21:30",
-"pub": "us_trade",
-"rel": "2026-12-04",
-"want": "2026-10",
-"last": "2026-09",
-"next": "2027-01-07",
 "late": true,
 "days": 10
 },
