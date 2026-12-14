@@ -1,7 +1,7 @@
 {
-"updated": "2026-12-14T18:56+09:00",
+"updated": "2026-12-14T19:25+09:00",
 "n": 1633,
-"late": 300,
+"late": 294,
 "items": [
 {
 "key": "i:2264:r8",
@@ -5754,29 +5754,6 @@
 "days": 11
 },
 {
-"key": "i:9830:mo",
-"type": "월차",
-"own": true,
-"n": "월차: 전사 매출",
-"cos": [
-"9830"
-],
-"file": "docs/data/jp/lead/9830.json",
-"item": "mo",
-"src": "회사 月次 공시(TDnet·회사 IR) — jp_monthly 원장",
-"url": "https://www.trusco.co.jp/ir/financial/monthly/",
-"rule": "회사 월차(일반) — 상장사 월차 대부분 15:30(장 마감 뒤), 1~5영업일",
-"slot": 14,
-"at": "15:30",
-"pub": "co_monthly",
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-06",
-"late": true,
-"days": 11
-},
-{
 "key": "i:4374:mo",
 "type": "월차",
 "own": true,
@@ -6219,29 +6196,6 @@
 "days": 7
 },
 {
-"key": "i:9278:r10",
-"type": "원장",
-"own": true,
-"n": "기존점 매출 전년비",
-"cos": [
-"9278"
-],
-"file": "docs/data/jp/lead/9278.json",
-"item": "r10",
-"src": "トレジャー・ファクトリー(3093) 月次(TDnet)",
-"url": "",
-"rule": "トレジャー・ファクトリー 월차 — TDnet 공시 시각(최근 6~8개월)",
-"slot": 14,
-"at": "15:30",
-"pub": "co_3093",
-"rel": "2026-12-07",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-08",
-"late": true,
-"days": 7
-},
-{
 "key": "i:9882:r5",
 "type": "원장",
 "own": true,
@@ -6427,29 +6381,6 @@
 "days": 7
 },
 {
-"key": "i:9278:r12",
-"type": "원장",
-"own": true,
-"n": "전점 매출 전년비",
-"cos": [
-"9278"
-],
-"file": "docs/data/jp/lead/9278.json",
-"item": "r12",
-"src": "トレジャー・ファクトリー(3093) 月次(TDnet)",
-"url": "",
-"rule": "トレジャー・ファクトリー 월차 — TDnet 공시 시각(최근 6~8개월)",
-"slot": 14,
-"at": "15:30",
-"pub": "co_3093",
-"rel": "2026-12-07",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-08",
-"late": true,
-"days": 7
-},
-{
 "key": "i:8002:x0",
 "type": "원장",
 "own": true,
@@ -6611,30 +6542,6 @@
 "days": 4
 },
 {
-"key": "m:boj_cgpi_fuel.json",
-"type": "공용",
-"own": true,
-"n": "석유제품(경유·제트연료·윤활유)",
-"cos": [
-"5018",
-"9029",
-"9204"
-],
-"file": "docs/data/jp/lead/macro/boj_cgpi_fuel.json",
-"src": "日本銀行 企業物価指数(2020年基準) 国内企業物価指数 品目(PRCG20_2200650005·0003·0008)",
-"url": "https://www.stat-search.boj.or.jp/",
-"rule": "日銀 企業物価指数 — 다음 달 8번째 영업일 무렵 08:50 · next 2026-12-中旬(11월분)",
-"slot": 10,
-"at": "08:50",
-"pub": "cgpi",
-"rel": "2026-12-10",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-14",
-"late": true,
-"days": 4
-},
-{
 "key": "i:7581:r4",
 "type": "원장",
 "own": true,
@@ -6750,54 +6657,6 @@
 "want": "2026-11",
 "last": "2026-10",
 "next": "2027-01-15",
-"late": true,
-"days": 3
-},
-{
-"key": "i:8919:x0",
-"type": "원장",
-"own": true,
-"n": "수도권 중고 단독 거래",
-"cos": [
-"8919"
-],
-"file": "docs/data/jp/lead/8919.json",
-"item": "x0",
-"src": "東日本不動産流通機構「月例速報 Market Watch サマリーレポート 2026年10月度」(2024-10~2025-09는 前年同月比로 역산)",
-"url": "",
-"rule": "東日本不動産流通機構 REINS",
-"slot": 14,
-"at": "14:00",
-"pub": "reins",
-"rel": "2026-12-11",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-12",
-"late": true,
-"days": 3
-},
-{
-"key": "m:reins_used_condo.json",
-"type": "공용",
-"own": true,
-"n": "수도권 중고 맨션",
-"cos": [
-"3299",
-"4445",
-"8869",
-"9633"
-],
-"file": "docs/data/jp/lead/macro/reins_used_condo.json",
-"src": "東日本不動産流通機構(東日本レインズ)「月例速報 Market Watch サマリーレポート 2026年10月度」(2026-11-10). 2024-10~2025-09는 같은 보고서의 전년 동월비로 역산",
-"url": "https://www.reins.or.jp/library/",
-"rule": "東日本不動産流通機構 REINS · next 2026-12-11(예상, 11월분)",
-"slot": 14,
-"at": "14:00",
-"pub": "reins",
-"rel": "2026-12-11",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-12",
 "late": true,
 "days": 3
 },

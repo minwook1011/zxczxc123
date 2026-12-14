@@ -2292,6 +2292,27 @@
     "tn_cust": 94.9,
     "tn_px": 107.8,
     "inb": 30.7
+   },
+   {
+    "x": "26.11",
+    "rh": 107.5,
+    "tn": 97.5,
+    "orest": null,
+    "rest": null,
+    "air": null,
+    "hwy": null,
+    "off": null,
+    "ent": null,
+    "ct": null,
+    "rich": null,
+    "hrest": null,
+    "ht": null,
+    "three": null,
+    "rh_cust": 102.9,
+    "rh_px": 104.5,
+    "tn_cust": 90.8,
+    "tn_px": 107.4,
+    "inb": null
    }
   ],
   "ba": [
