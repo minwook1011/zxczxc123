@@ -1504,8 +1504,8 @@
    },
    {
     "x": "26.10",
-    "all_s": 1057.3,
-    "ex_s": 1012.6,
+    "all_s": 1057.27,
+    "ex_s": 1012.61,
     "all_yoy": 106.8,
     "ex_yoy": 105.5,
     "all_c": 553705,
@@ -1518,6 +1518,23 @@
     "ex_st": null,
     "all_g": 6.8,
     "all_cg": 5.4
+   },
+   {
+    "x": "26.11",
+    "all_s": 1014.88,
+    "ex_s": 978.69,
+    "all_yoy": null,
+    "ex_yoy": null,
+    "all_c": 523327,
+    "ex_c": 496647,
+    "all_cy": null,
+    "ex_cy": null,
+    "all_p": 1939,
+    "ex_p": 1971,
+    "all_st": null,
+    "ex_st": null,
+    "all_g": null,
+    "all_cg": null
    }
   ],
   "ba": [

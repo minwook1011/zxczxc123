@@ -1694,6 +1694,21 @@
     "y_care": 98.7,
     "y_hk": 106.0,
     "y_ex_tg": 94.5
+   },
+   {
+    "x": "26.11",
+    "m_total": 20.29,
+    "m_trd": 2.72,
+    "m_fs": 7.89,
+    "m_care": 4.41,
+    "m_hk": 2.1,
+    "m_tg": 3.07,
+    "y_total": 115.2,
+    "y_trd": null,
+    "y_fs": null,
+    "y_care": null,
+    "y_hk": null,
+    "y_ex_tg": null
    }
   ]
  }
