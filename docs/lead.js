@@ -1430,6 +1430,7 @@
   function mapBlock(co) {
     var rows = [];
     co.lead.items.forEach(function (it) {
+      if (!it.pts || !it.pts.length) return;
       var L = it.pts[it.pts.length - 1], refs = [];
       it.pts.forEach(function (p) { if (refs.indexOf(p[2]) < 0) refs.push(p[2]); });
       it.src.forEach(function (s, k) {
