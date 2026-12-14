@@ -1,7 +1,7 @@
 {
-"updated": "2026-12-14T19:25+09:00",
+"updated": "2026-12-14T19:52+09:00",
 "n": 1633,
-"late": 294,
+"late": 281,
 "items": [
 {
 "key": "i:2264:r8",
@@ -6196,99 +6196,6 @@
 "days": 7
 },
 {
-"key": "i:9882:r5",
-"type": "원장",
-"own": true,
-"n": "기존점 오일 전년비",
-"cos": [
-"9882"
-],
-"file": "docs/data/jp/lead/9882.json",
-"item": "r5",
-"src": "オートバックスセブン(9832) 月次(TDnet)",
-"url": "",
-"rule": "オートバックス 월차 — TDnet 공시 시각(최근 6~8개월)",
-"slot": 10,
-"at": "11:30",
-"pub": "co_9832",
-"rel": "2026-12-07",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-08",
-"late": true,
-"days": 7
-},
-{
-"key": "i:9882:r3",
-"type": "원장",
-"own": true,
-"n": "기존점 타이어 전년비",
-"cos": [
-"9882"
-],
-"file": "docs/data/jp/lead/9882.json",
-"item": "r3",
-"src": "オートバックスセブン(9832) 月次(TDnet)",
-"url": "",
-"rule": "オートバックス 월차 — TDnet 공시 시각(최근 6~8개월)",
-"slot": 10,
-"at": "11:30",
-"pub": "co_9832",
-"rel": "2026-12-07",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-08",
-"late": true,
-"days": 7
-},
-{
-"key": "m:miki_office_vacancy.json",
-"type": "공용",
-"own": true,
-"n": "도쿄 오피스 공실률·임대료",
-"cos": [
-"1921",
-"8803",
-"9820"
-],
-"file": "docs/data/jp/lead/macro/miki_office_vacancy.json",
-"src": "三鬼商事「最新オフィスビル市況」東京版 월간 PDF(2021年11月号~2026年11月号의 13개월 추이표)",
-"url": "https://www.e-miki.com/rent/tokyo.html",
-"rule": "三鬼商事 オフィス · next 2026-12-07(예상, 11월분)",
-"slot": 10,
-"at": "11:00",
-"pub": "miki",
-"rel": "2026-12-07",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-08",
-"late": true,
-"days": 7
-},
-{
-"key": "m:miki_office_ward.json",
-"type": "공용",
-"own": true,
-"n": "도쿄 오피스 구별·신축/기존 공실률",
-"cos": [
-"8803",
-"8804"
-],
-"file": "docs/data/jp/lead/macro/miki_office_ward.json",
-"src": "三鬼商事「最新オフィスビル市況」東京版 월간 PDF(2024年11月号·2025年11月号·tokyo.html 2026-10)의 13개월 추이표",
-"url": "https://www.e-miki.com/rent/tokyo.html",
-"rule": "三鬼商事 オフィス · next 2026-12-07(예상, 11월분)",
-"slot": 10,
-"at": "11:00",
-"pub": "miki",
-"rel": "2026-12-07",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-08",
-"late": true,
-"days": 7
-},
-{
 "key": "i:6366:x0",
 "type": "원장",
 "own": true,
@@ -6404,29 +6311,6 @@
 "days": 7
 },
 {
-"key": "i:2782:r2",
-"type": "원장",
-"own": true,
-"n": "캔두 기존 직영점 매출 전년비",
-"cos": [
-"2782"
-],
-"file": "docs/data/jp/lead/2782.json",
-"item": "r2",
-"src": "캔두(2698) 月次 — jp_monthly(TDnet)",
-"url": "",
-"rule": "キャンドゥ 월차 — TDnet 공시 시각(최근 6~8개월)",
-"slot": 14,
-"at": "14:00",
-"pub": "co_2698",
-"rel": "2026-12-07",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-08",
-"late": true,
-"days": 7
-},
-{
 "key": "m:tsr_bankrupt_restaurant.json",
 "type": "공용",
 "own": true,
@@ -6471,29 +6355,6 @@
 "days": 6
 },
 {
-"key": "i:4918:x0",
-"type": "원장",
-"own": true,
-"n": "화장 크림(2인 이상 세대)",
-"cos": [
-"4918"
-],
-"file": "docs/data/jp/lead/4918.json",
-"item": "x0",
-"src": "総務省 家計調査 品目分類(e-Stat 0004023601, 909 化粧クリーム)",
-"url": "",
-"rule": "総務省 家計調査·家計消費状況調査 — 두 달 뒤 초순 08:30",
-"slot": 10,
-"at": "08:30",
-"pub": "kakei",
-"rel": "2026-12-08",
-"want": "2026-10",
-"last": "2026-09",
-"next": "2027-01-12",
-"late": true,
-"days": 6
-},
-{
 "key": "m:mlit_public_civil_output.json",
 "type": "공용",
 "own": true,
@@ -6515,75 +6376,6 @@
 "want": "2026-10",
 "last": "2026-09",
 "next": "2027-01-12",
-"late": true,
-"days": 4
-},
-{
-"key": "i:9278:r6",
-"type": "원장",
-"own": true,
-"n": "기존점 매출 전년비",
-"cos": [
-"9278"
-],
-"file": "docs/data/jp/lead/9278.json",
-"item": "r6",
-"src": "ハードオフコーポレーション(2674) 月次(TDnet)",
-"url": "",
-"rule": "ハードオフ 월차 — TDnet 공시 시각(최근 6~8개월)",
-"slot": 10,
-"at": "09:45",
-"pub": "co_2674",
-"rel": "2026-12-10",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-12",
-"late": true,
-"days": 4
-},
-{
-"key": "i:7581:r4",
-"type": "원장",
-"own": true,
-"n": "음식료품·식료용 농수산물",
-"cos": [
-"7581"
-],
-"file": "docs/data/jp/lead/7581.json",
-"item": "r4",
-"src": "日本銀行 企業物価指数 輸入物価指数(円ベース) 類別 飲食料品・食料用農水産物 (PRCG20_2600120001)",
-"url": "",
-"rule": "日銀 企業物価指数 — 다음 달 8번째 영업일 무렵 08:50",
-"slot": 10,
-"at": "08:50",
-"pub": "cgpi",
-"rel": "2026-12-10",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-14",
-"late": true,
-"days": 4
-},
-{
-"key": "i:4063:r4",
-"type": "원장",
-"own": true,
-"n": "포모사플라스틱 월매출(대만)",
-"cos": [
-"4063"
-],
-"file": "docs/data/jp/lead/4063.json",
-"item": "r4",
-"src": "대만 MOPS 월매출 공시",
-"url": "",
-"rule": "대만 MOPS 월매출 — 10일 마감 — 대부분 대만 장 마감 13:30 뒤 공시(한국 14:30~18:30)",
-"slot": 14,
-"at": "15:30",
-"pub": "mops",
-"rel": "2026-12-10",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-08",
 "late": true,
 "days": 4
 },
@@ -6613,74 +6405,6 @@
 "next": "2027-01-12",
 "late": true,
 "days": 4
-},
-{
-"key": "i:6981:r3",
-"type": "원장",
-"own": true,
-"n": "홍하이 월매출(대만)",
-"cos": [
-"6981"
-],
-"file": "docs/data/jp/lead/6981.json",
-"item": "r3",
-"src": "대만 MOPS 월매출 공시",
-"url": "",
-"rule": "대만 MOPS 월매출 — 10일 마감 — 대부분 대만 장 마감 13:30 뒤 공시(한국 14:30~18:30)",
-"slot": 14,
-"at": "15:30",
-"pub": "mops",
-"rel": "2026-12-10",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-08",
-"late": true,
-"days": 4
-},
-{
-"key": "i:4419:r0",
-"type": "원장",
-"own": true,
-"n": "공모 투자신탁 자금 순유입액(일본)",
-"cos": [
-"4419"
-],
-"file": "docs/data/jp/lead/4419.json",
-"item": "r0",
-"src": "投資信託協会 投資信託概況 「純資産総額等時系列」 資金増減額(公募)",
-"url": "",
-"rule": "投資信託協会 概況 — 다음 달 9번째 영업일 16:00",
-"slot": 18,
-"at": "16:00",
-"pub": "toushin",
-"rel": "2026-12-11",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-15",
-"late": true,
-"days": 3
-},
-{
-"key": "m:ares_jreit.json",
-"type": "공용",
-"own": true,
-"n": "J-REIT 물건 취득·운용자산",
-"cos": [
-"4389"
-],
-"file": "docs/data/jp/lead/macro/ares_jreit.json",
-"src": "一般社団法人不動産証券化協会（ARES）「ARES J-REIT Databook」物件取得・運用資産額（ポートフォリオ）・マーケット指標",
-"url": "https://www.ares.or.jp/action/jreit/",
-"rule": "ARES 不動産証券化協会 · next 2026-12 초~중순(2026-11말 기준)",
-"slot": 14,
-"at": "15:00",
-"pub": "ares",
-"rel": "2026-12-14",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-12",
-"late": true,
-"days": 0
 },
 {
 "key": "i:3064:r8",
@@ -6725,29 +6449,6 @@
 "want": "2026-11",
 "last": "2026-10",
 "next": "2027-01-12",
-"late": true,
-"days": 0
-},
-{
-"key": "i:3064:r4",
-"type": "원장",
-"own": true,
-"n": "전사 매출 전년비",
-"cos": [
-"3064"
-],
-"file": "docs/data/jp/lead/3064.json",
-"item": "r4",
-"src": "トラスコ中山(9830) 月次売上(회사 IR, 금액으로 계산)",
-"url": "",
-"rule": "トラスコ中山 월차 — TDnet 공시 시각(최근 6~8개월)",
-"slot": 14,
-"at": "15:00",
-"pub": "co_9830",
-"rel": "2026-12-14",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-13",
 "late": true,
 "days": 0
 },
