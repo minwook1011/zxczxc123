@@ -11420,7 +11420,7 @@
       "src": "https://www.oneokrock.com/jp/past-tour/"
      }
     ],
-    "notes": "공식 TOUR 페이지 2026-12-07 기준 예정 없음, 2027 미발표. 홍콩·상하이 공연은 취소돼 제외.",
+    "notes": "공식 TOUR·NEWS 2026-12-14 기준 예정 없음(마지막 공지 10-30 음원), 2027 미발표. 홍콩·상하이 공연은 취소돼 제외.",
     "x": "@ONEOKROCK_japan",
     "youtube": "@oneokrock"
    },
@@ -11868,7 +11868,7 @@
       "src": "https://www.twicejapan.com/news/detail/1923"
      }
     ],
-    "notes": "twicejapan.com LIVE 목록상 2026년 일본 공연은 국립경기장 3회뿐, 2027년 일본 공연 미발표(2026-12-07)",
+    "notes": "twicejapan.com 기준 2026년 일본 공연은 국립경기장 3회뿐, 2027년 일본 공연 미발표(2026-12-14)",
     "x": "@JYPETWICE_JAPAN",
     "youtube": "@twicejapan_official"
    },
@@ -12162,6 +12162,15 @@
       "src": "https://sakurazaka46.com/s/s46/diary/live_page/list?ima=0000"
      },
      {
+      "d": "2026-12-26",
+      "venue": "幕張メッセ国際展示場",
+      "city": "Chiba",
+      "country": "JP",
+      "fes": true,
+      "tour": "COUNTDOWN JAPAN 26/27(여러 팀)",
+      "src": "https://realsound.jp/2026/10/post-2566912.html"
+     },
+     {
       "d": "2027-01-28",
       "venue": "国立代々木競技場 第一体育館",
       "city": "Tokyo",
@@ -12316,7 +12325,7 @@
       "src": "https://sakurazaka46.com/s/s46/page/arenatour2027"
      }
     ],
-    "notes": "단독 공연은 공식 LIVE 목록 기준. 페스 출연은 공식 목록에 없어 2건만 확인(일부 미포함). 2027 투어명은 가칭",
+    "notes": "단독 공연은 공식 LIVE 목록 기준. 페스 출연은 공식 목록에 없어 보도로 확인한 것만(COUNTDOWN JAPAN 26/27 12-26 추가, 일부 미포함 가능). 2027 투어명은 가칭",
     "x": "@sakurazaka46",
     "youtube": "@sakurazaka46SMEJ"
    },
@@ -12562,12 +12571,12 @@
       "src": "https://equal-love.jp/news/detail/12515"
      }
     ],
-    "notes": "단독 공연·페스는 공식 뉴스 기준. 소규모 홀 발매 기념 라이브·무료 이벤트·TV 음악방송은 제외. 2027-02-25 뒤 발표 없음(2026-12-07)",
+    "notes": "단독 공연·페스는 공식 뉴스 기준. 소규모 홀 발매 기념 라이브·무료 이벤트·TV 음악방송은 제외. 2027-02-25 뒤 발표 없음(2026-12-14)",
     "x": "@equal_love_12",
     "youtube": "UCv7VutirxDn3RWIJXI68n_A"
    }
   ],
-  "asof": "2026-12-07",
+  "asof": "2026-12-14",
   "note": "일본 공연 기준(ONE OK ROCK·back number는 해외 공연도 포함, 국가 표시). 페스·합동 공연은 여러 팀이 나오는 무대라 관객이 그 팀만의 것이 아님. 소규모 발매 기념 라이브·TV 음악방송·무료 이벤트는 뺌. 공연장 최대 관객은 위키백과·공연장 공식 수용 인원(좌석 기준이라 실제 공연 배치와 다를 수 있음)."
  },
  "artist_note": "팬이 많은 6팀(미세스 그린 애플·ONE OK ROCK·back number·TWICE·櫻坂46·=LOVE)만 묶음 — 엠업 매출은 수십 팀 유료 회원 합계지만 나머지 팀은 하나하나가 작아 지표를 거의 움직이지 않음"
