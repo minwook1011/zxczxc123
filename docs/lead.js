@@ -718,7 +718,7 @@
       '<section class="card rv" id="lc"><div class="card-h"><div class="ichips" id="lchips">' + chipGroups(co, st, function (it) {
         return '<button type="button" class="ichip' + rCls(co, it) + '" data-li="' + it.id + '" aria-pressed="' + (st.li === it.id) + '"><i class="dot"></i>' + (it === bestIt(co) ? '<em class="kd">키 데이터</em>' : "") + esc(it.short) + (it.volatile ? '<em class="vol" title="IP·인물 등 지금 잘 나가서 고른 지표 — 바뀔 수 있음">변동</em>' : "") + btChip(it) + rChip(co, it) + "<small>" + it.pts.length + "개월</small>" + (it.term_ko && it.kind !== "trends" ? '<span class="tko">' + esc(it.term_ko) + "</span>" : "") + "</button>";
       }) + '</div><span class="sp"></span><span class="chip ind" id="lnext"></span></div>' +
-      '<div class="card-b"><div class="lead-grid"><div class="lead-chart"><div class="lctl">' + (co.lead.sales_alt ? '<div class="seg" id="lsk" role="group" aria-label="매출 기준">' + [["sales", "전체 매출"]].concat(co.lead.sales_alt).map(function (r) { return '<button data-v="' + r[0] + '" aria-pressed="' + ((st.sk || "sales") === r[0]) + '">' + esc(r[1]) + "</button>"; }).join("") + "</div>" : "") + '<div class="seg" id="lrange" role="group" aria-label="기간">' + [["ALL", "전체(최대 10년)"], ["5Y", "5년"], ["3Y", "3년"]].map(function (r) { return '<button data-v="' + r[0] + '" aria-pressed="' + ((st.lr || "ALL") === r[0]) + '">' + r[1] + "</button>"; }).join("") + '</div><div class="seg" id="lmode" role="group" aria-label="지표 보기">' + [["val", "지표 값"], ["yoy", "지표 YoY"]].map(function (r) { return '<button data-v="' + r[0] + '" aria-pressed="' + ((st.lm === "yoy" ? "yoy" : "val") === r[0]) + '">' + r[1] + "</button>"; }).join("") + '</div></div><div class="chart-wrap" id="lw"></div><div class="legend" id="llg"></div></div><div class="lstats" id="ls"></div></div>' +
+      '<div class="card-b"><div class="lead-grid"><div class="lead-chart"><div class="lctl">' + (co.lead.sales_alt ? '<div class="seg" id="lsk" role="group" aria-label="매출 기준">' + [["sales", "전체 매출"]].concat(co.lead.sales_alt).map(function (r) { return '<button data-v="' + r[0] + '" aria-pressed="' + ((st.sk || "sales") === r[0]) + '">' + esc(r[1]) + "</button>"; }).join("") + "</div>" : "") + '<div class="seg" id="lrange" role="group" aria-label="기간">' + [["ALL", "전체(최대 10년)"], ["5Y", "5년"], ["3Y", "3년"]].map(function (r) { return '<button data-v="' + r[0] + '" aria-pressed="' + ((st.lr || "ALL") === r[0]) + '">' + r[1] + "</button>"; }).join("") + '</div><div class="seg" id="lmode" role="group" aria-label="지표 보기">' + [["val", "지표 값"], ["yoy", "지표 YoY"]].map(function (r) { return '<button data-v="' + r[0] + '" aria-pressed="' + ((st.lm === "yoy" ? "yoy" : "val") === r[0]) + '">' + r[1] + "</button>"; }).join("") + '</div><div class="seg" id="lso" role="group" aria-label="매출 표시">' + [["", "매출 같이"], ["1", "지표만"]].map(function (r) { return '<button data-v="' + r[0] + '" aria-pressed="' + ((st.so || "") === r[0]) + '">' + r[1] + "</button>"; }).join("") + '</div></div><div class="chart-wrap" id="lw"></div><div class="legend" id="llg"></div></div><div class="lstats" id="ls"></div></div>' +
       '<div class="lwhy"><p id="lnote"></p></div>' + whyList(co) + '</div></section>';
     var whyBlk = '<div class="card-b lwhy"><p><b>주의</b> ' + esc(co.lead.caveat || "") + '</p></div>';
 
@@ -755,7 +755,7 @@
     bindTrendUi(co, st);
     drawArtist(co); drawLive(co);
     document.querySelectorAll("#lchips .ichip[data-li]").forEach(function (b) { b.onclick = function () { st.li = st.ov = b.dataset.li; syncSel(); drawLead(co, true); drawMain(co, true); }; });
-    [["lrange", "lr"], ["lmode", "lm"], ["lsk", "sk"]].forEach(function (g) { document.querySelectorAll("#" + g[0] + " button").forEach(function (b) { b.onclick = function () { st[g[1]] = b.dataset.v; document.querySelectorAll("#" + g[0] + " button").forEach(function (x) { x.setAttribute("aria-pressed", x === b); }); drawLead(co, true); }; }); });
+    [["lrange", "lr"], ["lmode", "lm"], ["lsk", "sk"], ["lso", "so"]].forEach(function (g) { document.querySelectorAll("#" + g[0] + " button").forEach(function (b) { b.onclick = function () { st[g[1]] = b.dataset.v; document.querySelectorAll("#" + g[0] + " button").forEach(function (x) { x.setAttribute("aria-pressed", x === b); }); drawLead(co, true); }; }); });
     if (st.from == null) setRange(co, st.range);
     PC.co = null; NV.co = null; drawMain(co, true); bindMain(co);
     main.querySelectorAll("[data-pv]").forEach(function (b) { b.onclick = function () { openLb(b.getAttribute("data-pv"), b.getAttribute("data-cap")); }; });
@@ -917,16 +917,17 @@
     // 매출(왼쪽 축)
     var svs = Qs.map(function (q) { return sv(co, SK(co), q); }).filter(function (v) { return v != null; }); if (s.est && main1) svs.push(s.est.hi);
     var smax = Math.max.apply(null, svs.concat([1])) * 1.12, base = top + h1, Ys = function (v) { return base - v / smax * h1; };
-    nice(0, smax, 5).forEach(function (v) { if (v > smax) return; el("line", { x1: pL, x2: W - pR, y1: Ys(v), y2: Ys(v) }, gg); txt(ga, pL - 6, Ys(v) + 3.5, nf(v, smax < 8 ? 1 : 0), null, "end"); });
-    txt(ga, pL - 6, top - 12, (SK(co) === "sales" ? "매출 " : co.series[SK(co)].n + " ") + CU(co), "sub-ax", "end");
+    var so = !!st.so;   // 지표만 보기(2026-12-16 사용자: 매출 지우고 데이터만)
+    if (!so) nice(0, smax, 5).forEach(function (v) { if (v > smax) return; el("line", { x1: pL, x2: W - pR, y1: Ys(v), y2: Ys(v) }, gg); txt(ga, pL - 6, Ys(v) + 3.5, nf(v, smax < 8 ? 1 : 0), null, "end"); });
+    if (!so) txt(ga, pL - 6, top - 12, (SK(co) === "sales" ? "매출 " : co.series[SK(co)].n + " ") + CU(co), "sub-ax", "end");
     // YoY(오른쪽 축, %) — 매출 YoY 와 (전년비 보기일 때) 지표 YoY 를 같은 축에
     var pctU = it.unit === "%", ymode = st.lm === "yoy" || pctU;
-    var sy = Qs.map(function (q, j) { var v = yoy(co, SK(co), q); return v == null ? null : { x: pL + bw * (j * 3 + (HF(co) ? 0 : 1.5)), v: v, q: q }; }).filter(Boolean);
+    var sy = so ? [] : Qs.map(function (q, j) { var v = yoy(co, SK(co), q); return v == null ? null : { x: pL + bw * (j * 3 + (HF(co) ? 0 : 1.5)), v: v, q: q }; }).filter(Boolean);
     var ind = []; months.forEach(function (m, i) { var p = mm(it)[m]; if (!p || p[1] == null) return; var v = p[1]; if (ymode && !pctU) { var b = mm(it)[ymAdd(m, -12)]; v = b && b[1] ? (p[1] / b[1] - 1) * 100 : null; } if (v != null) ind.push({ x: X(i), v: v, m: m }); });
     var yv = sy.map(function (d) { return d.v; }).concat(ymode ? ind.map(function (d) { return d.v; }) : []);
     var srt = yv.slice().sort(function (a, b) { return a - b; }), qf = function (f) { return srt.length ? srt[Math.round(f * (srt.length - 1))] : 0; }, ex = Math.max(5, (qf(0.9) - qf(0.1)) * 0.5);
     var ylo = Math.min(0, qf(0.1) - ex), yhi = Math.max(5, qf(0.9) + ex), Yy = function (v) { v = Math.max(ylo, Math.min(yhi, v)); return top + (1 - (v - ylo) / ((yhi - ylo) || 1)) * h1; };
-    nice(ylo, yhi, 5).forEach(function (v) { if (v < ylo || v > yhi) return; txt(ga, W - pR + 6, Yy(v) + 3.5, (v > 0 ? "+" : "") + nf(v) + "%", "yax", "start"); });
+    if (!so || ymode) nice(ylo, yhi, 5).forEach(function (v) { if (v < ylo || v > yhi) return; if (so) el("line", { x1: pL, x2: W - pR, y1: Yy(v), y2: Yy(v) }, gg); txt(ga, W - pR + 6, Yy(v) + 3.5, (v > 0 ? "+" : "") + nf(v) + "%", "yax", "start"); });
     txt(ga, W - pR + 6, top - 12, "YoY", "sub-ax", "start");
     if (ylo < 0) el("line", { x1: pL, x2: W - pR, y1: Yy(0), y2: Yy(0), stroke: "var(--ink-4)", "stroke-dasharray": "2 4", opacity: ".7" }, gg);
     // 분기 띠·막대
@@ -937,7 +938,8 @@
       if (HF(co)) { if (qi(q) % 2 === 0) return; a -= w; w *= 2; }   // 반기 회사 — 두 분기 칸을 합친 막대 하나
       if ((Qs.length - 1 - j) % (HF(co) ? Math.max(2, lk + lk % 2) : lk) === 0 || q === pq) txt(gT, a + w / 2, base + 16, QL(co, q), "q-lab" + (q === pq ? " cur" : ""), "middle");
       var r0 = s.rows.filter(function (r) { return r.q === q; })[0];
-      if (v != null) {
+      if (so) {}
+      else if (v != null) {
         el("rect", { x: a + qp, y: Ys(v), width: Math.max(2, w - qp * 2), height: base - Ys(v), rx: 3, fill: "url(#gLS)", "class": "grow" }, gB);
         if ((Qs.length - 1 - j) % Math.max(1, Math.ceil(40 / w)) === 0) txt(gT, a + w / 2, base - 6, nf(v, v < 100 ? 1 : 0), "ibar-lab in fade", "middle");   // 막대 폭에 맞춰 띄엄띄엄(겹침 방지)
       } else if (q === pq && s.est && main1) {
@@ -947,7 +949,7 @@
         el("rect", { x: a + qp, y: top + h1 * 0.5, width: Math.max(2, w - qp * 2), height: h1 * 0.5, rx: 3, fill: "none", stroke: "var(--gold)", "stroke-dasharray": "4 3" }, gB);
         txt(gT, a + w / 2, top + h1 * 0.75, "?", "ibar-lab cs", "middle");
       }
-      hits.push({ a: a, w: w, h: "<h5>" + QL(co, q) + "<span>" + qMonths(co, q) + "</span></h5>" + row("매출(회사 발표)", v != null ? nf(v, 1) + CU(co) : "미발표") + row("매출 YoY", pct(yoy(co, SK(co), q))) + (r0 ? "<hr>" + row(NM(it) + (HF(co) ? " 반기 평균" : " 분기 평균"), nf(r0.avg, DG(it)) + U(it) + " (" + r0.n + "/" + NP(co) + "개월)", "ind") : "") + (q === pq && s.est && main1 ? row("매출 추정", nf(s.est.mid, 1) + CU(co) + " (" + nf(s.est.lo, 1) + "~" + nf(s.est.hi, 1) + ")") : "") });
+      hits.push({ a: a, w: w, h: "<h5>" + QL(co, q) + "<span>" + qMonths(co, q) + "</span></h5>" + (so ? "" : row("매출(회사 발표)", v != null ? nf(v, 1) + CU(co) : "미발표") + row("매출 YoY", pct(yoy(co, SK(co), q)))) + (r0 ? (so ? "" : "<hr>") + row(NM(it) + (HF(co) ? " 반기 평균" : " 분기 평균"), nf(r0.avg, DG(it)) + U(it) + " (" + r0.n + "/" + NP(co) + "개월)", "ind") : "") + (q === pq && s.est && main1 && !so ? row("매출 추정", nf(s.est.mid, 1) + CU(co) + " (" + nf(s.est.lo, 1) + "~" + nf(s.est.hi, 1) + ")") : "") });
     });
     // 매출 YoY — 점선 꺾은선 + 점
     var gy = el("g", {}, svg);
@@ -960,7 +962,8 @@
     var Yi = Yy;
     // 선행지표 — 굵은 꺾은선(있는 곳부터)
     if (ind.length) {
-      if (!ymode) { var iv = ind.map(function (d) { return d.v; }).concat(wks.map(function (d) { return d.v; })), ilo = Math.min.apply(null, iv), ihi = Math.max.apply(null, iv), ip = (ihi - ilo) * 0.12 || Math.abs(ihi) * 0.05 || 1; Yi = function (v) { return top + 8 + (1 - (v - (ilo - ip)) / ((ihi - ilo + 2 * ip) || 1)) * (h1 - 16); }; }
+      if (!ymode) { var iv = ind.map(function (d) { return d.v; }).concat(wks.map(function (d) { return d.v; })), ilo = Math.min.apply(null, iv), ihi = Math.max.apply(null, iv), ip = (ihi - ilo) * 0.12 || Math.abs(ihi) * 0.05 || 1; Yi = function (v) { return top + 8 + (1 - (v - (ilo - ip)) / ((ihi - ilo + 2 * ip) || 1)) * (h1 - 16); };
+        if (so) { nice(ilo - ip, ihi + ip, 5).forEach(function (v) { if (v < ilo - ip || v > ihi + ip) return; el("line", { x1: pL, x2: W - pR, y1: Yi(v), y2: Yi(v) }, gg); txt(ga, pL - 6, Yi(v) + 3.5, nf(v, Math.abs(ihi) < 10 ? 1 : 0), null, "end"); }); txt(ga, pL - 6, top - 12, U(it).trim() || NM(it), "sub-ax", "end"); } }
       var raw = it.kind === "trends" && wks.length > 1;   // 구글 트렌드는 월평균 선 대신 주 값 그대로(2026-12-10 사용자: 추세선 잇지 말고 있는 그대로)
       var seg = [], cur2 = [];
       ind.forEach(function (d, i) { if (i && !it.annual && mIdx[d.m] - mIdx[ind[i - 1].m] > 2) { seg.push(cur2); cur2 = []; } cur2.push(d); }); seg.push(cur2);
@@ -1022,7 +1025,7 @@
     svg.appendChild(hc);
     host.innerHTML = ""; host.appendChild(svg);
     if (anim) animate(svg);
-    document.getElementById("llg").innerHTML = '<span><i class="lg-sales"></i>분기 매출(회사 발표)</span><span><i class="lg-syoy"></i>매출 YoY(점선, 오른쪽 축)</span><span><i class="lg-ind2"></i>' + esc(it.short) + (ymode ? " YoY(오른쪽 축)" : " (월, 자체 눈금)") + "</span>" + (pm ? '<span><i class="lg-pair"></i>' + esc(it.pair.nm) + " (월, 자체 눈금)</span>" : "") + (main1 && s.est ? '<span><i class="lg-est2"></i>이번 분기 매출 추정</span>' : "") + '<span class="hint">' + Qs[0] + "~" + Qs[Qs.length - 1] + " · " + Qs.length + "분기</span>";
+    document.getElementById("llg").innerHTML = (so ? "" : '<span><i class="lg-sales"></i>분기 매출(회사 발표)</span><span><i class="lg-syoy"></i>매출 YoY(점선, 오른쪽 축)</span>') + '<span><i class="lg-ind2"></i>' + esc(it.short) + (ymode ? " YoY(오른쪽 축)" : so ? " (월, 왼쪽 축)" : " (월, 자체 눈금)") + "</span>" + (pm ? '<span><i class="lg-pair"></i>' + esc(it.pair.nm) + " (월, 자체 눈금)</span>" : "") + (main1 && s.est ? '<span><i class="lg-est2"></i>이번 분기 매출 추정</span>' : "") + '<span class="hint">' + Qs[0] + "~" + Qs[Qs.length - 1] + " · " + Qs.length + "분기</span>";
     drawStats(co, it, s);
   }
   function drawLeadOld(co, anim) {
