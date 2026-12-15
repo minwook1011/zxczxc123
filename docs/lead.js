@@ -928,7 +928,7 @@
     var srt = yv.slice().sort(function (a, b) { return a - b; }), qf = function (f) { return srt.length ? srt[Math.round(f * (srt.length - 1))] : 0; }, ex = Math.max(5, (qf(0.9) - qf(0.1)) * 0.5);
     var ylo = Math.min(0, qf(0.1) - ex), yhi = Math.max(5, qf(0.9) + ex), Yy = function (v) { v = Math.max(ylo, Math.min(yhi, v)); return top + (1 - (v - ylo) / ((yhi - ylo) || 1)) * h1; };
     if (!so || ymode) nice(ylo, yhi, 5).forEach(function (v) { if (v < ylo || v > yhi) return; if (so) el("line", { x1: pL, x2: W - pR, y1: Yy(v), y2: Yy(v) }, gg); txt(ga, W - pR + 6, Yy(v) + 3.5, (v > 0 ? "+" : "") + nf(v) + "%", "yax", "start"); });
-    txt(ga, W - pR + 6, top - 12, "YoY", "sub-ax", "start");
+    if (!so || ymode) txt(ga, W - pR + 6, top - 12, "YoY", "sub-ax", "start");
     if (ylo < 0) el("line", { x1: pL, x2: W - pR, y1: Yy(0), y2: Yy(0), stroke: "var(--ink-4)", "stroke-dasharray": "2 4", opacity: ".7" }, gg);
     // 분기 띠·막대
     var lk = Math.ceil(Qs.length / 14), hits = [];
@@ -1025,7 +1025,7 @@
     svg.appendChild(hc);
     host.innerHTML = ""; host.appendChild(svg);
     if (anim) animate(svg);
-    document.getElementById("llg").innerHTML = (so ? "" : '<span><i class="lg-sales"></i>분기 매출(회사 발표)</span><span><i class="lg-syoy"></i>매출 YoY(점선, 오른쪽 축)</span>') + '<span><i class="lg-ind2"></i>' + esc(it.short) + (ymode ? " YoY(오른쪽 축)" : so ? " (월, 왼쪽 축)" : " (월, 자체 눈금)") + "</span>" + (pm ? '<span><i class="lg-pair"></i>' + esc(it.pair.nm) + " (월, 자체 눈금)</span>" : "") + (main1 && s.est ? '<span><i class="lg-est2"></i>이번 분기 매출 추정</span>' : "") + '<span class="hint">' + Qs[0] + "~" + Qs[Qs.length - 1] + " · " + Qs.length + "분기</span>";
+    document.getElementById("llg").innerHTML = (so ? "" : '<span><i class="lg-sales"></i>분기 매출(회사 발표)</span><span><i class="lg-syoy"></i>매출 YoY(점선, 오른쪽 축)</span>') + '<span><i class="lg-ind2"></i>' + esc(it.short) + (ymode ? " YoY(오른쪽 축)" : so ? " (월, 왼쪽 축)" : " (월, 자체 눈금)") + "</span>" + (pm ? '<span><i class="lg-pair"></i>' + esc(it.pair.nm) + " (월, 자체 눈금)</span>" : "") + (main1 && s.est && !so ? '<span><i class="lg-est2"></i>이번 분기 매출 추정</span>' : "") + '<span class="hint">' + Qs[0] + "~" + Qs[Qs.length - 1] + " · " + Qs.length + "분기</span>";
     drawStats(co, it, s);
   }
   function drawLeadOld(co, anim) {
