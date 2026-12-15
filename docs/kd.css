@@ -113,6 +113,8 @@ table.ft { border-collapse: separate; border-spacing: 0; width: max-content; min
 .ft tr.ds th.l { padding-left: 32px; font-weight: 400; }
 .kd-bl { font: 600 8.5px var(--mono); fill: var(--ink-mid); text-anchor: middle; paint-order: stroke; stroke: var(--surface); stroke-width: 2.5px; }
 .kd-bl.sm { font-size: 8px; }
+.kd-bl.v { text-anchor: start; font-size: 8px; }
+.kd-bl.v.in { text-anchor: end; fill: var(--surface); stroke: none; }
 
 /* 12분기 재무제표(2026-11-16 사용자) — 2단계 리포트 맨 위 표(build_deep.py .fst)와 같은 모양 */
 .kdq-w { overflow-x: auto; margin: 8px 0 4px; max-width: 100%; }

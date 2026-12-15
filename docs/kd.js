@@ -125,7 +125,12 @@
         bars.forEach(function (b, j) {
           var v = n(r[b.k]); if (v == null || b.f || (!wide && j > 0)) return;
           var cx = wide ? x(i) - gw / 2 + sub * j + sub / 2 : x(i) - gw / 2 + sub / 2;
-          g += '<text class="kd-bl' + (wide || bars.length === 1 ? "" : " sm") + '" x="' + cx.toFixed(1) + '" y="' + (yl(Math.max(0, v)) - 3.5).toFixed(1) + '">' + esc(blab(v)) + "</text>";
+          var bt = blab(v), lw = String(bt).length * 4.9 + 2, ty = yl(Math.max(0, v));
+          if ((wide ? sub : gw) >= lw) g += '<text class="kd-bl' + (wide || bars.length === 1 ? "" : " sm") + '" x="' + cx.toFixed(1) + '" y="' + (ty - 3.5).toFixed(1) + '">' + esc(bt) + "</text>";
+          else {   // 칸이 글자보다 좁으면 세로로(2026-12-16 사용자: 숫자 겹침 — 숫자는 지우지 말고) — 막대 안에 들어가면 안에, 아니면 위에
+            var bh = yl(Math.max(0, lmin)) - ty, inb = v > 0 && bh >= lw + 4, yy = inb ? ty + 3 : ty - 3;
+            g += '<text class="kd-bl v' + (inb ? " in" : "") + '" x="' + (cx + 3).toFixed(1) + '" y="' + yy.toFixed(1) + '" transform="rotate(-90 ' + (cx + 3).toFixed(1) + " " + yy.toFixed(1) + ')">' + esc(bt) + "</text>";
+          }
         });
       });
     }
