@@ -13,6 +13,11 @@ def get(u):
         return r.read().decode("utf-8", "replace")
 
 def main():
+    fp = os.path.join(ROOT, "docs", "data", "jp", "geo", "212A_shops.json")
+    if os.path.exists(fp) and "--force" not in sys.argv:   # 주 1회면 충분(월차 작업이 하루 세 번 부름)
+        a = json.load(open(fp, encoding="utf-8")).get("asof", "")
+        if a and (datetime.date.today() - datetime.date.fromisoformat(a)).days < 7:
+            print("점포 목록", a, "— 7일 안 지남, 건너뜀"); return
     top = get(BASE)
     prefs = []
     for p in re.findall(r'href="list\?pref=([^"]+)"', top):
