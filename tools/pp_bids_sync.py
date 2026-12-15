@@ -18,7 +18,12 @@ URL = "https://api.p-portal.go.jp/pps-web-biz/UAB03/OAB0301?fileversion=v001&fil
 PAGE = "https://www.p-portal.go.jp/pps-web-biz/UAB02/OAB0201"
 
 # 대상 회사: 코드 → 법인번호들
-TARGETS = {"6532": {"corps": ["7010401111553", "2010401180207"], "name": "ベイカレント(지주+컨설팅)"}}
+TARGETS = {
+    "6532": {"corps": ["7010401111553", "2010401180207"], "name": "ベイカレント(지주+컨설팅)", "share": True,
+             "note": "공공 컨설팅 수주 흐름. 매출 대비 규모는 아주 작아(연 수억 엔) 매출 예측보다 공공 부문 진입 신호로 본다."},
+    "446A": {"corps": ["6010601048200"], "name": "ノースサンド", "share": False,
+             "note": "지금까지 낙찰은 디지털청 Notion 라이선스 재판매뿐(24.5 1,068만 엔 → 26.5 3,481만 엔). 정부 쪽 Notion 도입 확대와 공공 수주 시작 신호로 본다. 점이 드물어 매출 예측용은 아님."},
+}
 # 점유율 분모 — 정부 컨설팅·조사 일을 따는 주요 회사(이름 일부, NFKC 기준)
 PEERS = ["ベイカレント", "アクセンチュア", "デロイト", "トーマツ", "PwC", "EY", "KPMG", "野村総合研究所", "三菱総合研究所",
          "三菱UFJリサーチ", "みずほリサーチ", "みずほ情報総研", "日本総合研究所", "アビーム", "シグマクシス", "ボストン",
@@ -71,8 +76,9 @@ def main():
     while d.strftime("%Y-%m") <= last:
         months.append(d.strftime("%Y-%m"))
         d = (d + datetime.timedelta(days=32)).replace(day=1)
-    changed = False
+    any_ch = False
     for c, t in TARGETS.items():
+        changed = False
         fp = os.path.join(ROOT, "docs", "data", "jp", "lead", c + ".json")
         co = json.load(open(fp, encoding="utf-8"))
         bid, bsh = [], []
@@ -89,13 +95,15 @@ def main():
         items = [
             {"id": "bid", "kind": "ext", "rank": 3, "t": "정부 낙찰액(최근 12개월 합)", "short": "정부 낙찰액 12개월", "nm": "정부 낙찰액 12개월 합", "unit": "백만 엔",
              "entity": t["name"], "corp": " · ".join(t["corps"]),
-             "note": "공공 컨설팅 수주 흐름. 매출 대비 규모는 아주 작아(연 수억 엔) 매출 예측보다 공공 부문 진입 신호로 본다. " + cover,
+             "note": t["note"] + " " + cover,
              "why": "정부가 공개하는 낙찰 결과 — 공공 부문 수주가 늘면 신규 고객층 확대를 먼저 보여 준다", "src": src, "pts": bid},
             {"id": "bsh", "kind": "ext", "rank": 4, "t": "정부 컨설팅 낙찰 점유율(12개월)", "short": "정부 낙찰 점유율", "nm": "피어 내 정부 낙찰 점유율", "unit": "%",
              "entity": t["name"], "corp": " · ".join(t["corps"]),
              "note": "분모 = 같은 12개월 동안 주요 컨설팅·싱크탱크 18곳(" + "·".join(PEERS[1:]) + ") 낙찰액 합. 액센추어의 시스템 구축 대형 건이 섞여 분모가 출렁인다. " + cover,
              "why": "경쟁사 대비 공공 수주 비중 — 점유율이 오르면 공공 부문에서 자리를 넓히는 중", "src": src, "pts": bsh},
         ]
+        if not t.get("share"):
+            items = items[:1]
         its = co["lead"]["items"]
         for it in items:
             old = next((x for x in its if x.get("id") == it["id"]), None)
@@ -109,8 +117,9 @@ def main():
         if changed:
             co["updated"] = today.isoformat()
             json.dump(co, open(fp, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+            any_ch = True
             print(c, "갱신", bid[-1], bsh[-1] if bsh else None, "건수(최근12개월)", sum(cnt[c][m] for m in months[-12:]))
-    sys.exit(0 if changed else 3)
+    sys.exit(0 if any_ch else 3)
 
 
 if __name__ == "__main__":
