@@ -1,7 +1,7 @@
 {
-"updated": "2026-12-15T10:22+09:00",
+"updated": "2026-12-15T10:53+09:00",
 "n": 1633,
-"late": 297,
+"late": 296,
 "items": [
 {
 "key": "i:2264:r8",
@@ -6033,28 +6033,6 @@
 "next": "2027-01-08",
 "late": true,
 "days": 8
-},
-{
-"key": "m:tsr_bankrupt_restaurant.json",
-"type": "공용",
-"own": true,
-"n": "음식업 도산 건수(TSR)",
-"cos": [
-"3963"
-],
-"file": "docs/data/jp/lead/macro/tsr_bankrupt_restaurant.json",
-"src": "東京商工リサーチ「全国企業倒産状況」月報 — 主なサービス業他 倒産状況（飲食業 件数）",
-"url": "https://www.tsr-net.co.jp/news/status/",
-"rule": "東京商工リサーチ 倒産 — 다음 달 6번째 영업일 무렵 13:30 · next 2026-12-08 무렵(2026-11분)",
-"slot": 14,
-"at": "13:30",
-"pub": "tsr",
-"rel": "2026-12-08",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-12",
-"late": true,
-"days": 7
 },
 {
 "key": "m:boj_emoney.json",
