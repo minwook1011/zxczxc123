@@ -195,3 +195,6 @@ i.kd-sw.kd-mt.l0 { background: var(--line, #e5e5e5); } i.kd-sw.kd-mt.l1 { backgr
 .kd-mn { font: 500 6.5px var(--sans, sans-serif); fill: var(--ink-mid); text-anchor: middle; pointer-events: none; }
 .kd-mv { font: 700 10px var(--mono); fill: var(--ink); text-anchor: middle; pointer-events: none; }
 .kd-mn.dk, .kd-mv.dk { fill: #fff; }
+.kd-mn.lt, .kd-mv.lt { fill: #0f2a38; }
+.kd-mn { font-size: 7px; }
+.kd-mtw th { white-space: nowrap; }

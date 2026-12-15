@@ -72,8 +72,9 @@
     Object.keys(JPT).forEach(function (p) {
       var r = by[p] || { p: p, ko: p, s: 0, pop: null }, xy = JPT[p], x = L + xy[0] * S, y = T + xy[1] * S, d = dens(r);
       g += '<rect class="kd-mt l' + lv(d) + '" x="' + (x + G / 2) + '" y="' + (y + G / 2) + '" width="' + (S - G) + '" height="' + (S - G) + '" rx="3"/>';
-      g += '<text class="kd-mn' + (lv(d) >= 4 ? " dk" : "") + '" x="' + (x + S / 2) + '" y="' + (y + 11) + '">' + esc(r.ko || p) + "</text>";
-      if (r.s) g += '<text class="kd-mv' + (lv(d) >= 4 ? " dk" : "") + '" x="' + (x + S / 2) + '" y="' + (y + 24) + '">' + r.s + "</text>";
+      var tc = lv(d) >= 4 ? " dk" : lv(d) ? " lt" : "";
+      g += '<text class="kd-mn' + tc + '" x="' + (x + S / 2) + '" y="' + (y + 11) + '">' + esc(r.ko || p) + "</text>";
+      if (r.s) g += '<text class="kd-mv' + tc + '" x="' + (x + S / 2) + '" y="' + (y + 24) + '">' + r.s + "</text>";
       var t = "<b>" + esc((r.ko || p) + " · " + p) + "</b><span>점포 <em>" + (r.s || 0) + "곳</em></span>" + (r.pop ? "<span>인구 <em>" + fmt(r.pop / 10, "") + "만 명</em></span><span>100만 명당 <em>" + d.toFixed(1) + "곳</em></span>" + (r.s ? "<span>1곳당 인구 <em>" + fmt(r.pop / 10 / r.s, "") + "만 명</em></span>" : "") : "") + (r.top ? "<span>많은 곳 <em>" + esc(r.top) + "</em></span>" : "");
       g += '<rect class="kd-hit" x="' + x + '" y="' + y + '" width="' + S + '" height="' + S + '" data-tip="' + esc(t) + '"/>';
     });
