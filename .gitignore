@@ -25,3 +25,4 @@ tools/lead_trends_daily.log
 tools/trade_cache/
 tools/kr_fin10_inbox/
 tools/newdx_cache/
+tools/pp_cache/

@@ -7,4 +7,6 @@ python -X utf8 tools\build_monthly.py || exit /b 1
 rem 2026-12-10: monthly also feeds jp-screening company charts (kd) and leading indicators
 python -X utf8 tools\kd_monthly_sync.py
 python -X utf8 tools\lead_monthly_sync.py
+rem 2026-12-15: 정부 조달포털 낙찰 실적(베이커런트) → 선행지표
+python -X utf8 tools\pp_bids_sync.py
 python -X utf8 tools\gpush.py "data: 월차 갱신" docs/data/jp/monthly docs/data/jp/kd docs/data/jp/lead
