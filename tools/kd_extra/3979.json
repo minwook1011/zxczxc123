@@ -1,0 +1,24 @@
+{
+ "src": "https://www.release.tdnet.info/inbs/140120261215596745.pdf",
+ "months": {
+  "2026-11": {
+   "全社NJSS MRR": 358908000,
+   "全社NJSS MRR 전년比": 118.5
+  },
+  "2026-10": {
+   "全社NJSS MRR": 356518000,
+   "全社NJSS MRR 전년比": 119.1
+  }
+ },
+ "units": {
+  "全社NJSS MRR": "엔",
+  "全社NJSS MRR 전년比": "전년 같은 달=100"
+ },
+ "map": {
+  "m0": {
+   "from": "全社NJSS MRR",
+   "scale": 1e-06
+  },
+  "m1": "全社NJSS MRR 전년比"
+ }
+}
