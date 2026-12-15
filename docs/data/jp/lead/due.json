@@ -1,7 +1,7 @@
 {
-"updated": "2026-12-15T13:53+09:00",
-"n": 1635,
-"late": 295,
+"updated": "2026-12-15T16:36+09:00",
+"n": 1636,
+"late": 300,
 "items": [
 {
 "key": "i:2264:r8",
@@ -6763,6 +6763,52 @@
 "days": 0
 },
 {
+"key": "i:194A:r0",
+"type": "원장",
+"own": true,
+"n": "아니콤 보유 계약 건수(월차)",
+"cos": [
+"194A"
+],
+"file": "docs/data/jp/lead/194A.json",
+"item": "r0",
+"src": "アニコムHD 月次(TDnet)",
+"url": "",
+"rule": "アニコム 월차 — TDnet 공시 시각(최근 6~8개월)",
+"slot": 14,
+"at": "15:30",
+"pub": "co_8715",
+"rel": "2026-12-15",
+"want": "2026-11",
+"last": "2026-10",
+"next": "2027-01-15",
+"late": true,
+"days": 0
+},
+{
+"key": "i:4680:bt_jpmo_4343",
+"type": "원장",
+"own": true,
+"n": "이온판타지 기존점 매출 전년비(월차)",
+"cos": [
+"4680"
+],
+"file": "docs/data/jp/lead/4680.json",
+"item": "bt_jpmo_4343",
+"src": "jp_monthly 4343 イオンファンタジー 月次 既存店 売上高 전년比(TDnet, 2021-11~)",
+"url": "",
+"rule": "イオンファンタジー 월차 — TDnet 공시 시각(최근 6~8개월)",
+"slot": 14,
+"at": "15:30",
+"pub": "co_4343",
+"rel": "2026-12-15",
+"want": "2026-11",
+"last": "2026-10",
+"next": "2027-01-15",
+"late": true,
+"days": 0
+},
+{
 "key": "m:moj_japanese_departures.json",
 "type": "공용",
 "own": true,
@@ -6827,6 +6873,74 @@
 "rel": "2026-12-15",
 "want": "2026-11",
 "last": "2026-09",
+"next": "2027-01-15",
+"late": true,
+"days": 0
+},
+{
+"key": "m:toushin_nav.json",
+"type": "공용",
+"own": true,
+"n": "투자신탁 순자산",
+"cos": [
+"4307"
+],
+"file": "docs/data/jp/lead/macro/toushin_nav.json",
+"src": "投資信託協会 統計データ A-3 投資信託全体の純資産総額(公募+私募, 月末)",
+"url": "https://www.toushin.or.jp/statistics/statistics/data/",
+"rule": "投資信託協会 概況 — 다음 달 9번째 영업일 16:00 · next 2026-12-15",
+"slot": 18,
+"at": "16:00",
+"pub": "toushin",
+"rel": "2026-12-15",
+"want": "2026-11",
+"last": "2026-10",
+"next": "2027-01-15",
+"late": true,
+"days": 0
+},
+{
+"key": "i:3993:r0",
+"type": "원장",
+"own": true,
+"n": "파크24 국내 누계",
+"cos": [
+"3993"
+],
+"file": "docs/data/jp/lead/3993.json",
+"item": "r0",
+"src": "パーク24 月次(駐車場事業国内 タイムズパーキング台数累計, jp_monthly 4666)",
+"url": "",
+"rule": "パーク24 월차 — TDnet 공시 시각(최근 6~8개월)",
+"slot": 18,
+"at": "16:00",
+"pub": "co_4666",
+"rel": "2026-12-15",
+"want": "2026-11",
+"last": "2026-10",
+"next": "2027-01-15",
+"late": true,
+"days": 0
+},
+{
+"key": "i:3993:r2",
+"type": "원장",
+"own": true,
+"n": "파크24 국내(전월 대비)",
+"cos": [
+"3993"
+],
+"file": "docs/data/jp/lead/3993.json",
+"item": "r2",
+"src": "パーク24 月次(タイムズパーキング台数累計의 전월 차)",
+"url": "",
+"rule": "パーク24 월차 — TDnet 공시 시각(최근 6~8개월)",
+"slot": 18,
+"at": "16:00",
+"pub": "co_4666",
+"rel": "2026-12-15",
+"want": "2026-11",
+"last": "2026-10",
 "next": "2027-01-15",
 "late": true,
 "days": 0
