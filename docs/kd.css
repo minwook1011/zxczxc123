@@ -181,3 +181,17 @@ html.lk[data-theme="dark"] .kdq tr.g td.up { color: #ff8f96; } html.lk[data-them
 .kdq tr.sep td { border-top: 1px solid var(--line); }
 .kdq tbody tr:hover td { background: var(--surface-2); }
 .kdq tbody tr:hover td.cur { background: var(--accent-soft); }
+
+/* 일본 타일 지도(2026-12-16) */
+.kd-fig.kd-wide { grid-column: 1 / -1; }
+.kd-mwrap { display: grid; grid-template-columns: minmax(260px, 430px) 1fr; gap: 14px; align-items: start; }
+@media (max-width: 760px) { .kd-mwrap { grid-template-columns: 1fr; } }
+.kd-mwrap svg { width: 100%; height: auto; }
+.kd-mtw { max-height: 430px; overflow: auto; }
+.kd-mt { fill: var(--line, #e5e5e5); stroke: var(--surface); stroke-width: .5px; }
+.kd-mt.l1 { fill: #d9ecf2; } .kd-mt.l2 { fill: #a9d3e3; } .kd-mt.l3 { fill: #6fb3cf; } .kd-mt.l4 { fill: #3a8db5; } .kd-mt.l5 { fill: #1d6491; }
+i.kd-sw.kd-mt { display: inline-block; width: 10px; height: 10px; border-radius: 2px; vertical-align: -1px; margin: 0 2px 0 6px; }
+i.kd-sw.kd-mt.l0 { background: var(--line, #e5e5e5); } i.kd-sw.kd-mt.l1 { background: #d9ecf2; } i.kd-sw.kd-mt.l2 { background: #a9d3e3; } i.kd-sw.kd-mt.l3 { background: #6fb3cf; } i.kd-sw.kd-mt.l4 { background: #3a8db5; } i.kd-sw.kd-mt.l5 { background: #1d6491; }
+.kd-mn { font: 500 6.5px var(--sans, sans-serif); fill: var(--ink-mid); text-anchor: middle; pointer-events: none; }
+.kd-mv { font: 700 10px var(--mono); fill: var(--ink); text-anchor: middle; pointer-events: none; }
+.kd-mn.dk, .kd-mv.dk { fill: #fff; }

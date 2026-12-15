@@ -60,7 +60,35 @@
       '<p class="kd-src">출처: ' + esc(ch.src || "") + "</p></figure>";
   }
 
+
+  // 일본 도도부현 타일 지도(2026-12-16 사용자: 점포가 어디에 얼마나 — 인구도 같이). rows = [{p,ko,s,pop}] (pop 천 명)
+  var JPT = { "北海道": [13, 0], "青森県": [12, 2], "秋田県": [11, 3], "岩手県": [12, 3], "山形県": [11, 4], "宮城県": [12, 4], "福島県": [11, 5], "新潟県": [10, 5], "富山県": [9, 5], "石川県": [8, 5], "福井県": [8, 6], "長野県": [9, 6], "群馬県": [10, 6], "栃木県": [11, 6], "茨城県": [12, 6], "岐阜県": [8, 7], "山梨県": [9, 7], "埼玉県": [10, 7], "千葉県": [11, 7], "滋賀県": [7, 7], "京都府": [6, 7], "鳥取県": [4, 7], "島根県": [3, 7], "東京都": [10, 8], "静岡県": [9, 8], "愛知県": [8, 8], "三重県": [7, 8], "大阪府": [6, 8], "兵庫県": [5, 8], "岡山県": [4, 8], "広島県": [3, 8], "山口県": [2, 8], "神奈川県": [10, 9], "奈良県": [7, 9], "和歌山県": [6, 9], "福岡県": [1, 9], "佐賀県": [0, 9], "愛媛県": [3, 10], "香川県": [4, 10], "徳島県": [5, 10], "高知県": [4, 11], "長崎県": [0, 10], "熊本県": [1, 10], "大分県": [2, 10], "鹿児島県": [1, 11], "宮崎県": [2, 11], "沖縄県": [0, 13] };
+  function jpmap(ch, rows) {
+    var S = 30, G = 2, L = 6, T = 6, W = L * 2 + 14 * S, H = T * 2 + 14 * S, g = "";
+    var dens = function (r) { return r.pop ? r.s / (r.pop / 1000) : 0; };   // 인구 100만 명당 점포
+    var steps = ch.steps || [0.5, 2, 5, 10];
+    var lv = function (d) { var k = 0; steps.forEach(function (t) { if (d >= t) k++; }); return d > 0 ? k + 1 : 0; };
+    var by = {}; rows.forEach(function (r) { by[r.p] = r; });
+    Object.keys(JPT).forEach(function (p) {
+      var r = by[p] || { p: p, ko: p, s: 0, pop: null }, xy = JPT[p], x = L + xy[0] * S, y = T + xy[1] * S, d = dens(r);
+      g += '<rect class="kd-mt l' + lv(d) + '" x="' + (x + G / 2) + '" y="' + (y + G / 2) + '" width="' + (S - G) + '" height="' + (S - G) + '" rx="3"/>';
+      g += '<text class="kd-mn' + (lv(d) >= 4 ? " dk" : "") + '" x="' + (x + S / 2) + '" y="' + (y + 11) + '">' + esc(r.ko || p) + "</text>";
+      if (r.s) g += '<text class="kd-mv' + (lv(d) >= 4 ? " dk" : "") + '" x="' + (x + S / 2) + '" y="' + (y + 24) + '">' + r.s + "</text>";
+      var t = "<b>" + esc((r.ko || p) + " · " + p) + "</b><span>점포 <em>" + (r.s || 0) + "곳</em></span>" + (r.pop ? "<span>인구 <em>" + fmt(r.pop / 10, "") + "만 명</em></span><span>100만 명당 <em>" + d.toFixed(1) + "곳</em></span>" + (r.s ? "<span>1곳당 인구 <em>" + fmt(r.pop / 10 / r.s, "") + "만 명</em></span>" : "") : "") + (r.top ? "<span>많은 곳 <em>" + esc(r.top) + "</em></span>" : "");
+      g += '<rect class="kd-hit" x="' + x + '" y="' + y + '" width="' + S + '" height="' + S + '" data-tip="' + esc(t) + '"/>';
+    });
+    var leg = ['<i class="kd-sw kd-mt l0"></i>없음'].concat(steps.map(function (t, i) { return '<i class="kd-sw kd-mt l' + (i + 1) + '"></i>' + (i ? steps[i - 1] + "~" : "~") + t; })).concat(['<i class="kd-sw kd-mt l' + (steps.length + 1) + '"></i>' + steps[steps.length - 1] + "+"]);
+    var tot = rows.reduce(function (a, r) { return a + (r.s || 0); }, 0);
+    var tb = rows.filter(function (r) { return r.s; }).sort(function (a, b) { return b.s - a.s || dens(b) - dens(a); });
+    var tbl = '<div class="kd-tw kd-mtw"><table><thead><tr><th>도도부현</th><th>점포<small>곳</small></th><th>비중<small>%</small></th><th>인구<small>만 명</small></th><th>100만 명당<small>곳</small></th><th>1곳당 인구<small>만 명</small></th><th>많은 시정촌</th></tr></thead><tbody>' +
+      tb.map(function (r) { return "<tr><td>" + esc(r.ko) + " <small>" + esc(r.p) + "</small></td><td>" + r.s + "</td><td>" + (r.s / tot * 100).toFixed(1) + "</td><td>" + fmt(r.pop / 10, "") + "</td><td>" + dens(r).toFixed(1) + "</td><td>" + fmt(r.pop / 10 / r.s, "") + "</td><td>" + esc(r.top || "") + "</td></tr>"; }).join("") + "</tbody></table></div>";
+    return '<figure class="kd-fig kd-wide"><figcaption><b>' + esc(ch.t) + "</b><span>칸 숫자 = 점포 수 · 색 = 인구 100만 명당 점포 " + leg.join(" ") + "</span></figcaption>" +
+      (ch.def ? '<p class="kd-def">' + esc(ch.def) + "</p>" : "") +
+      '<div class="kd-mwrap"><svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(ch.t) + '">' + g + "</svg>" + tbl + "</div>" +
+      '<p class="kd-src">출처: ' + esc(ch.src || "") + "</p></figure>";
+  }
   function chart(ch, rows) {
+    if (ch.map) return jpmap(ch, rows);
     if (ch.table) return mtable(ch, rows);
     var xk = ch.x || "x", bars = ch.bars || [], lines = ch.lines || [];
     if (ch.noplan) rows = rows.filter(function (r) { return !r.plan; });
