@@ -52,6 +52,11 @@
   var IX = null, st = { q: "", cat: "", sort: "pub", open: null };
   try { var sv = JSON.parse(localStorage.getItem("jpm-view") || "null"); if (sv) { st.cat = sv.cat || ""; st.sort = sv.sort || "pub"; } } catch (e) {}
   var CACHE = {};
+  /* 즐겨찾기(2026-12-17 사용자) — 이 브라우저에 저장(jpm-fav). ★ 누르면 추가·해제, 「★ 즐겨찾기」 버튼으로 모아 보기 */
+  var FAV = []; try { FAV = JSON.parse(localStorage.getItem("jpm-fav") || "[]") || []; } catch (e) {}
+  st.fav = false; try { st.fav = !!(JSON.parse(localStorage.getItem("jpm-view") || "{}") || {}).fav; } catch (e) {}
+  function isFav(c) { return FAV.indexOf(c) >= 0; }
+  function togFav(c) { var i = FAV.indexOf(c); if (i >= 0) FAV.splice(i, 1); else FAV.push(c); try { localStorage.setItem("jpm-fav", JSON.stringify(FAV)); } catch (e) {} }
 
   function load() {
     if (IX) return;
@@ -59,10 +64,11 @@
     getJSON(BASE + "index.json").then(function (d) { IX = d; draw(); }).catch(function () { host.innerHTML = '<div class="jpm-empty">월차 자료를 불러오지 못했습니다.</div>'; });
   }
   function draw() {
-    try { localStorage.setItem("jpm-view", JSON.stringify({ cat: st.cat, sort: st.sort })); } catch (e) {}
+    try { localStorage.setItem("jpm-view", JSON.stringify({ cat: st.cat, sort: st.sort, fav: st.fav })); } catch (e) {}
     var items = IX.items || [], q = st.q.toLowerCase();
     var cats = items.map(function (x) { return x.cat; }).filter(function (x, i, a) { return x && a.indexOf(x) === i; }).sort();
     var L = items.filter(function (x) {
+      if (st.fav && !isFav(x.c)) return false;
       if (st.cat && x.cat !== st.cat) return false;
       return !q || [x.c, x.n, x.en, x.ko].some(function (s) { return String(s || "").toLowerCase().indexOf(q) >= 0; });
     });
@@ -79,11 +85,14 @@
       }).join("") + "</div>" : "") +
       '<div class="jpm-ctl"><input type="search" id="jpm-q" placeholder="회사 이름 · 코드" value="' + esc(st.q) + '">' +
       '<select id="jpm-cat"><option value="">전체 업종</option>' + cats.map(function (c) { return "<option" + (c === st.cat ? " selected" : "") + ">" + esc(c) + "</option>"; }).join("") + "</select>" +
-      '<div class="jpm-seg">' + seg("pub", "최근 공시 순") + seg("hv", "최근 달 높은 순") + seg("mc", "시총 순") + "</div><span class=\"jpm-n\">" + L.length + "곳</span></div>" +
+      '<div class="jpm-seg">' + seg("pub", "최근 공시 순") + seg("hv", "최근 달 높은 순") + seg("mc", "시총 순") + "</div>" +
+      '<button class="jpm-favbtn" data-favonly' + (st.fav ? ' aria-pressed="true"' : "") + ">★ 즐겨찾기 " + FAV.filter(function (c) { return items.some(function (x) { return x.c === c; }); }).length + "</button>" +
+      "<span class=\"jpm-n\">" + L.length + "곳</span></div>" +
+      (st.fav && !L.length ? '<div class="jpm-empty">즐겨찾기한 회사가 없습니다. 회사 이름 왼쪽 ☆을 누르면 여기 모입니다.</div>' : "") +
       '<div class="jpm-tbl"><div class="jpm-row head"><span>회사</span><span class="hm">업종</span><span>최신 달</span><span class="hm">공시일</span><span>최근 12개월 전년 대비 <small>(왼쪽 → 오른쪽 최신)</small></span><span class="hm">주가 6개월</span></div>' +
       L.map(function (x) {
         var open = st.open === x.c;
-        return '<div class="jpm-row' + (open ? " on" : "") + '" data-c="' + esc(x.c) + '"><span class="nm"><b>' + esc(x.ko || x.en || x.n) + '</b><small>' + esc(x.c) + (x.en ? " · " + esc(x.en) : "") + "</small></span>" +
+        return '<div class="jpm-row' + (open ? " on" : "") + '" data-c="' + esc(x.c) + '"><span class="nm"><b><button class="jpm-star' + (isFav(x.c) ? " on" : "") + '" data-fav="' + esc(x.c) + '" title="즐겨찾기" aria-pressed="' + isFav(x.c) + '">' + (isFav(x.c) ? "★" : "☆") + "</button>" + esc(x.ko || x.en || x.n) + '</b><small>' + esc(x.c) + (x.en ? " · " + esc(x.en) : "") + "</small></span>" +
           '<span class="hm cat">' + esc(x.cat || "") + "</span><span>" + mLabel(x.m) + (x.pre ? ' <i class="pre" title="속보치 — 나중에 확정치로 바뀔 수 있음">속보</i>' : "") + '</span><span class="hm mono">' + esc((x.pub || "").slice(5).replace("-", ".")) + "</span>" +
           "<span>" + strip(x) + '</span><span class="hm">' + px6(x.px) + "</span></div>" +
           (open ? '<div class="jpm-det" id="jpm-det">불러오는 중…</div>' : "");
@@ -96,6 +105,8 @@
     var qi = host.querySelector("#jpm-q"), tm;
     qi.oninput = function () { clearTimeout(tm); tm = setTimeout(function () { st.q = qi.value.trim(); draw(); var q2 = host.querySelector("#jpm-q"); q2.focus(); q2.setSelectionRange(q2.value.length, q2.value.length); }, 200); };
     host.querySelector("#jpm-cat").onchange = function (e) { st.cat = e.target.value; draw(); };
+    host.querySelectorAll("[data-fav]").forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); togFav(b.dataset.fav); draw(); }; });
+    var fb = host.querySelector("[data-favonly]"); if (fb) fb.onclick = function () { st.fav = !st.fav; draw(); };
     host.querySelectorAll("[data-sort]").forEach(function (b) { b.onclick = function () { st.sort = b.dataset.sort; draw(); }; });
     host.querySelectorAll(".jpm-row[data-c]").forEach(function (r) { r.onclick = function () { st.open = st.open === r.dataset.c ? null : r.dataset.c; draw(); }; });
     host.querySelectorAll("[data-open]").forEach(function (b) { b.onclick = function () { st.open = b.dataset.open; st.q = ""; st.cat = ""; draw(); var r = host.querySelector('.jpm-row[data-c="' + b.dataset.open + '"]'); if (r) r.scrollIntoView({ block: "center" }); }; });
