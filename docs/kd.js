@@ -83,9 +83,10 @@
     var tb = rows.filter(function (r) { return r.s; }).sort(function (a, b) { return b.s - a.s || dens(b) - dens(a); });
     var tbl = '<div class="kd-tw kd-mtw"><table><thead><tr><th>도도부현</th><th>점포<small>곳</small></th><th>비중<small>%</small></th><th>인구<small>만 명</small></th><th>100만 명당<small>곳</small></th><th>1곳당 인구<small>만 명</small></th><th>많은 시정촌</th></tr></thead><tbody>' +
       tb.map(function (r) { return "<tr><td>" + esc(r.ko) + " <small>" + esc(r.p) + "</small></td><td>" + r.s + "</td><td>" + (r.s / tot * 100).toFixed(1) + "</td><td>" + fmt(r.pop / 10, "") + "</td><td>" + dens(r).toFixed(1) + "</td><td>" + fmt(r.pop / 10 / r.s, "") + "</td><td>" + esc(r.top || "") + "</td></tr>"; }).join("") + "</tbody></table></div>";
-    return '<figure class="kd-fig kd-wide"><figcaption><b>' + esc(ch.t) + "</b><span>칸 숫자 = 점포 수 · 색 = 인구 100만 명당 점포 " + leg.join(" ") + "</span></figcaption>" +
+    return '<figure class="kd-fig kd-wide"><figcaption><b>' + esc(ch.t) + "</b><span>" + (ch.big && window.JPMAP ? "점 하나 = 점포 하나 · 도도부현을 누르면 확대 · 표 색 = 인구 100만 명당 점포 " : "칸 숫자 = 점포 수 · 색 = 인구 100만 명당 점포 ") + leg.join(" ") + "</span>" + (ch.big ? '<a class="kd-big" href="' + esc(ch.big) + '" target="_blank" rel="noopener">큰 지도 새 탭 ↗</a>' : "") + "</figcaption>" +
       (ch.def ? '<p class="kd-def">' + esc(ch.def) + "</p>" : "") +
-      '<div class="kd-mwrap"><svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(ch.t) + '">' + g + "</svg>" + tbl + "</div>" +
+      (ch.big && window.JPMAP ? '<div class="kd-rmap jm" data-code="' + esc(ch.big.split("#")[1] || "") + '"></div>' + tbl :
+      '<div class="kd-mwrap"><svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(ch.t) + '">' + g + "</svg>" + tbl + "</div>") +
       '<p class="kd-src">출처: ' + esc(ch.src || "") + "</p></figure>";
   }
   function chart(ch, rows) {
@@ -264,6 +265,7 @@
       }).join("") +
       '<details class="kd-rule"><summary>차트 원칙</summary><p>절댓값은 막대, 비율·성장률·비교는 꺾은선. 막대 색은 민트 → 보라 → 하늘 → 살구 → 분홍 → 버터 → 회청 순서로, 최신 값이 큰 계열부터. 꺾은선은 노랑 → 초록 → 파랑 → 빨강 → 보라 → 청록 → 회색. YoY 는 노란 선과 오른쪽 축.</p></details>';
     [keyEl, mainEl].forEach(bindTip);
+    if (window.JPMAP) mainEl.querySelectorAll(".kd-rmap").forEach(function (b) { window.JPMAP.embed(b, b.getAttribute("data-code")); });   // 실제 일본 지도(2026-12-16 사용자: 고퀄로, 가로 다 쓰고 정보는 밑에)
     [keyEl, mainEl].forEach(function (el) { if (el) el.querySelectorAll(".kd-tblh .kd-tw").forEach(function (w) { w.scrollLeft = w.scrollWidth; }); });   // 월차 표는 최신 달(오른쪽)부터 보이게
     mainEl.querySelectorAll(".ftw,.kdq-w").forEach(function (tw) { tw.scrollLeft = tw.scrollWidth; });
   }

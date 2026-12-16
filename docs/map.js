@@ -3,9 +3,7 @@
    회사 지역 구분: data/jp/geo/<code>_areas.json, 인구: data/jp/kd/<code>.json tables.geo */
 (function () {
   "use strict";
-  var code = (location.hash.replace("#", "") || "212A").toUpperCase();
   var NS = "http://www.w3.org/2000/svg";
-  var svg = document.getElementById("map"), tip = document.getElementById("tip");
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function el(t, a, txt) { var e = document.createElementNS(NS, t); for (var k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; return e; }
@@ -21,11 +19,26 @@
   };
   var VIEW = { "전국": [20, 0, 1320, 950], "도카이": [600, 520, 300, 216], "간토": [745, 500, 260, 187], "간사이": [580, 600, 200, 144] };
 
-  Promise.all([get("data/jp/geo/japan_pref.json"), get("data/jp/geo/" + code + "_shops.json"), get("data/jp/geo/" + code + "_areas.json"), get("data/jp/kd/" + code + ".json").catch(function () { return {}; })])
-    .then(function (r) { draw(r[0], r[1], r[2], r[3]); })
-    .catch(function (e) { $("ms").textContent = "지도 데이터를 못 읽음: " + e.message; });
+  function load(code, ui) {
+    return Promise.all([get("data/jp/geo/japan_pref.json"), get("data/jp/geo/" + code + "_shops.json"), get("data/jp/geo/" + code + "_areas.json"), get("data/jp/kd/" + code + ".json").catch(function () { return {}; })])
+      .then(function (r) { draw(code, ui, r[0], r[1], r[2], r[3]); });
+  }
+  /* 종목 창(kd.js)에 넣는 지도: 지도·버튼·범례만 */
+  window.JPMAP = {
+    embed: function (box, code) {
+      box.innerHTML = '<nav class="mz"></nav><div class="mapbox"><svg role="img" aria-label="점포 지도"></svg><div class="tip" hidden></div><div class="mleg"></div></div>';
+      return load(code, { svg: box.querySelector("svg"), tip: box.querySelector(".tip"), nav: box.querySelector(".mz"), leg: box.querySelector(".mleg") })
+        .catch(function () { box.textContent = "지도 데이터를 못 읽음"; });
+    }
+  };
+  if (document.getElementById("map")) {
+    var code0 = (location.hash.replace("#", "") || "212A").toUpperCase();
+    load(code0, { svg: $("map"), tip: $("tip"), nav: $("mz"), leg: $("mleg"), full: true })
+      .catch(function (e) { $("ms").textContent = "지도 데이터를 못 읽음: " + e.message; });
+  }
 
-  function draw(base, sh, ar, kd) {
+  function draw(code, ui, base, sh, ar, kd) {
+    var svg = ui.svg, tip = ui.tip;
     var pj = base.proj, shops = sh.shops.filter(function (s) { return s.ll; });
     var pop = {}, ko = {};
     ((kd.tables || {}).geo || []).forEach(function (r) { pop[r.p] = r.pop; ko[r.p] = r.ko; });
@@ -36,9 +49,11 @@
       if (pref === "沖縄県") { lo += pj.oki[0]; la += pj.oki[1]; }
       return [(lo - pj.lon0) * pj.C * pj.K, (pj.lat0 - la) * pj.K];
     }
+    if (ui.full) {
     document.title = (ar.name || code) + " 점포 지도";
     $("mt").textContent = (ar.name || code) + "(" + code + ") 점포 지도";
     $("ms").textContent = "점 하나 = 점포 하나 · 회사 지역 구분과 점포 수는 회사 자료 그대로(" + ar.asof.replace(/-/g, ".") + " 기준) · 점 위치는 점포 사이트 주소(" + sh.asof + ")";
+    }
 
     /* 도도부현 */
     var gP = el("g", {}), gL = el("g", {}), gD = el("g", {}), gN = el("g", {});
@@ -123,7 +138,7 @@
         if (k < 1) requestAnimationFrame(step);
       })(t0);
     }
-    var nav = $("mz");
+    var nav = ui.nav;
     function btn(lbl, on, fn, grp) { var b = document.createElement("button"); b.textContent = lbl; b.dataset.g = grp; if (on) b.className = "on"; b.onclick = function () { [].forEach.call(nav.querySelectorAll('[data-g="' + grp + '"]'), function (x) { x.className = ""; }); b.className = "on"; fn(); }; nav.appendChild(b); }
     Object.keys(VIEW).forEach(function (k, i) { btn(k, i === 0, function () { anim(VIEW[k]); }, "v"); });
     var sp = document.createElement("span"); sp.className = "sep"; nav.appendChild(sp);
@@ -133,9 +148,9 @@
 
     function legend(m) {
       var h = '<span><i class="o"></i>점포(' + shops.length + "곳, 점포 사이트)</span>";
-      if (m === "dens") h += "<span>인구 100만 명당 점포 <i style=\"background:#33405a\"></i>~0.5 <i style=\"background:#3d5070\"></i>2 <i style=\"background:#4a6189\"></i>5 <i style=\"background:#5874a3\"></i>10 <i style=\"background:#6a8bc0\"></i>10+</span>";
-      else h += '<span><i style="background:#5874a3"></i>회사가 꼽은 핵심 지역(' + ar.core.map(function (c) { return (ar.areas.filter(function (a) { return a.jp === c; })[0] || {}).ko; }).join("·") + ')</span><span><i style="background:#3d5070"></i>점포 있는 곳 <i style="background:#2a3242"></i>아직 없는 곳</span>';
-      $("mleg").innerHTML = h;
+      if (m === "dens") h += "<span>인구 100만 명당 점포 <i class=\"c1\"></i>~0.5 <i class=\"c2\"></i>2 <i class=\"c3\"></i>5 <i class=\"c4\"></i>10 <i class=\"c5\"></i>10+</span>";
+      else h += '<span><i class="c4"></i>회사가 꼽은 핵심 지역(' + ar.core.map(function (c) { return (ar.areas.filter(function (a) { return a.jp === c; })[0] || {}).ko; }).join("·") + ')</span><span><i class="c2"></i>점포 있는 곳 <i class="c0"></i>아직 없는 곳</span>';
+      ui.leg.innerHTML = h;
     }
 
     /* 툴팁 */
@@ -163,6 +178,7 @@
     });
 
     /* 아래 정보 */
+    if (!ui.full) return;
     var tot = totalN(), coreN = ar.areas.filter(function (a) { return core[a.jp]; }).reduce(function (s, a) { return s + a.n; }, 0);
     var nPref = Object.keys(cnt).length;
     var K = [

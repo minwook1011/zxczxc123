@@ -201,3 +201,9 @@ i.kd-sw.kd-mt.l0 { background: var(--line, #e5e5e5); } i.kd-sw.kd-mt.l1 { backgr
 
 .kd-big{margin-left:auto;padding:4px 10px;border-radius:999px;background:#f5a524;color:#1a1205;font-size:12px;font-weight:700;text-decoration:none;white-space:nowrap}
 .kd-big:hover{background:#ffcf7a}
+.kd-rmap { margin: 6px 0 10px; border-radius: 10px; overflow: hidden; background: #121925; }
+.kd-rmap .mz { padding: 10px 12px 8px; background: #0f141c; }
+.kd-rmap .mz button { padding: 5px 11px; font-size: 12px; }
+.kd-rmap .mapbox svg { max-height: 78vh; }
+.kd-rmap .mleg { font-size: 11px; }
+.kd-rmap + .kd-mtw { max-height: 360px; }
