@@ -11,3 +11,5 @@
 5. `python -X utf8 tools/trade_bt/ep.py` — 하락장 구간별 / `flt.py` — 하락장 진입 조건별
 
 국면: 코스피나 코스닥이 250일 고점 대비 -20% 이하이면서 200일선 아래 = 하락장(bear), 코스피 200일선 위이고 고점 -10% 안 = 상승장(bull), 나머지 = 중간(mid).
+6. `python -X utf8 tools/trade_bt/sim.py 6 bear` — 계좌 시뮬레이션(6칸, 하락장 추천 대장, 손절·익절·보유 1,320개 조합) → cache/sim_K6_bear.csv
+   `python -X utf8 tools/trade_bt/sim.py 6 rand1,rand2,rand3` — 같은 날 같은 수 무작위 종목 대조군(시드 3개, 평균해서 비교)
