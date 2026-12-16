@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://cdn.jsdelivr.net; font-src https://cdn.jsdelivr.net; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>점포 지도</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="map.css?v=1">
+</head>
+<body>
+<header class="mh">
+  <div><h1 id="mt">점포 지도</h1><p id="ms"></p></div>
+  <nav class="mz" id="mz"></nav>
+</header>
+<main>
+  <section class="mapbox">
+    <svg id="map" role="img" aria-label="일본 점포 지도"></svg>
+    <div class="tip" id="tip" hidden></div>
+    <div class="mleg" id="mleg"></div>
+  </section>
+  <section class="below">
+    <div class="kpis" id="kpis"></div>
+    <div class="cols">
+      <div class="card"><h2>회사가 쓰는 말 <small>결산설명회 자료 원문</small></h2><ul class="qs" id="qs"></ul></div>
+      <div class="card"><h2>회사 지역 구분별 점포 <small id="asrc"></small></h2><table class="tb" id="at"></table></div>
+    </div>
+    <div class="card"><h2>도도부현별 점포·인구</h2><table class="tb" id="pt"></table></div>
+    <p class="src" id="src"></p>
+  </section>
+</main>
+<script src="map.js?v=1"></script>
+</body>
+</html>

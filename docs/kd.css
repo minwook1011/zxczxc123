@@ -198,3 +198,6 @@ i.kd-sw.kd-mt.l0 { background: var(--line, #e5e5e5); } i.kd-sw.kd-mt.l1 { backgr
 .kd-mn.lt, .kd-mv.lt { fill: #0f2a38; }
 .kd-mn { font-size: 7px; }
 .kd-mtw th { white-space: nowrap; }
+
+.kd-big{margin-left:auto;padding:4px 10px;border-radius:999px;background:#f5a524;color:#1a1205;font-size:12px;font-weight:700;text-decoration:none;white-space:nowrap}
+.kd-big:hover{background:#ffcf7a}

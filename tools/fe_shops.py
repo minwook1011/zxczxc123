@@ -43,6 +43,7 @@ def main():
         if k in seen: continue
         seen.add(k); out.append(s)
     od = os.path.join(ROOT, "docs", "data", "jp", "geo"); os.makedirs(od, exist_ok=True)
+    geocode(out, fp)
     json.dump({"asof": datetime.date.today().isoformat(), "src": "FIT-EASY 점포 사이트 shops.fiteasy.jp/list?pref=(도도부현)", "shops": out}, open(os.path.join(od, "212A_shops.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     to_kd(out)
     from collections import Counter
@@ -66,7 +67,7 @@ def to_kd(shops, code="212A"):
         cc = Counter(s["city"] for s in shops if s["pref"] == p).most_common(3)
         rows.append({"x": p, "p": p, "ko": KO[p], "s": c.get(p, 0), "pop": POP[p], "top": " · ".join("%s %d" % (k, v) for k, v in cc if k)})
     d["tables"]["geo"] = rows
-    ch = {"sec": "점포·회원", "t": "점포 지도 — 도도부현별 점포 수와 인구", "d": "geo", "map": 1,
+    ch = {"sec": "점포·회원", "t": "점포 지도 — 도도부현별 점포 수와 인구", "d": "geo", "map": 1, "big": "map.html#" + code,
           "def": "회사 점포 사이트에 올라온 점포(입회 접수 중인 오픈 예정 점포 포함 %d곳 — 월차 공시 점포 수보다 조금 많다)를 도도부현별로 셌다. 색이 진할수록 인구 대비 점포가 많은 곳(침투가 깊은 곳), 옅거나 빈 곳이 앞으로 들어갈 자리." % len(shops),
           "src": "점포: FIT-EASY 점포 사이트(shops.fiteasy.jp) %s 기준 · 인구: 총무성 人口推計 2024년 10월 1일(e-Stat)" % datetime.date.today().isoformat()}
     cs = [x for x in d["charts"] if x.get("d") != "geo"]
@@ -75,5 +76,35 @@ def to_kd(shops, code="212A"):
     d["charts"] = cs
     json.dump(d, open(fp, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 
+def geocode(shops, old_fp=None):
+    """점포 좌표 — 국토지리원 주소 검색(msearch.gsi.go.jp). 지난 파일에 있던 좌표는 다시 묻지 않는다."""
+    import time
+    prev = {}
+    if old_fp and os.path.exists(old_fp):
+        for s in json.load(open(old_fp, encoding="utf-8")).get("shops", []):
+            if s.get("ll"): prev[(s["n"], s["addr"])] = s["ll"]
+    miss = 0
+    for s in shops:
+        k = (s["n"], s["addr"])
+        if k in prev: s["ll"] = prev[k]; continue
+        if s.get("ll") or not s["addr"]: continue
+        q = re.sub(r"\s+", "", s["addr"])
+        for qq in (q, re.sub(r"[0-9０-９\-－−ー丁目番地号の]+$", "", q), s["pref"] + s["city"]):
+            try:
+                r = json.loads(get("https://msearch.gsi.go.jp/address-search/AddressSearch?q=" + urllib.parse.quote(qq)))
+            except Exception:
+                r = []
+            time.sleep(0.25)
+            if r:
+                lo, la = r[0]["geometry"]["coordinates"]; s["ll"] = [round(la, 5), round(lo, 5)]; break
+        else:
+            miss += 1
+    print("좌표", sum(1 for s in shops if s.get("ll")), "/", len(shops), "· 못 찾음", miss)
+
 if __name__ == "__main__":
-    main()
+    if "--geo" in sys.argv:   # 목록은 그대로 두고 좌표만 채운다
+        fp = os.path.join(ROOT, "docs", "data", "jp", "geo", "212A_shops.json")
+        d = json.load(open(fp, encoding="utf-8")); geocode(d["shops"], fp)
+        json.dump(d, open(fp, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    else:
+        main()
