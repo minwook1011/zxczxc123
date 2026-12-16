@@ -1135,3 +1135,10 @@ table.sm-ann .fc { background: rgba(214, 160, 40, .08); }
 table.sm-ann th small { display: block; font-size: 10px; color: #b08a1e; font-weight: 600; }
 table.sm-ann tr.b td { font-weight: 700; }
 table.sm-ann td:first-child, table.sm-ann th:first-child { text-align: left; position: sticky; left: 0; background: var(--surface, #fff); }
+
+/* 2단계 리서치 분기 탭(2026-12-16 사용자) — 리포트가 있는 분기만 누름 */
+.rq-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.rq-tabs button,.rq-tabs .rq-off{font:600 12.5px/1 inherit;padding:7px 12px;border-radius:999px;border:1px solid rgba(130,150,190,.5);background:transparent;color:inherit;cursor:pointer}
+.rq-tabs button:hover{border-color:#5b8def}
+.rq-tabs button[aria-pressed="true"]{background:#3b6fd8;border-color:#3b6fd8;color:#fff}
+.rq-tabs .rq-off{opacity:.4;border-style:dashed;cursor:default}

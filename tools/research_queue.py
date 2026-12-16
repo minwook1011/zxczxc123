@@ -290,6 +290,12 @@ def put(c, st, src, verdict, rid=None):
         idx["items"][c][str(st)]["rid"] = rid
     save_idx(idx)
     print(f"{c} {st}단계 리서치 HTML 올림 → docs/{rel}")
+    if str(st) == "2":   # 분기별 보관(research/<코드>/stage2_<분기>.html · 인덱스 "2q", 2026-12-16 사용자)
+        try:
+            import res_quarters
+            res_quarters.main()
+        except Exception as e:
+            print(f"{c} 분기별 보관 실패: {e}")
 
 
 TBTN = ('<style>.es-tanshin-bar{margin:0 0 14px}.es-tanshin{display:inline-block;padding:7px 14px;border-radius:999px;'
