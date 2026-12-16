@@ -296,7 +296,7 @@
       IDX.tiles() + IDX.consensus(null, "여러 지수 합의 — 하나만 보지 말고 같이") +
       '<div class="td-sh"><h2>코스피 · 코스닥 읽기</h2><span class="td-note">① 방향 → ② 고점·저점 → ③ 매물대·추세선 → ④ 뚫었나 막혔나</span></div>' + IDX.row("KOSPI") + IDX.row("KOSDAQ");
   }
-  function tabs(on) { return '<nav class="x-tabs">' + [["", "테마 · 시장"], ["idx", "지수"]].map(function (t) { return '<a href="#trd' + (t[0] ? "/" + t[0] : "") + '"' + (t[0] === on ? ' class="on"' : "") + ">" + t[1] + "</a>"; }).join("") + "</nav>"; }
+  function tabs(on) { return '<nav class="x-tabs">' + [["", "테마 · 시장"], ["idx", "지수"], ["bt", "백테스트 결과"]].map(function (t) { return '<a href="#trd' + (t[0] ? "/" + t[0] : "") + '"' + (t[0] === on ? ' class="on"' : "") + ">" + t[1] + "</a>"; }).join("") + "</nav>"; }
   var RY = null;   // 뒤로가기로 돌아왔을 때 보던 위치(ta.js navEnter)
   function fin(def) { var y = RY; RY = null; TA.navDone(y, def); }
   function renderHome() {
@@ -551,12 +551,35 @@
     else { host.innerHTML = '<div class="loading">불러오는 중…</div>'; getJSON(BASE + "t/" + id + ".json").then(function (d) { T[id] = d; go(d); }).catch(function (e) { host.innerHTML = '<div class="td-empty">테마 자료를 못 불러왔습니다(' + esc(e.message) + ")</div>"; }); }
   }
 
+  /* ---------- 백테스트 결과(2026-12-16 사용자: 안쪽 탭, 계속 고침) — #trd/bt · 내용은 data/kr/trade/bt.json 하나 ---------- */
+  function sgn(v) { var t = String(v == null ? "" : v).trim(); return /^\+\d/.test(t) ? "up" : /^-\d/.test(t) ? "dn" : ""; }
+  function renderBt() {
+    host.innerHTML = tabs("bt") + '<div class="loading">불러오는 중…</div>';
+    getJSON(BASE + "bt.json").then(function (B) {
+      var sec = (B.sections || []).map(function (x) {
+        var h = '<section class="td-card td-bt"><div class="td-ch"><h2>' + esc(x.h) + (x.note ? " <small>" + esc(x.note) + "</small>" : "") + "</h2></div>";
+        if (x.list) h += '<ul class="td-bt-ul">' + x.list.map(function (r) { return "<li>" + esc(r) + "</li>"; }).join("") + "</ul>";
+        if (x.table) {
+          var T = x.table;
+          h += '<div class="td-bt-sc"><table class="td-tb td-bt-tb"><thead><tr>' + T.cols.map(function (c, i) { return "<th" + (i ? ' class="num"' : "") + ">" + esc(c) + "</th>"; }).join("") + "</tr></thead><tbody>" +
+            T.rows.map(function (r, k) { return "<tr" + (k === T.hl ? ' class="hl"' : "") + ">" + r.map(function (v, i) { return i ? '<td class="num ' + sgn(v) + '">' + esc(v) + "</td>" : "<td>" + esc(v) + "</td>"; }).join("") + "</tr>"; }).join("") + "</tbody></table></div>";
+        }
+        if (x.p) h += x.p.map(function (t) { return '<p class="td-note td-bt-p">' + esc(t) + "</p>"; }).join("");
+        return h + "</section>";
+      }).join("");
+      host.innerHTML = tabs("bt") + '<header class="x-hero" data-io><div><div class="x-eyebrow">Backtest · 2008 ~ 지금</div><h1>' + esc(B.title || "백테스트 결과") + "</h1><p>" + esc(B.lead || "") + ' <span class="x-live"><i></i>고친 날 ' + esc(B.updated || "") + "</span></p></div>" +
+        (B.verdict ? '<div class="x-verdict dn"><em>결론</em><b>' + esc(B.verdict.label) + "</b><span>" + esc(B.verdict.sub || "") + "</span></div>" : "") + "</header>" + sec;
+      st(host); bindCharts(host);
+      fin(function () { window.scrollTo(0, 0); });
+    }).catch(function (e) { host.innerHTML = tabs("bt") + '<div class="td-empty">백테스트 결과를 못 불러왔습니다(' + esc(e.message) + ")</div>"; });
+  }
   function route(h, app) {
     var root = app.querySelector("#td-root");
     if (!root) { app.innerHTML = '<div class="wrap xv2 td-wrap" id="view"><div id="td-root"></div></div>'; root = app.querySelector("#td-root"); }
     host = root; RY = TA.navEnter();
     if (h[1] === "note") { location.replace("#trd"); return; }
     if (h[1] === "idx") { if (window.IDX) IDX.show(host, h[2], fin, tabs("idx")); return; }
+    if (h[1] === "bt") { renderBt(); return; }
     var run = function () {
       if (h[1] === "b" && h[2]) renderBreadth(h[2]);
       else if (h[1] === "t" && h[2] && h[3] === "s") { var tid = decodeURIComponent(h[2]); if (window.NOTE) NOTE.theme(host, tid, h[4], fin, function (nm) { return ttabs(tid, nm, "s"); }, !!th(tid)); }

@@ -524,3 +524,10 @@ svg.td-sc { width: 100%; height: auto; border: 0; padding: 0; background: none; 
 .kr-sh i { display: block; height: 100%; margin-left: auto; background: var(--accent); }
 .kr-amt small { font-size: 10px; line-height: 1; color: var(--ink-mute); } .kr-amt b { line-height: 1.2; }
 @media (max-width: 700px) { .kr-amk button b { font-size: 18px; } .kr-tiles { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); } }
+
+/* 백테스트 결과(#trd/bt) */
+.td-bt .td-ch h2 small { display: block; margin-top: 4px; }
+.td-bt-ul { margin: 6px 0 0; padding-left: 20px; } .td-bt-ul li { margin: 7px 0; font-size: 14.5px; line-height: 1.6; color: var(--ink); }
+.td-bt-sc { overflow-x: auto; margin-top: 6px; }
+.td-tb.td-bt-tb { min-width: 0; } .td-bt-tb th { cursor: default; } .td-bt-tb tr.hl td { background: var(--surface-2); font-weight: 700; }
+.td-bt-p { margin: 12px 0 0; line-height: 1.6; }
