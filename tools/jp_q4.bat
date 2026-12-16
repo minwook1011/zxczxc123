@@ -7,4 +7,4 @@ python -X utf8 tools\build_jx.py || exit /b 1
 python -X utf8 tools\build_q4.py
 python -X utf8 tools\res_quarters.py
 for /f "delims=" %%t in ('powershell -NoProfile -Command "Get-Date -Format \"yyyy-MM-dd HH:mm\""') do set NOW=%%t
-python -X utf8 tools\gpush.py "data: 4Q26 jp screening %NOW% KST" docs/data/jp/jx.json docs/data/jp/px docs/data/jp/co docs/data/jp/research docs/research tools/qhist/jp.json
+python -X utf8 tools\gpush.py "data: 4Q26 jp screening %NOW% KST" docs/data/jp/jx.json docs/data/jp/cal.json docs/data/jp/ann.json docs/data/jp/px docs/data/jp/co docs/data/jp/research docs/research tools/qhist/jp.json

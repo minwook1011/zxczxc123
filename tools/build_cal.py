@@ -53,6 +53,13 @@ def main():
         print("JPX 엑셀을 하나도 못 받음 — 기존 파일 유지")
         return 1
     U = universe()
+    try:   # 일본 주요 전 종목 1,758곳(sectors.json — 4Q26 스크리닝 대상)까지 넓힘(2026-12-16 사용자: 일정 다시 업데이트)
+        sx = json.load(open(os.path.join(ROOT, "docs", "data", "jp", "sectors.json"), encoding="utf-8"))
+        for c, v in (sx.get("items") or {}).items():
+            if c not in U:
+                U[c] = {"n": v.get("n"), "cat": v.get("s"), **{k: v[k] for k in ("mc", "revg", "opm", "per", "ytd", "py") if v.get(k) is not None}}
+    except (OSError, ValueError):
+        pass
     now = datetime.now(KST).date()
     lo, hi = (now - timedelta(days=35)).isoformat(), (now + timedelta(days=91)).isoformat()
     days, seen = {}, set()
