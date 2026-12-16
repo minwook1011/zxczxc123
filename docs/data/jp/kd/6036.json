@@ -1,8 +1,8 @@
 {
  "c": "6036",
  "n": "키퍼기연",
- "asof": "2026-08-14",
- "latest": "2026년 6월기 4분기",
+ "asof": "2026-11-16",
+ "latest": "2027년 6월기 1분기",
  "unit": "금액 억엔",
  "annual_rows": [
   [
@@ -67,7 +67,7 @@
      "r": 1
     }
    ],
-   "src": "결산단신(비연결) · 26.4Q 77.1억엔(+31.7%)"
+   "src": "결산단신(비연결) · 27.1Q 66.4억엔(+15%)"
   },
   {
    "sec": "key",
@@ -1083,6 +1083,37 @@
     "cash_yoy": 242.1,
     "inventory_yoy": 17.9,
     "debt_total_yoy": -34.9
+   },
+   {
+    "q": "27.1Q",
+    "x": "27.1Q",
+    "sales": 66.39,
+    "gp": 31.74,
+    "sga": 13.85,
+    "op": 17.89,
+    "ord": 18.32,
+    "net": 12.33,
+    "cash": 117.69,
+    "equity": 246.85,
+    "total_assets": 309.36,
+    "inventory": null,
+    "st_debt": 4.62,
+    "lt_debt": 3.54,
+    "debt_total": 8.16,
+    "lease": null,
+    "cogs": 34.66,
+    "gpm": 47.8,
+    "opm": 26.9,
+    "sga_ratio": 20.9,
+    "sales_yoy": 15.0,
+    "gp_yoy": 17.3,
+    "sga_yoy": 4.4,
+    "op_yoy": 29.5,
+    "ord_yoy": 35.4,
+    "net_yoy": 35.5,
+    "cash_yoy": 475.5,
+    "inventory_yoy": null,
+    "debt_total_yoy": -38.3
    }
   ],
   "a": [
@@ -1161,16 +1192,16 @@
    {
     "year": "2027 계획",
     "x": "2027 계획",
+    "plan": 1,
+    "kind": "회사 계획",
     "sales": 293.8,
     "op": 90.12,
     "ord": 90.12,
-    "net": 62.22,
+    "net": null,
     "opm": 30.7,
     "sales_yoy": 13.2,
     "op_yoy": 30.3,
-    "net_yoy": -36.7,
-    "plan": 1,
-    "kind": "회사 계획"
+    "net_yoy": null
    }
   ],
   "sq": [

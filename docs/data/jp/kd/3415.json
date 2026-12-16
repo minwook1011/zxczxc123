@@ -1,8 +1,8 @@
 {
  "c": "3415",
  "n": "TOKYO BASE",
- "asof": "2026-09-14",
- "latest": "2027년 1월기 2분기",
+ "asof": "2026-12-15",
+ "latest": "2027년 1월기 3분기",
  "unit": "금액 억엔",
  "annual_rows": [
   [
@@ -67,7 +67,7 @@
      "r": 1
     }
    ],
-   "src": "결산단신(jp_financials) · 27.2Q 63.3억엔(+18%), 상반기 기존점 105.7%"
+   "src": "결산단신(jp_financials) · 27.3Q 63.7억엔(+14%), 상반기 기존점 105.7%"
   },
   {
    "sec": "key",
@@ -836,6 +836,36 @@
     "cash_yoy": 44.6,
     "inventory_yoy": 0.9,
     "debt_total_yoy": 32.7
+   },
+   {
+    "q": "27.3Q",
+    "x": "27.3Q",
+    "sales": 63.72,
+    "gp": 33.27,
+    "sga": 30.2,
+    "op": 3.06,
+    "ord": 2.92,
+    "net": 1.81,
+    "cogs": 30.45,
+    "cash": 37.92,
+    "inventory": 54.75,
+    "st_debt": 53.98,
+    "lt_debt": 12.11,
+    "debt_total": 66.09,
+    "equity": 63.39,
+    "total_assets": 185.43,
+    "gpm": 52.2,
+    "opm": 4.8,
+    "sga_ratio": 47.4,
+    "sales_yoy": 13.6,
+    "gp_yoy": 16.7,
+    "sga_yoy": 16.5,
+    "op_yoy": 17.7,
+    "ord_yoy": 3.5,
+    "net_yoy": 42.5,
+    "cash_yoy": 54.1,
+    "inventory_yoy": 3.0,
+    "debt_total_yoy": 37.1
    }
   ],
   "a": [
@@ -914,6 +944,8 @@
    {
     "year": "2027 계획",
     "x": "2027 계획",
+    "plan": 1,
+    "kind": "회사 계획",
     "sales": 280.0,
     "op": 25.0,
     "ord": 22.0,
@@ -921,9 +953,7 @@
     "opm": 8.9,
     "sales_yoy": 18.0,
     "op_yoy": 27.8,
-    "net_yoy": 24.1,
-    "plan": 1,
-    "kind": "회사 계획"
+    "net_yoy": 24.1
    }
   ],
   "b": [

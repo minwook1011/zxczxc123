@@ -1,8 +1,8 @@
 {
  "c": "7674",
  "n": "내티스웽키홀딩스",
- "asof": "2026-09-11",
- "latest": "2027년 1월기 2분기",
+ "asof": "2026-12-11",
+ "latest": "2027년 1월기 3분기",
  "unit": "금액 억엔",
  "annual_rows": [
   [
@@ -67,7 +67,7 @@
      "r": 1
     }
    ],
-   "src": "결산단신 · 27.2Q 19.9억엔(+8.4%)"
+   "src": "결산단신 · 27.3Q 19.2억엔(+4%)"
   },
   {
    "sec": "key",
@@ -939,6 +939,38 @@
     "inventory_yoy": 14.4,
     "debt_total_yoy": -35.5,
     "cogs_ratio": 31.6
+   },
+   {
+    "q": "27.3Q",
+    "x": "27.3Q",
+    "sales": 19.17,
+    "gp": 13.22,
+    "sga": 13.32,
+    "op": -0.1,
+    "ord": -0.2,
+    "net": -0.49,
+    "cash": 8.68,
+    "equity": 13.5,
+    "total_assets": 33.88,
+    "st_debt": 4.1,
+    "lt_debt": 2.91,
+    "debt_total": 7.01,
+    "lease": null,
+    "cogs": 5.96,
+    "gpm": 69.0,
+    "opm": -0.5,
+    "inventory": 1.99,
+    "sga_ratio": 69.5,
+    "sales_yoy": 4.2,
+    "gp_yoy": 7.3,
+    "sga_yoy": -2.6,
+    "op_yoy": null,
+    "ord_yoy": null,
+    "net_yoy": null,
+    "cash_yoy": 60.4,
+    "inventory_yoy": 26.8,
+    "debt_total_yoy": 3.1,
+    "cogs_ratio": null
    }
   ],
   "a": [
@@ -993,6 +1025,8 @@
    {
     "year": "2027 계획",
     "x": "2027 계획",
+    "plan": 1,
+    "kind": "회사 계획",
     "sales": 80.0,
     "op": 0.4,
     "ord": 0.4,
@@ -1000,9 +1034,7 @@
     "opm": 0.5,
     "sales_yoy": 4.1,
     "op_yoy": null,
-    "net_yoy": null,
-    "plan": 1,
-    "kind": "회사 계획"
+    "net_yoy": null
    }
   ],
   "p": [

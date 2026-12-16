@@ -1,8 +1,8 @@
 {
  "c": "3843",
  "n": "프리빗",
- "asof": "2026-11-06",
- "latest": "2027년 4월기 1분기",
+ "asof": "2026-12-15",
+ "latest": "2027년 4월기 2분기",
  "unit": "금액 억엔, 제공 호수 만 호, 카메라 대",
  "annual_rows": [
   [
@@ -1045,6 +1045,37 @@
     "inventory_yoy": 39.4,
     "debt_total_yoy": -19.2,
     "life_s_yoy": 5.9
+   },
+   {
+    "q": "27.2Q",
+    "x": "27.2Q",
+    "sales": 163.44,
+    "gp": 40.17,
+    "sga": 23.56,
+    "op": 16.61,
+    "ord": null,
+    "net": null,
+    "cash": 166.85,
+    "equity": 109.07,
+    "total_assets": 367.59,
+    "inventory": null,
+    "st_debt": 61.6,
+    "lt_debt": 80.93,
+    "debt_total": 142.53,
+    "cogs": 123.27,
+    "gpm": 24.6,
+    "opm": 10.2,
+    "life_s": null,
+    "sales_yoy": 4.6,
+    "gp_yoy": -3.3,
+    "sga_yoy": -0.9,
+    "op_yoy": -6.5,
+    "ord_yoy": null,
+    "net_yoy": null,
+    "cash_yoy": -10.7,
+    "inventory_yoy": null,
+    "debt_total_yoy": -23.2,
+    "life_s_yoy": null
    }
   ],
   "a": [
@@ -1111,6 +1142,8 @@
    {
     "year": "2027 계획",
     "x": "2027 계획",
+    "plan": 1,
+    "kind": "회사 계획",
     "sales": 660.0,
     "op": 72.5,
     "ord": 69.5,
@@ -1118,9 +1151,7 @@
     "opm": 11.0,
     "sales_yoy": 5.2,
     "op_yoy": 5.3,
-    "net_yoy": 8.3,
-    "plan": 1,
-    "kind": "회사 계획"
+    "net_yoy": 8.3
    }
   ],
   "sq": [

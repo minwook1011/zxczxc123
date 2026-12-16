@@ -1,8 +1,8 @@
 {
  "c": "446A",
  "n": "노스샌드",
- "asof": "2026-09-11",
- "latest": "2027년 1월기 2분기",
+ "asof": "2026-12-11",
+ "latest": "2027년 1월기 3분기",
  "unit": "금액 억엔",
  "annual_rows": [
   [
@@ -67,7 +67,7 @@
      "r": 1
     }
    ],
-   "src": "2027년 1월기 2분기 결산설명회 자료 · 27.2Q 95.9억엔(+58.2%), 26.1~2Q는 설명회 자료"
+   "src": "2027년 1월기 2분기 결산설명회 자료 · 27.3Q 108.5억엔(+58%), 26.1~2Q는 설명회 자료"
   },
   {
    "sec": "key",
@@ -90,7 +90,7 @@
      "r": 1
     }
    ],
-   "src": "2027년 1월기 2분기 결산설명회 자료 · 27.2Q 19.6억엔(+56.4%)"
+   "src": "2027년 1월기 2분기 결산설명회 자료 · 27.3Q 24.8억엔(+56.4%)"
   },
   {
    "sec": "key",
@@ -659,6 +659,49 @@
     "cons_yoy": 56.2,
     "lab_yoy": 63.7,
     "out_yoy": 47.3
+   },
+   {
+    "q": "27.3Q",
+    "x": "27.3Q",
+    "sales": 108.46,
+    "gp": 52.36,
+    "sga": 27.6,
+    "op": 24.75,
+    "ord": 24.96,
+    "net": 18.43,
+    "cash": 153.72,
+    "equity": 210.81,
+    "total_assets": 272.5,
+    "st_debt": 2.17,
+    "lt_debt": 2.04,
+    "debt_total": 4.21,
+    "lease": null,
+    "cogs": 56.09,
+    "gpm": 48.3,
+    "opm": 22.8,
+    "inventory": null,
+    "lab": null,
+    "out": null,
+    "sg_hr": null,
+    "sg_rec": null,
+    "sg_off": null,
+    "sg_oth": null,
+    "cons": null,
+    "hire_mid": null,
+    "hire_new": null,
+    "sga_ratio": 25.4,
+    "sales_yoy": 58.4,
+    "gp_yoy": 59.1,
+    "sga_yoy": 52.7,
+    "op_yoy": 67.0,
+    "ord_yoy": 70.7,
+    "net_yoy": 80.2,
+    "cash_yoy": 202.0,
+    "inventory_yoy": null,
+    "debt_total_yoy": -38.2,
+    "cons_yoy": null,
+    "lab_yoy": null,
+    "out_yoy": null
    }
   ],
   "a": [
@@ -687,16 +730,16 @@
    {
     "year": "2027 계획",
     "x": "2027 계획",
+    "plan": 1,
+    "kind": "회사 계획",
     "sales": 405.6,
     "op": 92.07,
     "ord": 92.21,
-    "net": 68.23,
+    "net": null,
     "opm": 22.7,
     "sales_yoy": 54.9,
     "op_yoy": 66.0,
-    "net_yoy": 68.6,
-    "plan": 1,
-    "kind": "회사 계획"
+    "net_yoy": null
    }
   ],
   "c": [

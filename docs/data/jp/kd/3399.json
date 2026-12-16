@@ -1,8 +1,8 @@
 {
  "c": "3399",
  "n": "마루치요야마오카야",
- "asof": "2026-09-11",
- "latest": "2027년 1월기 2분기",
+ "asof": "2026-12-11",
+ "latest": "2027년 1월기 3분기",
  "unit": "금액 억엔",
  "annual_rows": [
   [
@@ -67,7 +67,7 @@
      "r": 1
     }
    ],
-   "src": "결산단신(비연결) · 27.2Q 118.1억엔(+16.6%), 기존점 52개월 연속 증가"
+   "src": "결산단신(비연결) · 27.3Q 129.1억엔(+13%), 기존점 52개월 연속 증가"
   },
   {
    "sec": "key",
@@ -90,7 +90,7 @@
      "r": 1
     }
    ],
-   "src": "결산단신(비연결) · 27.2Q 13.0억엔(+45%)"
+   "src": "결산단신(비연결) · 27.3Q 15.9억엔(+45%)"
   },
   {
    "sec": "key",
@@ -885,6 +885,40 @@
     "stores": 200,
     "members": 223,
     "stores_yoy": 3.6
+   },
+   {
+    "q": "27.3Q",
+    "x": "27.3Q",
+    "sales": 129.13,
+    "gp": 89.0,
+    "sga": 73.14,
+    "op": 15.86,
+    "ord": 16.21,
+    "net": 11.15,
+    "cash": 62.41,
+    "equity": 120.18,
+    "total_assets": 207.41,
+    "st_debt": 5.88,
+    "lt_debt": 15.23,
+    "debt_total": 21.11,
+    "lease": null,
+    "cogs": 40.13,
+    "gpm": 68.9,
+    "opm": 12.3,
+    "inventory": null,
+    "sga_ratio": 56.6,
+    "sales_yoy": 13.4,
+    "gp_yoy": 12.6,
+    "sga_yoy": 16.4,
+    "op_yoy": -1.8,
+    "ord_yoy": -4.4,
+    "net_yoy": -0.3,
+    "cash_yoy": 38.8,
+    "inventory_yoy": null,
+    "debt_total_yoy": 8.9,
+    "stores": null,
+    "members": null,
+    "stores_yoy": null
    }
   ],
   "a": [
@@ -951,16 +985,16 @@
    {
     "year": "2027 계획",
     "x": "2027 계획",
+    "plan": 1,
+    "kind": "회사 계획",
     "sales": 483.61,
     "op": 51.84,
     "ord": 53.0,
-    "net": 36.3,
+    "net": null,
     "opm": 10.7,
     "sales_yoy": 12.5,
     "op_yoy": 10.8,
-    "net_yoy": -1.6,
-    "plan": 1,
-    "kind": "회사 계획"
+    "net_yoy": null
    }
   ],
   "m": [
