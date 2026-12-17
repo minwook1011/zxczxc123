@@ -208,6 +208,16 @@
     return '<section class="td-card td-m10c" id="td-ma10" data-io><div class="td-ch"><h2>10일선 눌림 — 추천 대장주 <small>' + ymd(M.asof) + " 기준 · 장중(13시) 갱신분은 그때까지 가격 · 누르면 기업 창</small></h2></div>" + body +
       '<p class="td-note td-bt-p">' + esc(M.rule) + " 백테스트 결과 탭: 하락장에서는 이 매수법이 무작위 종목보다 못했고, 상승·중간장(2023~)에서만 나았습니다.</p></section>";
   }
+  /* 트레이더 기준으로 손본 구성(2026-12-17 사용자: 네이버 테마 ≠ 트레이더 테마) — index.json themes[].fix, tools/trade_theme_fix.json */
+  function fixBox(t) {
+    var f = t.fix; if (!f) return "";
+    var li = function (xs, sign) { return (xs || []).map(function (x) { return '<span class="td-fx ' + sign + '" title="' + esc(x.why || "") + '"><b>' + (sign === "add" ? "+" : "−") + " " + esc(x.n || x.c) + "</b>" + (x.why ? "<small>" + esc(x.why) + "</small>" : "") + "</span>"; }).join(""); };
+    return '<div class="td-why td-fix"><em>트레이더 기준 손봄 ' + (f.d ? ymd(f.d) : "") + "</em>" + esc(f.note || "") +
+      ((f.add || []).length ? '<div class="td-fxl"><i>넣음</i>' + li(f.add, "add") + "</div>" : "") +
+      ((f.del || []).length ? '<div class="td-fxl"><i>뺌</i>' + li(f.del, "del") + "</div>" : "") +
+      ((f.lead_view || []).length ? '<div class="td-fxl"><i>트레이더들이 꼽는 대장</i>' + f.lead_view.map(function (x) { return '<span class="td-fx lv" title="' + esc(x.why || "") + '"><b>' + esc(x.n || x.c) + "</b>" + (x.why ? "<small>" + esc(x.why) + "</small>" : "") + "</span>"; }).join("") + "</div>" : "") +
+      '<div class="td-fxn">대장 후보(상대강도 상위 2)는 손본 구성 안에서 다시 고른 것입니다.</div></div>';
+  }
   function pastPicks() {
     var days = Object.keys((PK && PK.days) || {}).sort().reverse().slice(0, 10);
     if (!days.length) return "";
@@ -539,6 +549,7 @@
       host.innerHTML = head("勢", esc(t.name) + " " + badge(t), "Theme · Value Chain", esc(t.desc || ""), back) +
         '<div class="chips td-chips">' + chips + "</div>" +
         (t.auto && t.why ? '<div class="td-why"><em>테마 스캔 ' + esc(t.since || "") + "</em>" + esc(t.why) + "</div>" : t.spike ? '<div class="td-why"><em>왜 넣었나</em>' + esc(t.spike) + "</div>" : "") +
+        fixBox(t) +
         '<div class="td-g2"><section class="td-card"><div class="td-ch"><h2>테마 지수 vs 코스피·코스닥 <small>최근 120거래일 · 시작 = 100</small></h2></div>' +
         legend(series) + lineChart(series, { h: 230, hline: 100, r: 92, names: 1, fmt: function (v) { return v.toFixed(0); } }) +
         '<p class="td-note">테마 지수 = 이 테마 종목들의 하루 등락률 평균을 이어 붙인 것(동일가중). 세 선 모두 첫날 = 100 이라 110 이면 그동안 +10%.</p>' +

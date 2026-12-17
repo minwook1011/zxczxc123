@@ -384,7 +384,7 @@ def theme_build(t, S, PX, FL, NEWS):
     spark = [v for _, v in idx[-60:]]
     return {"id": t["id"], "name": t["name"], "core": bool(t.get("core")), "auto": bool(t.get("auto")), "color": t.get("color"),
             "desc": t.get("desc", ""), "spike": t.get("spike"), "why": t.get("why"), "since": t.get("since"), "kw": t.get("kw", []),
-            "chain": chain, "stats": st, "lead": ranked[:2], "rank": ranked, "spark": spark}, {"idx": idx, "flow": fser}
+            "chain": chain, "stats": st, "lead": ranked[:2], "rank": ranked, "spark": spark, "fix": t.get("fix")}, {"idx": idx, "flow": fser}
 
 
 def pick_score(st):
@@ -596,6 +596,23 @@ def main():
     known = {c for t in themes for g in t["chain"] for c in g["codes"]}
     autos = auto_themes(known)
     allt = themes + autos
+    # 트레이더 기준으로 테마 구성 손보기(2026-12-17 사용자: 네이버 테마 ≠ 트레이더 테마. 잡힌 테마를 리서치해 넣고 뺀 뒤 대장을 다시)
+    # tools/trade_theme_fix.json — 평일 17:30 「테마 현재 상황」 예약 작업이 리서치해서 씀(tools/theme_fix_spec.md)
+    FIX = load(os.path.join(ROOT, "tools", "trade_theme_fix.json"), {"themes": {}}).get("themes", {})
+    for t in allt:
+        f = FIX.get(t["id"])
+        if not f:
+            continue
+        dels = {x["c"] for x in f.get("del", [])}
+        for g in t["chain"]:
+            g["codes"] = [c for c in g["codes"] if c not in dels]
+        have = {c for g in t["chain"] for c in g["codes"]}
+        adds = [x["c"] for x in f.get("add", []) if x.get("c") and x["c"] not in have]
+        if adds:
+            t["chain"].append({"name": "트레이더가 같이 묶는 종목(리서치로 추가)", "codes": adds})
+        t["fix"] = {"d": f.get("d"), "note": f.get("note", ""), "lead_view": f.get("lead_view", []),
+                    "add": [{"c": x["c"], "n": x.get("n", ""), "why": x.get("why", "")} for x in f.get("add", []) if x.get("c") in adds],
+                    "del": [{"c": x["c"], "n": x.get("n", ""), "why": x.get("why", "")} for x in f.get("del", [])]}
     codes = sorted({c for t in allt for g in t["chain"] for c in g["codes"]})
     print(f"테마 {len(themes)} + 자동 후보 {len(autos)} · 종목 {len(codes)}")
 

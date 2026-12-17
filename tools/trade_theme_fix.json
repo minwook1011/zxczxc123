@@ -1,0 +1,4 @@
+{
+ "_doc": "트레이더 기준 테마 구성 손보기 — tools/theme_fix_spec.md. 테마 id → {name, d(리서치한 날), note, add[{c,n,why,src[]}], del[{c,n,why}], lead_view[{c,n,why}]}. build_trade.py 가 읽어 구성 종목을 고친 뒤 대장을 다시 고른다.",
+ "themes": {}
+}
