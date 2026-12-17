@@ -1,7 +1,7 @@
 {
-"updated": "2026-12-16T21:30+09:00",
+"updated": "2026-12-17T09:56+09:00",
 "n": 1650,
-"late": 250,
+"late": 251,
 "items": [
 {
 "key": "m:jcma_densen.json",
@@ -23,7 +23,7 @@
 "last": "2026-09",
 "next": "2026-12-17",
 "late": true,
-"days": 22
+"days": 23
 },
 {
 "key": "m:jdsa_dept_sales.json",
@@ -48,7 +48,7 @@
 "last": "2026-06",
 "next": "2026-12-23",
 "late": true,
-"days": 22
+"days": 23
 },
 {
 "key": "m:mlit_rail_kanto.json",
@@ -71,7 +71,7 @@
 "last": "2026-07",
 "next": "2026-12-25",
 "late": true,
-"days": 21
+"days": 22
 },
 {
 "key": "m:mlit_rail_kinki.json",
@@ -94,7 +94,7 @@
 "last": "2026-07",
 "next": "2026-12-25",
 "late": true,
-"days": 21
+"days": 22
 },
 {
 "key": "i:2938:s2",
@@ -117,7 +117,7 @@
 "last": "2026-06",
 "next": "2026-12-25",
 "late": true,
-"days": 20
+"days": 21
 },
 {
 "key": "m:jraia_pac.json",
@@ -139,7 +139,7 @@
 "last": "2026-06",
 "next": "2026-12-28",
 "late": true,
-"days": 19
+"days": 20
 },
 {
 "key": "m:mhlw_kaigo_monthly.json",
@@ -163,7 +163,7 @@
 "last": "2026-07",
 "next": "2026-12-28",
 "late": true,
-"days": 16
+"days": 17
 },
 {
 "key": "i:5038:x0",
@@ -186,7 +186,7 @@
 "last": "2026-06",
 "next": "2026-12-28",
 "late": true,
-"days": 16
+"days": 17
 },
 {
 "key": "i:5038:r1",
@@ -209,7 +209,7 @@
 "last": "2026-07",
 "next": "2026-12-28",
 "late": true,
-"days": 16
+"days": 17
 },
 {
 "key": "i:9699:x1",
@@ -232,7 +232,7 @@
 "last": "2026-09",
 "next": "2026-12-28",
 "late": true,
-"days": 16
+"days": 17
 },
 {
 "key": "i:9699:x0",
@@ -255,7 +255,7 @@
 "last": "2026-09",
 "next": "2026-12-28",
 "late": true,
-"days": 16
+"days": 17
 },
 {
 "key": "m:mlit_bizhotel_occ_pref.json",
@@ -278,7 +278,7 @@
 "last": "2026-09",
 "next": "2026-12-28",
 "late": true,
-"days": 16
+"days": 17
 },
 {
 "key": "m:mlit_hotel_guests_pref.json",
@@ -304,7 +304,7 @@
 "last": "2026-09",
 "next": "2026-12-28",
 "late": true,
-"days": 16
+"days": 17
 },
 {
 "key": "m:mlit_hotel_occ_city_pref.json",
@@ -326,7 +326,7 @@
 "last": "2026-09",
 "next": "2026-12-28",
 "late": true,
-"days": 16
+"days": 17
 },
 {
 "key": "m:mlit_foreign_guests_pref.json",
@@ -349,7 +349,7 @@
 "last": "2026-09",
 "next": "2026-12-28",
 "late": true,
-"days": 16
+"days": 17
 },
 {
 "key": "i:7309:x0",
@@ -372,7 +372,7 @@
 "last": "2026-09",
 "next": "2026-12-31",
 "late": true,
-"days": 16
+"days": 17
 },
 {
 "key": "i:7803:r1",
@@ -395,7 +395,7 @@
 "last": "2026-09",
 "next": "2026-12-31",
 "late": true,
-"days": 16
+"days": 17
 },
 {
 "key": "i:6547:x0",
@@ -418,7 +418,7 @@
 "last": "2026-09",
 "next": "2026-12-28",
 "late": true,
-"days": 16
+"days": 17
 },
 {
 "key": "i:6284:r0",
@@ -441,7 +441,7 @@
 "last": "2026-08",
 "next": "2026-12-31",
 "late": true,
-"days": 16
+"days": 17
 },
 {
 "key": "i:6284:r2",
@@ -464,7 +464,7 @@
 "last": "2026-08",
 "next": "2026-12-31",
 "late": true,
-"days": 16
+"days": 17
 },
 {
 "key": "i:8920:x0",
@@ -487,7 +487,7 @@
 "last": "2026-09",
 "next": "2026-12-28",
 "late": true,
-"days": 16
+"days": 17
 },
 {
 "key": "i:9271:x0",
@@ -510,7 +510,7 @@
 "last": "2026-09",
 "next": "2026-12-28",
 "late": true,
-"days": 16
+"days": 17
 },
 {
 "key": "i:6229:r4",
@@ -533,7 +533,7 @@
 "last": "2025-06",
 "next": "2026-12-31",
 "late": true,
-"days": 16
+"days": 17
 },
 {
 "key": "i:6229:r6",
@@ -556,7 +556,7 @@
 "last": "2025-06",
 "next": "2026-12-31",
 "late": true,
-"days": 16
+"days": 17
 },
 {
 "key": "i:4650:r0",
@@ -579,7 +579,7 @@
 "last": "2026-07",
 "next": "2026-12-31",
 "late": true,
-"days": 16
+"days": 17
 },
 {
 "key": "i:5258:r3",
@@ -602,7 +602,7 @@
 "last": "2026-06",
 "next": "2026-12-31",
 "late": true,
-"days": 16
+"days": 17
 },
 {
 "key": "i:6284:r4",
@@ -625,7 +625,7 @@
 "last": "2026-08",
 "next": "2026-12-31",
 "late": true,
-"days": 16
+"days": 17
 },
 {
 "key": "m:px_jetfuel.json",
@@ -649,7 +649,7 @@
 "last": "2026-08",
 "next": "2026-12-31",
 "late": true,
-"days": 16
+"days": 17
 },
 {
 "key": "i:3452:x0",
@@ -672,7 +672,7 @@
 "last": "2026-09",
 "next": "2026-12-28",
 "late": true,
-"days": 16
+"days": 17
 },
 {
 "key": "i:184A:cls",
@@ -695,7 +695,7 @@
 "last": "2026-04",
 "next": "2026-12-31",
 "late": true,
-"days": 16
+"days": 17
 },
 {
 "key": "m:jma_quake.json",
@@ -717,7 +717,7 @@
 "last": "2026-10",
 "next": "2027-01-04",
 "late": true,
-"days": 15
+"days": 16
 },
 {
 "key": "i:3659:ip2",
@@ -740,7 +740,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:3659:ip3",
@@ -763,7 +763,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:3765:r4",
@@ -786,7 +786,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:3659:ip4",
@@ -809,7 +809,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:3659:ip1",
@@ -832,7 +832,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:3851:ip2",
@@ -855,7 +855,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:7832:r8",
@@ -878,7 +878,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:7846:ip1",
@@ -901,7 +901,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:3765:r2",
@@ -924,7 +924,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:4680:ip2",
@@ -947,7 +947,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:7974:hot1",
@@ -970,7 +970,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:3851:r3",
@@ -993,7 +993,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:8008:ip1",
@@ -1016,7 +1016,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:5892:ip1",
@@ -1039,7 +1039,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:2670:ip1",
@@ -1062,7 +1062,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:7860:ip1",
@@ -1085,7 +1085,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:7458:ip1",
@@ -1108,7 +1108,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:6758:ip3",
@@ -1131,7 +1131,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:5892:ip2",
@@ -1154,7 +1154,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:3046:ip1",
@@ -1177,7 +1177,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:2264:ip3",
@@ -1200,7 +1200,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:7860:ip2",
@@ -1223,7 +1223,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:7694:ip1",
@@ -1246,7 +1246,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:4691:ip1",
@@ -1269,7 +1269,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:2121:ip1",
@@ -1292,7 +1292,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:5332:ip2",
@@ -1315,7 +1315,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:7640:ip1",
@@ -1338,7 +1338,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:9271:ip2",
@@ -1361,7 +1361,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:7860:ip4",
@@ -1384,7 +1384,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:9271:ip1",
@@ -1407,7 +1407,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:7832:ip5",
@@ -1430,7 +1430,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:4343:ip2",
@@ -1453,7 +1453,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:8179:ip1",
@@ -1476,7 +1476,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:9861:ip1",
@@ -1499,7 +1499,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:4337:ip1",
@@ -1522,7 +1522,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:5244:ip1",
@@ -1545,7 +1545,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:3851:ip3",
@@ -1568,7 +1568,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:3635:r0",
@@ -1591,7 +1591,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:2121:ip2",
@@ -1614,7 +1614,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:2872:ip1",
@@ -1637,7 +1637,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:3028:ip3",
@@ -1660,7 +1660,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:3758:ip1",
@@ -1683,7 +1683,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:3758:ip2",
@@ -1706,7 +1706,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:3911:ip1",
@@ -1729,7 +1729,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:5332:ip1",
@@ -1752,7 +1752,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:2674:ip1",
@@ -1775,7 +1775,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:7793:ip1",
@@ -1798,7 +1798,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:3932:ip3",
@@ -1821,7 +1821,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:3911:ip3",
@@ -1844,7 +1844,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:7952:ip1",
@@ -1867,7 +1867,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:7952:ip2",
@@ -1890,7 +1890,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:7832:ip4",
@@ -1913,7 +1913,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:7832:ip1",
@@ -1936,7 +1936,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:8136:ip4",
@@ -1959,7 +1959,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:7550:ip1",
@@ -1982,7 +1982,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:4176:ip1",
@@ -2005,7 +2005,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:7792:ip1",
@@ -2028,7 +2028,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:3028:ip2",
@@ -2051,7 +2051,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:3333:ip1",
@@ -2074,7 +2074,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:9900:ip1",
@@ -2097,7 +2097,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:7806:ip1",
@@ -2120,7 +2120,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:8136:ip3",
@@ -2143,7 +2143,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:7309:ip1",
@@ -2166,7 +2166,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:9417:ip1",
@@ -2189,7 +2189,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:7974:ip1",
@@ -2212,7 +2212,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:3563:ip1",
@@ -2235,7 +2235,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:3791:r0",
@@ -2258,7 +2258,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:3028:ip1",
@@ -2281,7 +2281,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:3656:ip2",
@@ -2304,7 +2304,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:7974:ip5",
@@ -2327,7 +2327,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:2531:ip2",
@@ -2350,7 +2350,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:2791:ip1",
@@ -2373,7 +2373,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:7990:ip1",
@@ -2396,7 +2396,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:9633:ip1",
@@ -2419,7 +2419,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:8207:ip1",
@@ -2442,7 +2442,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:3851:ip1",
@@ -2465,7 +2465,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:7867:ip1",
@@ -2488,7 +2488,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:7974:ip4",
@@ -2511,7 +2511,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:3932:ip1",
@@ -2534,7 +2534,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:3911:ip2",
@@ -2557,7 +2557,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:3556:ip1",
@@ -2580,7 +2580,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:3791:ip1",
@@ -2603,7 +2603,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:2670:ip2",
@@ -2626,7 +2626,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:3932:ip4",
@@ -2649,7 +2649,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:5244:ip2",
@@ -2672,7 +2672,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:7803:ip3",
@@ -2695,7 +2695,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:3197:ip1",
@@ -2718,7 +2718,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:3765:ip1",
@@ -2741,7 +2741,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:3086:ip1",
@@ -2764,7 +2764,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:9766:ip5",
@@ -2787,7 +2787,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:3656:ip1",
@@ -2810,7 +2810,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:2264:ip1",
@@ -2833,7 +2833,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:2264:ip2",
@@ -2856,7 +2856,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:8136:ip2",
@@ -2879,7 +2879,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:4644:ip1",
@@ -2902,7 +2902,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:6238:ip2",
@@ -2925,7 +2925,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:8255:ip1",
@@ -2948,7 +2948,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:9278:ip1",
@@ -2971,7 +2971,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:7867:ip2",
@@ -2994,7 +2994,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:6238:ip1",
@@ -3017,7 +3017,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:9766:ip1",
@@ -3040,7 +3040,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:6547:ip1",
@@ -3063,7 +3063,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:7974:ip2",
@@ -3086,7 +3086,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:2702:ip1",
@@ -3109,7 +3109,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:9766:ip2",
@@ -3132,7 +3132,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:2702:ip2",
@@ -3155,7 +3155,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:9823:ip1",
@@ -3178,7 +3178,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:7974:ip3",
@@ -3201,7 +3201,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:8252:ip1",
@@ -3224,7 +3224,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:4424:ip1",
@@ -3247,7 +3247,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:472A:ip1",
@@ -3270,7 +3270,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:4644:ip2",
@@ -3293,7 +3293,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:4343:ip1",
@@ -3316,7 +3316,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:3415:ip1",
@@ -3339,7 +3339,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:7906:ip1",
@@ -3362,7 +3362,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:4680:ip1",
@@ -3385,7 +3385,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:3556:ip2",
@@ -3408,7 +3408,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:7522:ip1",
@@ -3431,7 +3431,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:7832:ip2",
@@ -3454,7 +3454,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:7803:ip1",
@@ -3477,7 +3477,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:7832:ip3",
@@ -3500,7 +3500,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:3635:ip3",
@@ -3523,7 +3523,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:3635:ip1",
@@ -3546,7 +3546,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:3058:ip1",
@@ -3569,7 +3569,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:3099:ip1",
@@ -3592,7 +3592,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:5537:gt3",
@@ -3615,7 +3615,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:9956:ip1",
@@ -3638,7 +3638,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:3097:ip1",
@@ -3661,7 +3661,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:3635:ip2",
@@ -3684,7 +3684,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:9616:ip1",
@@ -3707,7 +3707,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:9900:ip2",
@@ -3730,7 +3730,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:138A:ip1",
@@ -3753,7 +3753,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:3791:ip2",
@@ -3776,7 +3776,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:3932:ip5",
@@ -3799,7 +3799,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:7803:ip2",
@@ -3822,7 +3822,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:8291:ip1",
@@ -3845,7 +3845,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:3563:ip2",
@@ -3868,7 +3868,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:2531:ip1",
@@ -3891,7 +3891,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:9766:ip4",
@@ -3914,7 +3914,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:4755:ip1",
@@ -3937,7 +3937,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:7860:ip3",
@@ -3960,7 +3960,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:8200:ip1",
@@ -3983,7 +3983,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:9417:ip2",
@@ -4006,7 +4006,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:3791:ip3",
@@ -4029,7 +4029,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:9766:ip3",
@@ -4052,7 +4052,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:1375:ip1",
@@ -4075,7 +4075,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:6758:ip1",
@@ -4098,7 +4098,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:2819:ip1",
@@ -4121,7 +4121,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:3659:r3",
@@ -4144,7 +4144,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:7944:ip2",
@@ -4167,7 +4167,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:3656:r3",
@@ -4190,7 +4190,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:3656:ip3",
@@ -4213,7 +4213,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:6758:ip2",
@@ -4236,7 +4236,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:7990:ip2",
@@ -4259,7 +4259,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:3932:ip2",
@@ -4282,7 +4282,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:6758:hot1",
@@ -4305,7 +4305,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:8136:ip1",
@@ -4328,7 +4328,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:3659:gt",
@@ -4351,7 +4351,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:7974:gt",
@@ -4374,7 +4374,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:3635:r2",
@@ -4397,7 +4397,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:3765:ip2",
@@ -4420,7 +4420,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:7944:ip1",
@@ -4443,7 +4443,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:9766:gt",
@@ -4466,7 +4466,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:6572:r2",
@@ -4489,7 +4489,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:7090:r1",
@@ -4512,7 +4512,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:7791:r8",
@@ -4535,7 +4535,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:7782:r2",
@@ -4558,7 +4558,7 @@
 "last": "2026-08",
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:7792:x0",
@@ -4581,7 +4581,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:9564:r0",
@@ -4604,7 +4604,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:9831:r4",
@@ -4627,7 +4627,7 @@
 "last": "2026-10",
 "next": "2027-01-06",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:4680:r3",
@@ -4650,7 +4650,7 @@
 "last": "2026-10",
 "next": "2027-01-06",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:4343:r2",
@@ -4673,7 +4673,7 @@
 "last": "2026-10",
 "next": "2027-01-06",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:6238:r3",
@@ -4696,7 +4696,7 @@
 "last": "2026-10",
 "next": "2027-01-06",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:9831:mo",
@@ -4719,7 +4719,7 @@
 "last": "2026-09",
 "next": "2027-01-06",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:9045:mo",
@@ -4742,7 +4742,7 @@
 "last": "2026-10",
 "next": "2027-01-06",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:9204:mo",
@@ -4765,7 +4765,7 @@
 "last": "2026-10",
 "next": "2027-01-06",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:9706:mo",
@@ -4788,7 +4788,7 @@
 "last": "2026-09",
 "next": "2027-01-06",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:7522:mo",
@@ -4811,7 +4811,7 @@
 "last": "2026-10",
 "next": "2027-01-06",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:9206:mo",
@@ -4834,7 +4834,7 @@
 "last": "2026-10",
 "next": "2027-01-06",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:9166:mo",
@@ -4857,7 +4857,7 @@
 "last": "2026-10",
 "next": "2027-01-06",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:7043:mo",
@@ -4880,7 +4880,7 @@
 "last": "2026-09",
 "next": "2027-01-06",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:3461:mo",
@@ -4903,7 +4903,7 @@
 "last": "2026-10",
 "next": "2027-01-06",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:9519:mo",
@@ -4926,7 +4926,7 @@
 "last": "2026-10",
 "next": "2027-01-06",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:9513:mo",
@@ -4949,7 +4949,7 @@
 "last": "2026-10",
 "next": "2027-01-06",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:9616:mo",
@@ -4972,7 +4972,7 @@
 "last": "2026-10",
 "next": "2027-01-06",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:6238:mo",
@@ -4995,7 +4995,7 @@
 "last": "2026-10",
 "next": "2027-01-06",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:6768:mo",
@@ -5018,7 +5018,7 @@
 "last": "2026-10",
 "next": "2027-01-06",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:4015:mo",
@@ -5041,7 +5041,7 @@
 "last": "2026-10",
 "next": "2027-01-06",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:2791:mo",
@@ -5064,7 +5064,7 @@
 "last": "2026-10",
 "next": "2027-01-06",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:9831:r2",
@@ -5087,7 +5087,7 @@
 "last": "2026-10",
 "next": "2027-01-06",
 "late": true,
-"days": 13
+"days": 14
 },
 {
 "key": "i:6098:x1",
@@ -5110,29 +5110,7 @@
 "last": "2026-10",
 "next": "2027-01-04",
 "late": true,
-"days": 12
-},
-{
-"key": "m:us_ppi_agchem.json",
-"type": "공용",
-"own": true,
-"n": "미국 비료·농약 생산자물가",
-"cos": [
-"8002"
-],
-"file": "docs/data/jp/lead/macro/us_ppi_agchem.json",
-"src": "US BLS 생산자물가지수 WPU0652 Fertilizer materials·WPU0653 Other agricultural chemicals via FRED",
-"url": "https://fred.stlouisfed.org/series/WPU0652",
-"rule": "US BLS CES·JOLTS·PPI — 고용 첫 금요일 08:30 ET, JOLTS 10:00 ET, PPI 중순 · next 2026-12-中旬(11월분)",
-"slot": 18,
-"at": "21:30",
-"pub": "bls",
-"rel": "2026-12-04",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-04",
-"late": true,
-"days": 12
+"days": 13
 },
 {
 "key": "i:6098:r4",
@@ -5155,7 +5133,7 @@
 "last": "2026-10",
 "next": "2027-01-07",
 "late": true,
-"days": 9
+"days": 10
 },
 {
 "key": "i:6098:r8",
@@ -5178,7 +5156,7 @@
 "last": "2026-10",
 "next": "2027-01-07",
 "late": true,
-"days": 9
+"days": 10
 },
 {
 "key": "i:9336:bt_copper",
@@ -5201,7 +5179,7 @@
 "last": "2026-10",
 "next": "2027-01-08",
 "late": true,
-"days": 9
+"days": 10
 },
 {
 "key": "i:5802:bt_copper",
@@ -5224,7 +5202,7 @@
 "last": "2026-10",
 "next": "2027-01-08",
 "late": true,
-"days": 9
+"days": 10
 },
 {
 "key": "m:px_copper.json",
@@ -5253,7 +5231,7 @@
 "last": "2026-10",
 "next": "2027-01-08",
 "late": true,
-"days": 9
+"days": 10
 },
 {
 "key": "i:6366:x0",
@@ -5276,7 +5254,7 @@
 "last": "2026-10",
 "next": "2027-01-08",
 "late": true,
-"days": 9
+"days": 10
 },
 {
 "key": "i:4439:bt_lng_jp",
@@ -5299,7 +5277,7 @@
 "last": "2026-10",
 "next": "2027-01-08",
 "late": true,
-"days": 9
+"days": 10
 },
 {
 "key": "i:3825:bt_lng_jp",
@@ -5322,7 +5300,7 @@
 "last": "2026-10",
 "next": "2027-01-08",
 "late": true,
-"days": 9
+"days": 10
 },
 {
 "key": "i:6571:r2",
@@ -5345,7 +5323,7 @@
 "last": "2026-09",
 "next": "2027-01-08",
 "late": true,
-"days": 9
+"days": 10
 },
 {
 "key": "i:8002:x0",
@@ -5368,7 +5346,7 @@
 "last": "2026-10",
 "next": "2027-01-08",
 "late": true,
-"days": 9
+"days": 10
 },
 {
 "key": "m:boj_emoney.json",
@@ -5390,7 +5368,7 @@
 "last": "2026-09",
 "next": "2027-01-12",
 "late": true,
-"days": 8
+"days": 9
 },
 {
 "key": "m:mlit_public_civil_output.json",
@@ -5415,7 +5393,7 @@
 "last": "2026-09",
 "next": "2027-01-12",
 "late": true,
-"days": 6
+"days": 7
 },
 {
 "key": "m:antiphishing_reports.json",
@@ -5442,7 +5420,7 @@
 "last": "2026-10",
 "next": "2027-01-12",
 "late": true,
-"days": 6
+"days": 7
 },
 {
 "key": "i:7272:r4",
@@ -5465,7 +5443,7 @@
 "last": "2026-10",
 "next": "2027-01-12",
 "late": true,
-"days": 2
+"days": 3
 },
 {
 "key": "i:5255:r2",
@@ -5488,7 +5466,7 @@
 "last": "2026-10",
 "next": "2027-01-15",
 "late": true,
-"days": 1
+"days": 2
 },
 {
 "key": "m:us_retail_hobby_music.json",
@@ -5510,7 +5488,7 @@
 "last": "2026-10",
 "next": "2027-01-15",
 "late": true,
-"days": 1
+"days": 2
 },
 {
 "key": "m:us_retail_auto_parts.json",
@@ -5532,7 +5510,7 @@
 "last": "2026-09",
 "next": "2027-01-15",
 "late": true,
-"days": 1
+"days": 2
 },
 {
 "key": "i:7219:x0",
@@ -5555,7 +5533,7 @@
 "last": "2026-09",
 "next": "2027-01-15",
 "late": true,
-"days": 1
+"days": 2
 },
 {
 "key": "i:194A:r0",
@@ -5578,7 +5556,7 @@
 "last": "2026-10",
 "next": "2027-01-15",
 "late": true,
-"days": 1
+"days": 2
 },
 {
 "key": "m:moj_japanese_departures.json",
@@ -5602,7 +5580,7 @@
 "last": "2026-09",
 "next": "2027-01-15",
 "late": true,
-"days": 1
+"days": 2
 },
 {
 "key": "m:moj_haneda_immigration.json",
@@ -5624,7 +5602,7 @@
 "last": "2026-09",
 "next": "2027-01-15",
 "late": true,
-"days": 1
+"days": 2
 },
 {
 "key": "i:7048:r3",
@@ -5647,7 +5625,7 @@
 "last": "2026-09",
 "next": "2027-01-15",
 "late": true,
-"days": 1
+"days": 2
 },
 {
 "key": "i:2264:r8",
@@ -5667,10 +5645,10 @@
 "pub": "eurostat",
 "rel": "2026-12-16",
 "want": "2026-10",
-"last": "2026-08",
+"last": "2026-09",
 "next": "2027-01-18",
 "late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "i:2264:r10",
@@ -5690,10 +5668,10 @@
 "pub": "eurostat",
 "rel": "2026-12-16",
 "want": "2026-10",
-"last": "2026-08",
+"last": "2026-09",
 "next": "2027-01-18",
 "late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "i:7309:r6",
@@ -5713,10 +5691,10 @@
 "pub": "eurostat",
 "rel": "2026-12-16",
 "want": "2026-10",
-"last": "2026-08",
+"last": "2026-09",
 "next": "2027-01-18",
 "late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "i:7309:r8",
@@ -5739,7 +5717,7 @@
 "last": "2026-08",
 "next": "2027-01-18",
 "late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "i:7309:r10",
@@ -5762,7 +5740,52 @@
 "last": "2026-08",
 "next": "2027-01-18",
 "late": true,
-"days": 0
+"days": 1
+},
+{
+"key": "m:us_ip_motor_vehicles.json",
+"type": "공용",
+"own": true,
+"n": "미국 자동차 산업생산지수",
+"cos": [
+"7212"
+],
+"file": "docs/data/jp/lead/macro/us_ip_motor_vehicles.json",
+"src": "FRB 산업생산(FRED IPG3361T3S, 계절조정)",
+"url": "https://fred.stlouisfed.org/series/IPG3361T3S",
+"rule": "Fed G.17 산업생산 · next 2026-12-中旬(11월분)",
+"slot": 18,
+"at": "22:15",
+"pub": "g17",
+"rel": "2026-12-16",
+"want": "2026-11",
+"last": "2026-10",
+"next": "2027-01-18",
+"late": true,
+"days": 1
+},
+{
+"key": "i:5363:r0",
+"type": "원장",
+"own": true,
+"n": "철강(NAICS 3311·2)",
+"cos": [
+"5363"
+],
+"file": "docs/data/jp/lead/5363.json",
+"item": "r0",
+"src": "FRB G.17 via FRED IPG3311A2S",
+"url": "",
+"rule": "Fed G.17 산업생산",
+"slot": 18,
+"at": "22:15",
+"pub": "g17",
+"rel": "2026-12-16",
+"want": "2026-11",
+"last": "2026-10",
+"next": "2027-01-18",
+"late": true,
+"days": 1
 }
 ],
 "stale": []
