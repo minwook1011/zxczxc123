@@ -1,30 +1,8 @@
 {
-"updated": "2026-12-17T10:14+09:00",
+"updated": "2026-12-17T14:25+09:00",
 "n": 1650,
-"late": 248,
+"late": 247,
 "items": [
-{
-"key": "m:jcma_densen.json",
-"type": "공용",
-"own": true,
-"n": "동전선 출하량(건설·전판 부문)",
-"cos": [
-"4192"
-],
-"file": "docs/data/jp/lead/macro/jcma_densen.json",
-"src": "一般社団法人日本電線工業会「統計資料」プレス資料 — 銅電線 主要部門別出荷推移<数量>",
-"url": "https://www.jcma2.jp/toukei/index.html",
-"rule": "日本電線工業会 · next 2026-12-17",
-"slot": 14,
-"at": "14:00",
-"pub": "densen",
-"rel": "2026-11-24",
-"want": "2026-10",
-"last": "2026-09",
-"next": "2026-12-17",
-"late": true,
-"days": 23
-},
 {
 "key": "m:jdsa_dept_sales.json",
 "type": "공용",
