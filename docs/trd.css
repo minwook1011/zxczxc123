@@ -541,3 +541,18 @@ svg.td-sc { width: 100%; height: auto; border: 0; padding: 0; background: none; 
 .td-bt-sc { overflow-x: auto; margin-top: 6px; }
 .td-tb.td-bt-tb { min-width: 0; } .td-bt-tb th { cursor: default; } .td-bt-tb tr.hl td { background: var(--surface-2); font-weight: 700; }
 .td-bt-p { margin: 12px 0 0; line-height: 1.6; }
+
+/* 10일선 눌림 감시(2026-12-17) */
+.td-m10c h3.td-m10h { font-size: 14px; font-weight: 800; margin: 16px 0 6px; display: flex; align-items: center; gap: 8px; }
+.td-m10c h3.td-m10h small { font-size: 12px; font-weight: 700; color: var(--ink-mute); }
+.td-m10c h3.td-m10h::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--ink-mute); }
+.td-m10c h3.today::before { background: var(--up); box-shadow: 0 0 0 4px color-mix(in srgb, var(--up) 25%, transparent); }
+.td-m10c h3.near::before { background: #e0a100; } .td-m10c h3.hold::before { background: var(--accent); }
+.td-tb.td-m10 { min-width: 760px; } .td-m10 tr.td-row { cursor: pointer; } .td-m10 tr.td-row:hover td { background: var(--surface-2); }
+.td-m10 .td-nm small { display: block; font-size: 11.5px; color: var(--ink-mute); font-weight: 500; }
+
+/* 트레이더 기준 손봄(2026-12-17) */
+.td-fix .td-fxl { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; margin-top: 8px; } .td-fix .td-fxl > i { font-style: normal; font-size: 12px; font-weight: 700; color: var(--ink-mute); margin-right: 2px; }
+.td-fx { display: inline-flex; flex-direction: column; padding: 4px 9px; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--line-soft); font-size: 12.5px; max-width: 320px; }
+.td-fx small { font-size: 11px; color: var(--ink-mute); white-space: normal; } .td-fx.add b { color: var(--up); } .td-fx.del b { color: var(--down); text-decoration: line-through; } .td-fx.lv b { color: var(--accent-ink); }
+.td-fxn { margin-top: 8px; font-size: 11.5px; color: var(--ink-mute); }
