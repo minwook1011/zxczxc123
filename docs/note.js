@@ -18,6 +18,8 @@
   var days = function () { return Object.keys(IX.days).sort(); };
   var href = function (id, k) { return "#trd/t/" + encodeURIComponent(id) + "/s" + (k ? "/" + k : ""); };
   function rankOf(k, id) { var e = IX.days[k]; if (!e) return 0; for (var i = 0; i < e.top.length; i++) if (e.top[i].id === id) return i + 1; return 0; }
+  // 그날 그 테마 글이 있나 — arts = {테마id: "first"(처음 든 날) | "wk"(누적 3·6·9번째 주말 정리) | "day"}. 옛 색인은 note 만 있음
+  function art(k, id) { var e = IX.days[k]; if (!e || !e.note) return ""; if (!e.arts) return "day"; return e.arts[id] || ""; }
   function meta(id) { var ks = days(); for (var i = ks.length - 1; i >= 0; i--) { var r = rankOf(ks[i], id); if (r) return IX.days[ks[i]].top[r - 1]; } return null; }
 
   /* ---------- 달력 ---------- */
@@ -38,7 +40,7 @@
           var me = t.id === id;
           return '<a class="nt-chip' + (me ? " me" : "") + (V.hl === t.id ? " hl" : "") + '" data-tid="' + esc(t.id) + '" href="' + href(t.id, k) + '" data-st="--tc:' + esc(t.color) + '" title="' + esc(md(k) + " " + (j + 1) + "위 " + t.name + (me ? "" : " — 누르면 이 테마의 현재 상황")) + '"><i>' + (j + 1) + "</i>" + esc(t.name) + "</a>";
         }).join("");
-        cells.push('<div class="nt-c' + (r ? " in" : "") + (k === sel ? " on" : "") + '" data-st="--tc:' + esc(color) + '"><a class="nt-ch" href="' + href(id, k) + '"><b>' + d + "</b>" + (r ? "<em>" + r + "위" + (e.note ? " · 글" : "") + "</em>" : "") + "</a>" + chips + "</div>");
+        cells.push('<div class="nt-c' + (r ? " in" : "") + (k === sel ? " on" : "") + '" data-st="--tc:' + esc(color) + '"><a class="nt-ch" href="' + href(id, k) + '"><b>' + d + "</b>" + (r ? "<em>" + r + "위" + (art(k, id) ? " · 글" : "") + "</em>" : "") + "</a>" + chips + "</div>");
       }
       if (wd === 5 || d === lastWd) {   // 금요일(또는 달 마지막 평일) 뒤에 그 주 월~금 횟수 칸
         for (var q = wd + 1; q <= 5; q++) cells.push('<div class="nt-c off"></div>');
@@ -109,9 +111,15 @@
     var x = e.top[r - 1], t = n && (n.themes || []).filter(function (z) { return z.id === id; })[0];
     var mk = n && n.market || {};
     var ctx = n ? '<div class="nt-ctx"><em>그날 시장</em><b>' + esc(n.headline || "") + "</b>" + (mk.kospi ? "<span>코스피 " + P(mk.kospi.d1, 2) + "</span>" : "") + (mk.kosdaq ? "<span>코스닥 " + P(mk.kosdaq.d1, 2) + "</span>" : "") + "</div>" : "";
-    var top = '<div class="x-eyebrow">' + long(k) + " · 장 마감 기준</div>";
+    var kd = art(k, id), tt = n && (n.themes || []).filter(function (z) { return z.id === id; })[0];
+    var top = '<div class="x-eyebrow">' + long(k) + " · 장 마감 기준" + (kd === "first" ? " · 상위 6 첫 진입" : kd === "wk" ? " · 주말 정리 — 상위 6 누적 " + ((tt && tt.nth) || "") + "번째" : "") + "</div>";
     var nums = '<div class="nt-nums"><span><em>순위</em><b>' + r + "위</b></span><span><em>추천 점수</em><b>" + Math.round(x.score) + "</b></span><span><em>오늘</em><b>" + P(x.d1) + "</b></span><span><em>1주</em><b>" + P(x.w1) + "</b></span></div>";
-    if (!t) return '<section class="x-card nt-art" data-io>' + top + "<h2>" + esc(x.name) + "</h2>" + nums + '<p class="x-empty">이날 글은 아직 없습니다 — 글은 최근 10거래일(11/30~)부터 거래일마다 씁니다.</p></section>';
+    if (!t || !t.story && n.themes.some(function (z) { return z.story; }) && !art(k, id)) {
+      var past = days().filter(function (kk) { return art(kk, id); }).reverse().slice(0, 6);
+      return '<section class="x-card nt-art" data-io>' + top + "<h2>" + esc(x.name) + "</h2>" + nums +
+        '<p class="x-empty">이날은 이 테마 새 글이 없습니다. 글은 상위 6에 처음 든 날, 그리고 누적 3·6·9번째로 든 주의 주말(그 주 마지막으로 든 날짜로)에 씁니다.</p>' +
+        (past.length ? '<p class="nt-lead">이 테마 글:</p><nav class="nt-strip">' + past.map(function (kk) { return '<a href="' + href(id, kk) + '" data-st="--tc:' + esc(x.color) + '">' + md(kk) + (art(kk, id) === "wk" ? " 주말 정리" : art(kk, id) === "first" ? " 처음" : "") + "</a>"; }).join("") + "</nav>" : "") + "</section>";
+    }
     var s = t.story, NM = (t.stocks || []).map(function (z) { return z.n; }).filter(Boolean).sort(function (a, b) { return b.length - a.length; });
     var R = function (p) { return rich(p, NM); };
     var body = s ? '<h2 class="nt-title">' + esc(s.title || "") + "</h2>" + nums + ctx + (s.lead ? '<p class="nt-lead">' + R(s.lead) + "</p>" : "") +
@@ -131,7 +139,7 @@
       var ks = days(), m = meta(id);
       var name = m ? m.name : id, color = m ? m.color : "#888";
       var inn = ks.filter(function (k) { return rankOf(k, id); });
-      var withNote = inn.filter(function (k) { return IX.days[k].note; });
+      var withNote = inn.filter(function (k) { return art(k, id); });
       var k = date && IX.days[date] ? date : (withNote[withNote.length - 1] || inn[inn.length - 1] || ks[ks.length - 1]);
       if (date || !V.mo[id]) V.mo[id] = k.slice(0, 6);
       var draw = function (n) {
@@ -150,7 +158,7 @@
         host.querySelectorAll(".nt-stk").forEach(function (b) { b.onclick = function () { if (b.dataset.code && window.KROpen) KROpen(b.dataset.code); }; });
       };
       var done = function (n) { draw(n); fin(function () { if (date) { var a = document.getElementById("nt-art"); if (a) window.scrollTo(0, a.getBoundingClientRect().top + window.scrollY - 70); } else window.scrollTo(0, 0); }); };
-      if (!IX.days[k] || !IX.days[k].note) return done(null);
+      if (!IX.days[k] || !IX.days[k].note || !art(k, id)) return done(NT[k] || null);
       if (NT[k]) return done(NT[k]);
       host.innerHTML = '<div class="loading">불러오는 중…</div>';
       get("data/kr/trade/notes/" + k + ".json").then(function (n) { NT[k] = n; done(n); }).catch(function () { done(null); });

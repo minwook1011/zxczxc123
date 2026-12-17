@@ -3,6 +3,8 @@
   python -X utf8 tools/build_notes.py daily          오늘(index.json 기준일) 상위 6을 notes/index.json 에 적음(kr_trade.bat 이 부름)
   python -X utf8 tools/build_notes.py backfill 31    지난 31일 거래일마다 추천 점수를 그날 기준으로 다시 계산해 상위 6을 채움
   python -X utf8 tools/build_notes.py brief 20261211 그날 노트를 쓸 재료(상위 6·지수·테마 뉴스)를 표준 출력으로 — 노트 쓰는 작업이 읽음
+  python -X utf8 tools/build_notes.py plan 20261217     써야 할 「처음 든 날」 글 목록(최근 10거래일, 놓친 날 포함)
+  python -X utf8 tools/build_notes.py weekplan 20261219 그 주 주말 정리 글 목록(이번 흐름 누적 3·6·9…번째 등장을 넘은 테마)
 
 출력  docs/data/kr/trade/notes/index.json  {updated, rule, days: {YYYYMMDD: {top: [{id,name,color,score,d1,w1,auto}], note: bool, head}}}
       docs/data/kr/trade/notes/<YYYYMMDD>.json  요약 노트(예약 작업 「트레이딩 시황 노트」가 씀)
@@ -41,9 +43,13 @@ def save_idx(ix):
     ix["rule"] = RULE
     for d in list(ix["days"]):
         ix["days"][d]["note"] = os.path.exists(os.path.join(ND, d + ".json"))
+        ix["days"][d]["arts"] = {}
         if ix["days"][d]["note"]:
             try:
-                ix["days"][d]["head"] = B.load(os.path.join(ND, d + ".json"), {}).get("headline", "")
+                n = B.load(os.path.join(ND, d + ".json"), {})
+                ix["days"][d]["head"] = n.get("headline", "")
+                # arts = 이날 글(story)이 있는 테마 {id: "first"(처음 든 날) | "wk"(누적 3·6·9번째 주말 정리) | "day"(예전 방식)}
+                ix["days"][d]["arts"] = {t["id"]: t.get("kind") or "day" for t in n.get("themes", []) if t.get("id") and t.get("story")}
             except Exception:
                 pass
     ix["days"] = dict(sorted(ix["days"].items())[-400:])
@@ -172,6 +178,69 @@ def brief(day):
     print(json.dumps({"date": day, "market": mk, "flow": mh, "top": themes}, ensure_ascii=False, indent=1))
 
 
+GAP = 20   # 상위 6에서 20거래일 넘게 빠졌다 다시 들면 「처음」으로 다시 셈
+
+
+def runs(ix):
+    """테마별 상위 6 등장 기록 → {id: [(날짜, 이번 흐름에서 몇 번째, 흐름 첫날)]}  — 흐름 = 20거래일 넘게 끊기지 않은 등장"""
+    ks = sorted(k for k, v in ix["days"].items() if v.get("top"))
+    pos = {k: i for i, k in enumerate(ks)}
+    R = {}
+    for k in ks:
+        for t in ix["days"][k]["top"]:
+            L = R.setdefault(t["id"], [])
+            if L and pos[k] - pos[L[-1][0]] <= GAP:
+                L.append((k, L[-1][1] + 1, L[-1][2]))
+            else:
+                L.append((k, 1, k))
+    return R, ks
+
+
+def plan(day, back=10):
+    """써야 할 글 — ① 최근 back 거래일 안에서 상위 6에 「처음」 든 날인데 그날 그 테마 글이 없는 것(오늘 포함, 놓친 날 보충)
+    (2026-12-17 사용자: 순위에 들면 처음 든 날 무조건 쓴다)"""
+    ix = load_idx(); save_idx(ix); ix = load_idx()
+    R, ks = runs(ix)
+    win = [k for k in ks if k <= day][-back:]
+    out = []
+    for tid, L in R.items():
+        for k, nth, st in L:
+            if nth == 1 and k in win and tid not in (ix["days"][k].get("arts") or {}):
+                e = ix["days"][k]["top"]; r = [i for i, t in enumerate(e) if t["id"] == tid][0]
+                out.append({"date": k, "id": tid, "name": e[r]["name"], "rank": r + 1, "kind": "first", "nth": 1})
+    out.sort(key=lambda x: (x["date"], x["rank"]))
+    print(json.dumps(out, ensure_ascii=False, indent=1))
+
+
+def weekplan(day):
+    """주말 정리 글 — 그 주(월~금; day 가 토·일이면 바로 앞 주)에 이번 흐름 누적 등장 횟수가 3·6·9… 를 넘은 테마.
+    글은 그 주에 마지막으로 든 날짜에 붙임(이미 그날 그 테마 글이 있으면 건너뜀). 2026-12-17 사용자"""
+    ix = load_idx(); save_idx(ix); ix = load_idx()
+    R, ks = runs(ix)
+    d = dt.datetime.strptime(day, "%Y%m%d")
+    if d.weekday() >= 5:
+        d -= dt.timedelta(days=d.weekday() - 4)
+    mon = (d - dt.timedelta(days=d.weekday())).strftime("%Y%m%d"); fri = (d + dt.timedelta(days=4 - d.weekday())).strftime("%Y%m%d")
+    out = []
+    for tid, L in R.items():
+        wk = [x for x in L if mon <= x[0] <= fri]
+        if not wk:
+            continue
+        before = [x for x in L if x[0] < mon and x[2] == wk[-1][2]]
+        c0 = before[-1][1] if before else 0
+        c1 = wk[-1][1]
+        if c1 // 3 > c0 // 3:
+            k = wk[-1][0]
+            if tid in (ix["days"][k].get("arts") or {}):
+                continue
+            arts = sorted(kk for kk, _, _ in L if tid in (ix["days"][kk].get("arts") or {}) and kk < k)
+            e = ix["days"][k]["top"]; r = [i for i, t in enumerate(e) if t["id"] == tid][0]
+            out.append({"date": k, "id": tid, "name": e[r]["name"], "rank": r + 1, "kind": "wk", "nth": c1, "since": wk[-1][2],
+                        "days": [x[0] for x in L if x[2] == wk[-1][2]], "prev_art": arts[-1] if arts else None, "week": [mon, fri]})
+    out.sort(key=lambda x: (x["date"], x["rank"]))
+    print(json.dumps(out, ensure_ascii=False, indent=1))
+
+
 def fix(day):
     """쓴 노트 점검 — 종목 코드를 전 종목 명단과 맞춤(이름으로 코드 바로잡기, 못 찾으면 코드 비움), 테마 순서·점수를 상위 6과 맞춤, 달력 갱신"""
     p = os.path.join(ND, day + ".json")
@@ -216,5 +285,9 @@ if __name__ == "__main__":
             fix(d)
     elif a[0] == "brief":
         brief(a[1])
+    elif a[0] == "plan":
+        plan(a[1], int(a[2]) if len(a) > 2 else 10)
+    elif a[0] == "weekplan":
+        weekplan(a[1])
     else:
         daily()
