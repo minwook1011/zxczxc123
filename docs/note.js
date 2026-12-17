@@ -66,7 +66,7 @@
     var one = ord.length > 8 ? ord.filter(function (c) { return c.n === 1 && !c.f && c.t.id !== id; }) : [];
     var rows = ord.filter(function (c) { return one.indexOf(c) < 0; }).map(function (c) {
       var me = c.t.id === id;
-      return '<div class="nt-wr' + (me ? " me" : "") + '" data-st="--tc:' + esc(c.t.color) + ';--w:' + Math.round(c.n / n * 100) + '%" title="' + esc(c.t.name + " — 이 주 " + n + "거래일 중 " + c.n + "일 상위 6" + (c.f ? " · 1위 " + c.f + "번" : "")) + '"><span>' + esc(c.t.name) + "</span><b>" + c.n + (c.f ? "<i>1위" + c.f + "</i>" : "") + "</b></div>";   // 누르면 안 들어감(2026-12-17 사용자) — 보기만
+      return '<div class="nt-wr' + (me ? " me" : "") + '" data-st="--tc:' + esc(c.t.color) + ';--w:' + Math.round(c.n / n * 100) + '%" title="' + esc(c.t.name + " — 이 주 " + n + "거래일 중 " + c.n + "일 상위 6" + (c.f ? " · 1위 " + c.f + "번" : "")) + '"><span>' + esc(c.t.name) + '</span><a class="nt-wn" href="' + href(c.t.id, lastK[c.t.id]) + '" title="누르면 ' + esc(c.t.name) + ' 현재 상황"><b>' + c.n + (c.f ? "<i>1위" + c.f + "</i>" : "") + "</b></a></div>";   // 이름 줄은 보기만, 횟수를 누르면 그 테마로(2026-12-17 사용자)
     });
     if (one.length) rows.push('<div class="nt-wone" title="' + esc(one.map(function (c) { return c.t.name; }).join(" · ")) + '">1일만 든 테마 ' + one.length + "개 — " + esc(one.map(function (c) { return c.t.name; }).join(" · ")) + "</div>");
     return '<div class="nt-c nt-wk"><div class="nt-wkh">' + md(mon.getFullYear() + String(mon.getMonth() + 1).padStart(2, "0") + String(mon.getDate()).padStart(2, "0")) + " 주 · " + n + "거래일</div>" + rows.join("") + "</div>";
