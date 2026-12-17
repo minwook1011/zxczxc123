@@ -27,20 +27,49 @@
     var first = new Date(y, m - 1, 1), last = new Date(y, m, 0), cells = [];
     var lead = (first.getDay() + 6) % 7; if (lead > 4) lead = 0;
     for (var i = 0; i < lead; i++) cells.push('<div class="nt-c off"></div>');
+    var lastWd = last.getDate(); while ([0, 6].indexOf(new Date(y, m - 1, lastWd).getDay()) >= 0) lastWd--;
     for (var d = 1; d <= last.getDate(); d++) {
-      var wd = new Date(y, m - 1, d).getDay(); if (wd === 0 || wd === 6) continue;
+      var dt = new Date(y, m - 1, d), wd = dt.getDay(); if (wd === 0 || wd === 6) continue;
       var k = mo + (d < 10 ? "0" : "") + d, e = IX.days[k];
-      if (!e) { cells.push('<div class="nt-c empty"><b>' + d + "</b>" + (k > ks[ks.length - 1] ? "" : "<small>휴장 · 자료 없음</small>") + "</div>"); continue; }
-      var r = rankOf(k, id);
-      var chips = e.top.map(function (t, j) {
-        var me = t.id === id;
-        return '<a class="nt-chip' + (me ? " me" : "") + '" href="' + href(t.id, k) + '" data-st="--tc:' + esc(t.color) + '" title="' + esc(md(k) + " " + (j + 1) + "위 " + t.name + (me ? "" : " — 누르면 이 테마의 현재 상황")) + '"><i>' + (j + 1) + "</i>" + esc(t.name) + "</a>";
-      }).join("");
-      cells.push('<div class="nt-c' + (r ? " in" : "") + (k === sel ? " on" : "") + '" data-st="--tc:' + esc(color) + '"><a class="nt-ch" href="' + href(id, k) + '"><b>' + d + "</b>" + (r ? "<em>" + r + "위" + (e.note ? " · 글" : "") + "</em>" : "") + "</a>" + chips + "</div>");
+      if (!e) cells.push('<div class="nt-c empty"><b>' + d + "</b>" + (k > ks[ks.length - 1] ? "" : "<small>휴장 · 자료 없음</small>") + "</div>");
+      else {
+        var r = rankOf(k, id);
+        var chips = e.top.map(function (t, j) {
+          var me = t.id === id;
+          return '<a class="nt-chip' + (me ? " me" : "") + '" href="' + href(t.id, k) + '" data-st="--tc:' + esc(t.color) + '" title="' + esc(md(k) + " " + (j + 1) + "위 " + t.name + (me ? "" : " — 누르면 이 테마의 현재 상황")) + '"><i>' + (j + 1) + "</i>" + esc(t.name) + "</a>";
+        }).join("");
+        cells.push('<div class="nt-c' + (r ? " in" : "") + (k === sel ? " on" : "") + '" data-st="--tc:' + esc(color) + '"><a class="nt-ch" href="' + href(id, k) + '"><b>' + d + "</b>" + (r ? "<em>" + r + "위" + (e.note ? " · 글" : "") + "</em>" : "") + "</a>" + chips + "</div>");
+      }
+      if (wd === 5 || d === lastWd) {   // 금요일(또는 달 마지막 평일) 뒤에 그 주 월~금 횟수 칸
+        for (var q = wd + 1; q <= 5; q++) cells.push('<div class="nt-c off"></div>');
+        cells.push(week(id, new Date(y, m - 1, d - (wd - 1))));
+      }
     }
-    return '<section class="x-card nt-cal" data-io><div class="x-ch"><h2>' + y + "년 " + m + "월 <small>칸마다 그날 추천 점수 상위 6 테마 · 진한 칩 = 이 테마 · 다른 테마를 누르면 그 테마의 현재 상황</small></h2>" +
+    return '<section class="x-card nt-cal" data-io><div class="x-ch"><h2>' + y + "년 " + m + "월 <small>칸마다 그날 추천 점수 상위 6 테마 · 진한 칩 = 이 테마 · 다른 테마를 누르면 그 테마의 현재 상황 · 오른쪽 = 그 주 월~금 상위 6에 든 횟수</small></h2>" +
       '<div class="x-seg"><button data-mo="' + (months[mi - 1] || "") + '"' + (mi > 0 ? "" : " disabled") + '>‹ 이전 달</button><button data-mo="' + (months[mi + 1] || "") + '"' + (mi >= 0 && mi < months.length - 1 ? "" : " disabled") + ">다음 달 ›</button></div></div>" +
-      '<div class="nt-wd">' + ["월", "화", "수", "목", "금"].map(function (w) { return "<span>" + w + "</span>"; }).join("") + '</div><div class="nt-grid">' + cells.join("") + "</div></section>";
+      '<div class="nt-wd">' + ["월", "화", "수", "목", "금", "이번 주 횟수"].map(function (w) { return "<span>" + w + "</span>"; }).join("") + '</div><div class="nt-grid">' + cells.join("") + "</div></section>";
+  }
+  /* 주간 횟수(2026-12-17 사용자: 달력 옆에 주마다, 월~금) — mon = 그 주 월요일. 달이 걸친 주도 월~금 5일 전부 셈 */
+  function week(id, mon) {
+    var cnt = {}, ord = [], n = 0, lastK = {};
+    for (var q = 0; q < 5; q++) {
+      var dt = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + q);
+      var k = dt.getFullYear() + String(dt.getMonth() + 1).padStart(2, "0") + String(dt.getDate()).padStart(2, "0"), e = IX.days[k];
+      if (!e) continue; n++;
+      e.top.forEach(function (t, j) {
+        var c = cnt[t.id]; if (!c) { c = cnt[t.id] = { t: t, n: 0, f: 0, best: 9 }; ord.push(c); }
+        c.n++; if (j === 0) c.f++; if (j + 1 < c.best) c.best = j + 1; c.t = t; lastK[t.id] = k;
+      });
+    }
+    if (!n) return '<div class="nt-c off"></div>';   // 아직 안 온 주·자료 없는 주는 비워 둠
+    ord.sort(function (a, b) { return b.n - a.n || b.f - a.f || a.best - b.best; });
+    var one = ord.length > 8 ? ord.filter(function (c) { return c.n === 1 && !c.f && c.t.id !== id; }) : [];
+    var rows = ord.filter(function (c) { return one.indexOf(c) < 0; }).map(function (c) {
+      var me = c.t.id === id;
+      return '<a class="nt-wr' + (me ? " me" : "") + '" href="' + href(c.t.id, lastK[c.t.id]) + '" data-st="--tc:' + esc(c.t.color) + ';--w:' + Math.round(c.n / n * 100) + '%" title="' + esc(c.t.name + " — 이 주 " + n + "거래일 중 " + c.n + "일 상위 6" + (c.f ? " · 1위 " + c.f + "번" : "")) + '"><span>' + esc(c.t.name) + "</span><b>" + c.n + (c.f ? "<i>1위" + c.f + "</i>" : "") + "</b></a>";
+    });
+    if (one.length) rows.push('<div class="nt-wone" title="' + esc(one.map(function (c) { return c.t.name; }).join(" · ")) + '">1일만 든 테마 ' + one.length + "개 — " + esc(one.map(function (c) { return c.t.name; }).join(" · ")) + "</div>");
+    return '<div class="nt-c nt-wk"><div class="nt-wkh">' + md(mon.getFullYear() + String(mon.getMonth() + 1).padStart(2, "0") + String(mon.getDate()).padStart(2, "0")) + " 주 · " + n + "거래일</div>" + rows.join("") + "</div>";
   }
   function streak(id) {
     var ks = days(), inn = ks.filter(function (k) { return rankOf(k, id); });

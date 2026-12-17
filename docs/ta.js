@@ -202,23 +202,26 @@
      방문 기록 칸마다 번호를 붙이고(history.state.xk) 그 칸의 스크롤 위치를 기억. 새로 연 칸(번호 없음)은 맨 위에서 시작. */
   var NAV = { pos: {}, id: null, hash: null, lock: false, t: 0, n: 0 };
   try { NAV.pos = JSON.parse(sessionStorage.getItem("x-nav-pos") || "{}") || {}; } catch (e) {}
-  function navFlush() { try { var ks = Object.keys(NAV.pos); if (ks.length > 80) ks.slice(0, ks.length - 80).forEach(function (k) { delete NAV.pos[k]; }); sessionStorage.setItem("x-nav-pos", JSON.stringify(NAV.pos)); } catch (e) {} }
-  window.addEventListener("scroll", function () { if (NAV.lock || NAV.gone || NAV.id == null || location.hash !== NAV.hash) return; NAV.pos[NAV.id] = Math.round(window.scrollY); }, { passive: true });
+  function navFlush() { try { var ks = Object.keys(NAV.pos).filter(function (k) { return k.slice(0, 2) !== "h:"; }); if (ks.length > 80) ks.slice(0, ks.length - 80).forEach(function (k) { delete NAV.pos[k]; }); sessionStorage.setItem("x-nav-pos", JSON.stringify(NAV.pos)); } catch (e) {} }
+  function navSave() { var y = Math.round(window.scrollY); NAV.pos[NAV.id] = y; if (NAV.hash === "#trd") NAV.pos["h:#trd"] = y; }
+  window.addEventListener("scroll", function () { if (NAV.lock || NAV.gone || NAV.id == null || location.hash !== NAV.hash) return; navSave(); }, { passive: true });
   window.addEventListener("pagehide", navFlush);
   window.addEventListener("hashchange", function (e) { var u = e.oldURL || "", i = u.indexOf("#"); NAV.from = i < 0 ? "" : u.slice(i); NAV.gone = true; });   // app.js 보다 먼저 등록됨 → 어느 화면에서 왔는지
   function navEnter() {   // 화면을 그리기 전에 부름 → 기억해 둔 위치(없으면 null)
     // 떠나는 화면의 위치를 한 번 더 적어 둠(스크롤 이벤트가 늦게 오는 브라우저 대비). 트레이딩 칸은 브라우저 자동 복원을 끔 → 이 시점의 scrollY 가 곧 떠나는 화면의 위치
-    if (NAV.id != null && !NAV.lock && (NAV.gone ? NAV.from === NAV.hash : location.hash === NAV.hash)) NAV.pos[NAV.id] = Math.round(window.scrollY);
+    if (NAV.id != null && !NAV.lock && (NAV.gone ? NAV.from === NAV.hash : location.hash === NAV.hash)) navSave();
     try { history.scrollRestoration = "manual"; } catch (e) {}
     var st = history.state, id = st && st.xk, y = null;
     if (id != null && NAV.pos[id] != null) y = NAV.pos[id];
+    // 「‹ 트레이딩」 링크·ESC·탭으로 첫 화면에 돌아오면 새 방문 기록이라 번호가 없음 → 첫 화면에서 마지막으로 보던 자리로(2026-12-17 사용자)
+    else if (id == null && location.hash === "#trd" && NAV.pos["h:#trd"] != null) y = NAV.pos["h:#trd"];
     if (id == null) { id = Date.now().toString(36) + "." + (++NAV.n); try { var ns = {}; if (st && typeof st === "object") for (var k in st) ns[k] = st[k]; ns.xk = id; history.replaceState(ns, ""); } catch (e) {} }
     navFlush(); NAV.id = id; NAV.hash = location.hash; NAV.gone = false; NAV.lock = true; clearTimeout(NAV.t); NAV.t = setTimeout(function () { NAV.lock = false; }, 4000);
     return y;
   }
   function navDone(y, def) {   // 다 그린 뒤 부름: 기억한 위치가 있으면 거기로, 없으면 def()
     if (y != null) window.scrollTo(0, y); else if (def) def();
-    clearTimeout(NAV.t); NAV.t = setTimeout(function () { NAV.lock = false; if (NAV.id != null && location.hash === NAV.hash) NAV.pos[NAV.id] = Math.round(window.scrollY); }, 120);
+    clearTimeout(NAV.t); NAV.t = setTimeout(function () { NAV.lock = false; if (NAV.id != null && location.hash === NAV.hash) navSave(); }, 120);
   }
   window.TA = { analyze: analyze, chart: chart, lazy: lazy, mount: mount, count: count, spark: spark, fmt: fmt, pct: pct, cls: cls, md: md, ymd: ymd, esc: esc, LEG: LEG, navEnter: navEnter, navDone: navDone, DIRT: DIRT, STT: STT, nice: nice };
 })();
