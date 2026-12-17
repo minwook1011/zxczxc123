@@ -5,14 +5,14 @@
  "url": "https://fred.stlouisfed.org/series/MRTSSM4413USS",
  "freq": "월",
  "release": "매월 중순(전월분 속보)",
- "next": "2026-12-中旬(11월분)",
+ "next": "2027-01-中旬(11월분)",
  "aliases": [
   "MRTSSM4413USS",
   "미국 애프터마켓 소매",
   "auto parts stores"
  ],
  "note": "미국 정비·교체 부품 수요의 대리. HKS 리드의 「미국(계절조정)」과 같은 계열.",
- "updated": "2026-11-30",
+ "updated": "2026-12-17",
  "series": [
   {
    "key": "sales",
@@ -677,7 +677,11 @@
     ],
     [
      "2026-09",
-     12.096
+     12.148
+    ],
+    [
+     "2026-10",
+     12.18
     ]
    ],
    "ext_from": "2013-01 (FRED MRTSSM4413USS; 비율 일정 0.0010로 조정, 3%안 100% (n=44))"

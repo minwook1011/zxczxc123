@@ -5,7 +5,7 @@
  "url": "https://fred.stlouisfed.org/series/RSSGHBMS",
  "freq": "월",
  "release": "매월 중순(전월분)",
- "next": "2026-11-中旬(10월분)",
+ "next": "2027-01-中旬(12월분)",
  "aliases": [
   "米国 楽器店 小売"
  ],
@@ -677,12 +677,16 @@
     ],
     [
      "2026-10",
-     8670
+     8800
+    ],
+    [
+     "2026-11",
+     8971
     ]
    ],
    "ext_from": "2013-01 (FRED RSSGHBMS; 비 중앙 1.0000, 3%안 100% (n=45))"
   }
  ],
  "ext_long": "2026-11-25 FRED/Yahoo FRED RSSGHBMS",
- "updated": "2026-11-30"
+ "updated": "2026-12-17"
 }
