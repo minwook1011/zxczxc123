@@ -211,6 +211,7 @@ def main():
     live = now.weekday() < 5 and bar_d == now.strftime("%Y%m%d") and dt.time(9, 0) <= now.time() < dt.time(15, 31)
     R = T.get("rule", {})
     out = {
+        "fmt": 2,   # 자료 형식 번호 — 바꾸면 docs/wl.js 의 FMT 도 같이 올림(옛 화면이 열려 있으면 새로고침)
         "updated": now.strftime("%Y-%m-%d %H:%M"), "bar": bar_d, "live": live, "trade_asof": T.get("asof"), "trade_upd": T.get("updated"), "notes_d": last_d, "mon": mon,
         "market": mkt, "trend": {"score": TRN.get("score"), "label": TRN.get("label")},
         "groups": groups, "stocks": S,

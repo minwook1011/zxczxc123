@@ -8,6 +8,7 @@
 (function () {
   "use strict";
   var W = null, host = null, sel = null, ALL = null, RC = {}, AD = {}, LS = window.localStorage;
+  var FMT = 2;   // 이 화면이 읽는 자료 형식(build_watch.py 의 "fmt") — 자료가 더 새 형식이면 한 번 새로고침
   var V = { n: 120, fold: false, tool: "cur" };
   function lsGet(k, d) { try { var v = LS.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }
   function lsSet(k, v) { try { LS.setItem(k, JSON.stringify(v)); } catch (e) { } }
@@ -292,9 +293,9 @@
   function show(h, fin, tabs) {
     host = h; TABS = tabs;
     host.innerHTML = tabs + '<div class="loading">불러오는 중…</div>';
-    getJSON("data/kr/watch/index.json").then(function (d) { W = d; return loadAdded().catch(function () { }); })
+    getJSON("data/kr/watch/index.json").then(function (d) { if ((d.fmt || 1) > FMT && !sessionStorage.getItem("wl-rl")) { sessionStorage.setItem("wl-rl", 1); location.reload(); return new Promise(function () { }); } W = d; return loadAdded().catch(function () { }); })
       .then(function () { redraw(); fin(function () { window.scrollTo(0, 0); }); })
-      .catch(function (e) { host.innerHTML = tabs + '<div class="td-empty">관심종목 자료를 못 불러왔습니다(' + esc(e.message) + ")</div>"; });
+      .catch(function (e) { host.innerHTML = tabs + '<div class="td-empty">관심종목 자료를 못 불러왔습니다(' + esc(e.message) + ") — Ctrl+Shift+R 로 새로고침해 보세요</div>"; });
   }
   window.WL = { show: show };
 })();
