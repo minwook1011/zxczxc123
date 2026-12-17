@@ -80,7 +80,7 @@ html.lk[data-theme="light"]:has(.xv2) {
 
 /* ---------- 시황 노트(note.js) ---------- */
 .nt-cal .x-seg button:disabled { opacity: .35; cursor: default; }
-.nt-wd, .nt-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.nt-wd, .nt-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)) minmax(0, 1.15fr); gap: 8px; }
 .nt-wd { margin-bottom: 6px; } .nt-wd span { font-size: 12.5px; font-weight: 700; color: var(--ink-mute); padding-left: 6px; }
 .nt-c { min-height: 168px; display: flex; flex-direction: column; gap: 4px; padding: 8px; border-radius: 12px; border: 1px solid var(--line-soft); background: var(--surface-2); min-width: 0; transition: border-color .15s; }
 .nt-c.off { background: none; border: 0; min-height: 0; } .nt-c.empty { opacity: .45; min-height: 58px; } .nt-c.empty small { font-size: 11.5px; color: var(--ink-mute); }
@@ -144,6 +144,16 @@ html.lk[data-theme="light"]:has(.xv2) {
 .nt-refs b { flex: none; font-size: 11px; font-weight: 800; color: var(--ink-mute); width: 30px; } .nt-refs span { flex: 1 1 300px; line-height: 1.5; } .nt-refs small { font-size: 12px; color: var(--ink-mute); }
 @media (max-width: 700px) { .nt-art { padding: 22px 18px; } .nt-title { font-size: 23px; } .nt-sec p { font-size: 15.5px; } }
 @media (max-width: 900px) { .nt-wd { display: none; } .nt-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .nt-c.off { display: none; } }
+/* 주간 횟수 칸(2026-12-17) — 달력 줄마다 오른쪽, 그 주 월~금 상위 6에 든 날 수. 막대 길이 = 날 수 / 그 주 거래일 */
+.nt-wk { background: color-mix(in srgb, var(--surface-2) 60%, transparent); border-style: dashed; gap: 3px; }
+.nt-wkh { font-size: 11.5px; font-weight: 700; color: var(--ink-mute); margin-bottom: 3px; }
+.nt-wr { position: relative; display: flex; align-items: center; gap: 6px; padding: 3px 7px; border-radius: 6px; font-size: 12px; font-weight: 600; color: var(--ink); text-decoration: none; overflow: hidden; opacity: .8; }
+.nt-wr::before { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--w); background: color-mix(in srgb, var(--tc) 22%, transparent); border-left: 2px solid var(--tc); border-radius: 6px; }
+.nt-wr > * { position: relative; } .nt-wr span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nt-wr b { flex: none; font-size: 12.5px; font-weight: 800; } .nt-wr b i { font-style: normal; font-size: 10px; font-weight: 800; color: var(--tc); margin-left: 4px; }
+.nt-wr:hover { opacity: 1; } .nt-wr.me { opacity: 1; font-weight: 800; } .nt-wr.me::before { background: color-mix(in srgb, var(--tc) 45%, transparent); }
+.nt-wone { font-size: 11px; line-height: 1.45; color: var(--ink-mute); padding: 2px 7px; }
+@media (max-width: 900px) { .nt-wk { grid-column: 1 / -1; } }
 
 /* 제목 줄 · 카드 */
 .x-sh, .td-sh { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin: 34px 0 14px; }
@@ -531,3 +541,12 @@ svg.td-sc { width: 100%; height: auto; border: 0; padding: 0; background: none; 
 .td-bt-sc { overflow-x: auto; margin-top: 6px; }
 .td-tb.td-bt-tb { min-width: 0; } .td-bt-tb th { cursor: default; } .td-bt-tb tr.hl td { background: var(--surface-2); font-weight: 700; }
 .td-bt-p { margin: 12px 0 0; line-height: 1.6; }
+
+/* 10일선 눌림 감시(2026-12-17) */
+.td-m10c h3.td-m10h { font-size: 14px; font-weight: 800; margin: 16px 0 6px; display: flex; align-items: center; gap: 8px; }
+.td-m10c h3.td-m10h small { font-size: 12px; font-weight: 700; color: var(--ink-mute); }
+.td-m10c h3.td-m10h::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--ink-mute); }
+.td-m10c h3.today::before { background: var(--up); box-shadow: 0 0 0 4px color-mix(in srgb, var(--up) 25%, transparent); }
+.td-m10c h3.near::before { background: #e0a100; } .td-m10c h3.hold::before { background: var(--accent); }
+.td-tb.td-m10 { min-width: 760px; } .td-m10 tr.td-row { cursor: pointer; } .td-m10 tr.td-row:hover td { background: var(--surface-2); }
+.td-m10 .td-nm small { display: block; font-size: 11.5px; color: var(--ink-mute); font-weight: 500; }

@@ -183,6 +183,31 @@
       '<div class="td-tc-s"><span title="오늘 오른 종목">상승 <b>' + st.up + "/" + st.n + '</b></span><span title="최근 20거래일 52주 신고가">신고가 <b>' + st.nh20 + '</b></span><span title="거래량 ÷ 20일 평균(중앙값)">거래량 <b>' + (st.vr != null ? st.vr.toFixed(1) + "배" : "—") + '</b></span><span title="5일 외국인+기관">수급 ' + E(st.f5) + "</span></div>" +
       '<div class="td-tc-l">' + leadChips(t) + "</div></a>";
   }
+  /* 10일선 눌림 감시(2026-12-17 사용자: 추천 대장주가 10일선 근처·닿음을 계속 알려줘, 사이트에만) — index.json ma10, build_trade.ma10_watch */
+  function ma10Board() {
+    var M = D.ma10; if (!M || !M.rows || !M.rows.length) return "";
+    var md8 = function (s) { return s ? +s.slice(4, 6) + "/" + +s.slice(6, 8) : ""; };
+    var G = [["today", "오늘 10일선 닿음 — 산 것으로 봄"], ["near", "10일선 근처 — 3% 안"], ["hold", "닿아서 산 뒤 들고 있는 중"], ["wait", "아직 멀리 — 10거래일 안에 닿기를 기다림"], ["sold", "판 것 — 손절 -7% 또는 20일선 닿음"]];
+    var nm = function (o) { return '<td class="td-nm"><b>' + esc(o.n) + "</b><small>" + esc(o.t) + " · 추천 " + md8(o.d) + (o.exact ? "" : " · 대장은 지금 기준") + "</small></td>"; };
+    var body = G.map(function (g) {
+      var rs = M.rows.filter(function (o) { return o.st === g[0]; }); if (!rs.length) return "";
+      var head, row;
+      if (g[0] === "near" || g[0] === "wait") {
+        head = "<th>종목</th><th class=\"num\">지금가</th><th class=\"num\">내일 10일선</th><th class=\"num\">10일선까지</th><th class=\"num\">오늘 저가 기준</th><th class=\"num\">남은 날</th>";
+        row = function (o) { return nm(o) + '<td class="num">' + won(o.cl) + '</td><td class="num">' + won(o.ma) + '</td><td class="num"><b>' + pct(-o.dist) + '</b></td><td class="num">' + pct(-o.low) + '</td><td class="num">' + o.left + "거래일</td>"; };
+      } else if (g[0] === "sold") {
+        head = "<th>종목</th><th class=\"num\">산 날 · 값</th><th class=\"num\">판 날</th><th class=\"num\">이유</th><th class=\"num\">수익</th><th></th>";
+        row = function (o) { return nm(o) + '<td class="num">' + md8(o.bd) + " · " + won(o.buy) + '</td><td class="num">' + md8(o.xd) + '</td><td class="num">' + esc(o.why) + '</td><td class="num">' + P(o.xr) + "</td><td></td>"; };
+      } else {
+        head = "<th>종목</th><th class=\"num\">산 날 · 값</th><th class=\"num\">지금가</th><th class=\"num\">수익</th><th class=\"num\">20일선까지(팔 자리)</th><th class=\"num\">손절가 -7%</th>";
+        row = function (o) { return nm(o) + '<td class="num">' + md8(o.bd) + " · " + won(o.buy) + '</td><td class="num">' + won(o.cl) + '</td><td class="num"><b>' + P(o.ret) + '</b></td><td class="num">' + pct(-o.d20) + " · " + won(o.ma20) + '</td><td class="num">' + won(o.buy * 0.93) + "</td>"; };
+      }
+      return '<h3 class="td-m10h ' + g[0] + '">' + g[1] + " <small>" + rs.length + "</small></h3><div class=\"td-tw\"><table class=\"td-tb td-m10\"><thead><tr>" + head + "</tr></thead><tbody>" +
+        rs.map(function (o) { return '<tr class="td-row" data-code="' + esc(o.c) + '">' + row(o) + "</tr>"; }).join("") + "</tbody></table></div>";
+    }).join("");
+    return '<section class="td-card td-m10c" id="td-ma10" data-io><div class="td-ch"><h2>10일선 눌림 — 추천 대장주 <small>' + ymd(M.asof) + " 기준 · 장중(13시) 갱신분은 그때까지 가격 · 누르면 기업 창</small></h2></div>" + body +
+      '<p class="td-note td-bt-p">' + esc(M.rule) + " 백테스트 결과 탭: 하락장에서는 이 매수법이 무작위 종목보다 못했고, 상승·중간장(2023~)에서만 나았습니다.</p></section>";
+  }
   function pastPicks() {
     var days = Object.keys((PK && PK.days) || {}).sort().reverse().slice(0, 10);
     if (!days.length) return "";
@@ -308,12 +333,14 @@
       trendBoard() +
       '<div class="td-sh"><h2>수급</h2><span class="td-note">투자자별 순매수 · 장 마감 기준</span></div><div class="td-mks">' + mktCard("코스피", D.market.KOSPI) + mktCard("코스닥", D.market.KOSDAQ) + mktHist() + "</div>" +
       '<section class="td-sec"><div class="td-sh"><h2>오늘의 추천 테마</h2><span class="td-note">수급·거래량·뉴스·주가로 매긴 점수 상위 3 — 장 마감 후 갱신</span></div><div class="td-pks">' + D.picks.map(pickCard).join("") + "</div></section>" +
+      ma10Board() +
       cmpBoard() +
       heatBoard() +
       '<section class="td-sec"><div class="td-sh"><h2>핵심 테마</h2></div><div class="td-tcs">' + core.map(themeCard).join("") + "</div></section>" +
       '<section class="td-sec"><div class="td-sh"><h2>최근 거래량 튄 테마</h2><span class="td-note">테마 스캔(평일 09:40)에서 최근 5일 잡힌 테마 포함 · 점수 순</span></div><div class="td-tcs">' + rest.map(themeCard).join("") + "</div></section>" +
       pastPicks() +
       '<p class="td-foot">상대강도: ' + esc(D.rule.rs) + "<br>추천 점수: " + esc(D.rule.pick) + "<br>자료: 네이버 증권(일봉·투자자별 매매·종목 뉴스). 수급은 외국인·기관 순매수 수량 × 그날 종가로 계산한 억원. 테마 카드의 방향·고점저점 표시는 테마 지수 최근 60거래일 기준.</p>";
+    host.querySelectorAll("#td-ma10 .td-row").forEach(function (tr) { tr.onclick = function () { if (window.KROpen) KROpen(tr.dataset.code); }; });
     bindHeat();
     bindCmp();
     bindTrend();
