@@ -36,7 +36,7 @@
         var r = rankOf(k, id);
         var chips = e.top.map(function (t, j) {
           var me = t.id === id;
-          return '<a class="nt-chip' + (me ? " me" : "") + '" href="' + href(t.id, k) + '" data-st="--tc:' + esc(t.color) + '" title="' + esc(md(k) + " " + (j + 1) + "위 " + t.name + (me ? "" : " — 누르면 이 테마의 현재 상황")) + '"><i>' + (j + 1) + "</i>" + esc(t.name) + "</a>";
+          return '<a class="nt-chip' + (me ? " me" : "") + (V.hl === t.id ? " hl" : "") + '" data-tid="' + esc(t.id) + '" href="' + href(t.id, k) + '" data-st="--tc:' + esc(t.color) + '" title="' + esc(md(k) + " " + (j + 1) + "위 " + t.name + (me ? "" : " — 누르면 이 테마의 현재 상황")) + '"><i>' + (j + 1) + "</i>" + esc(t.name) + "</a>";
         }).join("");
         cells.push('<div class="nt-c' + (r ? " in" : "") + (k === sel ? " on" : "") + '" data-st="--tc:' + esc(color) + '"><a class="nt-ch" href="' + href(id, k) + '"><b>' + d + "</b>" + (r ? "<em>" + r + "위" + (e.note ? " · 글" : "") + "</em>" : "") + "</a>" + chips + "</div>");
       }
@@ -66,7 +66,7 @@
     var one = ord.length > 8 ? ord.filter(function (c) { return c.n === 1 && !c.f && c.t.id !== id; }) : [];
     var rows = ord.filter(function (c) { return one.indexOf(c) < 0; }).map(function (c) {
       var me = c.t.id === id;
-      return '<div class="nt-wr' + (me ? " me" : "") + '" data-st="--tc:' + esc(c.t.color) + ';--w:' + Math.round(c.n / n * 100) + '%" title="' + esc(c.t.name + " — 이 주 " + n + "거래일 중 " + c.n + "일 상위 6" + (c.f ? " · 1위 " + c.f + "번" : "")) + '"><span>' + esc(c.t.name) + '</span><a class="nt-wn" href="' + href(c.t.id, lastK[c.t.id]) + '" title="누르면 ' + esc(c.t.name) + ' 현재 상황"><b>' + c.n + (c.f ? "<i>1위" + c.f + "</i>" : "") + "</b></a></div>";   // 이름 줄은 보기만, 횟수를 누르면 그 테마로(2026-12-17 사용자)
+      return '<div class="nt-wr' + (me ? " me" : "") + '" data-st="--tc:' + esc(c.t.color) + ';--w:' + Math.round(c.n / n * 100) + '%" title="' + esc(c.t.name + " — 이 주 " + n + "거래일 중 " + c.n + "일 상위 6" + (c.f ? " · 1위 " + c.f + "번" : "")) + '" data-tid="' + esc(c.t.id) + '" role="button" tabindex="0"><span>' + esc(c.t.name) + "</span><b>" + c.n + (c.f ? "<i>1위" + c.f + "</i>" : "") + "</b></div>";   // 누르면 달력에서 그 테마만 표시(이동 안 함), 이동은 달력 칸을 눌러서(2026-12-17 사용자)
     });
     if (one.length) rows.push('<div class="nt-wone" title="' + esc(one.map(function (c) { return c.t.name; }).join(" · ")) + '">1일만 든 테마 ' + one.length + "개 — " + esc(one.map(function (c) { return c.t.name; }).join(" · ")) + "</div>");
     return '<div class="nt-c nt-wk"><div class="nt-wkh">' + md(mon.getFullYear() + String(mon.getMonth() + 1).padStart(2, "0") + String(mon.getDate()).padStart(2, "0")) + " 주 · " + n + "거래일</div>" + rows.join("") + "</div>";
@@ -128,6 +128,13 @@
           cal(id, k, color) + '<div id="nt-art">' + article(id, k, n) + "</div>";
         st(host); if (window.TA) TA.mount(host);
         host.querySelectorAll("[data-mo]").forEach(function (b) { b.onclick = function () { if (!b.dataset.mo) return; V.mo[id] = b.dataset.mo; var y = window.scrollY; draw(n); window.scrollTo(0, y); }; });
+        var hl = function () {   // 이번 주 횟수 줄 → 달력에서 그 테마 칸만 밝힘(다시 누르면 끔)
+          host.querySelectorAll(".nt-cal .nt-chip").forEach(function (a) { a.classList.toggle("hl", !!V.hl && a.dataset.tid === V.hl); });
+          host.querySelectorAll(".nt-cal").forEach(function (c) { c.classList.toggle("nt-hlon", !!V.hl); });
+          host.querySelectorAll(".nt-wr").forEach(function (r) { r.classList.toggle("hl", !!V.hl && r.dataset.tid === V.hl); });
+        };
+        host.querySelectorAll(".nt-wr[data-tid]").forEach(function (r) { r.onclick = r.onkeydown = function (e) { if (e.type === "keydown" && e.key !== "Enter") return; V.hl = V.hl === r.dataset.tid ? null : r.dataset.tid; hl(); }; });
+        hl();
         host.querySelectorAll(".nt-stk").forEach(function (b) { b.onclick = function () { if (b.dataset.code && window.KROpen) KROpen(b.dataset.code); }; });
       };
       var done = function (n) { draw(n); fin(function () { if (date) { var a = document.getElementById("nt-art"); if (a) window.scrollTo(0, a.getBoundingClientRect().top + window.scrollY - 70); } else window.scrollTo(0, 0); }); };

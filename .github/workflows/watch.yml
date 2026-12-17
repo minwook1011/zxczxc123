@@ -1,0 +1,40 @@
+# 트레이딩 → 관심종목(#trd/wl) 주가 갱신 — 평일 08·10·14·16시(한국 시간). tools/build_watch.py, 토큰 안 씀. 2026-12-17 사용자.
+# GitHub 예약 실행은 5~20분 늦게 시작될 때가 있음. 손으로 돌리려면 Actions 탭 → watch-prices → Run workflow.
+name: watch-prices
+on:
+  schedule:
+    - cron: "2 23 * * 0-4"   # 08:02 KST 월~금
+    - cron: "2 1 * * 1-5"    # 10:02 KST
+    - cron: "2 5 * * 1-5"    # 14:02 KST
+    - cron: "2 7 * * 1-5"    # 16:02 KST
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: watch-prices
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: build
+        run: python -X utf8 tools/build_watch.py
+      - name: push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/data/kr/watch
+          if git diff --cached --quiet; then echo "변경 없음"; exit 0; fi
+          git commit -q -m "data: 관심종목 주가 $(TZ=Asia/Seoul date '+%m/%d %H:%M')"
+          for i in 1 2 3 4 5; do
+            git pull -q --rebase && git push -q && exit 0
+            sleep $((i * 10))
+          done
+          exit 1
