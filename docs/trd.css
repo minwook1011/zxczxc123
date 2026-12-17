@@ -562,4 +562,4 @@ svg.td-sc { width: 100%; height: auto; border: 0; padding: 0; background: none; 
 .td-fxn { margin-top: 8px; font-size: 11.5px; color: var(--ink-mute); }
 
 /* 노트 글 — 문단 핵심 단어 굵게(2026-12-17) */
-.nt-art .nt-sec p b, .nt-art .nt-lead b { font-weight: 800; color: var(--ink); background: linear-gradient(transparent 62%, color-mix(in srgb, var(--tc, var(--accent)) 28%, transparent) 0); padding: 0 1px; }
+.nt-art .nt-sec p b, .nt-art .nt-lead b { font-weight: 800; color: var(--ink); background: rgba(255, 230, 0, .16); padding: 0 2px; border-radius: 2px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }   /* 굵게 + 옅은 노란 형광펜(2026-12-17 사용자) */
