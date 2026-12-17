@@ -89,6 +89,17 @@
     (t.global || []).forEach(function (a) { li.push("<li>" + A(a.u, "<b>해외</b><span>" + esc(a.src ? a.src + " — " : "") + esc(a.t) + "</span>") + "</li>"); });
     return li.length ? '<details class="nt-refs"><summary>출처 ' + li.length + "개 — 뉴스 " + (t.news || []).length + " · X " + (t.x || []).length + " · 해외 " + (t.global || []).length + "</summary><ul>" + li.join("") + "</ul></details>" : "";
   }
+  /* 문단마다 핵심 단어 굵게(2026-12-17 사용자: 최소 2개, 가독성). 글에 **단어** 표시가 있으면 그대로,
+     없으면(예전 글) 그 글에 나온 종목 이름 첫 등장 → 모자라면 등락률·금액 숫자로 2개까지 자동 */
+  function rich(p, names) {
+    var h = esc(p);
+    if (/\*\*[^*]+\*\*/.test(p)) return h.replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>");
+    var hit = [], used = {};
+    names.forEach(function (n) { if (hit.length >= 2 || !n || n.length < 2) return; var e = esc(n), k = h.indexOf(e); if (k < 0 || hit.some(function (x) { return k < x[1] && k + e.length > x[0]; })) return; hit.push([k, k + e.length]); used[n] = 1; });
+    if (hit.length < 2) { var re = /[+\-−]?\d[\d,.]*(%|조\s?\d*[\d,]*억?원?|억원|만원|원)/g, m; while (hit.length < 2 && (m = re.exec(h))) { var a = m.index, b = a + m[0].length; if (!hit.some(function (x) { return a < x[1] && b > x[0]; })) hit.push([a, b]); } }
+    hit.sort(function (x, y) { return y[0] - x[0]; }).forEach(function (x) { h = h.slice(0, x[0]) + "<b>" + h.slice(x[0], x[1]) + "</b>" + h.slice(x[1]); });
+    return h;
+  }
   function article(id, k, n) {
     var e = IX.days[k], r = rankOf(k, id);
     if (!r) {
@@ -101,10 +112,11 @@
     var top = '<div class="x-eyebrow">' + long(k) + " · 장 마감 기준</div>";
     var nums = '<div class="nt-nums"><span><em>순위</em><b>' + r + "위</b></span><span><em>추천 점수</em><b>" + Math.round(x.score) + "</b></span><span><em>오늘</em><b>" + P(x.d1) + "</b></span><span><em>1주</em><b>" + P(x.w1) + "</b></span></div>";
     if (!t) return '<section class="x-card nt-art" data-io>' + top + "<h2>" + esc(x.name) + "</h2>" + nums + '<p class="x-empty">이날 글은 아직 없습니다 — 글은 최근 10거래일(11/30~)부터 거래일마다 씁니다.</p></section>';
-    var s = t.story;
-    var body = s ? '<h2 class="nt-title">' + esc(s.title || "") + "</h2>" + nums + ctx + (s.lead ? '<p class="nt-lead">' + esc(s.lead) + "</p>" : "") +
-      (s.sections || []).map(function (sec) { return '<div class="nt-sec">' + (sec.h ? "<h3>" + esc(sec.h) + "</h3>" : "") + (sec.p || []).map(function (p) { return "<p>" + esc(p) + "</p>"; }).join("") + "</div>"; }).join("")
-      : "<h2 class=\"nt-title\">" + esc(t.name) + "</h2>" + nums + ctx + '<p class="nt-lead">' + esc(t.why || "") + "</p>" + (t.points || []).map(function (p) { return "<p>" + esc(p) + "</p>"; }).join("");
+    var s = t.story, NM = (t.stocks || []).map(function (z) { return z.n; }).filter(Boolean).sort(function (a, b) { return b.length - a.length; });
+    var R = function (p) { return rich(p, NM); };
+    var body = s ? '<h2 class="nt-title">' + esc(s.title || "") + "</h2>" + nums + ctx + (s.lead ? '<p class="nt-lead">' + R(s.lead) + "</p>" : "") +
+      (s.sections || []).map(function (sec) { return '<div class="nt-sec">' + (sec.h ? "<h3>" + esc(sec.h) + "</h3>" : "") + (sec.p || []).map(function (p) { return "<p>" + R(p) + "</p>"; }).join("") + "</div>"; }).join("")
+      : "<h2 class=\"nt-title\">" + esc(t.name) + "</h2>" + nums + ctx + '<p class="nt-lead">' + R(t.why || "") + "</p>" + (t.points || []).map(function (p) { return "<p>" + R(p) + "</p>"; }).join("");
     var stocks = (t.stocks || []).map(function (z) { return '<button class="nt-stk' + (z.code ? "" : " nc") + '" data-code="' + esc(z.code || "") + '"><b>' + esc(z.n) + "</b>" + (z.note ? "<span>" + esc(z.note) + "</span>" : "") + "</button>"; }).join("");
     return '<article class="x-card nt-art" data-io data-st="--tc:' + esc(x.color) + '">' + top + body +
       (stocks ? '<div class="nt-sh">이 글에 나온 종목 <small>누르면 기업 창</small></div><div class="nt-stks">' + stocks + "</div>" : "") +
