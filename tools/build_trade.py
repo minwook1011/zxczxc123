@@ -212,8 +212,7 @@ def company(code):
                      "cper": num((info.get("cnsPer") or "").replace("배", "")), "ceps": num((info.get("cnsEps") or "").replace("원", "")),
                      "pbr": num((info.get("pbr") or "").replace("배", "")), "bps": num((info.get("bps") or "").replace("원", "")),
                      "dy": num(info.get("dividendYieldRatio")), "dps": num((info.get("dividend") or "").replace("원", "")),
-                     "fr": num(info.get("foreignRate")), "hi52": num(info.get("highPriceOf52Weeks")), "lo52": num(info.get("lowPriceOf52Weeks")),
-                     "tp": num(cons.get("priceTargetMean")), "rec": num(cons.get("recommMean"))},
+                     "fr": num(info.get("foreignRate")), "hi52": num(info.get("highPriceOf52Weeks")), "lo52": num(info.get("lowPriceOf52Weeks"))},   # 네이버 목표주가·투자의견은 안 씀(2026-12-17 사용자)
             "mkt": "KOSDAQ" if mkt == "KQ" else "KOSPI" if mkt == "KS" else None,
             "res": [{"id": r.get("id"), "b": r.get("bnm"), "t": r.get("tit"), "d": r.get("wdt")} for r in (it.get("researches") or [])][:8],
             "fq": fin(code, "quarter"), "fa": fin(code, "annual"), **about(code)}

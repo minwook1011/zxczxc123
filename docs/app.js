@@ -1842,9 +1842,9 @@
       '<button data-rt="m"' + (tabs.length ? "" : ' class="on"') + ">vs " + (d.mkt === "KOSDAQ" ? "코스닥" : "코스피") + " 지수</button></div>";
     var kv = [["종가", num(st.c, 0) + "원"], ["시가총액", mcap(inf.mc) + "억"], ["PER", inf.per != null ? inf.per.toFixed(1) + "배" : "—"], ["추정 PER", inf.cper != null ? inf.cper.toFixed(1) + "배" : "—"],
       ["PBR", inf.pbr != null ? inf.pbr.toFixed(2) + "배" : "—"], ["배당수익률", inf.dy != null ? inf.dy.toFixed(2) + "%" : "—"], ["52주 최고 / 최저", num(inf.hi52, 0) + " / " + num(inf.lo52, 0)],
-      ["목표주가(평균)", inf.tp ? num(inf.tp, 0) + "원" + (st.c ? " (" + pctTxt((inf.tp / st.c - 1) * 100) + ")" : "") : "—"], ["외국인 보유", inf.fr != null ? inf.fr.toFixed(1) + "%" : "—"],
+      ["외국인 보유", inf.fr != null ? inf.fr.toFixed(1) + "%" : "—"],
       ["외국인 5일 / 20일", num(st.f5, 0) + " / " + num(st.f20, 0) + "억"], ["기관 5일 / 20일", num(st.i5, 0) + " / " + num(st.i20, 0) + "억"], ["거래량(평소 대비)", st.vr != null ? st.vr.toFixed(1) + "배" : "—"]];
-    if (d.all) kv = kv.filter(function (k) { return k[0].indexOf("외국인") < 0 && k[0].indexOf("기관") < 0 && k[0] !== "추정 PER" && k[0] !== "목표주가(평균)" && k[0] !== "배당수익률"; });
+    if (d.all) kv = kv.filter(function (k) { return k[0].indexOf("외국인") < 0 && k[0].indexOf("기관") < 0 && k[0] !== "추정 PER" && k[0] !== "배당수익률"; });
     var res = (d.res || []).map(function (r) { return '<a class="kr-li" href="https://finance.naver.com/research/company_read.naver?nid=' + encodeURIComponent(r.id) + '" target="_blank" rel="noopener"><span>' + esc((r.d || "").replace(/(\d{4})(\d\d)(\d\d)/, "$1.$2.$3")) + "</span><b>" + esc(r.t) + "</b><em>" + esc(r.b) + "</em></a>"; }).join("");
     var nw = (d.news || []).map(function (x) { return '<a class="kr-li" href="' + esc(x.u) + '" target="_blank" rel="noopener"><span>' + esc(x.d.slice(4, 6) + "." + x.d.slice(6, 8) + " " + x.d.slice(8, 10) + ":" + x.d.slice(10, 12)) + "</span><b>" + esc(x.t) + "</b><em>" + esc(x.o || "") + "</em></a>"; }).join("");
     pin.innerHTML = head +
