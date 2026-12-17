@@ -1,7 +1,7 @@
 {
-"updated": "2026-12-17T09:56+09:00",
+"updated": "2026-12-17T10:14+09:00",
 "n": 1650,
-"late": 251,
+"late": 248,
 "items": [
 {
 "key": "m:jcma_densen.json",
@@ -5446,51 +5446,6 @@
 "days": 3
 },
 {
-"key": "i:5255:r2",
-"type": "원장",
-"own": true,
-"n": "미국 무점포 소매판매(전자상거래 등, 계절조정)",
-"cos": [
-"5255"
-],
-"file": "docs/data/jp/lead/5255.json",
-"item": "r2",
-"src": "US Census 월간 소매판매 Nonstore retailers(FRED RSNSR)",
-"url": "",
-"rule": "US Census 소매판매 — 다음 달 13~17일 08:30 ET",
-"slot": 18,
-"at": "21:30",
-"pub": "us_retail",
-"rel": "2026-12-15",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-15",
-"late": true,
-"days": 2
-},
-{
-"key": "m:us_retail_hobby_music.json",
-"type": "공용",
-"own": true,
-"n": "미국 스포츠·취미·악기·서점 소매판매",
-"cos": [
-"7944"
-],
-"file": "docs/data/jp/lead/macro/us_retail_hobby_music.json",
-"src": "US Census via FRED(RSSGHBMS)",
-"url": "https://fred.stlouisfed.org/series/RSSGHBMS",
-"rule": "US Census 소매판매 — 다음 달 13~17일 08:30 ET · next 2026-11-中旬(10월분)",
-"slot": 18,
-"at": "21:30",
-"pub": "us_retail",
-"rel": "2026-12-15",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-15",
-"late": true,
-"days": 2
-},
-{
 "key": "m:us_retail_auto_parts.json",
 "type": "공용",
 "own": true,
@@ -5501,13 +5456,13 @@
 "file": "docs/data/jp/lead/macro/us_retail_auto_parts.json",
 "src": "US Census 월간 소매판매(계절조정) NAICS 4413 Automotive parts, accessories & tire stores via FRED(MRTSSM4413USS)",
 "url": "https://fred.stlouisfed.org/series/MRTSSM4413USS",
-"rule": "US Census 소매판매 — 다음 달 13~17일 08:30 ET · next 2026-12-中旬(11월분)",
+"rule": "US Census 소매판매 — 다음 달 13~17일 08:30 ET · next 2027-01-中旬(11월분)",
 "slot": 18,
 "at": "21:30",
 "pub": "us_retail",
 "rel": "2026-12-15",
 "want": "2026-11",
-"last": "2026-09",
+"last": "2026-10",
 "next": "2027-01-15",
 "late": true,
 "days": 2
@@ -5530,7 +5485,7 @@
 "pub": "us_retail",
 "rel": "2026-12-15",
 "want": "2026-11",
-"last": "2026-09",
+"last": "2026-10",
 "next": "2027-01-15",
 "late": true,
 "days": 2
@@ -5714,7 +5669,7 @@
 "pub": "eurostat",
 "rel": "2026-12-16",
 "want": "2026-10",
-"last": "2026-08",
+"last": "2026-09",
 "next": "2027-01-18",
 "late": true,
 "days": 1
@@ -5737,7 +5692,7 @@
 "pub": "eurostat",
 "rel": "2026-12-16",
 "want": "2026-10",
-"last": "2026-08",
+"last": "2026-09",
 "next": "2027-01-18",
 "late": true,
 "days": 1
@@ -5754,29 +5709,6 @@
 "src": "FRB 산업생산(FRED IPG3361T3S, 계절조정)",
 "url": "https://fred.stlouisfed.org/series/IPG3361T3S",
 "rule": "Fed G.17 산업생산 · next 2026-12-中旬(11월분)",
-"slot": 18,
-"at": "22:15",
-"pub": "g17",
-"rel": "2026-12-16",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-18",
-"late": true,
-"days": 1
-},
-{
-"key": "i:5363:r0",
-"type": "원장",
-"own": true,
-"n": "철강(NAICS 3311·2)",
-"cos": [
-"5363"
-],
-"file": "docs/data/jp/lead/5363.json",
-"item": "r0",
-"src": "FRB G.17 via FRED IPG3311A2S",
-"url": "",
-"rule": "Fed G.17 산업생산",
 "slot": 18,
 "at": "22:15",
 "pub": "g17",
