@@ -27,3 +27,6 @@ tools/kr_fin10_inbox/
 tools/newdx_cache/
 tools/pp_cache/
 tools/kd_q_sync.log
+
+# 트레이딩 백테스트 원자료
+tools/trade_bt/cache/

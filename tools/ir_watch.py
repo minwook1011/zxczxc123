@@ -213,7 +213,18 @@ def run(dry=False):
     res = {"deck": [], "qa": [], "cal": [], "nosrc": [], "checked": 0, "sec": 0}
     global DMAP
     DMAP = load(os.path.join(TOOLS, "deck_src.json"), {}).get("items", {})
-    todo = [(c, n, info, wants(c)) for c, n, info in targets()]
+    tg = targets()
+    fresh = [c for c, n, info in tg if c not in DMAP]   # 새로 리포트가 생긴 회사(2026-12-16 사용자) — 설명회 자료 출처 지도에 자동으로 올린다
+    if fresh and not dry:
+        try:
+            import contextlib
+            import deck_map
+            with contextlib.redirect_stdout(sys.stderr):
+                deck_map.main(fresh)
+            DMAP = load(os.path.join(TOOLS, "deck_src.json"), {}).get("items", {})
+        except Exception as e:
+            print(f"deck_map 실패: {e}", file=sys.stderr)
+    todo = [(c, n, info, wants(c)) for c, n, info in tg]
     todo = [x for x in todo if x[3] or seen.get(x[0], {}).get("boost")]
     try:
         td = tdnet_today([x[0] for x in todo])

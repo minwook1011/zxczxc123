@@ -81,3 +81,10 @@
 .m12 i { border-right: 1px solid #b9c3d3 !important; padding: 4px 0; }
 .m12 i:last-child { border-right: 0 !important; }
 .m12 i:nth-child(3n):not(:last-child) { border-right-color: #8e9bb0 !important; }
+
+/* 즐겨찾기(2026-12-17) */
+.jpm-star { font:inherit; font-size:15px; line-height:1; border:0; background:none; padding:0 6px 0 0; cursor:pointer; color:var(--faint,#aab); vertical-align:-1px; }
+.jpm-star:hover { color:#e0a100; }
+.jpm-star.on { color:#e0a100; }
+.jpm-favbtn { font:inherit; font-size:12px; font-weight:600; border:1px solid var(--border); border-radius:8px; background:var(--card,#fff); color:var(--muted); padding:6px 11px; cursor:pointer; }
+.jpm-favbtn[aria-pressed="true"] { background:#e0a100; border-color:#e0a100; color:#fff; }
