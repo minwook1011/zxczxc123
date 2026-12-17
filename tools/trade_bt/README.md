@@ -14,3 +14,5 @@
 6. `python -X utf8 tools/trade_bt/sim.py 6 bear` — 계좌 시뮬레이션(6칸, 하락장 추천 대장, 손절·익절·보유 1,320개 조합) → cache/sim_K6_bear.csv
    `python -X utf8 tools/trade_bt/sim.py 6 rand1,rand2,rand3` — 같은 날 같은 수 무작위 종목 대조군(시드 3개, 평균해서 비교)
 7. `python -X utf8 tools/trade_bt/ma.py` — 이평선 눌림 매수(추천 뒤 10거래일 안에 5·10·20일선 닿으면 그 값에 매수): 보유 기간별 수익, 20·40일 안 최대 수익(MFE)·고점 전 낙폭, 손절·익절·보유 격자 → cache/ma_res.json, cache/ma_grid.csv
+8. 최근 기간만: `START=20230101 GSETS=bear,nonbear,all TAG=_2023 python -X utf8 tools/trade_bt/ma.py` → cache/ma_res_2023.json, ma_grid_2023.csv
+9. `python -X utf8 tools/trade_bt/mfe_rand.py` — 추천 vs 같은 날 무작위 종목(바로·10일선), 20일 안 고점 비율과 20일 보유 평균
