@@ -1,4 +1,232 @@
 {
  "_doc": "트레이더 기준 테마 구성 손보기 — tools/theme_fix_spec.md. 테마 id → {name, d(리서치한 날), note, add[{c,n,why,src[]}], del[{c,n,why}], lead_view[{c,n,why}]}. build_trade.py 가 읽어 구성 종목을 고친 뒤 대장을 다시 고른다.",
- "themes": {}
+ "themes": {
+  "a16882527": {
+   "name": "전자결제·스테이블코인 인프라",
+   "d": "20261217",
+   "note": "트레이더들은 PG·VAN·간편결제(NHN KCP·KG이니시스·다날·카카오페이)와 스테이블코인 정산 준비주(헥토파이낸셜·갤럭시아머니트리·더즌)를 쿠콘·한국정보통신과 한 묶음으로 사고판다. 12/3·12/10·12/14·12/15 특징주·시황 기사에 같은 이름들이 반복해서 묶였다. 기존 3종목은 모두 이 기간 테마 기사에 나왔고 같이 움직여 빼지 않는다. 웹케시·코나아이는 지역화폐 쪽 재료라 핀테크 테마(a4c510985)에 둔다",
+   "add": [
+    {
+     "c": "060250",
+     "n": "NHN KCP",
+     "why": "12/10 전자결제 특징주(한국정보통신 17%·NHN KCP 9%), 12/11 애플페이·NFC 특징주, 12/16 PG 정산자금 기사에 반복 등장. 12/14 신한은행 예금토큰 결제 연동 완료로 직접 재료 보유",
+     "src": [
+      "https://www.cbci.co.kr/news/articleView.html?idxno=635111",
+      "https://www.widedaily.com/news/articleView.html?idxno=306232",
+      "https://www.pinpointnews.co.kr/news/articleView.html?idxno=514630"
+     ]
+    },
+    {
+     "c": "234340",
+     "n": "헥토파이낸셜",
+     "why": "12/3·12/10 스테이블코인 관련주 특징주, 12/11 핀포인트 스테이블코인 결제 인프라 수혜주로 반복 거론. 12/15 +12.4%로 테마와 같이 움직임",
+     "src": [
+      "https://www.cbci.co.kr/news/articleView.html?idxno=635128",
+      "https://www.widedaily.com/news/articleView.html?idxno=305400",
+      "https://www.pinpointnews.co.kr/news/articleView.html?idxno=513185"
+     ]
+    },
+    {
+     "c": "064260",
+     "n": "다날",
+     "why": "12/3 스테이블코인·전자결제 특징주, 12/10 전자결제 특징주, 12/14 전자결제 테마 강세 기사에 반복 등장. 12/15 +7.3%, 거래량 약 736만주로 급증",
+     "src": [
+      "https://www.widedaily.com/news/articleView.html?idxno=305400",
+      "https://www.cbci.co.kr/news/articleView.html?idxno=635111",
+      "https://www.widedaily.com/news/articleView.html?idxno=306368"
+     ]
+    },
+    {
+     "c": "377300",
+     "n": "카카오페이",
+     "why": "12/14 +10.35%·VI, 12/16 스테이블코인 관련주 장초반 기사, 12/11 핀포인트 스테이블코인 수혜주로 거론. 코스피 대형주지만 12/14 +10%, 12/16 -8% 등 테마 수급에 크게 움직임",
+     "src": [
+      "https://www.cbci.co.kr/news/articleView.html?idxno=636063",
+      "https://www.cbci.co.kr/news/articleView.html?idxno=636591",
+      "https://www.pinpointnews.co.kr/news/articleView.html?idxno=513185"
+     ]
+    },
+    {
+     "c": "035600",
+     "n": "KG이니시스",
+     "why": "12/11 애플페이·NFC 관련주, 12/16 PG 정산자금 외부관리 수혜, 12/10 전자결제 특징주에 같이 묶임",
+     "src": [
+      "https://www.pinpointnews.co.kr/news/articleView.html?idxno=513244",
+      "https://www.pinpointnews.co.kr/news/articleView.html?idxno=514630",
+      "https://www.cbci.co.kr/news/articleView.html?idxno=635111"
+     ]
+    },
+    {
+     "c": "094480",
+     "n": "갤럭시아머니트리",
+     "why": "12/3 결제·디지털 금융 특징주(+19%), 12/10 전자결제 특징주에 등장, 11/24 핀포인트 스테이블코인 결제 관련주로 거론. 12/15 +17.5%",
+     "src": [
+      "https://www.widedaily.com/news/articleView.html?idxno=305409",
+      "https://www.cbci.co.kr/news/articleView.html?idxno=635111",
+      "https://www.pinpointnews.co.kr/news/articleView.html?idxno=507275"
+     ]
+    },
+    {
+     "c": "462860",
+     "n": "더즌",
+     "why": "12/10·12/16 스테이블코인 관련주 기사, 12/3 스테이블코인 특징주, 12/15 쿠콘과 동반 상한가(톱스타뉴스). 스테이블코인 해외 결제·정산 협약 보유",
+     "src": [
+      "https://www.cbci.co.kr/news/articleView.html?idxno=635128",
+      "https://www.cbci.co.kr/news/articleView.html?idxno=636591",
+      "https://www.topstarnews.net/news/articleView.html?idxno=16301349"
+     ]
+    }
+   ],
+   "del": [],
+   "lead_view": [
+    {
+     "c": "294570",
+     "n": "쿠콘",
+     "why": "12/14 창립 20주년 스테이블코인 성장축 발표 뒤 12/15 상한가(거래대금 약 807억원), 특징주 기사에서 테마 상승을 이끈 종목으로 불림"
+    },
+    {
+     "c": "025770",
+     "n": "한국정보통신",
+     "why": "12/10 전자결제 테마 1위, 12/11 기사에서 애플페이 관련주 '대장주 격'으로 불림. 12/17 장중 +17%대로 다시 강세"
+    },
+    {
+     "c": "234340",
+     "n": "헥토파이낸셜",
+     "why": "스테이블코인 결제·정산 쪽 기사에서 카카오페이와 함께 가장 자주 대표주로 거론"
+    }
+   ]
+  },
+  "a26cef8c5": {
+   "name": "휴머노이드 로봇",
+   "d": "20261217",
+   "note": "테마 스캔은 12/17 재료가 나온 삼기·자화전자와 자회사·신규상장주만 잡았다. 트레이더·증권가는 휴머노이드를 완제품 대장(레인보우로보틱스·로보티즈)과 구동 부품(삼현 액추에이터, 에스피지 감속기, 한국피아이엠 MIM 정밀부품, 하이젠알앤엠 모터)으로 묶어 같이 사고판다(11/24~12/17 특징주·iM·SK·KB증권·X). 삼기에너지솔루션즈는 이번 휴머노이드 수주 직접 참여가 확인되지 않은 모회사 동반주지만 테마 날 같이 움직여 이번엔 빼지 않았다. 두산로보틱스·로보스타는 기사에 이름은 나오나 휴머노이드 부품 특징주로 반복해 묶이지 않아 넣지 않았다.",
+   "add": [
+    {
+     "c": "277810",
+     "n": "레인보우로보틱스",
+     "why": "삼성전자 최대주주 로봇 완제품사, 11/25·11/30·12/3·12/16 기사에서 '로봇 대장주'로 반복 지칭, 삼성 CES 휴머노이드 기대의 중심",
+     "src": [
+      "https://www.businesspost.co.kr/BP?command=article_view&num=452944",
+      "https://www.chosun.com/economy/money/2026/12/16/MOMYXMFEGVC2DGV5MX3DPVOZJU/",
+      "https://www.newspim.com/news/view/20261203000220"
+     ]
+    },
+    {
+     "c": "437730",
+     "n": "삼현",
+     "why": "북미 휴머노이드 고객사 액추에이터(관절 구동 모듈) 양산 시제품 — 12/9·12/10 특징주, SK증권(12/17) 부품주, X 로켓슬라 '휴머노이드 3대장'",
+     "src": [
+      "https://www.news1.kr/finance/market-exr/6382139",
+      "https://www.pinpointnews.co.kr/news/articleView.html?idxno=515362",
+      "https://x.com/Rocketesla_KR/status/2133451837605061010"
+     ]
+    },
+    {
+     "c": "448900",
+     "n": "한국피아이엠",
+     "why": "MIM 정밀부품·초소형 감속기, 미국 휴머노이드 기업 양산 공급업체 선정 — 11/24·12/10 특징주 주도주, iM증권 12/4~11 +57.2%",
+     "src": [
+      "https://www.widedaily.com/news/articleView.html?idxno=306073",
+      "https://www.ajunews.com/view/20261215150502427",
+      "https://www.s-journal.co.kr/news/articleView.html?idxno=46316"
+     ]
+    },
+    {
+     "c": "058610",
+     "n": "에스피지",
+     "why": "정밀 감속기·모터, iM증권 휴머노이드 최선호(12/10), LG전자 액추에이터 협력, 12/10 삼현과 같이 특징주",
+     "src": [
+      "https://www.asiatime.co.kr/article/20261210500428",
+      "https://www.news1.kr/finance/market-exr/6382139",
+      "https://www.pinpointnews.co.kr/news/articleView.html?idxno=515362"
+     ]
+    },
+    {
+     "c": "108490",
+     "n": "로보티즈",
+     "why": "액추에이터·로봇 구동, 11/24·12/10·12/16 로봇주 강세 기사에 레인보우와 함께 묶임, SK증권 부품주",
+     "src": [
+      "https://www.news1.kr/finance/market-exr/6382139",
+      "https://www.pinpointnews.co.kr/news/articleView.html?idxno=515362",
+      "https://www.chosun.com/economy/money/2026/12/16/MOMYXMFEGVC2DGV5MX3DPVOZJU/"
+     ]
+    },
+    {
+     "c": "160190",
+     "n": "하이젠알앤엠",
+     "why": "로봇용 모터, 11/30 삼성 휴머노이드 기대 특징주·12/15 로봇 부품주(+20.85%)·SK증권(12/17) 부품주",
+     "src": [
+      "https://www.newspim.com/news/view/20261130000523",
+      "https://www.edaily.co.kr/News/Read?newsId=04159046645678848&mediaCodeNo=257&utm_source=naver&utm_medium=referral&utm_campaign=news_syndication&utm_content=original_article",
+      "https://www.pinpointnews.co.kr/news/articleView.html?idxno=515362"
+     ]
+    }
+   ],
+   "del": [],
+   "lead_view": [
+    {
+     "c": "277810",
+     "n": "레인보우로보틱스",
+     "why": "언론·증권가가 '로봇 대장주'로 부름(코스닥 시총 2위)"
+    },
+    {
+     "c": "437730",
+     "n": "삼현",
+     "why": "부품주 쪽 대장 — 12/10 사상 최고가, X에서 '휴머노이드 3대장'"
+    },
+    {
+     "c": "448900",
+     "n": "한국피아이엠",
+     "why": "12/10 특징주 '주도주', 1개월 +121%로 부품주 중 상승률 1위권"
+    }
+   ]
+  },
+  "a4c510985": {
+   "name": "핀테크",
+   "d": "20261217",
+   "note": "트레이더·특징주 기사는 이 묶음을 「지역화폐 관련주」로 부른다. 12/3 국비 2조5600억원 확정 때는 코나아이·유라클 상한가가 앞장섰고, 12/14~16엔 쿠콘·웹케시·더즌(기업금융 데이터·자금관리)이 상한가로 이어받았다. 지역화폐 운영사(코나아이)와 기업금융 인프라(쿠콘·웹케시·더즌) 축으로 둔다. 갤럭시아머니트리(094480)도 12/3·12/16 기사에 같이 묶였으나 구성 절반 넘게 바꾸지 않으려고 이번엔 넣지 않았다(다음 후보). 한국전자인증·아이씨케이·비즈니스온은 최근 3개월 지역화폐 특징주 기사에서 같이 묶인 것을 확인하지 못했다(한국전자인증은 보안·인증 테마로만 나옴).",
+   "add": [
+    {
+     "c": "052400",
+     "n": "코나아이",
+     "why": "65개 지자체 지역화폐 플랫폼 운영사. 12/3 국비 확정일 상한가로 테마 주도주로 불렸고 12/8·12/14·12/16 지역화폐 관련주 기사에 쿠콘과 함께 반복 등장",
+     "src": [
+      "https://www.cbci.co.kr/news/articleView.html?idxno=632851",
+      "https://www.dailian.co.kr/news/view/1723098/?sc=Naver",
+      "https://www.pinpointnews.co.kr/news/articleView.html?idxno=514626",
+      "https://www.widedaily.com/news/articleView.html?idxno=305792"
+     ]
+    },
+    {
+     "c": "088340",
+     "n": "유라클",
+     "why": "12/3 코나아이와 함께 상한가, 12/15 지역화폐 테마 내 쿠콘·웹케시·코나아이와 동반 상승, 12/16 웹케시와 동반 강세(모바일 금융 플랫폼 구축 수요로 관련주 분류)",
+     "src": [
+      "https://www.cbci.co.kr/news/articleView.html?idxno=632851",
+      "https://www.widedaily.com/news/articleView.html?idxno=306457",
+      "https://www.widedaily.com/news/articleView.html?idxno=306503",
+      "https://www.pinpointnews.co.kr/news/articleView.html?idxno=514626"
+     ]
+    }
+   ],
+   "del": [],
+   "lead_view": [
+    {
+     "c": "052400",
+     "n": "코나아이",
+     "why": "12/3 기사·트레이더 글에서 지역화폐 테마 주도주로 불림(직접 수혜 운영사)"
+    },
+    {
+     "c": "294570",
+     "n": "쿠콘",
+     "why": "12/14 창립 20주년 전략 발표 뒤 12/14~16 지역화폐 관련주 상승을 이끈 종목으로 기사마다 먼저 거론"
+    },
+    {
+     "c": "053580",
+     "n": "웹케시",
+     "why": "12/15 상한가·12/16 +18% 대, 이틀 약 60% 상승으로 2차 랠리 상승률 1위"
+    }
+   ]
+  }
+ }
 }
