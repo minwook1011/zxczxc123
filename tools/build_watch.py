@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
-"""트레이딩 → 관심종목 탭(#trd/wl) 데이터. 2026-12-17 사용자:
+"""트레이딩 → 관심종목 탭(#trd/wl) 데이터. 2026-12-17 사용자 (종목 = 최근 10거래일 추천 테마의 대장 2개, 자동):
   첫 테마가 시장일 때 고른 대장들을 HTS 관심종목처럼 — 테마(노란 줄)별 종목명·현재가·대비·등락률·상대강도,
   누르면 일봉 차트, 아래엔 스크리닝 기준을 표로. 매매 규칙 = 10일선 닿으면 사고, 10일선 깨지거나 -7%면 손절.
-입력: tools/watch_list.json(종목 목록) + docs/data/kr/trade/(테마 점수·상대강도·추천·상위 6 기록, 회사 PC 08·13·16시 갱신)
+입력: docs/data/kr/trade/(테마 점수·상대강도·추천·상위 6 기록, 회사 PC 08·13·16시 갱신)
 출력: docs/data/kr/watch/index.json
 자료: 네이버 일봉(fchart) · 종목 수급(trend). 토큰 안 씀. 장중에 돌리면 오늘 봉은 그 시각 가격.
 예약: .github/workflows/watch.yml — 평일 08·10·14·16시(KST) GitHub Actions.
@@ -21,7 +21,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TRD = os.path.join(ROOT, "docs", "data", "kr", "trade")
 OUT = os.path.join(ROOT, "docs", "data", "kr", "watch")
 KST = dt.timezone(dt.timedelta(hours=9))
-NROWS = 300
+NROWS = 1300   # 차트 최대 5년(2026-12-17 사용자) — 종목별 파일 c/<코드>.json 로 따로
 SL = 0.07
 
 
@@ -89,7 +89,7 @@ def stock(code, name, mk, rows, fl, idx_rows):
     f5 = round(sum(x[1] for x in fl[-5:]), 1) if fl else None
     i5 = round(sum(x[2] for x in fl[-5:]), 1) if fl else None
     f20 = round(sum(x[1] + x[2] for x in fl[-20:]), 1) if fl else None
-    return {
+    return [[int(r[0]), iv(r[1]), iv(r[2]), iv(r[3]), iv(r[4]), r[5]] for r in rows[-NROWS:]], {
         "n": name, "m": mk, "d": rows[-1][0], "c": iv(c), "chg": iv(c - pv), "pct": r2((c / pv - 1) * 100), "o": iv(o), "h": iv(h), "l": iv(l), "v": v,
         "amt": round(c * v / 1e8, 1), "vr": r2(v / v20) if v20 else None,
         "ma5": r2(ma5, 1), "ma10": r2(ma10, 1), "ma20": r2(ma20, 1), "ma60": r2(ma60, 1),
@@ -98,13 +98,39 @@ def stock(code, name, mk, rows, fl, idx_rows):
         "r5": ret(cl, 5), "r20": ret(cl, 20), "r60": ret(cl, 60),
         "rsx": r2(ret(cl, 20) - ret(ix, 20)) if ret(cl, 20) is not None and ret(ix, 20) is not None else None,
         "f5": f5, "i5": i5, "fi20": f20, "fd": fl[-1][0] if fl else None,
-        "rows": [[int(r[0]), iv(r[1]), iv(r[2]), iv(r[3]), iv(r[4]), r[5]] for r in rows[-NROWS:]],
     }
+
+
+NDAYS = 10   # 최근 몇 거래일 추천을 담나
+
+
+def auto_groups(T, NT, PK, themes):
+    """관심종목 = 사이트가 최근 10거래일 추천 상위 3에 올린 테마의 대장 2개(2026-12-17 사용자: 내 목록이 아니라 네 대장들).
+    추천 기록(picks.json)이 없는 날은 시황 달력(notes/index.json) 상위 3(점수 > 0). 대장 = 그날 기록한 대장, 없으면 지금 대장,
+    트레이딩 테마에서 빠진 테마는 테마 상세 파일의 상대강도 상위 2. 순서 = 최근 추천일 → 그날 순위."""
+    days = sorted(set(PK) | set(NT))[-NDAYS:]
+    seen = {}
+    for d in days:
+        xs = PK.get(d) or [x for x in NT.get(d, {}).get("top", [])[:3] if (x.get("score") or 0) > 0]
+        for r, x in enumerate(xs[:3]):
+            g = seen.setdefault(x["id"], {"tid": x["id"], "name": x.get("name"), "pk": [], "lead": None})
+            g["pk"].append(d); g["last"] = d; g["lr"] = r
+            if x.get("lead"):
+                g["lead"] = x["lead"]
+    out = []
+    for g in sorted(seen.values(), key=lambda g: (g["last"], -g["lr"]), reverse=True):
+        t = themes.get(g["tid"])
+        lead = g["lead"] or (t or {}).get("lead")
+        if not lead:
+            rs = (load(os.path.join(TRD, "t", f"{g['tid']}.json"), {}) or {}).get("rs") or {}
+            lead = [c for c, _ in sorted(rs.items(), key=lambda kv: -(kv[1].get("sc") or 0))[:2]]
+        if lead:
+            out.append({"name": (t or {}).get("name") or g["name"], "tid": g["tid"], "codes": lead[:2], "pk": g["pk"], "exact": bool(g["lead"])})
+    return out
 
 
 def main():
     now = dt.datetime.now(KST)
-    cfg = load(os.path.join(ROOT, "tools", "watch_list.json"), {"groups": []})
     T = load(os.path.join(TRD, "index.json"), {}) or {}
     NT = (load(os.path.join(TRD, "notes", "index.json"), {}) or {}).get("days", {})
     PK = (load(os.path.join(TRD, "picks.json"), {}) or {}).get("days", {})
@@ -112,6 +138,7 @@ def main():
     ALL = (load(os.path.join(ROOT, "docs", "data", "kr", "all", "index.json"), {}) or {}).get("items", {})
     themes = {t["id"]: t for t in T.get("themes", [])}
     ranked = sorted(T.get("themes", []), key=lambda t: -(t.get("score") or 0))
+    cfg = {"groups": auto_groups(T, NT, PK, themes)}
     codes = []
     for g in cfg["groups"]:
         for c in g["codes"]:
@@ -135,12 +162,15 @@ def main():
         rows = got[k][1]
         if len(rows) >= 2:
             mkt[k] = {"c": rows[-1][4], "pct": r2((rows[-1][4] / rows[-2][4] - 1) * 100), "d": rows[-1][0], "r20": ret([r[4] for r in rows], 20)}
-    S = {}
+    S, CH = {}, {}
     for c in codes:
         n, rows, fl = got[c]
         it = ALL.get(c, {})
         mk = it.get("m") or "KS"
-        s = stock(c, it.get("n") or n, mk, rows, fl, got["KOSDAQ" if mk == "KQ" else "KOSPI"][1])
+        res = stock(c, it.get("n") or n, mk, rows, fl, got["KOSDAQ" if mk == "KQ" else "KOSPI"][1])
+        s = res[1] if res else None
+        if s:
+            CH[c] = res[0]
         if not s:
             print("  일봉 없음", c, file=sys.stderr)
             continue
@@ -169,7 +199,7 @@ def main():
         pk = [x["id"] for x in PK.get(T.get("asof", ""), [])]
         st = (t or {}).get("stats", {})
         groups.append({
-            "name": g["name"], "tid": tid, "memo": g.get("memo", ""), "star": g.get("star", 0), "codes": [c for c in g["codes"] if c in S],
+            "name": g["name"], "tid": tid, "pk": g.get("pk", []), "exact": g.get("exact"), "codes": [c for c in g["codes"] if c in S],
             "tname": (t or {}).get("name") or (lastn or {}).get("name") or g["name"], "color": (t or lastn or {}).get("color"),
             "live": bool(t), "score": r2((t or {}).get("score"), 1), "rank": (ranked.index(t) + 1) if t else None, "nth": len(ranked),
             "d1": st.get("d1", (lastn or {}).get("d1") if not t else None), "w1": st.get("w1", (lastn or {}).get("w1") if not t else None),
@@ -187,7 +217,6 @@ def main():
         "rules": {
             "my": "10일선 닿으면 산다 · 10일선이 깨지거나(종가가 10일선 아래) 산 값에서 -7%면 손절.",
             "ma": "10일선 = 오늘 포함 최근 10거래일 종가 평균(HTS와 같음). 장중 갱신분은 그 시각 가격이라 장 끝나면 바뀐다.",
-            "stop": "손절가(참고) = 10일선 × 0.93 — 10일선에서 샀을 때 -7% 자리.",
             "st": "상태: 닿음 = 오늘 저가가 10일선까지 내려왔고 지금가는 10일선 위 · 근처 = 10일선 위 3% 안 · 위 = 3% 넘게 위 · 깨짐 = 지금가가 10일선 아래.",
             "rs": "상대강도(테마 안 0~100) — " + R.get("rs", ""),
             "rsx": "지수 대비 = 20거래일 수익률 − 같은 기간 코스피(유가)·코스닥(코스닥) 수익률, %p.",
@@ -197,7 +226,13 @@ def main():
             "bt": "백테스트(백테스트 결과 탭): 추천 대장주 10일선 매수·손절 -7%는 2023년 이후 상승·중간장에선 무작위 종목보다 나았고(건당 +2.1%, 20일선 닿으면 매도), 하락장에선 무작위보다 못했다(건당 -0.6%). 지금 시장 추세 점수가 낮으면 비중을 줄일 것.",
         },
     }
-    os.makedirs(OUT, exist_ok=True)
+    os.makedirs(os.path.join(OUT, "c"), exist_ok=True)
+    for c, rows in CH.items():   # 차트용 일봉(최대 5년)
+        p = os.path.join(OUT, "c", f"{c}.json")
+        txt = json.dumps({"c": c, "rows": rows}, separators=(",", ":"))
+        if (open(p, encoding="utf-8").read() if os.path.exists(p) else "") != txt:
+            with open(p, "w", encoding="utf-8") as f:
+                f.write(txt)
     with open(os.path.join(OUT, "index.json"), "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
     print(f"관심종목 {len(S)}종목 · 테마 {len(groups)}개 · 봉 {bar_d} · {'장중' if live else '종가'} · {out['updated']}")
