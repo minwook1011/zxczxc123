@@ -498,6 +498,97 @@ def auto_themes(known_codes):
 
 
 # ---------------------------------------------------------------- 메인
+# ---------------------------------------------------------------- 10일선 눌림 감시(2026-12-17 사용자: 추천 대장주가 10일선 근처·닿음을 계속 알려줘, 사이트에만)
+# 백테스트(tools/trade_bt/ma_exit.py)와 같은 규칙: 추천 다음 거래일부터 10거래일 안에 장중 저가가 10일선(전날까지 종가 10개 평균)에 닿으면 그 값에 삼
+# (시가부터 아래면 시가). 추천 날 종가가 이미 10일선 아래면 뺌. 산 뒤: 손절 -7%, 20일선 닿으면 매도.
+MA_WAIT, MA_NEAR, MA_SL = 10, 3.0, 0.07
+
+
+def ma10_watch(S, out_t, ph, tdays):
+    lastd = tdays[-1]
+    ti = {d: i for i, d in enumerate(tdays)}
+    nt = load(os.path.join(OUT, "notes", "index.json"), {"days": {}})["days"]
+    cur_lead = {x["id"]: (x.get("lead") or []) for x in out_t}
+    tname = {x["id"]: x["name"] for x in out_t}
+    sig = []   # (추천일, 테마 id, 테마 이름, 종목, 그날 기록인가)
+    for d in tdays[-(MA_WAIT + 1):]:
+        e = ph["days"].get(d)
+        if e:
+            for x in e:
+                ld = x.get("lead")
+                for c in (ld if ld is not None else cur_lead.get(x["id"], [])):
+                    sig.append((d, x["id"], x["name"], c, ld is not None))
+        elif d in nt:   # picks.json 이 생기기 전 날 → 달력(notes) 상위 3(점수>0), 대장은 지금 기준
+            for x in [y for y in nt[d]["top"] if y.get("score", 0) > 0][:3]:
+                for c in cur_lead.get(x["id"], []):
+                    sig.append((d, x["id"], x.get("name") or tname.get(x["id"], ""), c, False))
+    seen, rows = set(), []
+    for d, tid, tnm, c, exact in sorted(sig):
+        if c in seen or c not in S:
+            continue
+        R = S[c]["_rows"]
+        ix = {r[0]: i for i, r in enumerate(R)}
+        if d not in ix:
+            continue
+        seen.add(c)
+        s = ix[d]
+        O = [r[1] for r in R]; Hh = [r[2] for r in R]; L = [r[3] for r in R]; Cc = [r[4] for r in R]
+        def ma(u, k=10):   # u 날 아침에 아는 k일선(전날까지 종가)
+            return sum(Cc[u - k:u]) / k if u - k >= 0 else None
+        last = len(R) - 1
+        if R[last][0] != lastd:   # 오늘 거래 없음(정지 등)
+            continue
+        m_s = ma(s + 1) if s + 1 <= last else sum(Cc[s - 9:s + 1]) / 10
+        if m_s is None or Cc[s] <= m_s:
+            continue   # 추천 날 이미 10일선 아래 = 눌림 아님
+        o = {"c": c, "n": S[c]["n"], "tid": tid, "t": tnm, "d": d, "exact": exact}
+        end = min(s + MA_WAIT, last)
+        buy = bu = None
+        for u in range(s + 1, end + 1):
+            m = ma(u)
+            if m is None:
+                continue
+            if O[u] <= m:
+                buy, bu = O[u], u; break
+            if L[u] <= m:
+                buy, bu = m, u; break
+        mnext = sum(Cc[last - 9:last + 1]) / 10
+        o["cl"] = Cc[last]; o["ma"] = round(mnext, 2); o["dist"] = round((Cc[last] / mnext - 1) * 100, 2)
+        if buy is None:
+            left = s + MA_WAIT - last
+            if left <= 0 or ti.get(d, 0) < len(tdays) - 1 - MA_WAIT:
+                continue   # 10거래일 안에 안 닿음 → 끝
+            o["st"] = "near" if o["dist"] <= MA_NEAR else "wait"
+            o["left"] = left
+            o["low"] = round((L[last] / (ma(last) or L[last]) - 1) * 100, 2)   # 오늘 장중 저가가 10일선까지 얼마 남았었나
+        else:
+            o["bd"], o["buy"] = R[bu][0], round(buy, 2)
+            sp = buy * (1 - MA_SL)
+            ex = None
+            for u in range(bu, last + 1):
+                lvl, why = sp, "손절 -7%"
+                if u > bu:
+                    m20 = ma(u, 20)
+                    if m20 is not None and m20 >= sp:
+                        lvl, why = m20, "20일선 닿음"
+                if u > bu and O[u] <= lvl:
+                    ex = (u, O[u], why); break
+                if L[u] <= lvl:
+                    ex = (u, lvl, why); break
+            if ex:
+                o["st"] = "sold"; o["xd"] = R[ex[0]][0]; o["xr"] = round((ex[1] / buy - 1) * 100, 2); o["why"] = ex[2]
+            else:
+                o["st"] = "today" if R[bu][0] == lastd else "hold"
+                o["ret"] = round((Cc[last] / buy - 1) * 100, 2)
+                m20n = sum(Cc[last - 19:last + 1]) / 20
+                o["ma20"] = round(m20n, 2); o["d20"] = round((Cc[last] / m20n - 1) * 100, 2)
+        rows.append(o)
+    order = {"today": 0, "near": 1, "hold": 2, "wait": 3, "sold": 4}
+    rows.sort(key=lambda o: (order[o["st"]], o.get("dist", 0)))
+    return {"asof": lastd, "rows": rows,
+            "rule": "추천 대장주(상위 3 테마 × 대장 2)가 추천 다음 거래일부터 10거래일 안에 10일선(전날까지 종가 10개 평균)에 닿으면 그 값에 산 것으로 봄. 추천 날 종가가 이미 10일선 아래면 뺌. 산 뒤: 손절 -7%, 20일선 닿으면 매도. 근처 = 10일선까지 3% 안."}
+
+
 def main():
     t0 = time.time()
     cfg = load(CFG, {"themes": []})
@@ -629,7 +720,8 @@ def main():
     now = dt.datetime.now(KST)
     lastd = max((S[c]["_rows"][-1][0] for c in S), default=now.strftime("%Y%m%d"))
     ph = load(os.path.join(OUT, "picks.json"), {"days": {}})
-    ph["days"][lastd] = [{"id": i, "name": next(x["name"] for x in out_t if x["id"] == i), "score": next(x["score"] for x in out_t if x["id"] == i)} for i in picks]
+    ph["days"][lastd] = [{"id": i, "name": next(x["name"] for x in out_t if x["id"] == i), "score": next(x["score"] for x in out_t if x["id"] == i),
+                          "lead": next(x.get("lead") or [] for x in out_t if x["id"] == i)} for i in picks]   # 대장도 그날 것으로 남김(10일선 감시)
     ph["days"] = dict(sorted(ph["days"].items())[-120:])
     save(os.path.join(OUT, "picks.json"), ph, pretty=True)
 
@@ -683,7 +775,15 @@ def main():
     for c, s in S.items():
         x = {k: v for k, v in s.items() if not k.startswith("_")}
         stocks[c] = x
-    idx = {"updated": now.strftime("%Y-%m-%d %H:%M"), "asof": lastd, "market": mkt, "picks": picks,
+    try:
+        tdays = [r[0] for r in mk["KOSPI"]["rows"]]
+        if tdays and tdays[-1] != lastd:
+            tdays.append(lastd)
+        ma10 = ma10_watch(S, out_t, ph, tdays)
+    except Exception as e:
+        print("  10일선 감시 실패", e)
+        ma10 = None
+    idx = {"updated": now.strftime("%Y-%m-%d %H:%M"), "asof": lastd, "market": mkt, "picks": picks, "ma10": ma10,
            "themes": out_t, "stocks": stocks, "cmp": CMP,
            "rule": {"rs": "최근 60거래일, 테마 동일가중 일간 수익률 대비. 하락일 방어·상승일 탄력 각 35%, 52주 최고가 위치(최근 20일 신고가 가산) 30% — 테마 안 백분위.",
                     "pick": "1주 수익률 30 · 오늘 10 · 외국인+기관 5일 순매수 20 · 거래량 배수 15 · 1주 상승 비율 10 · 20일 신고가 10 · 특징주 기사 5"}}
