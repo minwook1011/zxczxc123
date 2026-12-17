@@ -1,7 +1,7 @@
 {
-"updated": "2026-12-17T14:25+09:00",
+"updated": "2026-12-17T17:27+09:00",
 "n": 1650,
-"late": 247,
+"late": 246,
 "items": [
 {
 "key": "m:jdsa_dept_sales.json",
@@ -5671,28 +5671,6 @@
 "rel": "2026-12-16",
 "want": "2026-10",
 "last": "2026-09",
-"next": "2027-01-18",
-"late": true,
-"days": 1
-},
-{
-"key": "m:us_ip_motor_vehicles.json",
-"type": "공용",
-"own": true,
-"n": "미국 자동차 산업생산지수",
-"cos": [
-"7212"
-],
-"file": "docs/data/jp/lead/macro/us_ip_motor_vehicles.json",
-"src": "FRB 산업생산(FRED IPG3361T3S, 계절조정)",
-"url": "https://fred.stlouisfed.org/series/IPG3361T3S",
-"rule": "Fed G.17 산업생산 · next 2026-12-中旬(11월분)",
-"slot": 18,
-"at": "22:15",
-"pub": "g17",
-"rel": "2026-12-16",
-"want": "2026-11",
-"last": "2026-10",
 "next": "2027-01-18",
 "late": true,
 "days": 1
