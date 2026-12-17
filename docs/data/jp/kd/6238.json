@@ -1964,6 +1964,19 @@
     "skb_yoy": 30.4,
     "gtb_yoy": -2.5,
     "plays_yoy": 0.0
+   },
+   {
+    "x": "26.11",
+    "sales": 49.27,
+    "skb": 34.13,
+    "gtb": 13.49,
+    "fnb": 1.65,
+    "members": 113,
+    "plays": 172,
+    "sales_yoy": 49.6,
+    "skb_yoy": 76.8,
+    "gtb_yoy": 25.3,
+    "plays_yoy": -3.9
    }
   ]
  }
