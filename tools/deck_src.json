@@ -1,5 +1,5 @@
 {
-"updated": "2026-12-16 16:14",
+"updated": "2026-12-18 16:14",
 "items": {
 "1301": {
 "via": "tdnet",
@@ -62,11 +62,27 @@
 "at": "2026-11-12",
 "ir": "https://www.jsh-japan.jp/ir/"
 },
+"153A": {
+"last": "140120261113577756",
+"via": "tdnet",
+"n": 4,
+"title": "2026年12月期_第３四半期決算説明資料",
+"at": "2026-11-13",
+"ir": "https://caulis.jp/ir/library-presentation/"
+},
 "1605": {
 "via": "tdnet",
 "n": 5,
 "title": "2026年12月期 第3四半期決算補足説明資料",
 "at": "2026-11-12"
+},
+"160A": {
+"last": "140120261112577482",
+"via": "tdnet",
+"n": 4,
+"title": "2027年3月期　第2四半期（中間期）決算説明資料",
+"at": "2026-11-13",
+"ir": "https://www.as-partners.co.jp/ir/library/presentation/"
 },
 "1662": {
 "last": "140120261112575057",
@@ -129,6 +145,12 @@
 "1878": {
 "via": "none",
 "note": "추정 IR 주소가 404·PDF 0개라 설명회 자료 확인 못 함(재조사 필요)"
+},
+"1914": {
+"last": "https://www.jafec.co.jp/storage/ir/topic/2026/11/jroakDgZQ16b8TS9tlic8RRdH8t2uGfkSbWbwbCT.pdf",
+"via": "ir",
+"lib": "https://www.jafec.co.jp/ir-settlement",
+"ir": "https://www.jafec.co.jp/ir-settlement"
 },
 "1921": {
 "via": "none",
@@ -198,6 +220,14 @@
 "ir": "https://www.kyudenko.co.jp/ir/",
 "note": "추정 IR 주소가 안 열리거나 PDF 0개·결산단신만 보여 설명회 자료 확인 못 함"
 },
+"1961": {
+"last": "140120261112577167",
+"via": "tdnet",
+"n": 4,
+"title": "2026年度第2四半期 決算説明資料",
+"at": "2026-11-13",
+"ir": "https://www.sanki.co.jp/ir/library/settlement-material.html"
+},
 "1963": {
 "via": "tdnet",
 "n": 7,
@@ -211,6 +241,13 @@
 "title": "2026年度第2四半期（中間期）決算概要",
 "at": "2026-10-30",
 "ir": "https://chugai.co.jp/ir/library/"
+},
+"1969": {
+"last": "140120261112577469",
+"via": "tdnet",
+"n": 4,
+"title": "2026年度 第２四半期決算説明資料",
+"at": "2026-11-13"
 },
 "1980": {
 "last": "140120261110572218",
@@ -271,6 +308,13 @@
 "n": 6,
 "title": "2026年8月期決算資料の追加について（決算説明会資料）",
 "at": "2026-10-16"
+},
+"215A": {
+"last": "140120261210594442",
+"via": "tdnet",
+"n": 6,
+"title": "2027年4月期 第2四半期決算説明資料",
+"at": "2026-12-10"
 },
 "2169": {
 "via": "ir",
@@ -456,6 +500,14 @@
 "via": "ir",
 "lib": "https://www.alsok.co.jp/ir/library/quarterly.html",
 "ir": "https://www.alsok.co.jp/ir/library/quarterly.html"
+},
+"2334": {
+"last": "140120261116581030",
+"via": "tdnet",
+"n": 4,
+"title": "2027年3月期 第2四半期（中間期）決算補足説明資料",
+"at": "2026-11-16",
+"ir": "https://www.eole.co.jp/ir/library/presentations.html"
 },
 "2371": {
 "via": "tdnet",
@@ -660,7 +712,7 @@
 "latest": "https://www.abc-mart.co.jp/ir/pdf/2027/kessan02_siryou1.pdf"
 },
 "2674": {
-"last": "140120261109570164",
+"last": "140120261116580779",
 "via": "tdnet",
 "n": 9,
 "title": "2027年３月期第２四半期（中間期）決算補足資料",
@@ -826,6 +878,14 @@
 "title": "2026年12月期 第3四半期 連結決算［IFRS］補足資料",
 "at": "2026-10-29"
 },
+"2813": {
+"last": "140120261112577098",
+"via": "tdnet",
+"n": 4,
+"title": "2027年３月期　第２四半期決算説明資料",
+"at": "2026-11-13",
+"ir": "https://www.wakoushokuhin.co.jp/ir/"
+},
 "2814": {
 "last": "140120261105566114",
 "via": "tdnet",
@@ -862,6 +922,14 @@
 "via": "ir",
 "lib": "https://www.kioxia-holdings.com/ja-jp/ir/library/presentation/archive.html",
 "ir": "https://www.kioxia-holdings.com/ja-jp/ir/library/presentation/archive.html"
+},
+"286A": {
+"last": "140120261111574300",
+"via": "tdnet",
+"n": 3,
+"title": "2026年12月期 第3四半期決算説明資料",
+"at": "2026-11-13",
+"ir": "https://eucalia.jp/ir/presentations/"
 },
 "2871": {
 "via": "tdnet",
@@ -938,6 +1006,14 @@
 "title": "2027年２月期　第２四半期　決算説明資料",
 "at": "2026-10-07"
 },
+"291A": {
+"last": "140120261112576765",
+"via": "tdnet",
+"n": 3,
+"title": "2027年3月期　通期業績予想の修正に関するお知らせ　補足資料",
+"at": "2026-11-13",
+"ir": "https://www.recurrent.jp/corp/ir/"
+},
 "2923": {
 "via": "none",
 "note": "佐藤食品. IR 페이지는 단신·적시공시만"
@@ -1006,7 +1082,8 @@
 "via": "tdnet",
 "n": 4,
 "title": "2026年10月期 第３四半期 決算説明資料",
-"at": "2026-09-11"
+"at": "2026-09-11",
+"last": "140120261211595140"
 },
 "3046": {
 "via": "none",
@@ -1029,6 +1106,14 @@
 "n": 4,
 "title": "2027年２月期　第２四半期決算補足説明資料",
 "at": "2026-09-29"
+},
+"3058": {
+"last": "140120261113580298",
+"via": "tdnet",
+"n": 6,
+"title": "2027年3月期　第2四半期（中間期）決算説明資料",
+"at": "2026-11-16",
+"ir": "https://ir.sanyodo.co.jp/"
 },
 "3064": {
 "last": "140120261104564059",
@@ -1129,6 +1214,14 @@
 "lib": "https://www.tokaiholdings.co.jp/ir/library/",
 "ir": "https://www.tokaiholdings.co.jp/ir/library/"
 },
+"3173": {
+"last": "140120261113578152",
+"via": "tdnet",
+"n": 2,
+"title": "2027年3月期 中間期 決算説明会資料",
+"at": "2026-11-13",
+"ir": "https://www.cominix.jp/ir/report4/"
+},
 "3180": {
 "via": "tdnet",
 "n": 4,
@@ -1160,6 +1253,13 @@
 "n": 2,
 "title": "第40期（2026年７月期）期末　決算説明会資料",
 "at": "2026-09-17"
+},
+"3195": {
+"last": "140120261215596975",
+"via": "tdnet",
+"n": 5,
+"title": "2026年10月期 決算補足説明資料",
+"at": "2026-12-15"
 },
 "3196": {
 "via": "ir",
@@ -1205,6 +1305,14 @@
 "at": "2026-10-13",
 "ir": "https://philcompany.jp/ir/library/"
 },
+"3277": {
+"last": "140120261112576919",
+"via": "tdnet",
+"n": 4,
+"title": "2026年12月期第３四半期決算短信補足資料",
+"at": "2026-11-13",
+"ir": "https://www.sansei-l.co.jp/ir/irlibrary/info03/"
+},
 "3288": {
 "via": "tdnet",
 "n": 5,
@@ -1214,6 +1322,22 @@
 "3289": {
 "via": "none",
 "note": "추정 IR 주소가 못 받음/PDF 0개(JS·403 등), 검색으로도 공식 자료실 확인 못 함"
+},
+"3293": {
+"last": "140120261105566388",
+"via": "tdnet",
+"n": 4,
+"title": "第50期　第２四半期（中間期）決算補足資料",
+"at": "2026-11-13",
+"ir": "https://azumahouse.com/ir/library02"
+},
+"3299": {
+"last": "140120261109569709",
+"via": "tdnet",
+"n": 4,
+"title": "2026年12月期第3四半期 決算説明資料",
+"at": "2026-11-13",
+"ir": "https://www.mugen-estate.co.jp/ir/library/results_briefing.html"
 },
 "3302": {
 "via": "none",
@@ -1300,7 +1424,7 @@
 "title": "2026年3月期決算説明会資料",
 "at": "2026-05-22",
 "ir": "https://www.miyaji-eng.com/ir/library/",
-"last": "140120260522544651"
+"last": "140120261127587370"
 },
 "3433": {
 "last": "140120261105565165",
@@ -1332,6 +1456,14 @@
 "at": "2026-10-15",
 "ir": "https://www.nissogroup.com/ir/"
 },
+"3445": {
+"last": "140120261113579815",
+"via": "tdnet",
+"n": 8,
+"title": "2026年12月期 第３四半期 決算説明資料",
+"at": "2026-11-13",
+"ir": "https://www.rs-tec.jp/ir/library/briefing/"
+},
 "3449": {
 "last": "140120261111573059",
 "via": "tdnet",
@@ -1347,6 +1479,14 @@
 "at": "2026-08-14",
 "ir": "https://www.b-lot.co.jp/ir/library.html",
 "last": "140120260813519799"
+},
+"3461": {
+"last": "140120261118582593",
+"via": "tdnet",
+"n": 5,
+"title": "2026年９月期決算説明会開催状況について",
+"at": "2026-11-18",
+"ir": "https://www.palma.jp/ir/library/briefing/"
 },
 "3467": {
 "last": "140120261106568288",
@@ -1408,6 +1548,13 @@
 "via": "ir",
 "lib": "https://www.dynic.co.jp/ir/",
 "ir": "https://www.dynic.co.jp/ir/"
+},
+"3556": {
+"last": "140120261112576447",
+"via": "tdnet",
+"n": 4,
+"title": "2026年9月期決算補足資料",
+"at": "2026-11-13"
 },
 "3561": {
 "via": "tdnet",
@@ -1512,6 +1659,22 @@
 "title": "2026年9月期 決算説明会資料",
 "at": "2026-11-04"
 },
+"3674": {
+"last": "140120261113578561",
+"via": "tdnet",
+"n": 4,
+"title": "2026年９月期　決算説明会資料",
+"at": "2026-11-13",
+"ir": "https://aucfan.co.jp/ir/"
+},
+"3680": {
+"last": "140120261113577755",
+"via": "tdnet",
+"n": 4,
+"title": "2026年12月期 第３四半期 決算短信補足資料",
+"at": "2026-11-13",
+"ir": "https://www.hottolink.co.jp/ir/library/briefing/"
+},
 "3687": {
 "last": "140120261106567816",
 "via": "tdnet",
@@ -1586,13 +1749,21 @@
 "title": "2027年４月期 第２四半期（中間期）決算説明資料",
 "at": "2026-12-15"
 },
+"3825": {
+"last": "140120261111573681",
+"via": "tdnet",
+"n": 4,
+"title": "2027年３月期　第２四半期（中間期）決算補足説明資料",
+"at": "2026-11-13",
+"ir": "https://www.remixpoint.co.jp/ir/"
+},
 "3843": {
 "via": "tdnet",
 "n": 2,
 "title": "2026年4月期 第３四半期決算説明資料",
 "at": "2026-03-13",
 "ir": "https://freebit.com/ir/tanshin.html",
-"last": "140120260312580829"
+"last": "140120261124585101"
 },
 "3850": {
 "via": "none",
@@ -1658,6 +1829,14 @@
 "at": "2026-11-10",
 "ir": "https://www.benefitjapan.co.jp/ir/material.html"
 },
+"3963": {
+"last": "140120261111574015",
+"via": "tdnet",
+"n": 4,
+"title": "2027年３月期第２四半期 決算説明資料",
+"at": "2026-11-13",
+"ir": "https://www.synchro-food.co.jp/ir/library/presen/"
+},
 "3964": {
 "via": "tdnet",
 "n": 5,
@@ -1669,7 +1848,8 @@
 "ir": "https://www.atled.jp/ir/",
 "lib": "https://www.atled.jp/ir/",
 "ok": false,
-"note": "IR 페이지에 유보·단신류만 보이고 설명회 자료 미확인"
+"note": "IR 페이지에 유보·단신류만 보이고 설명회 자료 미확인",
+"last": "https://www.atled.jp/cms/atled/content/uploads/20261028_ir.pdf"
 },
 "3979": {
 "last": "140120261111574504",
@@ -1717,12 +1897,28 @@
 "note": "決算資料 페이지(2Q)",
 "latest": "https://www.sumitomo-chem.co.jp/ir/library/financial_results/files/docs/ye2027_2ndqtr.pdf"
 },
+"4011": {
+"last": "140120261113580013",
+"via": "tdnet",
+"n": 8,
+"title": "2026年12月期第3四半期決算短信補足説明資料",
+"at": "2026-11-13",
+"ir": "https://www.headwaters.co.jp/ir/library/"
+},
 "4015": {
 "via": "tdnet",
 "n": 4,
 "title": "2026年８月期通期 決算説明資料",
 "at": "2026-10-15",
 "last": "140120261015551508"
+},
+"4019": {
+"last": "140120261119583635",
+"via": "tdnet",
+"n": 7,
+"title": "2026年12月期 第3四半期決算説明会動画および書き起こし公開のお知らせ",
+"at": "2026-11-19",
+"ir": "https://stmn.co.jp/ir/library/presentation"
 },
 "4021": {
 "via": "tdnet",
@@ -1764,6 +1960,14 @@
 "title": "2026年12月期（第9期）第3四半期決算説明資料",
 "at": "2026-11-09",
 "ir": "https://www.neural-group.com/ir/library/presentation/"
+},
+"4058": {
+"last": "140120261112575710",
+"via": "tdnet",
+"n": 4,
+"title": "2026年12月期 第３四半期 決算説明資料",
+"at": "2026-11-13",
+"ir": "https://www.toyokumo.co.jp/ir/library"
 },
 "4060": {
 "via": "tdnet",
@@ -1811,6 +2015,13 @@
 "via": "none",
 "note": "추정 IR 주소가 404·PDF 0개라 설명회 자료 확인 못 함(재조사 필요)"
 },
+"4125": {
+"last": "140120261112575639",
+"via": "tdnet",
+"n": 4,
+"title": "2027年３月期　第２四半期決算補足説明資料",
+"at": "2026-11-13"
+},
 "4151": {
 "via": "tdnet",
 "n": 4,
@@ -1825,9 +2036,24 @@
 "at": "2026-10-13",
 "ir": "https://coconala.co.jp/ir/library/"
 },
+"4177": {
+"last": "140120261113578822",
+"via": "tdnet",
+"n": 3,
+"title": "2027年３月期 第２四半期（中間期）決算説明資料",
+"at": "2026-11-13"
+},
 "417A": {
 "via": "none",
 "note": "ブルーゾーンHD. 補足資料 作成이나 IR 페이지 PDF 0개, 미확인"
+},
+"4180": {
+"last": "140120261112576775",
+"via": "tdnet",
+"n": 4,
+"title": "2026年12月期 第3四半期 決算説明資料",
+"at": "2026-11-13",
+"ir": "https://www.appier.com/ja-jp/investor-relations-home"
 },
 "4183": {
 "via": "ir",
@@ -1857,6 +2083,14 @@
 "at": "2026-11-13",
 "ir": "https://spiderplus.co.jp/ir/results/"
 },
+"4196": {
+"last": "140120261113578183",
+"via": "tdnet",
+"n": 4,
+"title": "2026年9月期 決算説明資料",
+"at": "2026-11-13",
+"ir": "https://neo-m.jp/ir/library/fr/"
+},
 "4202": {
 "last": "140120261105565073",
 "via": "tdnet",
@@ -1883,6 +2117,14 @@
 "lib": "https://www.zeon.co.jp/ir/financial/bs/",
 "ir": "https://www.zeon.co.jp/ir/financial/bs/"
 },
+"4206": {
+"last": "140120261130588616",
+"via": "tdnet",
+"n": 6,
+"title": "2027年3月期第2四半期(中間期) 決算説明会",
+"at": "2026-11-30",
+"ir": "https://www.aica.co.jp/ir/"
+},
 "4208": {
 "via": "tdnet",
 "n": 5,
@@ -1904,7 +2146,7 @@
 "ir": "https://www.nichiban.co.jp/ir/library/"
 },
 "421A": {
-"last": "140120261111573195",
+"last": "140120261117582345",
 "via": "tdnet",
 "n": 9,
 "title": "2026年12月期 第３四半期決算説明資料",
@@ -2015,6 +2257,14 @@
 "lib": "https://www.fusokk.co.jp/ir/library/",
 "ir": "https://www.fusokk.co.jp/ir/library/"
 },
+"4375": {
+"last": "140120261113580087",
+"via": "tdnet",
+"n": 7,
+"title": "2026年12月期第3四半期 決算説明資料（スマホ向けサマリ版）",
+"at": "2026-11-13",
+"ir": "https://safie.co.jp/ir/library/"
+},
 "4385": {
 "last": "140120261112575108",
 "via": "tdnet",
@@ -2024,7 +2274,7 @@
 "ir": "https://about.mercari.com/ir/library/results/"
 },
 "4389": {
-"last": "140120260914536167",
+"last": "140120261125585848",
 "via": "tdnet",
 "n": 6,
 "title": "2027年３月期　第２四半期（中間期）決算短信補足説明資料",
@@ -2059,6 +2309,13 @@
 "title": "2026年度 第2四半期 決算説明資料",
 "at": "2026-11-12"
 },
+"4421": {
+"last": "140120261112577285",
+"via": "tdnet",
+"n": 4,
+"title": "2026年９月期 決算説明資料",
+"at": "2026-11-13"
+},
 "4424": {
 "last": "140120260813519023",
 "via": "tdnet",
@@ -2078,6 +2335,22 @@
 "title": "2026年８月期　決算補足説明資料",
 "at": "2026-10-15",
 "ir": "https://www.toumei.co.jp/ir/library/"
+},
+"4444": {
+"last": "140120261113577594",
+"via": "tdnet",
+"n": 6,
+"title": "2027年３月期第２四半期 決算補足説明資料",
+"at": "2026-11-13",
+"ir": "https://www.infonet-group.co.jp/ir/library/results_briefing/index.html"
+},
+"4445": {
+"last": "140120261113579025",
+"via": "tdnet",
+"n": 4,
+"title": "2026年９月期　通期決算説明資料",
+"at": "2026-11-13",
+"ir": "https://www.lvn.co.jp/ir/"
 },
 "4450": {
 "via": "tdnet",
@@ -2106,6 +2379,14 @@
 "title": "2026年9月期 通期決算説明資料",
 "at": "2026-11-05",
 "ir": "https://hennge.com/jp/ir/library/"
+},
+"4476": {
+"last": "140120261112575957",
+"via": "tdnet",
+"n": 4,
+"title": "2026年12月期 第３四半期決算説明資料",
+"at": "2026-11-13",
+"ir": "https://aicross.co.jp/corporate/ir/"
 },
 "4477": {
 "via": "tdnet",
@@ -2295,7 +2576,7 @@
 "note": "추정 IR 주소가 404·PDF 0개라 설명회 자료 확인 못 함(재조사 필요)"
 },
 "4687": {
-"last": "140120261109568442",
+"last": "140120261120583997",
 "via": "tdnet",
 "n": 6,
 "title": "2027年３月期第２四半期（中間期）決算短信〔日本基準〕（連結）補足資料",
@@ -2342,6 +2623,14 @@
 "ok": false,
 "note": "PDF 0"
 },
+"472A": {
+"last": "140120261113578416",
+"via": "tdnet",
+"n": 3,
+"title": "2026年12月期第3四半期決算説明資料",
+"at": "2026-11-13",
+"ir": "https://www.mirrativ.co.jp/ir/library/"
+},
 "4732": {
 "via": "ir",
 "lib": "https://www.ussnet.co.jp/ir/",
@@ -2368,6 +2657,14 @@
 "title": "2026年12月期 第3四半期決算概要",
 "at": "2026-10-30"
 },
+"476A": {
+"last": "140120261116580659",
+"via": "tdnet",
+"n": 4,
+"title": "2026年９月期　決算補足説明資料",
+"at": "2026-11-16",
+"ir": "https://ht-itc.jp/ir/library/presentations/"
+},
 "4771": {
 "last": "140120261030561110",
 "via": "tdnet",
@@ -2376,11 +2673,27 @@
 "at": "2026-10-30",
 "ir": "https://www.fmltd.co.jp/ir_cat/briefing"
 },
+"4811": {
+"last": "140120261113578488",
+"via": "tdnet",
+"n": 5,
+"title": "2026年12月期 第3四半期 決算説明資料",
+"at": "2026-11-13",
+"ir": "https://www.dreamarts.co.jp/ir/"
+},
 "4816": {
 "via": "tdnet",
 "n": 4,
 "title": "2027年３月期 第２四半期　決算補足資料",
 "at": "2026-10-30"
+},
+"4845": {
+"last": "https://scalagrp.jp/pdf/ir/library/gyoseki/20261113_setsumeikai_2706-1Q.pdf",
+"via": "tdnet",
+"n": 1,
+"title": "2026年６月期 決算説明資料",
+"at": "2026-08-14",
+"ir": "https://scalagrp.jp/ir/library/"
 },
 "4847": {
 "last": "140120261104563634",
@@ -2541,6 +2854,22 @@
 "title": "2027年４月期 第１四半期決算説明資料",
 "at": "2026-09-09"
 },
+"5033": {
+"last": "140120261113578630",
+"via": "tdnet",
+"n": 4,
+"title": "2027年3月期 第２四半期決算説明資料",
+"at": "2026-11-13",
+"ir": "https://nulab.com/ja/ir/library/"
+},
+"5038": {
+"last": "140120261118582804",
+"via": "tdnet",
+"n": 10,
+"title": "2026年12月期第３四半期決算説明会 書き起こし記事及び動画の公開のお知らせ",
+"at": "2026-11-19",
+"ir": "https://ewell.co.jp/ir/library/"
+},
 "5101": {
 "via": "tdnet",
 "n": 5,
@@ -2558,7 +2887,22 @@
 "n": 2,
 "title": "2026年３月期（第147期）決算説明資料",
 "at": "2026-06-12",
-"last": "140120260612568982"
+"last": "140120261204591668"
+},
+"5137": {
+"last": "140120261111574309",
+"via": "tdnet",
+"n": 4,
+"title": "2026年９月期第４四半期　決算説明資料",
+"at": "2026-11-13"
+},
+"5138": {
+"last": "140120261113579515",
+"via": "tdnet",
+"n": 4,
+"title": "2027年3月期 第2四半期 決算説明資料",
+"at": "2026-11-13",
+"ir": "https://rebase.co.jp/ir/library/"
 },
 "5186": {
 "via": "none",
@@ -2573,6 +2917,14 @@
 "5192": {
 "via": "none",
 "note": "三ツ星ベルト. 최근 1Q 단신에 補足資料 無·説明会 無(통기만 가끔)"
+},
+"5195": {
+"last": "140120261112577337",
+"via": "tdnet",
+"n": 4,
+"title": "2027年3月期第2四半期（中間期） 決算概要",
+"at": "2026-11-13",
+"ir": "https://www.bandogrp.com/ir/library/briefing.html"
 },
 "5201": {
 "via": "tdnet",
@@ -2623,12 +2975,28 @@
 "title": "2027年3月期 第2四半期決算説明資料",
 "at": "2026-11-11"
 },
+"5255": {
+"last": "140120261113578342",
+"via": "tdnet",
+"n": 4,
+"title": "2026年12月期 第3四半期決算説明資料",
+"at": "2026-11-13",
+"ir": "https://monstar-lab.com/jp_ja/ir/library/presentation/"
+},
 "5257": {
 "last": "140120261029558940",
 "via": "tdnet",
 "n": 5,
 "title": "2026年12月期 第３四半期決算説明資料",
 "at": "2026-10-30"
+},
+"5258": {
+"last": "140120261111573331",
+"via": "tdnet",
+"n": 7,
+"title": "2027年３月期 第２四半期スマホ向けサマリ版決算説明資料",
+"at": "2026-11-13",
+"ir": "https://www.tm-nets.com/ir/"
 },
 "5261": {
 "via": "none",
@@ -2753,6 +3121,13 @@
 "title": "2026年９月期 通期 決算説明資料",
 "at": "2026-11-11"
 },
+"5621": {
+"last": "140120261116580650",
+"via": "tdnet",
+"n": 6,
+"title": "2027年３月期 第２四半期（中間期）決算説明会資料",
+"at": "2026-11-16"
+},
 "5631": {
 "via": "ir",
 "lib": "https://www.jsw.co.jp/ja/ir/library/presentation.html",
@@ -2836,12 +3211,27 @@
 "ok": false,
 "note": "PDF 0개"
 },
+"5868": {
+"last": "140120261113577816",
+"via": "tdnet",
+"n": 4,
+"title": "2026年12月期 第３四半期 決算補足説明資料",
+"at": "2026-11-13"
+},
 "5885": {
 "via": "tdnet",
 "n": 3,
 "title": "2027年5月期 第1四半期 決算補足説明資料",
 "at": "2026-10-14",
 "last": "140120261013549949"
+},
+"5892": {
+"last": "140120261112576575",
+"via": "tdnet",
+"n": 8,
+"title": "2027年３月期 第２四半期 決算説明資料",
+"at": "2026-11-13",
+"ir": "https://yutori.tokyo/ir/presentations/"
 },
 "590A": {
 "via": "tdnet",
@@ -2900,12 +3290,28 @@
 "lib": "https://www.suncall.co.jp/ir/",
 "ir": "https://www.suncall.co.jp/ir/"
 },
+"5998": {
+"last": "140120261113579931",
+"via": "tdnet",
+"n": 4,
+"title": "2027年３月期第２四半期決算補足資料",
+"at": "2026-11-13",
+"ir": "https://www.advanex.co.jp/ir/presentations/"
+},
 "6027": {
 "last": "140120261111573617",
 "via": "tdnet",
 "n": 5,
 "title": "2027年３月期 第2四半期 決算説明資料",
 "at": "2026-11-11"
+},
+"6029": {
+"last": "140120261112576889",
+"via": "tdnet",
+"n": 4,
+"title": "2026年12月期 第３四半期 決算説明資料",
+"at": "2026-11-13",
+"ir": "https://www.artra-group.co.jp/ir/"
 },
 "6042": {
 "last": "https://www.nikkinet.co.jp/pdf/closing_account_2q_hi_136.pdf",
@@ -2986,7 +3392,7 @@
 "note": "추정 IR 주소가 404·PDF 0개라 설명회 자료 확인 못 함(재조사 필요)"
 },
 "6104": {
-"last": "140120261110572024",
+"last": "140120261116581698",
 "via": "tdnet",
 "n": 9,
 "title": "2027年3月期第2四半期（中間期）決算補足資料",
@@ -3002,7 +3408,7 @@
 "n": 2,
 "title": "2026年3月期 決算説明会資料",
 "at": "2026-06-15",
-"last": "140120260615570571"
+"last": "140120261214595900"
 },
 "6134": {
 "last": "140120261105565177",
@@ -3022,7 +3428,7 @@
 "title": "2026年３月期決算説明会資料",
 "at": "2026-05-26",
 "ir": "https://www.asahidia.co.jp/ir/",
-"last": "140120260526547584"
+"last": "140120261119583133"
 },
 "6141": {
 "last": "https://www.dmgmori.co.jp/corporate/ir/ir_library/pdf/fy2026_3shihanki_ex.pdf",
@@ -3064,7 +3470,15 @@
 "title": "2026年３月期　決算補足説明資料",
 "at": "2026-05-13",
 "ir": "https://www.punch.co.jp/ir/library/",
-"last": "140120260512525936"
+"last": "140120261125585880"
+},
+"6167": {
+"last": "https://www.release.tdnet.info/inbs/140120261126586553.pdf",
+"via": "tdnet",
+"n": 3,
+"title": "2027年3月期第2四半期決算 補足説明資料",
+"at": "2026-11-26",
+"ir": "https://www.fujidie.co.jp/ir/"
 },
 "6176": {
 "via": "ir",
@@ -3078,7 +3492,7 @@
 "at": "2026-11-13"
 },
 "6184": {
-"last": "140120260910534180",
+"last": "140120261210594476",
 "via": "tdnet",
 "n": 4,
 "title": "2027年１月期 第２四半期決算説明資料",
@@ -3110,6 +3524,22 @@
 "at": "2026-11-06",
 "ir": "https://corp.jrcnet.co.jp/ir/presentations/"
 },
+"6227": {
+"last": "140120261112575399",
+"via": "tdnet",
+"n": 4,
+"title": "2027年６月期 第１四半期決算短信補足説明資料",
+"at": "2026-11-13",
+"ir": "https://www.ai-mech.com/ir/presentations/"
+},
+"6229": {
+"last": "140120261112577262",
+"via": "tdnet",
+"n": 4,
+"title": "2027年３月期第２四半期（中間期）決算説明資料",
+"at": "2026-11-13",
+"ir": "https://www.okm-net.jp/ir/ir-library/results-briefing-materials/"
+},
 "6237": {
 "via": "tdnet",
 "n": 3,
@@ -3132,7 +3562,7 @@
 "note": "PDF 1(중기방침)만, 설명회 자료 미확인"
 },
 "6240": {
-"last": "140120261104563462",
+"last": "140120261120583869",
 "via": "tdnet",
 "n": 7,
 "title": "2027年３月期第２四半期決算説明資料（速報版）",
@@ -3184,7 +3614,7 @@
 "note": "추정 IR 주소가 안 열리거나 PDF 0개·결산단신만 보여 설명회 자료 확인 못 함"
 },
 "6284": {
-"last": "140120261110572445",
+"last": "140120261120584497",
 "via": "tdnet",
 "n": 7,
 "title": "2026年9月期　決算補足資料",
@@ -3201,10 +3631,10 @@
 "title": "2026年３月期決算説明会資料",
 "at": "2026-06-05",
 "ir": "https://www.kawata.cc/ir/library/",
-"last": "140120260605563692"
+"last": "140120261124584780"
 },
 "6294": {
-"last": "140120261110571830",
+"last": "140120261125585724",
 "via": "tdnet",
 "n": 9,
 "title": "2027年３月期 第２四半期 決算短信補足資料",
@@ -3224,6 +3654,20 @@
 "via": "none",
 "note": "日立建機. 설명회 有(단신)이나 IR 페이지 미확인"
 },
+"6306": {
+"last": "140120261208593326",
+"via": "tdnet",
+"n": 13,
+"title": "2027年3月期 第2四半期 決算説明会スクリプト_質疑応答スクリプト",
+"at": "2026-12-08",
+"ir": "https://www.nikko-net.co.jp/ir/"
+},
+"6317": {
+"last": "https://www.kiw.co.jp/news/attachments/261120_ir.pdf",
+"via": "ir",
+"lib": "https://www.kiw.co.jp/ir/",
+"ir": "https://www.kiw.co.jp/ir/"
+},
 "6323": {
 "via": "tdnet",
 "n": 4,
@@ -3231,7 +3675,7 @@
 "at": "2026-10-08"
 },
 "6324": {
-"last": "140120260807515115",
+"last": "140120261118582977",
 "via": "tdnet",
 "n": 2,
 "title": "2027年３月期 第１四半期 決算説明資料",
@@ -3314,7 +3758,7 @@
 "ir": "https://www.nikkiso.co.jp/ir/library/presentations.html"
 },
 "6381": {
-"last": "140120261110570996",
+"last": "140120261119583562",
 "via": "tdnet",
 "n": 7,
 "title": "2027年3月期第2四半期決算補足説明資料",
@@ -3335,7 +3779,7 @@
 "title": "2026年3月期 決算説明資料",
 "at": "2026-06-09",
 "ir": "https://www.yuken.co.jp/ir_news",
-"last": "140120260608565630"
+"last": "140120261127587649"
 },
 "6395": {
 "last": "140120261104563856",
@@ -3344,6 +3788,14 @@
 "title": "2026年第3四半期(1-9月)決算説明資料",
 "at": "2026-11-04",
 "ir": "https://www.tadano.co.jp/ir/"
+},
+"6405": {
+"last": "140120261113579386",
+"via": "tdnet",
+"n": 5,
+"title": "2027年3月期 第2四半期決算補足資料",
+"at": "2026-11-13",
+"ir": "https://suzumo.co.jp/ir/"
 },
 "6407": {
 "via": "ir",
@@ -3543,8 +3995,32 @@
 "at": "2026-10-15",
 "ir": "https://www.baycurrent.co.jp/ir/library"
 },
+"6538": {
+"last": "140120261026556025",
+"via": "tdnet",
+"n": 4,
+"title": "2027年３月期　第２四半期（中間期）決算説明資料",
+"at": "2026-11-13",
+"ir": "https://disruptors.co.jp/ir/"
+},
 "6547": {
 "via": "none"
+},
+"6563": {
+"last": "140120261112575853",
+"via": "tdnet",
+"n": 3,
+"title": "2026年９月期第３四半期 決算説明資料",
+"at": "2026-08-14",
+"ir": "https://mirai-works.co.jp/ir/library/"
+},
+"6564": {
+"last": "140120261111572732",
+"via": "tdnet",
+"n": 4,
+"title": "2027年3月期 第2四半期決算説明資料",
+"at": "2026-11-13",
+"ir": "https://www.midac.jp/ir/"
 },
 "6565": {
 "via": "ir",
@@ -3587,9 +4063,31 @@
 "lib": "https://ebrain.co.jp/ir/",
 "ir": "https://ebrain.co.jp/ir/"
 },
+"6616": {
+"last": "140120261119583137",
+"via": "tdnet",
+"n": 4,
+"title": "2027年3月期 第2四半期決算説明資料",
+"at": "2026-11-19",
+"ir": "https://ir.torex.co.jp/ja/library/presentation.html"
+},
+"6622": {
+"last": "https://www.daihen.co.jp/ir/ir_pdf/2026_1105_kessanhosoku.pdf",
+"via": "ir",
+"lib": "https://www.daihen.co.jp/ir/library/presentation.html",
+"ir": "https://www.daihen.co.jp/ir/library/presentation.html"
+},
 "6626": {
 "via": "none",
 "note": "추정 IR 주소가 404·PDF 0개라 설명회 자료 확인 못 함(재조사 필요)"
+},
+"6627": {
+"last": "140120261112575414",
+"via": "tdnet",
+"n": 4,
+"title": "2026年12月期 第３四半期 決算説明資料",
+"at": "2026-11-13",
+"ir": "https://www.teraprobe.com/ir/library/"
 },
 "6629": {
 "last": "140120261023554970",
@@ -3616,8 +4114,16 @@
 "lib": "https://www.cgshd.co.jp/ir/ir_library/presentation/",
 "ir": "https://www.cgshd.co.jp/ir/ir_library/presentation/"
 },
+"6637": {
+"last": "140120261112577288",
+"via": "tdnet",
+"n": 4,
+"title": "2027年３月期 第２四半期（中間期）決算短信補足資料",
+"at": "2026-11-13",
+"ir": "https://www.terasaki.co.jp/investor/earnings.html"
+},
 "6638": {
-"last": "140120261110570663",
+"last": "140120261118582631",
 "via": "tdnet",
 "n": 6,
 "title": "2027年3月期 第2四半期 決算説明資料",
@@ -3845,7 +4351,7 @@
 "title": "2026年3月期 決算説明会資料",
 "at": "2026-05-22",
 "ir": "https://www.icom.co.jp/ir/fiscal-year-financial-report/",
-"last": "140120260522544389"
+"last": "140120261119583310"
 },
 "6834": {
 "via": "ir",
@@ -3874,7 +4380,7 @@
 "n": 4,
 "title": "2027年3月期 第1四半期 決算補足説明資料",
 "at": "2026-08-18",
-"last": "140120260817521579"
+"last": "140120261116581040"
 },
 "6855": {
 "last": "140120261113578134",
@@ -3946,6 +4452,22 @@
 "lib": "https://www.geomatec.co.jp/ir/library/presentation.html",
 "ir": "https://www.geomatec.co.jp/ir/library/presentation.html"
 },
+"6908": {
+"last": "140120261113579730",
+"via": "tdnet",
+"n": 4,
+"title": "2027年3月期第2四半期決算補足資料",
+"at": "2026-11-13",
+"ir": "https://www.irisoele.com/jp/ir/documents/results/"
+},
+"6914": {
+"last": "140120261113578158",
+"via": "tdnet",
+"n": 4,
+"title": "2026年12月期 第3四半期 決算説明資料",
+"at": "2026-11-13",
+"ir": "https://www.optexgroup.co.jp/shareholder/library/results.html"
+},
 "6919": {
 "via": "ir",
 "ir": "https://www.kel.jp/ir/",
@@ -3968,6 +4490,12 @@
 "6943": {
 "via": "none",
 "note": "추정 IR 주소가 안 열리거나 PDF 0개·결산단신만 보여 설명회 자료 확인 못 함"
+},
+"6951": {
+"last": "https://www.jeol.co.jp/assets/pdf/ir/financial_report/financial_report_61_5_K1cGir.pdf",
+"via": "ir",
+"lib": "https://www.jeol.co.jp/ir/financial_report/",
+"ir": "https://www.jeol.co.jp/ir/financial_report/"
 },
 "6952": {
 "via": "tdnet",
@@ -4078,6 +4606,21 @@
 "at": "2026-11-12",
 "ir": "https://www.alue.co.jp/ir/presentations/"
 },
+"7048": {
+"last": "140120261113579207",
+"via": "tdnet",
+"n": 4,
+"title": "2026年12月期 第３四半期 決算説明資料",
+"at": "2026-11-13"
+},
+"7057": {
+"last": "140120261113580011",
+"via": "tdnet",
+"n": 8,
+"title": "2027年3月期第2四半期 決算説明資料",
+"at": "2026-11-13",
+"ir": "https://www.ncn-se.co.jp/ir/library/"
+},
 "7069": {
 "last": "140120261112575911",
 "via": "tdnet",
@@ -4091,6 +4634,14 @@
 "n": 4,
 "title": "2026年９月期第３四半期決算説明資料",
 "at": "2026-08-14"
+},
+"7072": {
+"last": "140120261112576945",
+"via": "tdnet",
+"n": 4,
+"title": "2026年９月期 通期決算説明資料",
+"at": "2026-11-13",
+"ir": "https://corp.intimatemerger.com/ir/"
 },
 "7085": {
 "via": "tdnet",
@@ -4261,6 +4812,14 @@
 "at": "2026-07-15",
 "ir": "https://twostone-s.com/ir/presentations/"
 },
+"7354": {
+"last": "140120261112577198",
+"via": "tdnet",
+"n": 4,
+"title": "2026年12月期第3四半期決算説明資料",
+"at": "2026-11-13",
+"ir": "https://dmix.co.jp/ir/"
+},
 "7366": {
 "via": "tdnet",
 "n": 4,
@@ -4306,7 +4865,7 @@
 "note": "공식 IR 접속 실패"
 },
 "7458": {
-"last": "140120261109569005",
+"last": "140120261120583929",
 "via": "tdnet",
 "n": 6,
 "title": "2027年3月期中間期決算補足説明資料",
@@ -4497,6 +5056,21 @@
 "at": "2026-10-29",
 "ir": "https://www.micreed.co.jp/ir/"
 },
+"7694": {
+"last": "140120261112576498",
+"via": "tdnet",
+"n": 4,
+"title": "2027年３月期第２四半期決算説明会資料",
+"at": "2026-11-13",
+"ir": "https://itsumo365.co.jp/ir/library/"
+},
+"7695": {
+"last": "140120261113578245",
+"via": "tdnet",
+"n": 4,
+"title": "2027年3月期 第2四半期決算説明資料",
+"at": "2026-11-13"
+},
 "7701": {
 "via": "none",
 "note": "IR 페이지 접속 실패"
@@ -4531,6 +5105,14 @@
 "title": "2027年３月期 第２四半期（中間期）決算説明資料",
 "at": "2026-11-02",
 "ir": "https://www.aichitokei.co.jp/ir/library/"
+},
+"7726": {
+"last": "https://www.release.tdnet.info/inbs/140120261106568216.pdf",
+"via": "tdnet",
+"n": 2,
+"title": "2027年度3月期 第2四半期（中間期）決算補足説明資料",
+"at": "2026-11-17",
+"ir": "https://www.kuroda-precision.co.jp/ir/"
 },
 "7727": {
 "via": "ir",
@@ -4585,7 +5167,7 @@
 "ir": "https://www.hoya.com/ir/library/"
 },
 "7745": {
-"last": "140120261105565287",
+"last": "140120261130588607",
 "via": "tdnet",
 "n": 7,
 "title": "2027年３月期 第２四半期決算説明補足資料",
@@ -4634,6 +5216,14 @@
 "n": 5,
 "title": "2027年３月期 第２四半期決算説明資料",
 "at": "2026-11-13"
+},
+"7782": {
+"last": "140120261102562618",
+"via": "tdnet",
+"n": 4,
+"title": "2026年12月期　第3四半期決算説明資料",
+"at": "2026-11-13",
+"ir": "https://www.sincere-vision.com/ir/library/presentation.html"
 },
 "7791": {
 "last": "140120261112576865",
@@ -4894,7 +5484,7 @@
 "title": "2026年３月期　第２四半期決算説明資料",
 "at": "2025-11-19",
 "ir": "https://www.globeride.co.jp/ir/stockholder/",
-"last": "140120251119506300"
+"last": "140120261118582751"
 },
 "7994": {
 "via": "none",
@@ -4990,7 +5580,7 @@
 "ir": "https://corporate.jp.canon/ir/library"
 },
 "8061": {
-"last": "140120261106567386",
+"last": "140120261120584053",
 "via": "tdnet",
 "n": 6,
 "title": "決算補足説明資料_2027年3月期第2四半期",
@@ -5194,7 +5784,7 @@
 "note": "추정 IR 주소가 404·PDF 0개라 설명회 자료 확인 못 함(재조사 필요)"
 },
 "8255": {
-"last": "140120261015551755",
+"last": "140120261127587935",
 "via": "tdnet",
 "n": 5,
 "title": "2027年３月期 第２四半期（中間期）決算説明資料",
@@ -5600,6 +6190,14 @@
 "ok": false,
 "note": "PDF 0개(JS 추정)"
 },
+"9159": {
+"last": "140120261113578543",
+"via": "tdnet",
+"n": 4,
+"title": "2027年６月期 第１四半期決算説明資料",
+"at": "2026-11-13",
+"ir": "https://www.w-tokyo.co.jp/ir/library/presentation/"
+},
 "9166": {
 "via": "ir",
 "lib": "https://genda.jp/ir/",
@@ -5630,11 +6228,27 @@
 "ir": "https://www.starflyer.jp/ir/",
 "note": "추정 IR 주소가 404·PDF 0개라 설명회 자료 확인 못 함(재조사 필요)"
 },
+"9211": {
+"last": "140120261113578065",
+"via": "tdnet",
+"n": 6,
+"title": "2026年12月期 第３四半期決算説明資料スマホ向けサマリ版",
+"at": "2026-11-13",
+"ir": "https://f-code.co.jp/ir/library/briefing-list/"
+},
 "9216": {
 "via": "ir",
 "lib": "https://www.bewith.net/ir/library/presentations/",
 "ok": false,
 "note": "ビーウィズ 決算説明会資料 페이지. JS로 PDF 0개"
+},
+"9233": {
+"last": "140120261113578835",
+"via": "tdnet",
+"n": 2,
+"title": "2026年９月期 決算補足説明資料",
+"at": "2026-11-13",
+"ir": "https://www.ajiko.co.jp/ir/"
 },
 "9256": {
 "last": "140120261110572337",
@@ -5691,6 +6305,14 @@
 "at": "2026-11-06",
 "ir": "https://www.coacha.com/ir/"
 },
+"9341": {
+"last": "140120261113579801",
+"via": "tdnet",
+"n": 4,
+"title": "2027年３月期第２四半期決算説明資料",
+"at": "2026-11-13",
+"ir": "https://genova.co.jp/ir/presentation.html"
+},
 "9343": {
 "last": "140120261110570414",
 "via": "tdnet",
@@ -5699,13 +6321,21 @@
 "at": "2026-11-10",
 "ir": "https://www.ibis.ne.jp/ir/library/"
 },
+"9344": {
+"last": "140120261112577556",
+"via": "tdnet",
+"n": 4,
+"title": "2027年6月期 第1四半期決算説明資料",
+"at": "2026-11-13",
+"ir": "https://axc-g.co.jp/ir/library/presentation/"
+},
 "9366": {
 "via": "tdnet",
 "n": 2,
 "title": "2026年3月期決算説明会資料",
 "at": "2026-06-05",
 "ir": "https://www.srt.co.jp/ir/library/materials.html",
-"last": "140120260605564272"
+"last": "140120261211595375"
 },
 "9401": {
 "via": "ir",
@@ -5863,8 +6493,16 @@
 "title": "Daigasグループ　2027年3月期　第2四半期決算　プレゼンテーション資料",
 "at": "2026-10-29"
 },
+"9553": {
+"last": "140120261113578366",
+"via": "tdnet",
+"n": 4,
+"title": "2026年９月期 決算説明会資料",
+"at": "2026-11-13",
+"ir": "https://www.microad.co.jp/ir/library/"
+},
 "9564": {
-"last": "140120261112575211",
+"last": "140120261124584778",
 "via": "tdnet",
 "n": 13,
 "title": "2026年9月期通期 決算補足説明資料",
@@ -5953,6 +6591,12 @@
 "ir": "https://nishio-grp.co.jp/ir/irlibrary/financialresults/",
 "note": "추정 IR 주소가 안 열리거나 PDF 0개·결산단신만 보여 설명회 자료 확인 못 함"
 },
+"9706": {
+"last": "https://www.tokyo-airport-bldg.co.jp/files/ir/000017909.pdf",
+"via": "ir",
+"lib": "https://www.tokyo-airport-bldg.co.jp/company/ir/library/",
+"ir": "https://www.tokyo-airport-bldg.co.jp/company/ir/library/"
+},
 "9708": {
 "via": "tdnet",
 "n": 2,
@@ -6014,7 +6658,7 @@
 "n": 2,
 "title": "2026年9月期　中間期決算説明会資料",
 "at": "2026-05-22",
-"last": "140120260521543986"
+"last": "140120261120583860"
 },
 "9828": {
 "via": "tdnet",
