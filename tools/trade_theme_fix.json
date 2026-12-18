@@ -227,6 +227,242 @@
      "why": "12/15 상한가·12/16 +18% 대, 이틀 약 60% 상승으로 2차 랠리 상승률 1위"
     }
    ]
+  },
+  "abb7d5a92": {
+   "name": "의료AI·AI 바이오 플랫폼",
+   "d": "20261218",
+   "note": "트레이더들은 이 테마를 AI 신약 검증·바이오파운드리(프로티나), 오가노이드·3차원 세포배양 약효평가(엠비디·오가노이드사이언스·토모큐브·큐리오시스), AI 신약 플랫폼(온코크로스·파로스아이바이오), 의료 플랫폼(GC메디아이), 의료AI 대장(루닛)으로 묶는다. 12/15·12/18 오가노이드 특징주와 10~12월 의료AI·AI 신약 관련주 기사에 같은 이름들이 반복해서 나왔다. 기존 4종목은 이번 주 특징주·시황 기사에 모두 나오고 같이 움직여 빼지 않는다. 영상 판독 AI(뷰노·코어라인소프트·뉴로핏 등)·씨어스·쓰리빌리언은 「의료AI」 테마(a6239271f)에 둔다. 신테카바이오는 AI 신약 기사에 자주 묶이지만 12/18 -3.0%로 테마와 반대로 움직여 넣지 않았다",
+   "add": [
+    {
+     "c": "476040",
+     "n": "오가노이드사이언스",
+     "why": "12/15 오가노이드 특징주(엠비디 상한가와 동반 +17%), 12/18 오가노이드 관련주 기사(+10%대)에 엠비디와 같이 묶임. 식약처 과제로 오가노이드 시험법 표준작업절차 마련(12/14 발표). 12/18 +7.9%",
+     "src": [
+      "https://www.newspim.com/news/view/20261215000276",
+      "https://www.cbci.co.kr/news/articleView.html?idxno=637395"
+     ]
+    },
+    {
+     "c": "475960",
+     "n": "토모큐브",
+     "why": "12/18 오가노이드 관련주 기사에 엠비디·오가노이드사이언스와 함께 등장, 12/18 X 시황 정리에서 오가노이드 테마로 분류. 3차원 세포 관찰 현미경. 12/18 +8.5%, 1주 +25.7%",
+     "src": [
+      "https://www.cbci.co.kr/news/articleView.html?idxno=637395",
+      "https://x.com/ilpyung98/status/2133818684846272880"
+     ]
+    },
+    {
+     "c": "494120",
+     "n": "큐리오시스",
+     "why": "12/18 뷰노 특징주 기사에서 의료기기 테마 동반 강세(+10%)로, 12/18 X 시황 정리에서 오가노이드·생명과학 도구 테마 동반 상승으로 거론. 세포 이미징 자동화 장비. 12/18 +12.0%, 1개월 +77.7%",
+     "src": [
+      "https://www.widedaily.com/news/articleView.html?idxno=306674",
+      "https://x.com/ilpyung98/status/2133818684846272880"
+     ]
+    },
+    {
+     "c": "382150",
+     "n": "온코크로스",
+     "why": "12/18 코어라인소프트·뷰노 특징주 두 건에서 테마 동반 강세(+7~10%)로, 12/17·12/18 의료AI 관련주 기사에서 AI 신약 개발 플랫폼 종목으로 반복 거론. 12/18 +9.5%",
+     "src": [
+      "https://www.widedaily.com/news/articleView.html?idxno=306626",
+      "https://www.widedaily.com/news/articleView.html?idxno=306674",
+      "https://www.pinpointnews.co.kr/news/articleView.html?idxno=515337"
+     ]
+    },
+    {
+     "c": "388870",
+     "n": "파로스아이바이오",
+     "why": "10/26·11/26·12/10·12/17·12/18 의료AI 관련주 기사에서 AI 기반 신약 후보물질 발굴 종목으로 온코크로스와 함께 반복 거론. 12/18 +3.4%로 약하게 동행",
+     "src": [
+      "https://www.pinpointnews.co.kr/news/articleView.html?idxno=515337",
+      "https://www.pinpointnews.co.kr/news/articleView.html?idxno=515630",
+      "https://www.pinpointnews.co.kr/news/articleView.html?idxno=512902"
+     ]
+    }
+   ],
+   "del": [],
+   "lead_view": [
+    {
+     "c": "498150",
+     "n": "엠비디",
+     "why": "12/15·12/18 상한가, 오가노이드 특징주 기사마다 첫머리에 등장하고 X 시황 정리에서 상승률 2위로 다뤄짐"
+    },
+    {
+     "c": "468530",
+     "n": "프로티나",
+     "why": "AI 바이오파운드리 대표주 — 대신·키움·한투 보고서가 잇따라 다룸(11/30~12/17), 테마 안 거래대금 2위(12/18 약 220억원)"
+    },
+    {
+     "c": "328130",
+     "n": "루닛",
+     "why": "12/18 건강관리기술 시황 기사에서 거래대금 상위 가장 큰 비중으로 거론, 테마 안 거래대금 1위(12/18 약 440억원)"
+    }
+   ]
+  },
+  "a681155e6": {
+   "name": "양자암호·PQC",
+   "d": "20261218",
+   "note": "테마 스캔은 12/18 재료가 나온 우리넷·다우데이타와 통신장비주 위주로 잡았다. 트레이더·특징주 기사는 양자보안을 QKD 전송장비(우리넷·코위버), PUF·PQC 보안칩(아이씨티케이), PQC 인증·암호 솔루션(드림시큐리티·한컴위드), 양자난수 VPN(엑스게이트)으로 묶어 11/30(EU 양자법 초안)·12/3~4(NSA 권고)·12/18(정부 대책·하나증권) 세 번 같이 움직였다. 아이크래프트는 양자 제품이 확인되지 않은 네트워크 SI·엔비디아 스위치 공급사여서 뺐다. 다우기술은 다우데이타 그룹 동반주로 12/18 같이 올라 이번엔 두었다. 우리로·한국첨단소재는 광통신 겸 양자암호로 반복 묶여 유지.",
+   "add": [
+    {
+     "c": "056360",
+     "n": "코위버",
+     "why": "자체 QKD 장비 국정원 보안요구사항 충족 인증 — 11/30·12/3·12/4·12/18 양자암호 특징주에 반복, 12/18 정부 PQC 대책 직접 수혜로 +20.97%",
+     "src": [
+      "https://www.etoday.co.kr/news/view/2662765",
+      "https://www.widedaily.com/news/articleView.html?idxno=305587",
+      "https://www.namdonews.com/news/articleView.html?idxno=930828"
+     ]
+    },
+    {
+     "c": "456010",
+     "n": "아이씨티케이",
+     "why": "VIA PUF+PQC 보안칩 — 하나증권(12/14 인용·12/18 보고서) 우리넷과 함께 수혜주, 11/30 EU 양자법 초안에 상한가, X 트레이더가 '하드웨어 양자암호 대장'으로 지칭",
+     "src": [
+      "https://www.yna.co.kr/view/AKR20261218031300008",
+      "https://www.widedaily.com/news/articleView.html?idxno=305402",
+      "https://x.com/Liberty0918/status/2132424231137030410"
+     ]
+    },
+    {
+     "c": "203650",
+     "n": "드림시큐리티",
+     "why": "PKI 인증·암호 솔루션 — 11/30·12/4·12/18 양자보안 특징주에 반복, 12/18 일평 상위 50 보안·양자암호 묶음",
+     "src": [
+      "https://www.etoday.co.kr/news/view/2662765",
+      "https://www.widedaily.com/news/articleView.html?idxno=305588",
+      "https://x.com/ilpyung98/status/2133818684846272880"
+     ]
+    },
+    {
+     "c": "054920",
+     "n": "한컴위드",
+     "why": "국내 최초 PQC 국정원 인증, 공공·금융 PQC 실증 — 12/4 美 PQC 권고 특징주 +20%대, 12/18 정부 대책 특징주",
+     "src": [
+      "https://www.widedaily.com/news/articleView.html?idxno=305588",
+      "https://www.etoday.co.kr/news/view/2662765"
+     ]
+    },
+    {
+     "c": "356680",
+     "n": "엑스게이트",
+     "why": "양자난수 적용 퀀텀 VPN — 11/30 EU 양자법 초안에 상한가, 12/3·12/4 양자암호 테마 특징주에 반복",
+     "src": [
+      "https://www.namdonews.com/news/articleView.html?idxno=930828",
+      "https://www.widedaily.com/news/articleView.html?idxno=305585"
+     ]
+    }
+   ],
+   "del": [
+    {
+     "c": "052460",
+     "n": "아이크래프트",
+     "why": "네트워크 SI·엔비디아 스위치 공급사로 양자암호 제품·매출이 확인되지 않음 — 12/18 상승도 엔비디아 급등·네이버클라우드 수주가 배경(일평)"
+    }
+   ],
+   "lead_view": [
+    {
+     "c": "115440",
+     "n": "우리넷",
+     "why": "하나증권 12/18 QKD 수혜주 지목, 거래대금 919억원으로 테마 최대, 일평 '양자보안 대표주'"
+    },
+    {
+     "c": "032190",
+     "n": "다우데이타",
+     "why": "12/18 상한가, BTQ 합작법인 재료로 장중 특징주·X에서 보안·양자 '주도주'로 불림"
+    },
+    {
+     "c": "456010",
+     "n": "아이씨티케이",
+     "why": "하나증권·X 트레이더가 꼽는 하드웨어 양자암호(PUF+PQC) 대장, 11/30 상한가"
+    }
+   ]
+  },
+  "a6239271f": {
+   "name": "의료AI",
+   "d": "20261218",
+   "note": "트레이더들은 의료AI를 영상 판독 AI(루닛·뷰노·코어라인소프트·제이엘케이·딥노이드·뉴로핏)와 AI 환자 모니터링(씨어스), 유전체 AI(쓰리빌리언)로 한 묶음으로 사고판다. 12/15·12/17·12/18 의료AI 시황 기사와 11/25·12/18 특징주에 같은 이름들이 반복해서 같이 나왔다. 기존 2종목(쓰리빌리언·루닛)은 이 기간 테마 기사마다 나오고 같이 움직여 빼지 않는다. AI 신약(온코크로스·파로스아이바이오·프로티나)과 EMR(GC메디아이)은 'AI 바이오 플랫폼' 테마(abb7d5a92) 쪽에 둔다",
+   "add": [
+    {
+     "c": "338220",
+     "n": "뷰노",
+     "why": "11/25·12/18 의료AI 특징주(12/18 +12.2%), 12/17·12/18 의료AI 관련주 시황 기사에 반복 등장. 흉부 CT·안저 판독 AI, 생체신호 심정지 예측 AI",
+     "src": [
+      "https://www.widedaily.com/news/articleView.html?idxno=306674",
+      "https://www.widedaily.com/news/articleView.html?idxno=304608",
+      "https://www.cbci.co.kr/news/articleView.html?idxno=637396",
+      "https://www.yna.co.kr/view/AKR20261218074951008?input=1195m"
+     ]
+    },
+    {
+     "c": "384470",
+     "n": "코어라인소프트",
+     "why": "12/18 의료AI 특징주(공공의료 AI 검진 부각, +11.4%), 12/17 의료AI 관련주 기사에서 상승 선두, 12/18 CBC 기사 1위. CT 영상 분석(폐암 검진) AI",
+     "src": [
+      "https://www.widedaily.com/news/articleView.html?idxno=306626",
+      "https://www.pinpointnews.co.kr/news/articleView.html?idxno=515337",
+      "https://www.cbci.co.kr/news/articleView.html?idxno=637396"
+     ]
+    },
+    {
+     "c": "380550",
+     "n": "뉴로핏",
+     "why": "11/25 의료AI 특징주(미국 의료영상 AI 기업 제휴), 12/15·12/17·12/18 의료AI 관련주 기사에 반복 등장. 뇌영상 정량분석 AI. 1주 +18%로 테마와 같이 움직임",
+     "src": [
+      "https://www.widedaily.com/news/articleView.html?idxno=304606",
+      "https://www.cbci.co.kr/news/articleView.html?idxno=636269",
+      "https://www.pinpointnews.co.kr/news/articleView.html?idxno=515337"
+     ]
+    },
+    {
+     "c": "458870",
+     "n": "씨어스",
+     "why": "12/18 의료AI 특징주(+12.2%, 연매출 1000억 가시화), 12/15 의료AI 관련주 기사, 12/18 마감 시황에서 의료AI 상승 선두로 거론. AI 기반 입원환자 모니터링 '씽크'. 의료AI 안 거래대금 최대급(20일 평균 약 90억)",
+     "src": [
+      "https://www.widedaily.com/news/articleView.html?idxno=306685",
+      "https://www.cbci.co.kr/news/articleView.html?idxno=636269",
+      "https://www.pinpointnews.co.kr/news/articleView.html?idxno=515804",
+      "https://x.com/ilpyung98/status/2133818684846272880"
+     ]
+    },
+    {
+     "c": "322510",
+     "n": "제이엘케이",
+     "why": "12/17 의료AI 관련주 기사에서 의료 영상 진단 종목으로, 12/18 CBC 의료AI 관련주 기사에서 +7.4%로 묶임. 뇌졸중 영상 분석 AI. 다만 1개월 -29%로 최근 테마 흐름보다 약함",
+     "src": [
+      "https://www.pinpointnews.co.kr/news/articleView.html?idxno=515337",
+      "https://www.cbci.co.kr/news/articleView.html?idxno=637396"
+     ]
+    },
+    {
+     "c": "315640",
+     "n": "딥노이드",
+     "why": "12/18 CBC 의료AI 관련주 기사(+5.6%), 12/18 핀포인트 의료AI 관련주 목록에 같이 묶임. 의료영상 AI 판독 솔루션. 거래대금이 작다(20일 평균 약 1.4억)",
+     "src": [
+      "https://www.cbci.co.kr/news/articleView.html?idxno=637396",
+      "https://www.pinpointnews.co.kr/news/articleView.html?idxno=515630"
+     ]
+    }
+   ],
+   "del": [],
+   "lead_view": [
+    {
+     "c": "328130",
+     "n": "루닛",
+     "why": "기사·블로그에서 '코스닥 의료AI 대장주'로 불림. 의료AI 안 거래대금 1위(20일 평균 약 338억), 12/18 장중 2만원 돌파가 기사 제목"
+    },
+    {
+     "c": "458870",
+     "n": "씨어스",
+     "why": "12/18 블로그 섹터 정리에서 의료AI 대장(거래대금 180억), X 시황 글에서 의료AI 중 매출이 확인되는 종목으로 꼽힘"
+    },
+    {
+     "c": "338220",
+     "n": "뷰노",
+     "why": "12/18 의료AI 특징주·시황 기사 제목에 루닛과 함께 등장, 12/18 갭상승 예상 카페 글에서도 대장 목록에 포함"
+    }
+   ]
   }
  }
 }
