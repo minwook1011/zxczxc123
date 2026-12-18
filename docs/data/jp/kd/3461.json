@@ -1643,6 +1643,22 @@
     "callc": 4525,
     "bpo_yoy": 7.1,
     "clarice_yoy": 2.9
+   },
+   {
+    "x": "26.10",
+    "bpo": 146255,
+    "clarice": 82563,
+    "callc": 4557,
+    "bpo_yoy": null,
+    "clarice_yoy": null
+   },
+   {
+    "x": "26.11",
+    "bpo": 146299,
+    "clarice": 83117,
+    "callc": 4579,
+    "bpo_yoy": null,
+    "clarice_yoy": null
    }
   ]
  }
