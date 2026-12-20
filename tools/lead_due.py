@@ -38,7 +38,10 @@ import lead_release as RL   # noqa: E402  출처별 공표일·시각 표(tools/
 KST = timezone(timedelta(hours=9))
 ROOT, LEAD, MAC = B.ROOT, B.LEAD, B.MAC
 OUT = os.path.join(LEAD, "due.json")
-TG = [r"G:\다른 컴퓨터\회사컴\vantage-0910\send_telegram.py"]
+# 텔레그램 보낼 스크립트 — 2026-12-21 사용자: G드라이브(구글) 연결은 전부 원드라이브로.
+# 개인 경로는 커밋 규칙상 코드에 적지 않는다 — 이 PC 의 사용자 환경변수 LEAD_TG_SCRIPT(원드라이브 동기화 폴더의
+# vantage-0910\send_telegram.py)를 먼저 쓰고, 거기 봇 설정(telegram_bot.json, git 에 안 올라감)이 없으면 이 PC 의 100억 저장소로.
+TG = [p for p in [os.environ.get("LEAD_TG_SCRIPT"), r"C:\dev\vantage-0910\send_telegram.py"] if p]
 DRE = re.compile(r"(20\d\d)[-./년]\s*(\d{1,2})[-./월]\s*(\d{1,2})")
 
 # (회차, 공표 시각 KST, 출처 단서) — 위에서부터 처음 맞는 것. 회차 = 그 지표를 받으러 가는 예약 작업 시각.
@@ -283,7 +286,7 @@ def main():
             lines.append(f"…외 {len(fresh) - 15}개")
         lines.append("https://minwook1011.github.io/zxczxc123/lead.html")
         for p in TG:
-            if os.path.exists(p):
+            if os.path.exists(p) and (os.path.exists(os.path.join(os.path.dirname(p), "telegram_bot.json")) or os.environ.get("TELEGRAM_BOT_TOKEN")):
                 subprocess.run([sys.executable, p, "--text", "\n".join(lines)], cwd=os.path.dirname(p))
                 break
         else:
