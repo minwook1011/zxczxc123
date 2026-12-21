@@ -22,6 +22,7 @@
     return s + Math.round(a).toLocaleString("ko-KR") + "억";
   }
   function E(v) { return '<span class="' + cls(v) + '">' + eok(v, true) + "</span>"; }
+  function LS(c, d) { var s = D.stocks[c]; return '<span data-ls="' + c + '">' + P(s ? s.d1 : null, d) + "</span>"; }   // 장중 시세로 바뀌는 칸
   function ymd(s) { return s ? s.slice(0, 4) + "." + s.slice(4, 6) + "." + s.slice(6, 8) : ""; }
   function dday(n) { var d = new Date(Date.UTC(1970, 0, 1) + n * 864e5); return d; }
   function md(n) { var d = dday(n); return (d.getUTCMonth() + 1) + "/" + d.getUTCDate(); }
@@ -129,14 +130,14 @@
     return t.core ? '<i class="td-b core">핵심</i>' : t.auto ? '<i class="td-b auto">새 테마</i>' : '<i class="td-b spk">거래량 급증</i>';
   }
   function leadChips(t, n) {
-    return (t.lead || []).slice(0, n || 2).map(function (c) { var s = D.stocks[c]; return s ? '<span class="td-lc"><b>' + esc(s.n) + "</b>" + P(s.d1) + (s.nh20 ? '<i class="td-nh">신고가</i>' : "") + "</span>" : ""; }).join("");
+    return (t.lead || []).slice(0, n || 2).map(function (c) { var s = D.stocks[c]; return s ? '<span class="td-lc"><b>' + esc(s.n) + "</b>" + LS(c) + (s.nh20 ? '<i class="td-nh">신고가</i>' : "") + "</span>" : ""; }).join("");
   }
   function tA(id) { if (!(id in THA)) THA[id] = D.cmp && D.cmp[id] ? TA.analyze(D.cmp[id]) : null; return THA[id]; }
   function tBadges(t) { var A = tA(t.id); return A && window.IDX ? '<div class="td-ta" title="테마 지수 최근 60거래일 — ' + esc(A.dirT + " · " + A.skT + " · " + A.sig.t) + '">' + IDX.dirB(A) + IDX.skB(A) + "</div>" : ""; }
   function mktCard(name, m) {
-    var f = m.flow || {};
+    var f = m.flow || {}, key = name === "코스피" ? "KOSPI" : "KOSDAQ";
     var fl = [["개인", f.p], ["외국인", f.f], ["기관", f.i]].map(function (x) { return '<span><em>' + x[0] + "</em>" + E(x[1]) + "</span>"; }).join("");
-    return '<div class="td-mk"><div class="td-mk-h"><span class="td-mk-n">' + name + '</span><b>' + (m.c != null ? m.c.toLocaleString("ko-KR", { maximumFractionDigits: 2 }) : "—") + "</b>" + P(m.d1, 2) +
+    return '<div class="td-mk"><div class="td-mk-h"><span class="td-mk-n">' + name + '</span><b data-lic="' + key + '">' + (m.c != null ? m.c.toLocaleString("ko-KR", { maximumFractionDigits: 2 }) : "—") + '</b><span data-li="' + key + '">' + P(m.d1, 2) + "</span>" +
       '</div><div class="td-mk-s">' + spark(m.spark, 150, 34) + '<div class="td-mk-r"><span>1주 ' + P(m.w1) + "</span><span>1개월 " + P(m.m1) + "</span></div></div>" +
       '<div class="td-mk-f">' + fl + "</div></div>";
   }
@@ -152,7 +153,7 @@
     return '<a class="td-pk" href="#trd/t/' + t.id + '" data-st="--tc:' + (t.color || "var(--accent)") + '"><div class="td-pk-top"><span class="td-pk-no">' + (i + 1) + "</span>" + badge(t) +
       "</div>" +
       '<h3>' + esc(t.name) + "</h3>" + tBadges(t) +
-      '<div class="td-pk-ret"><div><em>오늘</em>' + P(st.d1) + "</div><div><em>1주</em>" + P(st.w1) + "</div><div><em>1개월</em>" + P(st.m1) + "</div></div>" +
+      '<div class="td-pk-ret"><div><em>오늘</em><span data-lt="' + t.id + '">' + P(st.d1) + "</span></div><div><em>1주</em>" + P(st.w1) + "</div><div><em>1개월</em>" + P(st.m1) + "</div></div>" +
       spark(t.spark, 300, 46, t.color) +
       '<ul class="td-pk-why">' + (t.reason || []).map(function (r) { return "<li>" + esc(r) + "</li>"; }).join("") + "</ul>" +
       (t.auto && t.why ? '<p class="td-pk-note">' + esc(t.why.length > 150 ? t.why.slice(0, 150) + "…" : t.why) + "</p>" : "") +
@@ -168,7 +169,7 @@
         return '<span class="td-tile" data-st="flex:' + g.codes.length + ";background:" + heatBg(v, k) + ";color:" + heatTx(v, k) + '" title="' + esc(g.name + "\n" + names) + '"><em>' + esc(g.name) + "</em><b>" + pct(v) + "</b></span>";
       }).join("");
       var fi = t.stats.fi || 0, w = Math.min(50, Math.abs(fi) / mx * 50);
-      return '<a class="td-hr" href="#trd/t/' + t.id + '"><span class="td-hn"><b>' + esc(t.name) + "</b>" + badge(t) + '</span><span class="td-hv">' + P(t.stats[k]) + '</span><span class="td-tiles">' + tiles + "</span>" +
+      return '<a class="td-hr" href="#trd/t/' + t.id + '"><span class="td-hn"><b>' + esc(t.name) + "</b>" + badge(t) + '</span><span class="td-hv"' + (k === "d1" ? ' data-lt="' + t.id + '"' : "") + ">" + P(t.stats[k]) + '</span><span class="td-tiles">' + tiles + "</span>" +
         '<span class="td-hf" title="5일 외국인+기관 순매수 ' + eok(t.stats.f5, true) + " (5일 거래대금의 " + pct(fi) + ')"><i class="' + (fi >= 0 ? "p" : "n") + '" data-st="width:' + w + '%"></i><em class="' + cls(fi) + '">' + eok(t.stats.f5, true) + "</em></span></a>";
     }).join("");
     var tabs = [["d1", "오늘"], ["w1", "1주"], ["m1", "1개월"]].map(function (x) { return '<button data-heat="' + x[0] + '"' + (k === x[0] ? ' class="on"' : "") + ">" + x[1] + "</button>"; }).join("");
@@ -178,7 +179,7 @@
   function themeCard(t) {
     var st = t.stats;
     return '<a class="td-tc" href="#trd/t/' + t.id + '" data-st="--tc:' + (t.color || "var(--accent)") + '"><div class="td-tc-h"><b>' + esc(t.name) + "</b>" + badge(t) + "</div>" +
-      '<div class="td-tc-m"><span class="td-tc-d ' + cls(st.d1) + '">' + pct(st.d1) + "</span>" + spark(t.spark, 120, 34, t.color) + "</div>" +
+      '<div class="td-tc-m"><span class="td-tc-d ' + cls(st.d1) + '" data-ltx="' + t.id + '">' + pct(st.d1) + "</span>" + spark(t.spark, 120, 34, t.color) + "</div>" +
       tBadges(t) + '<div class="td-tc-r"><span>1주 ' + P(st.w1) + "</span><span>1개월 " + P(st.m1) + "</span><span>3개월 " + P(st.m3) + "</span></div>" +
       '<div class="td-tc-s"><span title="오늘 오른 종목">상승 <b>' + st.up + "/" + st.n + '</b></span><span title="최근 20거래일 52주 신고가">신고가 <b>' + st.nh20 + '</b></span><span title="거래량 ÷ 20일 평균(중앙값)">거래량 <b>' + (st.vr != null ? st.vr.toFixed(1) + "배" : "—") + '</b></span><span title="5일 외국인+기관">수급 ' + E(st.f5) + "</span></div>" +
       '<div class="td-tc-l">' + leadChips(t) + "</div></a>";
@@ -296,7 +297,7 @@
       b.addEventListener("click", function () {
         V.heat = b.dataset.heat;
         var old = host.querySelector("#td-heatcard"); if (!old) return;
-        old.insertAdjacentHTML("afterend", heatBoard()); old.remove(); bindCharts(host.querySelector("#td-heatcard")); bindHeat();
+        old.insertAdjacentHTML("afterend", heatBoard()); old.remove(); bindCharts(host.querySelector("#td-heatcard")); bindHeat(); liveApply();
       });
     });
   }
@@ -312,12 +313,12 @@
   function renderHome() {
     var core = D.themes.filter(function (t) { return t.core; }), rest = D.themes.filter(function (t) { return !t.core; }).sort(function (a, b) { return (a.rk || 999) - (b.rk || 999); });
     var tone = !TR ? "neu" : TR.score >= 55 ? "up" : TR.score >= 35 ? "neu" : "dn";
-    host.innerHTML = tabs("") + '<header class="x-hero" data-io><div><div class="x-eyebrow">KRX · Theme Trading</div><h1>트레이딩</h1><p>한국 테마 · 밸류체인 · 수급 · 기준일 ' + ymd(D.asof) + ' <span class="x-live"><i></i>갱신 ' + esc(D.updated) + " KST</span></p></div>" +
+    host.innerHTML = tabs("") + '<header class="x-hero" data-io><div><div class="x-eyebrow">KRX · Theme Trading</div><h1>트레이딩</h1><p>한국 테마 · 밸류체인 · 수급 · 기준일 ' + ymd(D.asof) + ' <span class="x-live"><i></i>갱신 ' + esc(D.updated) + ' KST</span> <span data-lvb></span></p></div>' +
       (TR ? '<div class="x-verdict ' + tone + '"><em>지금 시장</em><b>' + esc(TR.label) + "</b><span>추세 점수 " + TR.score + " / 100</span></div>" : "") + "</header>" +
       idxBlock() +
       trendBoard() +
       '<div class="td-sh"><h2>수급</h2><span class="td-note">투자자별 순매수 · 장 마감 기준</span></div><div class="td-mks">' + mktCard("코스피", D.market.KOSPI) + mktCard("코스닥", D.market.KOSDAQ) + mktHist() + "</div>" +
-      '<section class="td-sec"><div class="td-sh"><h2>오늘의 추천 테마</h2><span class="td-note">상위 3 — 장 마감 후 갱신</span></div><div class="td-pks">' + D.picks.map(pickCard).join("") + "</div></section>" +
+      '<section class="td-sec"><div class="td-sh"><h2>오늘의 추천 테마</h2><span class="td-note">상위 3 — 평일 10·13·15·16시 갱신, 16시가 그날 확정</span></div><div class="td-pks">' + D.picks.map(pickCard).join("") + "</div></section>" +
       cmpBoard() +
       heatBoard() +
       '<section class="td-sec"><div class="td-sh"><h2>핵심 테마</h2></div><div class="td-tcs">' + core.map(themeCard).join("") + "</div></section>" +
@@ -329,6 +330,7 @@
     bindTrend();
     if (window.IDX) IDX.bind(host);
     bindCharts(host);
+    live();
   }
   /* ---------- 시장 체력 상세(2026-12-13 사용자: 카드를 누르면 내용을 제대로) — #trd/b/a200 · al5 · hl ---------- */
   var BK = {
@@ -402,7 +404,7 @@
     why.push(s.nh ? "오늘 52주 신고가 돌파" : s.nh20 ? "최근 20일 안 52주 신고가 (" + s.nhd + "일 전)" : "52주 최고가 대비 " + pct(s.off));
     return '<div class="td-ld" data-code="' + c + '"><div class="td-ld-h"><span class="td-ld-no">' + (i + 1) + '</span><div><b>' + esc(s.n) + "</b><small>" + c + "</small></div>" +
       '<span class="td-ld-sc" title="테마 안 상대강도 점수(0~100)">상대강도 <b>' + (r.sc != null ? r.sc : "—") + "</b></span></div>" +
-      '<div class="td-ld-p"><b>' + won(s.c) + "</b>" + P(s.d1) + '<span>1주 ' + P(s.w1) + "</span><span>1개월 " + P(s.m1) + "</span></div>" +
+      '<div class="td-ld-p"><b data-lc="' + c + '">' + won(s.c) + "</b>" + LS(c) + '<span>1주 ' + P(s.w1) + "</span><span>1개월 " + P(s.m1) + "</span></div>" +
       rsBar(r.pd, "하락일 방어", "테마 하락일 " + (r.down != null ? r.down + "%p" : "") + " — 테마 안 백분위") + rsBar(r.pu, "상승일 탄력", "테마 상승일 " + (r.up != null ? r.up + "%p" : "") + " — 테마 안 백분위") + rsBar(r.hs, "신고가", "52주 최고가 위치 + 최근 20일 신고가 가산") +
       '<ul class="td-ld-why">' + why.map(function (w) { return "<li>" + esc(w) + "</li>"; }).join("") + "</ul></div>";
   }
@@ -434,7 +436,7 @@
     var px = det && det.px[c] ? det.px[c].slice(-60).map(function (p) { return p[1]; }) : null;
     return '<tr class="td-row' + (L >= 0 ? " lead" : "") + '" data-code="' + c + '"><td class="td-nm">' + (L >= 0 ? '<i class="td-crown">대장 ' + (L + 1) + "</i>" : "") + "<b>" + esc(s.n) + "</b><small>" + c + "</small></td>" +
       '<td class="td-rs" title="눌러서 상대강도 자세히">' + (r ? '<span class="td-rsm"><i data-st="width:' + r.sc + '%"></i></span><b>' + r.sc + "</b>" : "—") + "</td>" +
-      '<td class="num">' + won(s.c) + "</td><td class=\"num\">" + P(s.d1) + '</td><td class="num">' + P(s.w1) + '</td><td class="num">' + P(s.m1) + '</td><td class="num">' + P(s.m3) + "</td>" +
+      '<td class="num" data-lc="' + c + '">' + won(s.c) + "</td><td class=\"num\">" + LS(c) + '</td><td class="num">' + P(s.w1) + '</td><td class="num">' + P(s.m1) + '</td><td class="num">' + P(s.m3) + "</td>" +
       '<td class="num">' + (s.nh ? '<i class="td-nh on">신고가 돌파</i>' : s.nh20 ? '<i class="td-nh">' + s.nhd + "일 전 신고가</i>" : '<span class="' + (s.off > -10 ? "td-near" : "td-mute") + '">' + pct(s.off) + "</span>") + "</td>" +
       '<td class="num">' + (s.vr != null ? '<span class="' + (s.vr >= 2 ? "td-hot" : "") + '">' + s.vr.toFixed(1) + "배</span>" : "—") + "</td>" +
       '<td class="num">' + E(s.f5) + '</td><td class="num">' + E(s.i5) + "</td>" +
@@ -445,10 +447,10 @@
     var thc = function (x) { return '<th class="' + (x[0] === "rs" ? "" : "num") + (k === x[0] ? " on" : "") + '" data-sort="' + x[0] + '">' + x[1] + (k === x[0] ? " ▾" : "") + "</th>"; };
     var hd = "<tr><th>종목</th>" + thc(COLS[0]) + '<th class="num">종가</th>' + COLS.slice(1).map(thc).join("") + "<th>60일</th></tr>";
     var body = t.chain.filter(function (g) { return g.codes.length; }).map(function (g, gi) {
-      return '<tr class="td-gap"><td colspan="12"></td></tr><tr class="td-grp"><td colspan="12" data-st="border-left-color:' + (t.color || "var(--accent)") + '"><i class="td-gno">' + (gi + 1) + "</i><b>" + esc(g.name) + "</b><span>" + g.codes.length + "곳</span><span>오늘 " + P(g.d1) + "</span><span>1주 " + P(g.w1) + "</span><span>1개월 " + P(g.m1) + "</span></td></tr>" +
+      return '<tr class="td-gap"><td colspan="12"></td></tr><tr class="td-grp"><td colspan="12" data-st="border-left-color:' + (t.color || "var(--accent)") + '"><i class="td-gno">' + (gi + 1) + "</i><b>" + esc(g.name) + "</b><span>" + g.codes.length + "곳</span><span>오늘 <span data-lg=\"" + gi + "\">" + P(g.d1) + "</span></span><span>1주 " + P(g.w1) + "</span><span>1개월 " + P(g.m1) + "</span></td></tr>" +
         sorted(g.codes).map(function (c) { return stockRow(t, c, det); }).join("");
     }).join("");
-    return '<div class="td-tw"><table class="td-tb"><thead>' + hd + "</thead><tbody>" + body + "</tbody></table></div>";
+    return '<div class="td-tw" data-lgt="' + esc(t.id) + '"><table class="td-tb"><thead>' + hd + "</thead><tbody>" + body + "</tbody></table></div>";
   }
   function newsSection(t, det, mo) {
     var months = t.months || [];
@@ -511,7 +513,7 @@
     if (!t) { host.innerHTML = '<div class="td-empty">테마를 찾을 수 없습니다. <a href="#trd">트레이딩으로</a></div>'; return; }
     var go = function (det) {
       var st = t.stats, rs = det.rs || {};
-      var chips = ['<span class="chip">' + st.n + "곳</span>", '<span class="chip">오늘 ' + P(st.d1) + "</span>", '<span class="chip">1주 ' + P(st.w1) + "</span>", '<span class="chip">1개월 ' + P(st.m1) + "</span>",
+      var chips = ['<span class="chip">' + st.n + "곳</span>", '<span class="chip">오늘 <span data-lt="' + t.id + '">' + P(st.d1) + "</span></span>", '<span class="chip">1주 ' + P(st.w1) + "</span>", '<span class="chip">1개월 ' + P(st.m1) + "</span>",
         '<span class="chip">외국인+기관 5일 ' + E(st.f5) + "</span>", '<span class="chip">신고가(20일) ' + st.nh20 + "곳</span>"].join("");
       var series = [{ name: t.name + " 테마 지수", short: t.name, col: t.color || "var(--accent)", pts: det.idx, w: 3 }];
       if (det.kospi) series.push({ name: "코스피", short: "코스피", col: "var(--td-k1)", pts: det.kospi.filter(function (p) { return p[0] >= det.idx[0][0]; }), w: 1.3, dash: 1 });
@@ -520,7 +522,7 @@
       series.slice(1).forEach(function (s) { if (s.pts.length) { var b = s.pts[0][1]; s.pts = s.pts.map(function (p) { return [p[0], +(p[1] / b * 100).toFixed(2)]; }); } });
       var back = '<a class="td-back" href="#trd">‹ 트레이딩</a>' + ttabs(t.id, t.name, "");
       host.innerHTML = head("勢", esc(t.name) + " " + badge(t), "Theme · Value Chain", esc(t.desc || ""), back) +
-        '<div class="chips td-chips">' + chips + "</div>" +
+        '<div class="chips td-chips"><span data-lvb></span>' + chips + "</div>" +
         (t.auto && t.why ? '<div class="td-why"><em>테마 스캔 ' + esc(t.since || "") + "</em>" + esc(t.why) + "</div>" : t.spike ? '<div class="td-why"><em>왜 넣었나</em>' + esc(t.spike) + "</div>" : "") +
         fixBox(t) +
         '<div class="td-g2"><section class="td-card"><div class="td-ch"><h2>테마 지수 vs 코스피·코스닥 <small>최근 120거래일 · 시작 = 100</small></h2></div>' +
@@ -540,7 +542,7 @@
           b.onclick = function () {
             V.sort = b.dataset.sort;
             host.querySelectorAll(".td-seg [data-sort]").forEach(function (x) { x.classList.toggle("on", x.dataset.sort === V.sort); });
-            var tw = host.querySelector(".td-tw"); tw.insertAdjacentHTML("afterend", chainTable(t, det)); tw.remove(); bindCharts(host.querySelector(".td-tw")); bindTable();
+            var tw = host.querySelector(".td-tw"); tw.insertAdjacentHTML("afterend", chainTable(t, det)); tw.remove(); bindCharts(host.querySelector(".td-tw")); bindTable(); liveApply();
           };
         });
         // 종목 = 일본 스크리닝 같은 기업 창(app.js openKr). 상대강도 칸을 누르면 창의 상대강도로 바로
@@ -555,12 +557,35 @@
       host.querySelectorAll("[data-nf]").forEach(function (b) { b.addEventListener("click", function () { V.nf = b.dataset.nf; host.querySelectorAll("[data-nf]").forEach(function (x) { x.classList.toggle("on", x === b); }); fillNews(t); }); });
       var q = host.querySelector(".td-q"); if (q) q.addEventListener("input", function () { V.q = q.value.trim(); fillNews(t); });
       fillNews(t);
+      live();
       if (sub === "c" && arg && window.KROpen) KROpen(arg, t.id);
       fin(function () { if (sub === "n") { var nn = host.querySelector("#td-news"); if (nn) nn.scrollIntoView({ block: "start" }); } else window.scrollTo(0, 0); });
     };
     if (T[id]) go(T[id]);
     else { host.innerHTML = '<div class="loading">불러오는 중…</div>'; getJSON(BASE + "t/" + id + ".json").then(function (d) { T[id] = d; go(d); }).catch(function (e) { host.innerHTML = '<div class="td-empty">테마 자료를 못 불러왔습니다(' + esc(e.message) + ")</div>"; }); }
   }
+
+  /* ---------- 장중 시세(2026-12-22 사용자: 20분 지연이라도, 위에 표시) — live.js. 표시해 둔 칸(data-l*)만 바꿈 ---------- */
+  function members(t) { var o = {}; (t.chain || []).forEach(function (g) { g.codes.forEach(function (c) { o[c] = 1; }); }); return Object.keys(o); }
+  function liveRun() { if (window.KRLIVE && D) KRLIVE.load(Object.keys(D.stocks)).then(liveApply, liveApply); }
+  function liveApply() {
+    if (!window.KRLIVE || !D || !host) return;
+    host.querySelectorAll("[data-lvb]").forEach(function (e) { e.innerHTML = KRLIVE.badge(); });
+    var L = {}, n = 0;
+    Object.keys(D.stocks).forEach(function (c) { var s = D.stocks[c], q = KRLIVE.q(c, { c: s.c, pct: s.d1, d: D.asof }); if (q) { L[c] = q; n++; } });
+    ["KOSPI", "KOSDAQ"].forEach(function (k) { var q = KRLIVE.idx(k); if (!q) return; host.querySelectorAll('[data-li="' + k + '"]').forEach(function (e) { e.innerHTML = P(q.pct, 2); }); host.querySelectorAll('[data-lic="' + k + '"]').forEach(function (e) { e.textContent = q.c.toLocaleString("ko-KR", { maximumFractionDigits: 2 }); }); });
+    if (!n) return;
+    var v = function (c) { return L[c] ? L[c].pct : null; };
+    var avg = function (cs) { var a = cs.map(v).filter(function (x) { return x != null; }); return a.length ? a.reduce(function (x, y) { return x + y; }, 0) / a.length : null; };
+    var tv = {}, T = function (id) { if (!(id in tv)) { var t = th(id); tv[id] = t ? avg(members(t)) : null; } return tv[id]; };
+    host.querySelectorAll("[data-ls]").forEach(function (e) { var x = v(e.dataset.ls); if (x != null) e.innerHTML = P(x); });
+    host.querySelectorAll("[data-lc]").forEach(function (e) { var q = L[e.dataset.lc]; if (q) e.textContent = won(q.c); });
+    host.querySelectorAll("[data-lt]").forEach(function (e) { var x = T(e.dataset.lt); if (x != null) e.innerHTML = P(x); });
+    host.querySelectorAll("[data-ltx]").forEach(function (e) { var x = T(e.dataset.ltx); if (x != null) { e.className = "td-tc-d " + cls(x); e.textContent = pct(x); } });
+    var ct = host.querySelector("[data-lgt]"), t = ct && th(ct.dataset.lgt);
+    if (t) { var gs = t.chain.filter(function (g) { return g.codes.length; }); host.querySelectorAll("[data-lg]").forEach(function (e) { var g = gs[+e.dataset.lg], x = g && avg(g.codes); if (x != null) e.innerHTML = P(x); }); }
+  }
+  function live() { liveApply(); liveRun(); if (window.KRLIVE) KRLIVE.every(liveRun); }
 
   function route(h, app) {
     var root = app.querySelector("#td-root");

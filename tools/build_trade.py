@@ -16,7 +16,7 @@
   picks.json           날짜별 추천 테마 기록(쌓임)
 자료: 네이버 증권 모바일 API(일봉 fchart, 종목 수급 trend, 종목 뉴스, 지수 수급). 토큰 안 씀.
 실행: python -X utf8 tools/build_trade.py [--backfill]   (--backfill: 뉴스 5쪽씩 받아 과거를 채움)
-예약: tools/kr_trade.bat — 평일 15:50(장 마감 직후)·18:40(기관 확정치) 회사 PC 작업 스케줄러.
+예약: tools/kr_trade.bat — 평일 10·13·15·16시 회사 PC 작업 스케줄러(2026-12-22 사용자). 장중 화면은 docs/live.js 가 20분 지연 시세로 덮어씀.
 """
 import concurrent.futures as cf
 import datetime as dt

@@ -38,22 +38,34 @@
   }
 
   function table(k) {
-    var e = D.days[k] || [], past = k !== D.asof;
+    var e = D.days[k] || [], past = k !== D.asof, now = !past && window.KRLIVE && KRLIVE.open();
     if (!e.length) return '<section class="x-card" data-io><div class="x-eyebrow">' + long(k) + '</div><p class="x-empty">이날은 조건에 든 종목이 없습니다.</p></section>';
     var rows = e.map(function (x, j) {
       var th = (x.th || []).map(function (t) { return '<i class="ea-th">' + esc(t) + "</i>"; }).join("");
       return '<tr class="ea-r" data-c="' + esc(x.c) + '"><td class="num ea-rk">' + (j + 1) + '</td><td class="td-nm"><b>' + esc(x.n) + (x.age === 1 ? ' <em class="ea-new">NEW</em>' : "") + "</b><small>" + esc(x.c) + " · " + (x.m === "KQ" ? "코스닥" : "코스피") + (x.s ? " · " + esc(x.s) : "") + "</small>" + (th ? '<span class="ea-ths">' + th + "</span>" : "") + "</td>" +
         '<td class="num"><b>' + x.age + "일째</b><small>" + md(x.since) + "부터</small></td>" +
         '<td class="num">' + eok(x.mc) + "</td>" +
-        '<td class="num">' + P(x.d1, 2) + "</td><td class=\"num\">" + P(x.r60) + "</td><td class=\"num\">" + P(x.fb) + "</td><td class=\"num\">" + P(x.off) + "</td>" +
+        '<td class="num">' + P(x.d1, 2) + "</td>" + (now ? '<td class="num ea-now" data-ea="' + esc(x.c) + '"><span class="ea-na">—</span></td>' : "") + "<td class=\"num\">" + P(x.r60) + "</td><td class=\"num\">" + P(x.fb) + "</td><td class=\"num\">" + P(x.off) + "</td>" +
         '<td class="num">' + eok(x.a20) + "</td><td class=\"num\">" + X(x.ax) + "</td><td class=\"num\">" + X(x.shx) + "</td>" +
         '<td class="num">' + (x.n20 == null ? '<span class="ea-na">—</span>' : x.n20 + "건") + (x.nr != null ? "<small>" + X(x.nr) + "</small>" : "") + "</td>" +
         (past ? '<td class="num">' + P(x.aft) + "</td>" : "") + "</tr>";
     }).join("");
     return '<section class="x-card ea-tbl" data-io><div class="x-ch"><h2>' + long(k) + " <small>" + e.length + "곳 · 누르면 기업 창</small></h2></div>" +
-      '<div class="td-tw"><table class="td-tb ea-tb"><thead><tr><th class="num">순위</th><th>종목</th><th class="num">든 지</th><th class="num">시가총액</th><th class="num">그날</th><th class="num">60일</th><th class="num">120일 저점 대비</th><th class="num">52주 고점 대비</th><th class="num">거래대금<br><small>20일 평균</small></th><th class="num">거래대금 증가<br><small>20일 ÷ 120일</small></th><th class="num">시장 비중<br><small>석 달 전 대비</small></th><th class="num">뉴스<br><small>20일 · 증가</small></th>' + (past ? '<th class="num">그날 뒤<br><small>지금까지</small></th>' : "") + "</tr></thead><tbody>" + rows + "</tbody></table></div>" +
+      '<div class="td-tw"><table class="td-tb ea-tb"><thead><tr><th class="num">순위</th><th>종목</th><th class="num">든 지</th><th class="num">시가총액</th><th class="num">그날</th>' + (now ? '<th class="num">지금<br><small>20분 지연</small></th>' : "") + '<th class="num">60일</th><th class="num">120일 저점 대비</th><th class="num">52주 고점 대비</th><th class="num">거래대금<br><small>20일 평균</small></th><th class="num">거래대금 증가<br><small>20일 ÷ 120일</small></th><th class="num">시장 비중<br><small>석 달 전 대비</small></th><th class="num">뉴스<br><small>20일 · 증가</small></th>' + (past ? '<th class="num">그날 뒤<br><small>지금까지</small></th>' : "") + "</tr></thead><tbody>" + rows + "</tbody></table></div>" +
       '<p class="td-foot">뉴스 = 네이버 종목 뉴스 최근 20거래일 건수, 아래 작은 숫자는 그 앞 두 달 대비 배수(네이버가 종목마다 한두 달 치만 줘서 기록이 쌓이기 전 날짜는 —). 시장 비중 = 이 종목 20일 평균 거래대금이 시장 전체에서 차지하는 몫이 석 달 전의 몇 배인지.</p></section>';
   }
+
+  /* 장중 시세(2026-12-22 사용자: 20분 지연) — 마지막 날 표에 「지금」 칸. live.js */
+  function liveFill(host) {
+    if (!window.KRLIVE || !D) return;
+    host.querySelectorAll("[data-lvb]").forEach(function (b) { b.innerHTML = KRLIVE.badge(); });
+    var by = {}; (D.days[D.asof] || []).forEach(function (x) { by[x.c] = x; });
+    host.querySelectorAll("[data-ea]").forEach(function (td) {
+      var x = by[td.dataset.ea], q = x && KRLIVE.q(x.c, { c: x.px, pct: x.d1, d: D.asof });
+      if (q) td.innerHTML = P(q.pct, 2) + "<small>" + Math.round(q.c).toLocaleString("ko-KR") + "</small>";
+    });
+  }
+  function liveRun(host) { if (!window.KRLIVE || !D) return; KRLIVE.load((D.days[D.asof] || []).map(function (x) { return x.c; })).then(function () { liveFill(host); }, function () { liveFill(host); }); }
 
   function streakBox() {
     var ks = days(), last = ks[ks.length - 1], today = D.days[last] || [];
@@ -67,13 +79,14 @@
       var ks = days(), k = date && D.days[date] ? date : ks[ks.length - 1];
       if (date || !V.mo) V.mo = k.slice(0, 6);
       var draw = function () {
-        host.innerHTML = (tabs || "") + '<header class="x-hero" data-io><div><div class="x-eyebrow">KRX · Early Movers</div><h1>초기 상승</h1><p>거래대금이 계단처럼 늘고, 주가가 급등 없이 완만하게 오르고, 뉴스가 붙기 시작한 종목. 잡주(작은 시가총액·적은 거래대금·저가주)는 뺐습니다. 기준일 ' + esc(D.asof.slice(0, 4) + "." + D.asof.slice(4, 6) + "." + D.asof.slice(6)) + ' <span class="x-live"><i></i>갱신 ' + esc(D.updated) + " KST</span></p>" + streakBox() + "</div></header>" +
+        host.innerHTML = (tabs || "") + '<header class="x-hero" data-io><div><div class="x-eyebrow">KRX · Early Movers</div><h1>초기 상승</h1><p>거래대금이 계단처럼 늘고, 주가가 급등 없이 완만하게 오르고, 뉴스가 붙기 시작한 종목. 잡주(작은 시가총액·적은 거래대금·저가주)는 뺐습니다. 기준일 ' + esc(D.asof.slice(0, 4) + "." + D.asof.slice(4, 6) + "." + D.asof.slice(6)) + ' <span class="x-live"><i></i>갱신 ' + esc(D.updated) + ' KST</span> <span data-lvb>' + (window.KRLIVE ? KRLIVE.badge() : "") + "</span></p>" + streakBox() + "</div></header>" +
           cal(k) + '<div id="ea-tbl">' + table(k) + "</div>";
         st(host); if (window.TA) TA.mount(host);
         host.querySelectorAll("[data-mo]").forEach(function (b) { b.onclick = function () { if (!b.dataset.mo) return; V.mo = b.dataset.mo; var y = window.scrollY; draw(); window.scrollTo(0, y); }; });
         host.querySelectorAll(".ea-chip").forEach(function (a) { a.addEventListener("click", function (ev) { if (ev.metaKey || ev.ctrlKey) return; ev.preventDefault(); V.hl = V.hl === a.dataset.c ? null : a.dataset.c; hl(); }); });
         host.querySelectorAll(".ea-r").forEach(function (r) { r.onclick = function () { if (window.KROpen) KROpen(r.dataset.c); }; });
         hl();
+        liveFill(host); liveRun(host); if (window.KRLIVE) KRLIVE.every(function () { liveRun(host); });
       };
       var hl = function () {
         host.querySelectorAll(".ea-chip").forEach(function (a) { a.classList.toggle("hl", !!V.hl && a.dataset.c === V.hl); });

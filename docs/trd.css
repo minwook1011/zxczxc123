@@ -588,3 +588,15 @@ svg.td-sc { width: 100%; height: auto; border: 0; padding: 0; background: none; 
 .ea-th { font-style: normal; font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 6px; background: var(--accent-soft); color: var(--accent-ink); }
 .ea-na { color: var(--ink-mute); }
 @media (max-width: 760px) { .ea-wd, .ea-grid { grid-template-columns: repeat(5, minmax(64px, 1fr)); } .ea-cal { overflow-x: auto; } }
+
+/* 장중 시세 표시(live.js, 2026-12-22) — 「20분 지연」 */
+.lv-b{display:inline-flex;align-items:center;gap:6px;font-size:12px;line-height:1.4;padding:2px 9px;border:1px solid var(--line,#2a2f3a);border-radius:999px;color:var(--ink-mute,#9aa3b2);vertical-align:middle;white-space:normal}
+.lv-b i{flex:none;width:7px;height:7px;border-radius:50%;background:var(--ink-mute,#9aa3b2)}
+.lv-b.on{color:var(--ink,#e8ecf2);border-color:#f5a52466}
+.lv-b.on i{background:#f5a524;animation:lvp 2s ease-in-out infinite}
+.lv-b small{opacity:.7;font-size:11px}
+@keyframes lvp{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.lv-b.on i{animation:none}}
+.td-chips [data-lvb]{display:inline-flex}
+.wl-lv{margin-left:auto}
+.ea-now small{display:block;font-size:11px;opacity:.7}
