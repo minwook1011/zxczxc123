@@ -576,10 +576,7 @@ svg.td-sc { width: 100%; height: auto; border: 0; padding: 0; background: none; 
 .ea-c { min-height: 120px; }
 .ea-none { font-size: 11.5px; color: var(--ink-mute); }
 .ea-cal .nt-chip { cursor: pointer; opacity: 1; font-weight: 700; }
-.ea-cal.ea-hlon .nt-chip:not(.hl) { opacity: .25; }
-.ea-cal .nt-chip.hl { background: var(--tc); color: #111; }
-.ea-cal .nt-chip.hl i { color: #111; }
-.ea-tb { min-width: 1180px; }
+.ea-tb { min-width: 900px; }
 .ea-tb th small, .ea-tb td small { display: block; font-size: 11.5px; font-weight: 500; color: var(--ink-mute); }
 .ea-r { cursor: pointer; } .ea-r:hover td { background: var(--surface-2); }
 .ea-rk { font-weight: 800; color: var(--ink-mute); }
@@ -600,3 +597,24 @@ svg.td-sc { width: 100%; height: auto; border: 0; padding: 0; background: none; 
 .td-chips [data-lvb]{display:inline-flex}
 .wl-lv{margin-left:auto}
 .ea-now small{display:block;font-size:11px;opacity:.7}
+
+/* 초기 상승 — 테마 단위(2026-12-22) */
+.ea-g{flex:none;display:inline-block;font-style:normal;font-size:11px;font-weight:800;line-height:1.5;padding:0 6px;border-radius:5px;margin-right:5px;background:#5b6475;color:#fff}
+.ea-g-s{background:#e03131}.ea-g-u{background:#d9480f}.ea-g-m{background:#1971c2}
+.ea-cal .ea-chip{--tc:#7d8799;white-space:normal;line-height:1.35}
+.ea-cal .ea-chip.ea-b-s{--tc:#e03131}.ea-cal .ea-chip.ea-b-u{--tc:#d9480f}.ea-cal .ea-chip.ea-b-m{--tc:#1971c2}
+.ea-cal .ea-chip.hl{background:color-mix(in srgb,var(--tc) 30%,transparent);color:inherit;outline:2px solid var(--accent);outline-offset:1px}
+.ea-lg{display:flex;flex-wrap:wrap;gap:6px 16px;margin:0 0 12px;font-size:12.5px;color:var(--ink-mute)}
+.ea-hd{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:26px 0 10px}.ea-hd h2{margin:0;font-size:20px}.ea-hd small{color:var(--ink-mute)}
+.ea-t{margin-bottom:12px;border-left:4px solid #5b6475}.ea-t.ea-b-s{border-left-color:#e03131}.ea-t.ea-b-u{border-left-color:#d9480f}.ea-t.ea-b-m{border-left-color:#1971c2}
+.ea-t summary{cursor:pointer;list-style:none}.ea-t summary::-webkit-details-marker{display:none}
+.ea-t[open] summary{margin-bottom:12px}
+.ea-th1{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}.ea-th1 h3{margin:0;font-size:17px}.ea-th1 small{color:var(--ink-mute)}
+.ea-th1::after{content:"펴기";margin-left:auto;font-size:12px;color:var(--ink-mute)}.ea-t[open] .ea-th1::after{content:"접기"}
+.ea-kv{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:10px}.ea-kv>span{display:grid;gap:1px}.ea-kv em,.ea-kv i{font-style:normal;font-size:12px;font-weight:500;color:var(--ink-mute)}.ea-kv b{font-size:15px}
+.ea-pv{margin:10px 0 0;font-size:13px;color:var(--ink-mute)}.ea-pv a{text-decoration:underline}
+.ea-pop{font-style:normal;font-size:10px;font-weight:800;color:#e8590c;border:1px solid #e8590c;border-radius:5px;padding:0 5px;vertical-align:2px}
+.ea-more{margin-top:10px;padding:7px 14px;border:1px solid var(--line);border-radius:8px;background:none;color:inherit;font:inherit;font-size:13px;cursor:pointer}
+.ea-rc h2{margin:0 0 10px;font-size:16px}.ea-rc>div{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.ea-go{display:flex;flex-wrap:wrap;align-items:center;gap:2px 0;padding:9px 12px;border:1px solid var(--line);border-radius:10px;color:inherit;text-decoration:none}.ea-go:hover{border-color:var(--accent)}.ea-go small{flex-basis:100%;color:var(--ink-mute)}
+.ea-pv .ea-g{margin-right:1px}

@@ -1,18 +1,21 @@
 # -*- coding: utf-8 -*-
-"""트레이딩 「초기 상승」 달력(2026-12-21 사용자).
+"""트레이딩 「초기 상승」 달력 — 테마 단위(2026-12-22 사용자).
 
-  사용자: 「첫 봉을 잡자는 게 아니야. 거래대금이 슬금슬금 올라오고, 주가도 약간 우상향을 그리고,
-          뉴스 수가 올라오면서 테마도 좋은 애를 찾자. 바닥에서의 주가 상승률도 어느 정도 봐야. 잡주는 뺄 거야」
-  날마다 전 종목(보통주)에서 위 모양에 든 종목을 골라 날짜별로 쌓는다. 고르는 기준·순서 매기는 가중치는
-  tools/private/rules.json 의 "early"(공개 저장소에 안 올림). 사이트에는 종목·숫자만, 기준은 안 올린다.
+  사용자: 「초기 상승도 테마로 해야. 거래대금이 처음 빡 뜬 시기를 잡아야 진짜 초기 상승. 섹터 안 기업들을 보면서
+          진짜 올라오나 보자(바텀업이 아니니까). 슬금슬금 오르다 터진 것과 바닥에서 터진 것 둘 다」
+  네이버 테마 전체에서 「테마 거래대금이 오랜만에 처음 터지고 여러 종목이 같이 터진 날」을 잡고, 그 전에 얼마나
+  올라 있었는지로 등급(강·승격·중·관찰)을 붙인다. 문턱은 tools/private/rules.json 의 "early"(공개 저장소에 안 올림).
+  (2026-12-21 의 종목 단위 「슬금슬금」 달력은 이걸로 바뀜)
 
   입력  tools/trade_cache/px/<코드>.json  — build_kr_all 의 일봉 캐시(개발 때는 환경변수 TRADE_PX)
         docs/data/kr/all/index.json        — 종목 이름·시장·업종·시가총액
-        docs/data/kr/trade/index.json      — 트레이딩 테마(종목에 테마 이름 붙이기)
+        네이버 테마 목록·구성 종목           — tools/trade_cache/nthemes.json 에 하루 한 번 받음
   뉴스  네이버 종목 뉴스 — tools/trade_cache/news_cnt/<코드>.json 에 날짜별 건수를 쌓고 다음부터 새 것만 받음
-  출력  docs/data/kr/trade/early/index.json  {updated, asof, days: {YYYYMMDD: [종목…]}}  (순서 = 순위)
+  출력  docs/data/kr/trade/early/index.json  {v:2, updated, asof, days: {YYYYMMDD: [테마…]}}  (순서 = 순위)
+        지난날 기록은 얼려 둔다(최근 freeze 거래일만 다시 계산) — 네이버가 테마 구성을 나중에 바꿔도 옛 기록이 안 바뀌게.
+        얼린 날은 「그날 뒤」 수익률만 새로.
 
-  python -X utf8 tools/build_early.py      매일 — 최근 거래일들을 다시 계산(상태를 안 들고 있어 몇 번 돌려도 같음)
+  python -X utf8 tools/build_early.py [--all]     --all = 얼린 기록 무시하고 전부 다시
   예약: tools/kr_trade.bat 안, build_kr_all 뒤
 """
 import concurrent.futures as cf
@@ -113,7 +116,68 @@ def news_counts(code, since):
     return cch
 
 
+# ---------------------------------------------------------------- 네이버 테마(하루 한 번)
+def themes():
+    p = os.path.join(ROOT, "tools", "trade_cache", "nthemes.json")
+    today = dt.datetime.now(KST).strftime("%Y%m%d")
+    old = load(p, {})
+    if old.get("d") == today and old.get("t"):
+        return old["t"]
+    base = "https://m.stock.naver.com/api/stocks/theme"
+
+    def get(u):
+        for k in range(3):
+            try:
+                return json.loads(urllib.request.urlopen(urllib.request.Request(u, headers=H), timeout=20).read())
+            except Exception:
+                time.sleep(1 + k)
+        return None
+
+    def members(t):
+        cs, pg = [], 1
+        while True:
+            x = get(f"{base}/{t['no']}?page={pg}&pageSize=100")
+            if x is None:
+                return None
+            got = [z["itemCode"] for z in x.get("stocks") or []]
+            cs += got
+            if not got or len(cs) >= x.get("totalCount", 0):
+                return cs
+            pg += 1
+    ls, pg = [], 1
+    while True:
+        x = get(f"{base}?page={pg}&pageSize=100")
+        if x is None:
+            break
+        ls += x.get("groups") or []
+        if not x.get("groups") or len(ls) >= x.get("totalCount", 0):
+            break
+        pg += 1
+    out = {}
+    with cf.ThreadPoolExecutor(4) as ex:
+        for t, cs in zip(ls, ex.map(members, ls)):
+            no = str(t["no"])
+            if cs is None:                                   # 못 받은 테마는 어제 구성
+                cs = (old.get("t", {}).get(no) or {}).get("c")
+            if cs:
+                out[no] = {"n": t["name"].strip(), "c": cs}
+    if len(out) < 0.8 * len(old.get("t") or {}) or not out:   # 거의 못 받았으면 옛 것 그대로
+        print(f"테마 목록 {len(out)}개뿐 — 지난 것 사용")
+        return old.get("t") or out
+    save(p, {"d": today, "t": out})
+    return out
+
+
+def first(s, gap):
+    """앞 gap 거래일 안에 없던 첫 신호만"""
+    prev = s.shift(1, fill_value=False).rolling(gap, min_periods=1).max().astype(bool)
+    return s & ~prev
+
+
 # ---------------------------------------------------------------- 고르기
+RANK = {"s": 0, "u": 1, "m": 2, "w": 3}   # 강 · 승격 · 중 · 관찰
+
+
 def main():
     t0 = time.time()
     Q = RULE("early")
@@ -121,46 +185,95 @@ def main():
     if not AL:
         print("전 종목 index.json 없음"); return
     P = panel(sorted(AL))
-    C, Hh, L, V = P["c"], P["h"], P["l"], P["v"]
+    C, Hh, V = P["c"], P["h"], P["v"]
     idx = C.index
+    cols = set(C.columns)
     A = C * V / 1e8
     mc_now = pd.Series({c: AL[c].get("mc") or np.nan for c in C.columns})
     MC = C / C.ffill().iloc[-1] * mc_now
     ret = C.pct_change(fill_method=None)
-    a20, a60, a120 = (A.rolling(n, min_periods=int(n * 0.8)).mean() for n in (20, 60, 120))
-    e20, e60 = C.ewm(span=20, adjust=False).mean(), C.ewm(span=60, adjust=False).mean()
+    a20, b60 = A.rolling(20).mean(), A.rolling(60).mean().shift(1)
+    mult = A / b60
     r60 = C / C.shift(60) - 1
-    hi250 = Hh.rolling(250, min_periods=120).max()
-    near = C / hi250 - 1
-    fb120 = C / L.rolling(120, min_periods=100).min() - 1
-    U = (MC >= Q["mc_min"]) & (a20 >= Q["a20_min"]) & (C >= Q["px_min"])
-    MA = A.where(U).sum(axis=1)
-    sh = a20.div(MA.rolling(20).mean(), axis=0)
-    shx = sh / sh.shift(60)
-    lo, hi = Q["r60"]
-    ST = U & (a20 > a60) & (a60 > a120) & (r60 >= lo) & (r60 <= hi) & (C > e60) & (e20 > e60) \
-        & (ret.rolling(20).max() < Q["maxup20"]) & (ret.rolling(60).max() < Q["maxup60"]) & (near >= Q["near_hi"])
-    ST = ST.fillna(False).astype(bool)
-    days = list(idx[-Q["days"]:])
-    # 연속 며칠째
-    a = ST.values.astype(int)
-    rr = np.zeros_like(a)
-    for i in range(len(a)):
-        rr[i] = (rr[i - 1] + 1) * a[i] if i else a[i]
-    run = pd.DataFrame(rr, index=ST.index, columns=ST.columns)
+    pre = C.shift(1) / C.shift(61) - 1                       # 터지기 전날까지 60일
+    near = C / Hh.rolling(250, min_periods=120).max() - 1
+    U = (MC >= Q["mc_min"]) & (a20 >= Q["a20_min"]) & (C >= Q["px_min"]) & (V > 0)          # 대장 자격(잡주 빼기)
+    UL = (MC >= Q["mc_loose"]) & (C >= Q["px_loose"]) & (V > 0)                            # 테마 합계에 넣는 종목
+    B = (mult >= Q["st_mult"]) & (ret >= Q["st_ret"]) & UL                                 # 그날 터진 종목
+    Af = A.where(UL).fillna(0)
 
-    # 뉴스 — 기간 안 한 번이라도 든 종목만
-    codes = sorted({c for d in days for c in ST.columns[ST.loc[d].values]})
-    since = (dt.datetime.strptime(idx[-1], "%Y%m%d") - dt.timedelta(days=Q["news_back"])).strftime("%Y%m%d")   # 오늘 기준 뉴스 범위(지난날은 캐시가 쌓인 만큼)
-    NC = {}
-    with cf.ThreadPoolExecutor(8) as ex:
-        for c, o in zip(codes, ex.map(lambda c: news_counts(c, since), codes)):
-            NC[c] = o
+    NT = {k: v for k, v in themes().items() if not any(x in v["n"] for x in Q["skip"])}
+    mem = {k: [c for c in v["c"] if c in cols] for k, v in NT.items()}
+    mem = {k: v for k, v in mem.items() if len(v) >= Q["mem_min"]}
+    TV = pd.DataFrame({k: Af[cs].sum(axis=1) for k, cs in mem.items()})
+    BR = pd.DataFrame({k: B[cs].sum(axis=1) for k, cs in mem.items()})
+    TR = pd.DataFrame({k: ret[cs].where(UL[cs]).mean(axis=1) for k, cs in mem.items()})
+    R0 = pd.DataFrame({k: pre[cs].where(UL[cs]).median(axis=1) for k, cs in mem.items()})
+    tb = TV / TV.rolling(60).mean().shift(1)
+    raw = ((tb >= Q["th_mult"]) & (BR >= Q["th_n"]) & (TR >= Q["th_ret"])).fillna(False).astype(bool)
+    hot = raw & (R0 >= Q["g_strong"])
+    fs = first(raw, Q["gap"])
+    promo = first(hot, Q["gap"]) & ~fs
+    G = pd.DataFrame("", index=raw.index, columns=raw.columns)
+    G = G.mask(fs, "w").mask(fs & (R0 >= Q["g_mid"]), "m").mask(promo, "u").mask(fs & (R0 >= Q["g_strong"]), "s")
+
+    days = list(idx[-Q["days"]:])
     pos = {d: i for i, d in enumerate(idx)}
+    last = idx[-1]
+    old = load(os.path.join(OUT, "index.json"), {})
+    old = old.get("days", {}) if old.get("v") == 2 and "--all" not in sys.argv else {}
+    redo = set(days[-Q["freeze"]:])
+
+    def aft(cs, d):
+        x = [C.at[last, c] / C.at[d, c] - 1 for c in cs if c in cols and np.isfinite(C.at[last, c]) and np.isfinite(C.at[d, c])]
+        return r1(np.mean(x) * 100) if x and d != last else None
+
+    def entry(k, d):
+        cs = [c for c in mem[k] if UL.at[d, c]]
+        ld = sorted((c for c in cs if U.at[d, c]), key=lambda c: -A.at[d, c])[:2]
+        rows = []
+        for c in cs:
+            o = AL.get(c, {})
+            rows.append({"c": c, "n": o.get("n", c), "m": o.get("m"), "s": o.get("s"), "px": r1(C.at[d, c], 0), "d1": r1(ret.at[d, c] * 100, 2),
+                         "amt": r1(A.at[d, c]), "x": r1(mult.at[d, c]), "r60": r1(r60.at[d, c] * 100), "off": r1(near.at[d, c] * 100),
+                         "mc": r1(MC.at[d, c], 0), "b": 1 if B.at[d, c] else 0, "ld": ld.index(c) + 1 if c in ld else 0})
+        rows.sort(key=lambda r: (r["ld"] or 9, -r["b"], -(r["amt"] or 0)))
+        i = pos[d]
+        pv = [idx[j] for j in range(max(0, i - Q["prev_back"]), i) if G.iat[j, G.columns.get_loc(k)]]
+        return {"id": k, "n": NT[k]["n"], "g": G.at[d, k], "tb": r1(tb.at[d, k]), "amt": r1(TV.at[d, k], 0), "d1": r1(TR.at[d, k] * 100, 2),
+                "r0": r1(R0.at[d, k] * 100), "nb": int(BR.at[d, k]), "nm": len(cs), "ld": ld,
+                "prev": {"d": pv[-1], "g": G.at[pv[-1], k]} if pv else None, "mem": rows[:Q["max_mem"]]}
+
+    out, bset = {}, lambda e: {r["c"] for r in e["mem"] if r["b"]}
+    for d in days:
+        if d in old and d not in redo:
+            out[d] = old[d]
+        else:
+            es = [entry(k, d) for k in G.columns[(G.loc[d] != "").values]]
+            es.sort(key=lambda e: (RANK[e["g"]], -(e["tb"] or 0)))
+            keep = []
+            for e in es:                                     # 같은 종목이 터져서 이름만 다르게 잡힌 테마는 하나로
+                s = bset(e)
+                for m in keep:
+                    t = bset(m)
+                    if len(s & t) >= Q["same"] * min(len(s), len(t)):
+                        m["with"].append(e["n"]); break
+                else:
+                    e["with"] = []; keep.append(e)
+            out[d] = keep
+        for e in out[d]:
+            e["aft"], e["laft"] = aft([r["c"] for r in e["mem"]], d), aft(e["ld"], d)
+            for r in e["mem"]:
+                r["aft"] = aft([r["c"]], d)
+
+    # 뉴스 — 다시 계산하는 날의 대장·터진 종목만(네이버가 한두 달 치만 줌)
+    todo = sorted({r["c"] for d in redo for e in out[d] for r in e["mem"] if r["b"] or r["ld"]})
+    since = (dt.datetime.strptime(last, "%Y%m%d") - dt.timedelta(days=Q["news_back"])).strftime("%Y%m%d")
+    with cf.ThreadPoolExecutor(8) as ex:
+        NC = dict(zip(todo, ex.map(lambda c: news_counts(c, since), todo)))
 
     def news(c, d):
-        """(최근 20거래일 기사 수, 그 앞 news_prev 거래일 대비 배수). 네이버 종목 뉴스는 종목마다 한두 달 치만 주므로
-        캐시가 쌓이기 전 날짜는 None — 20일치가 있으면 건수만, 앞 구간까지 있으면 배수까지"""
+        """(최근 20거래일 기사 수, 그 앞 news_prev 거래일 대비 배수) — 자료가 모자라면 None"""
         o = NC.get(c)
         if not o or not o.get("first"):
             return None, None
@@ -176,50 +289,17 @@ def main():
         if i < nb or o["first"] > idx[i - nb + 1]:
             return n20, None
         npv = sum(byd.get(x, 0) for x in idx[i - nb + 1:i - 19])
-        return n20, (n20 / 20) / (npv / Q["news_prev"] + 0.05)
+        return n20, r1((n20 / 20) / (npv / Q["news_prev"] + 0.05), 2)
+    for d in redo:
+        for e in out[d]:
+            for r in e["mem"]:
+                if r["c"] in NC:
+                    r["n20"], r["nr"] = news(r["c"], d)
 
-    def clip(x, a, b):
-        return max(a, min(b, x))
-    TH = {}
-    for t in load(os.path.join(ROOT, "docs", "data", "kr", "trade", "index.json"), {}).get("themes", []):
-        for g in t.get("chain", []):
-            for c in g.get("codes", []):
-                TH.setdefault(c, [])
-                if t["name"] not in TH[c]:
-                    TH[c].append(t["name"])
-    last = idx[-1]
-    W = Q["w"]
-    out = {}
-    for d in days:
-        rows = []
-        for c in ST.columns[ST.loc[d].values]:
-            n20, nr = news(c, d)
-            ax = a20.at[d, c] / a120.at[d, c] if a120.at[d, c] else None
-            sx = shx.at[d, c]
-            v = 0.0
-            if nr is not None and n20 >= Q["news_min20"]:
-                v += clip((nr - 1) / Q["news_full"], 0, 1) * W["news"]
-            if sx is not None and np.isfinite(sx):
-                v += clip((sx - 1) / Q["share_full"], 0, 1) * W["share"]
-            v += clip(1 + near.at[d, c] / abs(Q["near_hi"]), 0, 1) * W["hi"]
-            if ax:
-                v += clip((ax - 1) / Q["vol_full"], 0, 1) * W["vol"]
-            k = int(run.at[d, c])
-            j = pos[d]
-            o = AL.get(c, {})
-            rows.append((v, {
-                "c": c, "n": o.get("n", c), "m": o.get("m"), "s": o.get("s"), "th": TH.get(c, [])[:3],
-                "age": k, "since": idx[j - k + 1], "px": r1(C.at[d, c], 0), "d1": r1(ret.at[d, c] * 100, 2),
-                "r60": r1(r60.at[d, c] * 100), "fb": r1(fb120.at[d, c] * 100), "off": r1(near.at[d, c] * 100),
-                "a20": r1(a20.at[d, c]), "ax": r1(ax, 2) if ax else None, "shx": r1(sx, 2), "mc": r1(MC.at[d, c], 0),
-                "n20": n20, "nr": r1(nr, 2) if nr is not None else None,
-                "aft": r1((C.at[last, c] / C.at[d, c] - 1) * 100) if d != last and np.isfinite(C.at[last, c]) else None}))
-        rows.sort(key=lambda x: -x[0])
-        out[d] = [r for _, r in rows]
     now = dt.datetime.now(KST)
-    save(os.path.join(OUT, "index.json"), {"updated": now.strftime("%Y-%m-%d %H:%M"), "asof": last, "days": out})
-    nd = sum(1 for d in days if out[d])
-    print(f"초기 상승: {len(days)}거래일 중 {nd}일 · 오늘 {len(out[last])}곳 {[r['n'] for r in out[last]][:8]} · 뉴스 {len(codes)}곳 · {time.time() - t0:.0f}초")
+    save(os.path.join(OUT, "index.json"), {"v": 2, "updated": now.strftime("%Y-%m-%d %H:%M"), "asof": last, "days": out})
+    cnt = {g: sum(1 for d in days for e in out[d] if e["g"] == g) for g in RANK}
+    print(f"초기 상승(테마 {len(mem)}개): {len(days)}거래일 중 {sum(1 for d in days if out[d])}일 · {cnt} · {last} {[(e['g'], e['n']) for e in out[last]][:6]} · 뉴스 {len(todo)}곳 · {time.time() - t0:.0f}초")
 
 
 if __name__ == "__main__":
