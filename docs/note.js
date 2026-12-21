@@ -47,7 +47,7 @@
         cells.push(week(id, new Date(y, m - 1, d - (wd - 1))));
       }
     }
-    return '<section class="x-card nt-cal" data-io><div class="x-ch"><h2>' + y + "년 " + m + "월 <small>칸마다 그날 추천 점수 상위 6 테마 · 진한 칩 = 이 테마 · 다른 테마를 누르면 그 테마의 현재 상황 · 오른쪽 = 그 주 월~금 상위 6에 든 횟수</small></h2>" +
+    return '<section class="x-card nt-cal" data-io><div class="x-ch"><h2>' + y + "년 " + m + "월 <small>칸마다 그날 상위 6 테마 · 진한 칩 = 이 테마 · 다른 테마를 누르면 그 테마의 현재 상황 · 오른쪽 = 그 주 월~금 상위 6에 든 횟수</small></h2>" +
       '<div class="x-seg"><button data-mo="' + (months[mi - 1] || "") + '"' + (mi > 0 ? "" : " disabled") + '>‹ 이전 달</button><button data-mo="' + (months[mi + 1] || "") + '"' + (mi >= 0 && mi < months.length - 1 ? "" : " disabled") + ">다음 달 ›</button></div></div>" +
       '<div class="nt-wd">' + ["월", "화", "수", "목", "금", "이번 주 횟수"].map(function (w) { return "<span>" + w + "</span>"; }).join("") + '</div><div class="nt-grid">' + cells.join("") + "</div></section>";
   }
@@ -122,7 +122,7 @@
           "<span>" + esc(x.name) + "이(가) 처음 왜 떴는지 보기 ›</span></a>";
       }
     }
-    var nums = '<div class="nt-nums"><span><em>순위</em><b>' + r + "위</b></span><span><em>추천 점수</em><b>" + Math.round(x.score) + "</b></span><span><em>오늘</em><b>" + P(x.d1) + "</b></span><span><em>1주</em><b>" + P(x.w1) + "</b></span></div>";
+    var nums = '<div class="nt-nums"><span><em>순위</em><b>' + r + "위</b></span><span><em>오늘</em><b>" + P(x.d1) + "</b></span><span><em>1주</em><b>" + P(x.w1) + "</b></span></div>";
     if (!t || !t.story && n.themes.some(function (z) { return z.story; }) && !art(k, id)) {
       var past = days().filter(function (kk) { return art(kk, id); }).reverse().slice(0, 6);
       return '<section class="x-card nt-art" data-io>' + top + "<h2>" + esc(x.name) + "</h2>" + nums +

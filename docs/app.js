@@ -1835,7 +1835,7 @@
     var rsHead = sc ? '<div class="kr-sc0"><div class="kr-sc0-n"><em>' + esc(cur0.t) + ' 안 상대강도 점수</em><b>' + sc.sc + '</b><small>/ 100</small></div>' +
       [["하락일 방어", sc.pd, "테마가 빠진 날 덜 빠진 순위(백분위)"], ["상승일 탄력", sc.pu, "테마가 오른 날 더 오른 순위(백분위)"], ["신고가", sc.hs, "52주 최고가에 붙은 정도 + 최근 20일 신고가"]].map(function (x) {
         return '<div class="kr-sb" title="' + esc(x[2]) + '"><em>' + x[0] + '</em><span><i data-w="' + x[1] + '"></i></span><b>' + x[1] + "</b></div>"; }).join("") +
-      '<p class="kr-note">점수 = 하락일 방어 35% + 상승일 탄력 35% + 신고가 30%. 세 항목 모두 같은 테마 종목들 사이의 순위(0~100)라 50 = 테마 안 중간. 테마 안 1·2등이 「대장 후보」.</p></div>' : "";
+      '<p class="kr-note">세 항목 모두 같은 테마 종목들 사이의 순위(0~100)라 50 = 테마 안 중간.</p></div>' : "";
     var rsBody = tabs.map(function (x, i) { return '<div class="kr-rp" data-rp="t' + i + '"' + (x === cur0 || (!cur0 && i === 0) ? "" : " hidden") + ">" + krRel(rsd[x.id], "테마") + "</div>"; }).join("") +
       '<div class="kr-rp" data-rp="m"' + (tabs.length ? " hidden" : "") + ">" + krRel(d.rsm, d.mkt === "KOSDAQ" ? "코스닥" : "코스피") + "</div>";
     var rsTabs = '<div class="kr-tabs">' + tabs.map(function (x, i) { return '<button data-rt="t' + i + '"' + (x === cur0 ? ' class="on"' : "") + ">vs " + esc(x.t) + " 테마</button>"; }).join("") +

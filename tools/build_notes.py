@@ -8,7 +8,7 @@
 
 출력  docs/data/kr/trade/notes/index.json  {updated, rule, days: {YYYYMMDD: {top: [{id,name,color,score,d1,w1,auto}], note: bool, head}}}
       docs/data/kr/trade/notes/<YYYYMMDD>.json  요약 노트(예약 작업 「트레이딩 시황 노트」가 씀)
-점수는 build_trade.pick_score 와 같은 식. 지난날 계산은 그날까지의 일봉·수급만 씀. 자동 테마(테마 스캔)는 스캔이 시작된 12/04 부터만 있음.
+순위는 build_trade.rank_key 와 같음(가중치는 tools/private/rules.json). 지난날 계산은 그날까지의 일봉·수급만 씀. 자동 테마(테마 스캔)는 스캔이 시작된 12/04 부터만 있음.
 """
 import concurrent.futures as cf
 import datetime as dt
@@ -24,9 +24,6 @@ import build_trade as B  # noqa: E402
 ND = os.path.join(B.OUT, "notes")
 IDXF = os.path.join(ND, "index.json")
 PAL = ["#ff6b6b", "#4dabf7", "#ffd43b", "#69db7c", "#b197fc", "#ffa94d", "#3bc9db", "#f783ac", "#a9e34b", "#e599f7", "#74c0fc", "#ffc078"]
-RULE = ("그날 장 마감 기준 추천 점수 상위 6 테마. 점수 = 1주 수익률 30 + 오늘 10 + 외국인·기관 5일 순매수 강도 20 + 거래량 배수 15 + 1주 상승 비율 10 + 20일 신고가 10 + 특징주 기사 5. "
-        "지난날은 그날까지 자료로 다시 계산. 자동 테마(테마 스캔)는 12/04 부터.")
-
 
 def color(t):
     if t.get("color") and not t.get("auto"):
@@ -40,7 +37,7 @@ def load_idx():
 
 def save_idx(ix):
     ix["updated"] = dt.datetime.now(B.KST).strftime("%Y-%m-%d %H:%M")
-    ix["rule"] = RULE
+    ix.pop("rule", None)   # 규칙 설명은 사이트에 안 올림(2026-12-21 사용자)
     for d in list(ix["days"]):
         ix["days"][d]["note"] = os.path.exists(os.path.join(ND, d + ".json"))
         ix["days"][d]["arts"] = {}
@@ -57,12 +54,16 @@ def save_idx(ix):
             except Exception:
                 pass
     ix["days"] = dict(sorted(ix["days"].items())[-400:])
+    for e in ix["days"].values():   # 점수 숫자는 사이트에 안 올림
+        for t in e.get("top", []):
+            t.pop("score", None)
     B.save(IDXF, ix)
 
 
 def top6(themes):
-    r = sorted(themes, key=lambda x: -(x.get("score") or -999))[:6]
-    return [{"id": t["id"], "name": t["name"], "color": color(t), "score": t.get("score"), "d1": t["stats"].get("d1"), "w1": t["stats"].get("w1"), "auto": bool(t.get("auto"))} for t in r]
+    """상위 6 — 대장 거래대금 기준을 넘은 테마가 먼저, 그 안에서 점수 순(오늘 것은 index.json 의 rk 순서). 점수 숫자는 안 남김"""
+    r = sorted(themes, key=lambda x: x["rk"]) if all("rk" in x for x in themes) else sorted(themes, key=B.rank_key)
+    return [{"id": t["id"], "name": t["name"], "color": color(t), "d1": t["stats"].get("d1"), "w1": t["stats"].get("w1"), "auto": bool(t.get("auto"))} for t in r[:6]]
 
 
 def daily():
@@ -148,7 +149,7 @@ def backfill(ndays):
             continue
         old = ix["days"].get(d, {})
         ix["days"][d] = dict(old, top=top6(out))
-        print(d, " · ".join(f"{x['name']} {x['score']}" for x in ix["days"][d]["top"]))
+        print(d, " · ".join(x["name"] for x in ix["days"][d]["top"]))
     save_idx(ix)
 
 
@@ -272,7 +273,7 @@ def fix(day):
     for t in n.get("themes", []):
         x = top.get(t.get("id"))
         if x:
-            t.update(name=x["name"], score=x["score"], d1=x["d1"], w1=x["w1"])
+            t.update(name=x["name"], d1=x["d1"], w1=x["w1"])
         for s_ in t.get("stocks", []):
             c, nm = str(s_.get("code") or ""), s_.get("n") or ""
             if c in ka and (not nm or ka[c].get("n") == nm or nm in ka[c].get("n", "") or ka[c].get("n", "") in nm):

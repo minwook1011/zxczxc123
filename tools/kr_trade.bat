@@ -8,6 +8,8 @@ rem 시황 탭 달력 — 오늘 상위 6 테마(notes/index.json)
 python -X utf8 tools\build_notes.py daily
 rem 한국 전 종목 + 시장 추세(200일선 EMA·시장 폭) — tools/build_kr_all.py (2026-12-12 사용자). 처음엔 4분, 다음부터 2~3분
 python -X utf8 tools\build_kr_all.py
+rem 초기 상승 달력(#trd/early) — tools/build_early.py (2026-12-21 사용자). 전 종목 일봉 캐시를 쓰므로 build_kr_all 뒤에. 기준은 tools/private/rules.json(공개 안 함)
+python -X utf8 tools\build_early.py
 rem 지수 탭·대표 지수 일봉(한국·미국·일본·금리·원자재·코인) — tools/build_idx.py (2026-12-13 사용자). 30초쯤
 python -X utf8 tools\build_idx.py
 rem 한국 스크리닝(#krs) — 일본 스크리닝과 같은 틀, tools/build_kr_sc.py (2026-12-13 사용자). 전 종목 주가·재무 캐시를 쓰므로 build_kr_all 뒤에. 처음 5분쯤, 다음부터 1~2분

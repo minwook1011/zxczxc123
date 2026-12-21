@@ -26,7 +26,8 @@ import sys
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import build_trade as BT   # noqa: E402  (get·daily·fin·about·rel·dnum·num·load·save)
+import build_trade as BT   # noqa: E402
+from rules import R as RULE  # noqa: E402  추세 점수 배점(tools/private/rules.json, 공개 안 함)  (get·daily·fin·about·rel·dnum·num·load·save)
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -310,17 +311,19 @@ def score(ix, br):
     a200 = b[2] or 0
     al5 = b[4] or 0
     nh, nl = b[8], b[9]
+    W = RULE("trend")
     items = [
-        ["코스피 200일선(EMA) 위", 15, 15 if k["e200d"] >= 0 else 0],
-        ["코스닥 200일선(EMA) 위", 15, 15 if q["e200d"] >= 0 else 0],
-        ["코스피 200일선 오르는 중(20일 전보다 높음)", 10, 10 if k["slope"] > 0 else 0],
-        ["코스닥 200일선 오르는 중", 10, 10 if q["slope"] > 0 else 0],
-        [f"200일선 위 종목 {a200:.0f}%", 25, round(min(a200, 100) / 100 * 25, 1)],
-        [f"5·10·20·60·120일선 정배열 {al5:.1f}% (20% 이상이면 만점)", 10, round(min(al5 / 20, 1) * 10, 1)],
-        [f"52주 신고가 {nh} vs 신저가 {nl}", 15, round(nh / (nh + nl) * 15, 1) if nh + nl else 7.5],
+        ["코스피 200일선(EMA) 위", W["k200"], W["k200"] if k["e200d"] >= 0 else 0],
+        ["코스닥 200일선(EMA) 위", W["q200"], W["q200"] if q["e200d"] >= 0 else 0],
+        ["코스피 200일선 오르는 중(20일 전보다 높음)", W["kslope"], W["kslope"] if k["slope"] > 0 else 0],
+        ["코스닥 200일선 오르는 중", W["qslope"], W["qslope"] if q["slope"] > 0 else 0],
+        [f"200일선 위 종목 {a200:.0f}%", W["a200"], round(min(a200, 100) / 100 * W["a200"], 1)],
+        [f"5·10·20·60·120일선 정배열 {al5:.1f}%", W["al5"], round(min(al5 / W["al5_full"], 1) * W["al5"], 1)],
+        [f"52주 신고가 {nh} vs 신저가 {nl}", W["nhl"], round(nh / (nh + nl) * W["nhl"], 1) if nh + nl else W["nhl"] / 2],
     ]
     sc = round(sum(x[2] for x in items))
-    lab = "강한 상승 추세" if sc >= 75 else "상승 추세" if sc >= 55 else "중립 · 혼조" if sc >= 35 else "하락 추세"
+    lab = next(t for c, t in W["cut"] if sc >= c)
+    items = [[x[0], round(x[2] / x[1] * 100) if x[1] else 0] for x in items]   # 공개는 항목별 채운 정도(%)만 — 배점은 안 올림
     return sc, lab, items
 
 
@@ -390,14 +393,12 @@ def main():
         k, q = ixd["KOSPI"].get(b[0]), ixd["KOSDAQ"].get(b[0])
         if not k or not q:
             continue
-        v = (15 if k[1] >= k[4] else 0) + (15 if q[1] >= q[4] else 0) + (10 if k[6] > 0 else 0) + (10 if q[6] > 0 else 0) + \
-            min(b[2] or 0, 100) / 100 * 25 + min((b[4] or 0) / 20, 1) * 10 + ((b[8] / (b[8] + b[9]) * 15) if b[8] + b[9] else 7.5)
+        W = RULE("trend")
+        v = (W["k200"] if k[1] >= k[4] else 0) + (W["q200"] if q[1] >= q[4] else 0) + (W["kslope"] if k[6] > 0 else 0) + (W["qslope"] if q[6] > 0 else 0) + \
+            min(b[2] or 0, 100) / 100 * W["a200"] + min((b[4] or 0) / W["al5_full"], 1) * W["al5"] + ((b[8] / (b[8] + b[9]) * W["nhl"]) if b[8] + b[9] else W["nhl"] / 2)
         hist.append([b[0], round(v)])
     trend = {"updated": now.strftime("%Y-%m-%d %H:%M"), "asof": lastd, "idx": ix, "breadth": br, "score": sc, "label": lab,
-             "items": items, "hist": hist,
-             "rule": "추세 점수 = 코스피·코스닥 200일선(EMA) 위 15+15 · 200일선 상승 10+10 · 200일선 위 종목 비율 25 · 5·10·20·60·120 정배열 비율 10 · 52주 신고가 비중 15. "
-                     "지수 상태: 종가 > 20 > 50 > 200일선(EMA)이고 200일선이 오르면 강한 상승 / 200일선과 50일선 위 = 상승 / 200일선 위·50일선 아래 = 200일선 위 조정 / "
-                     "200일선 아래·50일선 위 = 200일선 아래 반등 / 둘 다 아래 = 하락."}
+             "items": items, "hist": hist}
     save(os.path.join(OUT, "trend.json"), trend)
 
     # 종목 표

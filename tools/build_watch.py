@@ -111,7 +111,7 @@ def auto_groups(T, NT, PK, themes):
     days = sorted(set(PK) | set(NT))[-NDAYS:]
     seen = {}
     for d in days:
-        xs = PK.get(d) or [x for x in NT.get(d, {}).get("top", [])[:3] if (x.get("score") or 0) > 0]
+        xs = PK.get(d) or [x for x in NT.get(d, {}).get("top", [])[:3] if (x.get("score") or 1) > 0]
         for r, x in enumerate(xs[:3]):
             g = seen.setdefault(x["id"], {"tid": x["id"], "name": x.get("name"), "pk": [], "lead": None})
             g["pk"].append(d); g["last"] = d; g["lr"] = r
@@ -137,7 +137,7 @@ def main():
     TRN = load(os.path.join(ROOT, "docs", "data", "kr", "all", "trend.json"), {}) or {}
     ALL = (load(os.path.join(ROOT, "docs", "data", "kr", "all", "index.json"), {}) or {}).get("items", {})
     themes = {t["id"]: t for t in T.get("themes", [])}
-    ranked = sorted(T.get("themes", []), key=lambda t: -(t.get("score") or 0))
+    ranked = sorted(T.get("themes", []), key=lambda t: t.get("rk") or 999)   # 공개 index.json 은 점수 대신 순위(rk)
     cfg = {"groups": auto_groups(T, NT, PK, themes)}
     codes = []
     for g in cfg["groups"]:
@@ -201,7 +201,7 @@ def main():
         groups.append({
             "name": g["name"], "tid": tid, "pk": g.get("pk", []), "exact": g.get("exact"), "codes": [c for c in g["codes"] if c in S],
             "tname": (t or {}).get("name") or (lastn or {}).get("name") or g["name"], "color": (t or lastn or {}).get("color"),
-            "live": bool(t), "score": r2((t or {}).get("score"), 1), "rank": (ranked.index(t) + 1) if t else None, "nth": len(ranked),
+            "live": bool(t), "rank": (ranked.index(t) + 1) if t else None, "nth": len(ranked),
             "d1": st.get("d1", (lastn or {}).get("d1") if not t else None), "w1": st.get("w1", (lastn or {}).get("w1") if not t else None),
             "lead": (t or {}).get("lead", []), "wk": len(wk), "wkd": wk, "first": apps[0] if apps else None,
             "top6": (top.get(last_d, []).index(tid) + 1) if tid in top.get(last_d, []) else None, "pick": (pk.index(tid) + 1) if tid in pk else None,
@@ -209,23 +209,12 @@ def main():
 
     bar_d = max((s["d"] for s in S.values()), default="")
     live = now.weekday() < 5 and bar_d == now.strftime("%Y%m%d") and dt.time(9, 0) <= now.time() < dt.time(15, 31)
-    R = T.get("rule", {})
+
     out = {
         "fmt": 2,   # 자료 형식 번호 — 바꾸면 docs/wl.js 의 FMT 도 같이 올림(옛 화면이 열려 있으면 새로고침)
         "updated": now.strftime("%Y-%m-%d %H:%M"), "bar": bar_d, "live": live, "trade_asof": T.get("asof"), "trade_upd": T.get("updated"), "notes_d": last_d, "mon": mon,
         "market": mkt, "trend": {"score": TRN.get("score"), "label": TRN.get("label")},
         "groups": groups, "stocks": S,
-        "rules": {
-            "my": "10일선 닿으면 산다 · 10일선이 깨지거나(종가가 10일선 아래) 산 값에서 -7%면 손절.",
-            "ma": "10일선 = 오늘 포함 최근 10거래일 종가 평균(HTS와 같음). 장중 갱신분은 그 시각 가격이라 장 끝나면 바뀐다.",
-            "st": "상태: 닿음 = 오늘 저가가 10일선까지 내려왔고 지금가는 10일선 위 · 근처 = 10일선 위 3% 안 · 위 = 3% 넘게 위 · 깨짐 = 지금가가 10일선 아래.",
-            "rs": "상대강도(테마 안 0~100) — " + R.get("rs", ""),
-            "rsx": "지수 대비 = 20거래일 수익률 − 같은 기간 코스피(유가)·코스닥(코스닥) 수익률, %p.",
-            "pick": "추천 테마 점수 — " + R.get("pick", ""),
-            "top6": "상위 6 = 시황 탭 달력의 그날 추천 점수 상위 6 테마. 이번 주 = 월~금 횟수.",
-            "trend": TRN.get("rule", ""),
-            "bt": "백테스트(백테스트 결과 탭): 추천 대장주 10일선 매수·손절 -7%는 2023년 이후 상승·중간장에선 무작위 종목보다 나았고(건당 +2.1%, 20일선 닿으면 매도), 하락장에선 무작위보다 못했다(건당 -0.6%). 지금 시장 추세 점수가 낮으면 비중을 줄일 것.",
-        },
     }
     os.makedirs(os.path.join(OUT, "c"), exist_ok=True)
     for c, rows in CH.items():   # 차트용 일봉(최대 5년)
