@@ -5,7 +5,7 @@
 입력: docs/data/kr/trade/(테마 점수·상대강도·추천·상위 6 기록, 회사 PC 08·13·16시 갱신)
 출력: docs/data/kr/watch/index.json
 자료: 네이버 일봉(fchart) · 종목 수급(trend). 토큰 안 씀. 장중에 돌리면 오늘 봉은 그 시각 가격.
-예약: .github/workflows/watch.yml — 평일 08·10·14·16시(KST) GitHub Actions.
+예약: .github/workflows/watch.yml — 평일 10·13·15·16시 20분(KST) GitHub Actions(2026-12-22 사용자: 테마 갱신과 같은 시각).
 실행: python -X utf8 tools/build_watch.py
 """
 import concurrent.futures as cf
@@ -93,7 +93,8 @@ def stock(code, name, mk, rows, fl, idx_rows):
         "n": name, "m": mk, "d": rows[-1][0], "c": iv(c), "chg": iv(c - pv), "pct": r2((c / pv - 1) * 100), "o": iv(o), "h": iv(h), "l": iv(l), "v": v,
         "amt": round(c * v / 1e8, 1), "vr": r2(v / v20) if v20 else None,
         "ma5": r2(ma5, 1), "ma10": r2(ma10, 1), "ma20": r2(ma20, 1), "ma60": r2(ma60, 1),
-        "d10": r2(d10), "d20": r2(d20), "st": st, "stop": r2(ma10 * (1 - SL), 0) if ma10 else None, "lt": last_t, "below": below,
+        "d10": r2(d10), "d20": r2(d20), "st": st,
+        "s9": r2(sum(cl[-9:]), 1) if len(cl) >= 9 else None, "p9": r2(sum(cl[-10:-1]), 1) if len(cl) >= 10 else None,   # 장중 10일선 다시 계산용(live.js) — 새 날이면 s9+지금가, 같은 날이면 p9+지금가 "stop": r2(ma10 * (1 - SL), 0) if ma10 else None, "lt": last_t, "below": below,
         "hi": iv(hi), "off": r2((c / hi - 1) * 100, 1), "nh20": bool(hit), "nhd": (len(rows) - 1 - hit[-1]) if hit else None,
         "r5": ret(cl, 5), "r20": ret(cl, 20), "r60": ret(cl, 60),
         "rsx": r2(ret(cl, 20) - ret(ix, 20)) if ret(cl, 20) is not None and ret(ix, 20) is not None else None,

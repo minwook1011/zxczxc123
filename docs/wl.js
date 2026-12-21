@@ -3,7 +3,7 @@
    - 위: 큰 차트(최대 5년, 접기), 트레이딩뷰처럼 추세선·수평선을 직접 그음(종목마다 이 기기에 자동 저장)
    - 아래: 테마(줄)별 종목명·현재가·대비·등락률·10일선·10일선까지 %·RS. 테마 줄 누르면 그 테마로, 종목 누르면 위 차트
    - 맨 아래: 테마 스크리닝 기준(접었다 폄)
-   데이터: data/kr/watch/index.json + c/<코드>.json(일봉 5년) — tools/build_watch.py, 평일 08·10·14·16시 GitHub Actions.
+   데이터: data/kr/watch/index.json + c/<코드>.json(일봉 5년) — tools/build_watch.py, 평일 10·13·15·16시 GitHub Actions(:20). 장중엔 live.js(20분 지연)로 덮어씀.
    추가 종목은 data/kr/all(한국 전 종목, 평일 08·13·16시)의 종가로 계산 — 차트는 1년 종가 선. */
 (function () {
   "use strict";
@@ -37,18 +37,18 @@
   /* ---------- 명령줄 + 시세 띠 ---------- */
   function topBar() {
     var m = W.market || {}, tr = W.trend || {};
-    var tk = function (k, nm) { var x = m[k]; return x ? '<span class="wl-tk"><em>' + nm + "</em><b>" + num(x.c, 2) + '</b><i class="' + cls(x.pct) + '">' + arrow(x.pct) + " " + pct(x.pct) + "</i></span>" : ""; };
+    var tk = function (k, nm) { var x = m[k]; return x ? '<span class="wl-tk" data-wk="' + k + '"><em>' + nm + "</em><b>" + num(x.c, 2) + '</b><i class="' + cls(x.pct) + '">' + arrow(x.pct) + " " + pct(x.pct) + "</i></span>" : ""; };
     return '<div class="wl-cmd"><span class="wl-fn">WATCH</span><span class="wl-ti">KRX 관심종목 <small>추천 테마 대장 · 10일선</small></span><span class="wl-go">&lt;GO&gt;</span>' +
-      '<span class="wl-stat ' + (W.live ? "live" : "") + '"><i></i>' + (W.live ? "장중 " : "종가 ") + esc(W.updated.slice(5).replace("-", "/")) + "</span></div>" +
+      '<span class="wl-stat ' + (W.live ? "live" : "") + '"><i></i>' + (W.live ? "장중 " : "종가 ") + esc(W.updated.slice(5).replace("-", "/")) + '</span><span class="wl-lv" data-lvb>' + (window.KRLIVE ? KRLIVE.badge() : "") + "</span></div>" +
       '<div class="wl-tape">' + tk("KOSPI", "KOSPI") + tk("KOSDAQ", "KOSDAQ") +
       '<span class="wl-tk"><em>시장 추세</em><b class="' + (tr.score >= 55 ? "up" : tr.score < 35 ? "dn" : "") + '">' + (tr.score == null ? "—" : tr.score) + '</b><i>/100 ' + esc(tr.label || "") + "</i></span>" +
       '<span class="wl-tk"><em>테마 자료</em><b>' + esc((W.trade_upd || "").slice(5).replace("-", "/")) + "</b></span>" +
-      '<span class="wl-tk"><em>다음 갱신</em><b>' + nextRun() + "</b><i>평일 08·10·14·16시</i></span></div>";
+      '<span class="wl-tk"><em>다음 갱신</em><b>' + nextRun() + "</b><i>평일 10·13·15·16시</i></span></div>";
   }
   function nextRun() {
-    var d = new Date(Date.now() + 9 * 3600e3), h = d.getUTCHours() + d.getUTCMinutes() / 60, wd = d.getUTCDay(), S = [8, 10, 14, 16];
-    for (var i = 0; i < S.length; i++) if (wd >= 1 && wd <= 5 && h < S[i] + 0.25) return S[i] + ":00";
-    return (wd === 5 || wd === 6 ? "월 " : "내일 ") + "08:00";
+    var d = new Date(Date.now() + 9 * 3600e3), h = d.getUTCHours() + d.getUTCMinutes() / 60, wd = d.getUTCDay(), S = [10, 13, 15, 16];
+    for (var i = 0; i < S.length; i++) if (wd >= 1 && wd <= 5 && h < S[i] + 0.4) return S[i] + ":20";
+    return (wd === 5 || wd === 6 ? "월 " : "내일 ") + "10:00";
   }
 
   /* ---------- 위: 큰 차트 + 직접 긋는 선 ---------- */
@@ -175,7 +175,7 @@
   function row(c, tid, mine) {
     var s = SO(c); if (!s) return "";
     var rs = mine ? null : rsOf(c, tid);
-    return '<div class="wl-r' + (c === sel ? " on" : "") + '" data-c="' + c + '" tabindex="0"><span class="wl-nm"><b>' + esc(s.n) + "</b><small>" + (s.m === "KQ" ? "KQ" : "KS") + "</small>" + (mine ? '<button class="wl-del" type="button" data-c="' + c + '" title="목록에서 빼기">×</button>' : "") + "</span>" +
+    return '<div class="wl-r' + (c === sel ? " on" : "") + '" data-c="' + c + '"' + (tid ? ' data-tid="' + esc(tid) + '"' : "") + (mine ? ' data-mine="1"' : "") + ' tabindex="0"><span class="wl-nm"><b>' + esc(s.n) + "</b><small>" + (s.m === "KQ" ? "KQ" : "KS") + "</small>" + (mine ? '<button class="wl-del" type="button" data-c="' + c + '" title="목록에서 빼기">×</button>' : "") + "</span>" +
       '<span class="' + cls(s.chg) + '">' + num(s.c) + '</span><span class="' + cls(s.chg) + '">' + arrow(s.chg) + " " + num(Math.abs(s.chg)) + '</span><span class="' + cls(s.pct) + '">' + pct(s.pct) + "</span>" +
       '<span class="wl-m10">' + num(s.ma10) + "</span><span>" + togo(s) + "</span>" +
       '<span class="wl-rs">' + (rs == null ? "—" : '<i data-st="--w:' + rs + '%"></i><b>' + rs + "</b>") + "</span></div>";
@@ -218,6 +218,7 @@
       return loadRows(c).then(function (rc) {
         var C = rc.rows.map(function (r) { return r[4]; }), m10 = C.length >= 10 ? C.slice(-10).reduce(function (a, b) { return a + b; }, 0) / 10 : null, d10 = m10 ? (base.c / m10 - 1) * 100 : null;
         if (C.length >= 2) { base.c = C[C.length - 1]; base.chg = C[C.length - 1] - C[C.length - 2]; base.pct = (C[C.length - 1] / C[C.length - 2] - 1) * 100; d10 = m10 ? (base.c / m10 - 1) * 100 : null; }
+        base.d = String(rc.rows[rc.rows.length - 1][0]); if (C.length >= 10) { base.s9 = C.slice(-9).reduce(function (a, b) { return a + b; }, 0); base.p9 = C.slice(-10, -1).reduce(function (a, b) { return a + b; }, 0); }
         base.ma10 = m10; base.d10 = d10; base.st = m10 == null ? "na" : base.c < m10 ? "brk" : d10 <= 3 ? "near" : "up"; AD[c] = base;
       }).catch(function () { AD[c] = base; });
     })); });
@@ -227,11 +228,37 @@
   function rules() {
     var it = [
       ["비활성화", "테마 줄을 우클릭(폰은 길게 누름) → 비활성화하면 맨 아래 「비활성화한 테마」 칸으로 내려감. 거기서 우클릭 → 활성화하면 되돌아옴. 이 기기에 저장."],
-      ["갱신", "주가 평일 08·10·14·16시(08시 = 전날 종가, 10·14시 = 장중, 16시 = 종가). 테마·대장은 08·13·16시. 내가 추가한 종목·차트에 그은 선은 이 기기(브라우저)에만 저장."]
+      ["갱신", "장중(평일 09:00~15:50)에는 TradingView 20분 지연 시세로 1분마다 현재가·대비·등락률·10일선 상태를 다시 계산(지수는 실시간). 일봉·차트·테마·대장 자료는 평일 10·13·15·16시(16시 = 종가). 내가 추가한 종목·차트에 그은 선은 이 기기(브라우저)에만 저장."]
     ];
     return '<details class="wl-sec wl-ref"' + (lsGet("wl-rule", false) ? " open" : "") + '><summary class="wl-sh"><span class="wl-fn">HELP</span><h2>사용법</h2><small>누르면 펼침</small></summary><dl>' +
       it.map(function (x) { return "<dt>" + esc(x[0]) + "</dt><dd>" + esc(x[1]) + "</dd>"; }).join("") + "</dl></details>";
   }
+
+  /* ---------- 장중 시세(2026-12-22 사용자: 20분 지연이라도, 위에 표시) — live.js ---------- */
+  function codesAll() { return Object.keys(W.stocks).concat(ADD); }
+  function lv(c) {   // 사이트 자료(_b) 위에 지금 값을 얹음 — 10일선 = 앞 9거래일 종가 합(s9·p9) + 지금가
+    var s = SO(c); if (!s) return;
+    var b = s._b || (s._b = { c: s.c, chg: s.chg, pct: s.pct, ma10: s.ma10, d10: s.d10, st: s.st });
+    var q = KRLIVE.q(c, { c: b.c, pct: b.pct, d: s.d || W.bar });
+    if (!q) { s.c = b.c; s.chg = b.chg; s.pct = b.pct; s.ma10 = b.ma10; s.d10 = b.d10; s.st = b.st; return; }
+    var m = q.nd ? (s.s9 != null ? (s.s9 + q.c) / 10 : null) : (s.p9 != null ? (s.p9 + q.c) / 10 : null);
+    if (m == null) m = b.ma10;
+    s.c = q.c; s.chg = q.chg; s.pct = q.pct; s.ma10 = m;
+    if (m) { s.d10 = (q.c / m - 1) * 100; s.st = q.c < m ? "brk" : q.l != null && q.l <= m * 1.003 ? "tch" : s.d10 <= 3 ? "near" : "up"; }
+  }
+  function liveApply() {
+    if (!window.KRLIVE || !W || !host) return;
+    host.querySelectorAll("[data-lvb]").forEach(function (e) { e.innerHTML = KRLIVE.badge(); });
+    codesAll().forEach(lv);
+    host.querySelectorAll(".wl-r").forEach(function (r) {
+      var t = document.createElement("div"); t.innerHTML = row(r.dataset.c, r.dataset.tid || null, r.dataset.mine === "1"); var n = t.firstElementChild; if (!n) return;
+      for (var i = 1; i <= 5; i++) if (r.children[i] && n.children[i]) r.replaceChild(n.children[i].cloneNode(true), r.children[i]);
+    });
+    var pp = host.querySelector(".wl-pp");
+    if (pp && SO(sel)) { var t = document.createElement("div"); t.innerHTML = chartPanel(); var np = t.querySelector(".wl-pp"); if (np) for (var i = 0; i < 3; i++) if (pp.children[i] && np.children[i]) pp.replaceChild(np.children[i].cloneNode(true), pp.children[i]); }
+    ["KOSPI", "KOSDAQ"].forEach(function (k) { var q = KRLIVE.idx(k), e = host.querySelector('[data-wk="' + k + '"]'); if (!q || !e) return; e.querySelector("b").textContent = num(q.c, 2); var i = e.querySelector("i"); i.className = cls(q.pct); i.textContent = arrow(q.pct) + " " + pct(q.pct); });
+  }
+  function liveRun() { if (window.KRLIVE && W) KRLIVE.load(codesAll()).then(liveApply, liveApply); }
 
   /* ---------- 그리기·고르기 ---------- */
   var TABS = "";
@@ -256,6 +283,7 @@
     f.onsubmit = function (e) { e.preventDefault(); var v = inp.value; loadAll().then(function () { if (addStock(v)) inp.value = ""; }); };
     showChart();
     window.scrollTo(0, y);
+    if (window.KRLIVE) { liveApply(); liveRun(); KRLIVE.every(liveRun); }
   }
   function menu(e, tid, off) {   // 테마 줄 우클릭 = 비활성화 / 활성화(이 기기에 저장)
     closeMenu(); var g = W.groups.filter(function (x) { return x.tid === tid; })[0]; if (!g) return;
