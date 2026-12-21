@@ -3,7 +3,7 @@
   python -X utf8 tools/build_notes.py daily          오늘(index.json 기준일) 상위 6을 notes/index.json 에 적음(kr_trade.bat 이 부름)
   python -X utf8 tools/build_notes.py backfill 31    지난 31일 거래일마다 추천 점수를 그날 기준으로 다시 계산해 상위 6을 채움
   python -X utf8 tools/build_notes.py brief 20261211 그날 노트를 쓸 재료(상위 6·지수·테마 뉴스)를 표준 출력으로 — 노트 쓰는 작업이 읽음
-  python -X utf8 tools/build_notes.py plan 20261217     써야 할 「처음 든 날」 글 목록(최근 10거래일, 놓친 날 포함)
+  python -X utf8 tools/build_notes.py plan 20261217     써야 할 글 목록 — 「처음 든 날」 긴 글(최근 10거래일) + 「머무는 날」 짧은 글(최근 3거래일), 놓친 날 포함
   python -X utf8 tools/build_notes.py weekplan 20261219 그 주 주말 정리 글 목록(이번 흐름 누적 3·6·9…번째 등장을 넘은 테마)
 
 출력  docs/data/kr/trade/notes/index.json  {updated, rule, days: {YYYYMMDD: {top: [{id,name,color,score,d1,w1,auto}], note: bool, head}}}
@@ -44,12 +44,16 @@ def save_idx(ix):
     for d in list(ix["days"]):
         ix["days"][d]["note"] = os.path.exists(os.path.join(ND, d + ".json"))
         ix["days"][d]["arts"] = {}
+        ix["days"][d]["ttl"] = {}
         if ix["days"][d]["note"]:
             try:
                 n = B.load(os.path.join(ND, d + ".json"), {})
                 ix["days"][d]["head"] = n.get("headline", "")
                 # arts = 이날 글(story)이 있는 테마 {id: "first"(처음 든 날) | "wk"(누적 3·6·9번째 주말 정리) | "day"(예전 방식)}
+                # arts 값에 "stay"(상위 6에 머무는 날 짧은 「오늘 왜 또 떴나」, 2026-12-21 사용자) 추가
                 ix["days"][d]["arts"] = {t["id"]: t.get("kind") or "day" for t in n.get("themes", []) if t.get("id") and t.get("story")}
+                # ttl = 글 제목 {id: story.title} — 머무는 날 글 위 「첫 테마 형성」 카드가 처음 글 제목을 보여 줌
+                ix["days"][d]["ttl"] = {t["id"]: (t.get("story") or {}).get("title", "") for t in n.get("themes", []) if t.get("id") and t.get("story")}
             except Exception:
                 pass
     ix["days"] = dict(sorted(ix["days"].items())[-400:])
@@ -196,19 +200,32 @@ def runs(ix):
     return R, ks
 
 
+STAY_BACK = 3   # 머무는 날 짧은 글은 최근 3거래일까지만 보충(그보다 오래된 날은 지나간 얘기라 안 씀)
+
+
 def plan(day, back=10):
-    """써야 할 글 — ① 최근 back 거래일 안에서 상위 6에 「처음」 든 날인데 그날 그 테마 글이 없는 것(오늘 포함, 놓친 날 보충)
-    (2026-12-17 사용자: 순위에 들면 처음 든 날 무조건 쓴다)"""
+    """써야 할 글 — 2026-12-21 사용자: 매일 상위 6 전부 쓰되 처음 든 날만 길게.
+    ① kind "first": 최근 back 거래일 안에서 상위 6에 「처음」 든 날인데 그날 그 테마 글이 없는 것(오늘 포함, 놓친 날 보충) — 긴 글
+    ② kind "stay": 최근 STAY_BACK 거래일 안에서 상위 6에 두 번째 이상 든 날인데 그날 그 테마 글이 없는 것 — 짧은 「오늘 왜 또 떴나」.
+       since = 이번 흐름 첫날, first_art = 이번 흐름의 처음 글 날짜(없으면 None)"""
     ix = load_idx(); save_idx(ix); ix = load_idx()
     R, ks = runs(ix)
     win = [k for k in ks if k <= day][-back:]
+    win2 = [k for k in ks if k <= day][-STAY_BACK:]
     out = []
     for tid, L in R.items():
         for k, nth, st in L:
-            if nth == 1 and k in win and tid not in (ix["days"][k].get("arts") or {}):
-                e = ix["days"][k]["top"]; r = [i for i, t in enumerate(e) if t["id"] == tid][0]
+            if tid in (ix["days"][k].get("arts") or {}):
+                continue
+            e = ix["days"][k]["top"]; r = [i for i, t in enumerate(e) if t["id"] == tid][0]
+            if nth == 1 and k in win:
                 out.append({"date": k, "id": tid, "name": e[r]["name"], "rank": r + 1, "kind": "first", "nth": 1})
-    out.sort(key=lambda x: (x["date"], x["rank"]))
+            elif nth > 1 and k in win2:
+                fa = [kk for kk, _, s2 in L if s2 == st and kk < k and (ix["days"][kk].get("arts") or {}).get(tid) == "first"]
+                prev = [kk for kk, _, s2 in L if s2 == st and kk < k and tid in (ix["days"][kk].get("arts") or {})]
+                out.append({"date": k, "id": tid, "name": e[r]["name"], "rank": r + 1, "kind": "stay", "nth": nth, "since": st,
+                            "first_art": fa[-1] if fa else None, "prev_art": prev[-1] if prev else None})
+    out.sort(key=lambda x: (x["date"], x["kind"] != "first", x["rank"]))
     print(json.dumps(out, ensure_ascii=False, indent=1))
 
 
@@ -231,9 +248,9 @@ def weekplan(day):
         c1 = wk[-1][1]
         if c1 // 3 > c0 // 3:
             k = wk[-1][0]
-            if tid in (ix["days"][k].get("arts") or {}):
+            if (ix["days"][k].get("arts") or {}).get(tid) not in (None, "stay"):   # 그날 짧은 글(stay)만 있으면 정리 글로 바꿔 씀
                 continue
-            arts = sorted(kk for kk, _, _ in L if tid in (ix["days"][kk].get("arts") or {}) and kk < k)
+            arts = sorted(kk for kk, _, _ in L if (ix["days"][kk].get("arts") or {}).get(tid) not in (None, "stay") and kk < k)
             e = ix["days"][k]["top"]; r = [i for i, t in enumerate(e) if t["id"] == tid][0]
             out.append({"date": k, "id": tid, "name": e[r]["name"], "rank": r + 1, "kind": "wk", "nth": c1, "since": wk[-1][2],
                         "days": [x[0] for x in L if x[2] == wk[-1][2]], "prev_art": arts[-1] if arts else None, "week": [mon, fri]})

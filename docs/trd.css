@@ -563,3 +563,11 @@ svg.td-sc { width: 100%; height: auto; border: 0; padding: 0; background: none; 
 
 /* 노트 글 — 문단 핵심 단어 굵게(2026-12-17) */
 .nt-art .nt-sec p b, .nt-art .nt-lead b { font-weight: 800; color: var(--ink); background: rgba(255, 230, 0, .16); padding: 0 2px; border-radius: 2px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }   /* 굵게 + 옅은 노란 형광펜(2026-12-17 사용자) */
+
+/* 머무는 날 짧은 글 위 「첫 테마 형성」 카드 — 누르면 처음 든 날 긴 글(2026-12-21 사용자) */
+.nt-origin { display: block; margin: 4px 0 18px; padding: 14px 16px 13px; border: 1px solid var(--tc, var(--accent-ink)); border-left-width: 4px; border-radius: 10px; text-decoration: none; color: var(--ink); background: linear-gradient(90deg, color-mix(in srgb, var(--tc, #888) 14%, transparent), transparent 75%); transition: transform .15s, box-shadow .15s; }
+.nt-origin:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(0, 0, 0, .18); }
+.nt-origin em { display: block; font-style: normal; font-size: 11.5px; font-weight: 800; letter-spacing: .12em; color: var(--tc, var(--accent-ink)); margin-bottom: 4px; }
+.nt-origin b { display: block; font-size: 17px; font-weight: 800; line-height: 1.45; letter-spacing: -.02em; }
+.nt-origin span { display: inline-block; margin-top: 6px; font-size: 13px; font-weight: 700; color: var(--accent-ink); }
+.nt-origin:hover span { text-decoration: underline; }

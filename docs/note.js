@@ -18,7 +18,7 @@
   var days = function () { return Object.keys(IX.days).sort(); };
   var href = function (id, k) { return "#trd/t/" + encodeURIComponent(id) + "/s" + (k ? "/" + k : ""); };
   function rankOf(k, id) { var e = IX.days[k]; if (!e) return 0; for (var i = 0; i < e.top.length; i++) if (e.top[i].id === id) return i + 1; return 0; }
-  // 그날 그 테마 글이 있나 — arts = {테마id: "first"(처음 든 날) | "wk"(누적 3·6·9번째 주말 정리) | "day"}. 옛 색인은 note 만 있음
+  // 그날 그 테마 글이 있나 — arts = {테마id: "first"(처음 든 날) | "stay"(머무는 날 짧은 글) | "wk"(누적 3·6·9번째 주말 정리) | "day"}. 옛 색인은 note 만 있음
   function art(k, id) { var e = IX.days[k]; if (!e || !e.note) return ""; if (!e.arts) return "day"; return e.arts[id] || ""; }
   function meta(id) { var ks = days(); for (var i = ks.length - 1; i >= 0; i--) { var r = rankOf(ks[i], id); if (r) return IX.days[ks[i]].top[r - 1]; } return null; }
 
@@ -112,13 +112,22 @@
     var mk = n && n.market || {};
     var ctx = n ? '<div class="nt-ctx"><em>그날 시장</em><b>' + esc(n.headline || "") + "</b>" + (mk.kospi ? "<span>코스피 " + P(mk.kospi.d1, 2) + "</span>" : "") + (mk.kosdaq ? "<span>코스닥 " + P(mk.kosdaq.d1, 2) + "</span>" : "") + "</div>" : "";
     var kd = art(k, id), tt = n && (n.themes || []).filter(function (z) { return z.id === id; })[0];
-    var top = '<div class="x-eyebrow">' + long(k) + " · 장 마감 기준" + (kd === "first" ? " · 상위 6 첫 진입" : kd === "wk" ? " · 주말 정리 — 상위 6 누적 " + ((tt && tt.nth) || "") + "번째" : "") + "</div>";
+    var top = '<div class="x-eyebrow">' + long(k) + " · 장 마감 기준" + (kd === "first" ? " · 상위 6 첫 진입" : kd === "wk" ? " · 주말 정리 — 상위 6 누적 " + ((tt && tt.nth) || "") + "번째" : kd === "stay" ? " · 상위 6 " + ((tt && tt.nth) ? tt.nth + "번째" : "연속") + " — 오늘 왜 또 떴나" : "") + "</div>";
+    // 머무는 날 짧은 글 위 「첫 테마 형성」 카드 — 누르면 이번 흐름의 처음 글로(2026-12-21 사용자)
+    if (kd === "stay") {
+      var fa = days().filter(function (kk) { return kk < k && art(kk, id) === "first"; }).pop();
+      if (fa) {
+        var ftl = (IX.days[fa].ttl || {})[id] || "";
+        top += '<a class="nt-origin" href="' + href(id, fa) + '"><em>첫 테마 형성 · ' + md(fa) + "</em>" + (ftl ? "<b>" + esc(ftl) + "</b>" : "<b>" + esc(x.name) + " — 처음 상위 6에 든 날</b>") +
+          "<span>" + esc(x.name) + "이(가) 처음 왜 떴는지 보기 ›</span></a>";
+      }
+    }
     var nums = '<div class="nt-nums"><span><em>순위</em><b>' + r + "위</b></span><span><em>추천 점수</em><b>" + Math.round(x.score) + "</b></span><span><em>오늘</em><b>" + P(x.d1) + "</b></span><span><em>1주</em><b>" + P(x.w1) + "</b></span></div>";
     if (!t || !t.story && n.themes.some(function (z) { return z.story; }) && !art(k, id)) {
       var past = days().filter(function (kk) { return art(kk, id); }).reverse().slice(0, 6);
       return '<section class="x-card nt-art" data-io>' + top + "<h2>" + esc(x.name) + "</h2>" + nums +
-        '<p class="x-empty">이날은 이 테마 새 글이 없습니다. 글은 상위 6에 처음 든 날, 그리고 누적 3·6·9번째로 든 주의 주말(그 주 마지막으로 든 날짜로)에 씁니다.</p>' +
-        (past.length ? '<p class="nt-lead">이 테마 글:</p><nav class="nt-strip">' + past.map(function (kk) { return '<a href="' + href(id, kk) + '" data-st="--tc:' + esc(x.color) + '">' + md(kk) + (art(kk, id) === "wk" ? " 주말 정리" : art(kk, id) === "first" ? " 처음" : "") + "</a>"; }).join("") + "</nav>" : "") + "</section>";
+        '<p class="x-empty">이날은 이 테마 글이 아직 없습니다. 상위 6에 든 날마다 장 마감 후에 씁니다 — 처음 든 날은 긴 글, 그 뒤로는 짧은 「오늘 왜 또 떴나」, 누적 3·6·9번째로 든 주에는 주말 정리.</p>' +
+        (past.length ? '<p class="nt-lead">이 테마 글:</p><nav class="nt-strip">' + past.map(function (kk) { return '<a href="' + href(id, kk) + '" data-st="--tc:' + esc(x.color) + '">' + md(kk) + (art(kk, id) === "wk" ? " 주말 정리" : art(kk, id) === "first" ? " 처음" : art(kk, id) === "stay" ? " 또" : "") + "</a>"; }).join("") + "</nav>" : "") + "</section>";
     }
     var s = t.story, NM = (t.stocks || []).map(function (z) { return z.n; }).filter(Boolean).sort(function (a, b) { return b.length - a.length; });
     var R = function (p) { return rich(p, NM); };
