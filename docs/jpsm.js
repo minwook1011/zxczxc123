@@ -10,16 +10,22 @@
     var m = /^(\d\d)\.(\d\d)-(\d\d)$/.exec(lab || ""); if (!m) return "";
     return ("0" + (+m[1] + (+m[2] > +m[3] ? 1 : 0))).slice(-2) + "." + Math.ceil(+m[3] / 3) + "Q";
   }
-  function pc(v, st, d) {   // 글자색만 — 20% 넘으면 굵게
-    if (st) return '<span class="hv ' + (st === "흑전" ? "up" : "dn") + '">' + st + "</span>";
-    if (v == null) return '<span class="z">·</span>';
-    var a = Math.abs(v), t = (v > 0 ? "+" : v < 0 ? "−" : "") + (a >= 1000 ? "1000↑" : a.toFixed(d == null ? 0 : d));
-    return '<span class="' + (v > 0 ? "up" : v < 0 ? "dn" : "") + (a >= 20 ? " hv" : "") + '">' + t + "</span>";
+  function pc(v, st, d) {   // 글자색만
+    if (st) return '<span class="' + (st === "흑전" ? "up" : "dn") + '">' + st + "</span>";
+    if (v == null) return '<span class="z">–</span>';
+    var a = Math.abs(v), t = a.toFixed(d == null ? 0 : d), z = +t === 0;
+    return '<span class="' + (z ? "" : v > 0 ? "up" : "dn") + '"' + (a >= 1000 ? ' title="' + (v > 0 ? "+" : "−") + Math.round(a).toLocaleString("ko-KR") + '%"' : "") + ">" + (z ? "" : v > 0 ? "+" : "−") + (a >= 1000 ? "999↑" : t) + "</span>";
   }
-  function spark(a) {
+  function qc(v, st) {   // 분기 칸 — 10 · 30 · 100% 넘을 때마다 진하게. 흑전·적전은 가장 진한 칸, 적지는 테두리만
+    if (st) return '<span class="' + (st === "흑전" ? "up w3" : st === "적전" ? "dn w3" : "dn wj") + '">' + st + "</span>";
+    if (v == null) return '<span class="z">–</span>';
+    var r = (v < 0 ? -1 : 1) * Math.round(Math.abs(v)), a = Math.abs(r), n = COFIN.lv(r);
+    return '<span class="' + (r > 0 ? "up" : r < 0 ? "dn" : "") + (n ? " w" + n : "") + '"' + (a >= 1000 ? ' title="' + (r > 0 ? "+" : "−") + a.toLocaleString("ko-KR") + '%"' : "") + ">" + (r > 0 ? "+" : r < 0 ? "−" : "") + (a >= 1000 ? "999↑" : a) + "</span>";
+  }
+  function spark(a, up) {
     if (!a || a.length < 5) return '<span class="z">—</span>';
     var lo = Math.min.apply(null, a), hi = Math.max.apply(null, a), sp = hi - lo || 1;
-    return '<svg class="sp" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><path d="' + a.map(function (v, i) { return (i ? "L" : "M") + (i / (a.length - 1) * 100).toFixed(1) + " " + (28 - (v - lo) / sp * 26).toFixed(1); }).join("") + '"/></svg>';
+    var ey = 1 + Math.round((28 - (a[a.length - 1] - lo) / sp * 26) / 30 * 10); return '<span class="spw y' + ey + '"><svg class="sp" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><path d="' + a.map(function (v, i) { return (i ? "L" : "M") + (i / (a.length - 1) * 100).toFixed(1) + " " + (28 - (v - lo) / sp * 26).toFixed(1); }).join("") + '"/></svg><i class="spd ' + (up == null ? "" : up >= 0 ? "up" : "dn") + '"></i></span>';
   }
   function prep() {
     var seen = {};
@@ -43,6 +49,7 @@
       return f(x) && (!V.s || x.s === V.s) && (!V.mc || (V.mc === "100" ? x.mc < 100 : V.mc === "300" ? x.mc >= 100 && x.mc < 300 : x.mc >= 300)) && (!q || (x.n + " " + x.c + " " + x.s).toLowerCase().indexOf(q) >= 0);
     });
   }
+  var SEQ = [];   // 지금 걸러진 순서 전부 — 기업 창 이전·다음(cobar.js)
   function table() {
     var g = KEY[V.k], L = pick().sort(function (a, b) {
       var u = g(a), v = g(b); if (u == null || v == null) return (u == null) - (v == null);
@@ -52,24 +59,25 @@
     host.querySelectorAll("[data-f]").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.f === V.f); b.querySelector("i").textContent = pick(b.dataset.f).length; });
     var h = function (k, t, cls, rs) { return "<th" + (rs ? ' rowspan="2"' : "") + ' class="' + (cls || "") + '"' + (V.k === k ? ' aria-sort="' + (V.d < 0 ? "descending" : "ascending") + '"' : "") + '><button type="button" data-k="' + k + '">' + t + "</button></th>"; };
     var head = '<tr><th rowspan="2" class="st"></th>' + h("n", "종목", "l", 1) + h("mc", "시총<br>억엔", "", 1) + h("per", "PER<br>배", "", 1) +
-      '<th class="g" colspan="' + (cols.length + 1) + '">분기 전년 대비 % (위 매출 · 아래 영업이익)</th><th class="g" colspan="3">최근 분기</th><th class="g" colspan="4">주가 %</th>' + h("ld", "발표일", "v", 1) + "</tr>" +
-      '<tr><th class="v"></th>' + cols.map(function (k) { return "<th>" + k + "</th>"; }).join("") + h("r", "매출", "v") + h("o", "영업이익") + h("opm", "이익률") + h("tm", "1개월", "v") + h("ty", "연초") + h("c3", "3년") + "<th>흐름</th></tr>";
+      '<th class="g ge" colspan="3">최근 분기 <small>전년 대비 %</small></th><th class="g ge" colspan="' + (cols.length + 1) + '">분기 흐름 <small>전년 대비 %</small><span class="lvk"><i class="u1"></i>10<i class="u2"></i>30<i class="u3"></i>100% 넘음</span></th><th class="g gp" colspan="4">주가 <small>%</small></th>' + h("ld", "발표일", "v", 1) + "</tr>" +
+      "<tr>" + h("r", "매출", "v") + h("o", "영업이익") + h("opm", "이익률") + '<th class="v"></th>' + cols.map(function (k) { return '<th class="c">' + k + "</th>"; }).join("") + h("tm", "1개월", "v") + h("ty", "연초") + h("c3", "3년") + "<th>흐름</th></tr>";
+    SEQ = L.map(function (x) { return x.c; });
     var body = L.slice(0, V.n).map(function (x) {
       var on = opt.fav(x.c);
       return '<tr data-c="' + esc(x.c) + '"><td class="st"><button type="button" class="ls-star' + (on ? " on" : "") + '" data-s="' + esc(x.c) + '" aria-pressed="' + on + '" aria-label="즐겨찾기">' + (on ? "★" : "☆") + "</button></td>" +
         '<td class="l nm"><b><a class="ls-a" href="#jpsm/c/' + encodeURIComponent(x.c) + '">' + esc(x.n) + "</a></b><small>" + esc(x.c) + " · " + esc(x.s) + "</small></td>" +
         "<td>" + (x.mc == null ? "—" : Math.round(x.mc).toLocaleString("ko-KR")) + "</td><td>" + (x.per == null ? "—" : x.per.toFixed(1)) + "</td>" +
-        '<td class="v l ls-two ls-lab"><span>매출</span><span>이익</span></td>' +
-        cols.map(function (k) { var r = x.by[k]; return '<td class="ls-two' + (k === x.lq ? " last" : "") + '"><span>' + (r ? pc(r[2]) : "&nbsp;") + "</span><span>" + (r ? pc(r[5], r[6]) : "&nbsp;") + "</span></td>"; }).join("") +
-        '<td class="v">' + pc(x.r, null, 1) + "</td><td>" + pc(x.o, x.ot, 1) + "</td><td>" + (x.opm == null ? "—" : (x.opm < 0 ? "−" : "") + Math.abs(x.opm).toFixed(1) + "%") + (x.dm == null ? "" : "<small>" + (x.dm > 0 ? "+" : x.dm < 0 ? "−" : "") + Math.abs(x.dm).toFixed(1) + "%p</small>") + "</td>" +
-        '<td class="v">' + pc(x.tm, null, 1) + "</td><td>" + pc(KEY.ty(x), null, 1) + "</td><td>" + pc(x.c3, null, 0) + "</td><td>" + spark(x.sp) + "</td>" +
+        '<td class="v kn">' + pc(x.r, null, 1) + '</td><td class="kn">' + pc(x.o, x.ot, 1) + "</td><td>" + (x.opm == null ? "—" : (x.opm < 0 ? "−" : "") + Math.abs(x.opm).toFixed(1) + "%") + (x.dm == null ? "" : '<small class="' + (x.dm >= 1 ? "up" : x.dm <= -1 ? "dn" : "") + '">' + (x.dm > 0 ? "+" : x.dm < 0 ? "−" : "") + Math.abs(x.dm).toFixed(1) + "%p</small>") + "</td>" +
+        '<td class="v l ls-two ls-lab zw"><span>매출</span><span>이익</span></td>' +
+        cols.map(function (k) { var r = x.by[k]; return '<td class="ls-two zw' + (k === x.lq ? " last" : "") + '"><span>' + (r ? qc(r[2]) : "&nbsp;") + "</span><span>" + (r ? qc(r[5], r[6]) : "&nbsp;") + "</span></td>"; }).join("") +
+        '<td class="v">' + pc(x.tm, null, 1) + "</td><td>" + pc(KEY.ty(x), null, 1) + "</td><td>" + pc(x.c3, null, 0) + "</td><td>" + spark(x.sp, x.c3) + "</td>" +
         '<td class="v">' + (x.ld ? (+x.ld.slice(5, 7)) + "/" + (+x.ld.slice(8)) : "—") + "<small>" + esc(x.lq || "") + "</small></td></tr>";
     }).join("");
     host.querySelector(".ls-x").innerHTML = L.length ? '<table class="ls-t"><thead>' + head + "</thead><tbody>" + body + "</tbody></table>" + (L.length > V.n ? '<button type="button" class="ls-more">' + (L.length - V.n) + "곳 더 보기</button>" : "") : '<p class="ls-e">조건에 맞는 회사가 없습니다.</p>';
     try { sessionStorage.setItem("jpsm-view", JSON.stringify(V)); } catch (e) {}
     top();
   }
-  function top() { var f = host.querySelector(".ls-f"); if (f) host.querySelector(".ls-x").style.setProperty("--ls-top", 52 + f.offsetHeight + "px"); }
+  function top() { var f = host.querySelector(".ls-f"); if (f) host.querySelector(".ls-x").style.setProperty("--ls-top", (document.getElementById("topnav") || {}).offsetHeight + f.offsetHeight + "px"); }
   function draw() {
     var secs = {}; rows.forEach(function (x) { secs[x.s] = (secs[x.s] || 0) + 1; });
     var tb = rows.filter(FL[3][2]).length, R = D.rule;
@@ -78,7 +86,7 @@
       '<select data-v="s" aria-label="업종"><option value="">업종 전체</option>' + Object.keys(secs).sort(function (a, b) { return secs[b] - secs[a]; }).map(function (s) { return '<option value="' + esc(s) + '"' + (V.s === s ? " selected" : "") + ">" + esc(s) + " " + secs[s] + "</option>"; }).join("") + "</select>" +
       '<select data-v="mc" aria-label="시가총액">' + MC.map(function (m) { return '<option value="' + m[0] + '"' + (V.mc === m[0] ? " selected" : "") + ">" + m[1] + "</option>"; }).join("") + "</select>" +
       '<input type="search" placeholder="종목명 · 코드" aria-label="검색" value="' + esc(V.q) + '"><span class="ls-n"></span></div><div class="ls-x"></div>' +
-      '<p class="ls-note">분기는 결산이 끝난 달을 달력 분기에 맞췄습니다(6~8월 결산 → 26.3Q). 영업이익 전년 대비는 카부탄 무료 구간인 최근 4개 분기까지만 나옵니다. 점(·)은 자료 없음. 원천: 카부탄 3개월 실적, 야후 주가.</p></div>';
+      '<p class="ls-note">분기는 결산이 끝난 달을 달력 분기에 맞췄습니다(6~8월 결산 → 26.3Q). 영업이익 전년 대비는 카부탄 무료 구간인 최근 4개 분기까지만 나옵니다. –는 자료 없음. 원천: 카부탄 3개월 실적, 야후 주가.</p></div>';
     host.querySelectorAll("select[data-v]").forEach(function (s) { s.onchange = function () { V[s.dataset.v] = s.value; V.n = N; table(); }; });
     host.querySelector("input").oninput = function () { V.q = this.value; V.n = N; table(); };
     host.querySelector(".ls").onclick = function (e) {
@@ -92,5 +100,5 @@
     table();
   }
   window.addEventListener("resize", function () { if (host && host.querySelector(".ls-f") && window.JPSM.on) top(); });
-  window.JPSM = { mount: function (el, data, o) { host = el; opt = o; if (D !== data) { D = data; prep(); } draw(); } };
+  window.JPSM = { seq: function () { return SEQ; }, mount: function (el, data, o) { host = el; opt = o; if (D !== data) { D = data; prep(); } draw(); } };
 })();

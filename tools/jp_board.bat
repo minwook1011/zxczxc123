@@ -7,8 +7,10 @@ python -X utf8 tools\build_pxall.py || exit /b 1
 python -X utf8 tools\build_cal.py
 rem 2026-12-22: consumer list market cap and YTD from the same daily prices
 python -X utf8 tools\build_consumer_all.py
+rem 2026-12-22: links between company windows (screening, small-cap, lead, monthly, report)
+python -X utf8 tools\build_xlink.py
 for /f "delims=" %%t in ('powershell -NoProfile -Command "Get-Date -Format \"yyyy-MM-dd HH:mm\""') do set NOW=%%t
-python -X utf8 tools\gpush.py "data: 일본 주요 전 종목 판·캘린더 %NOW% KST" docs/data/jp/pxall docs/data/jp/cal.json docs/data/jp/sectors.json docs/data/jp/ann.json docs/data/jp/kq.json docs/data/jp/consumer_all.json
+python -X utf8 tools\gpush.py "data: 일본 주요 전 종목 판·캘린더 %NOW% KST" docs/data/jp/pxall docs/data/jp/cal.json docs/data/jp/sectors.json docs/data/jp/ann.json docs/data/jp/kq.json docs/data/jp/consumer_all.json docs/data/jp/xlink.json
 rem 2026-12-16: new report companies get their briefing deck (setsumei.pdf) automatically - once a day at the 16:00 run
 for /f "delims=" %%h in ('powershell -NoProfile -Command "Get-Date -Format HH"') do set HH=%%h
 if "%HH%"=="16" (

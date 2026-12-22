@@ -17,7 +17,7 @@
   }
 
   frame.addEventListener("load", function () {   // 안쪽 페이지도 바깥과 같은 모양으로
-    try { var d = frame.contentDocument, l = d.createElement("link"); l.rel = "stylesheet"; l.href = new URL("theme-scan-in.css?v=1", location.href).href; d.head.appendChild(l); } catch (e) {}
+    try { var d = frame.contentDocument, l = d.createElement("link"); l.rel = "stylesheet"; l.href = new URL("theme-scan-in.css?v=2", location.href).href; d.head.appendChild(l); } catch (e) {}
   });
   sel.addEventListener("change", function () { load(sel.value); });
 

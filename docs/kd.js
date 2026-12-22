@@ -15,21 +15,27 @@
     if (u === "억엔" && a < 100) d = 2;
     return v.toLocaleString("ko-KR", { minimumFractionDigits: d, maximumFractionDigits: d });
   }
-  function blab(v) {   // 막대 데이터 라벨 — 짧게(1.2만 이상 k, 100 미만 소수 1자리)
-    var a = Math.abs(v);
-    if (a >= 10000) return (v / 1000).toFixed(1).replace(/\.0$/, "") + "k";
-    if (a >= 100 || v % 1 === 0) return Math.round(v).toLocaleString("ko-KR");
-    return v.toFixed(1);
+  function big4(v, u) {   // 1만이 넘는 값 — 억엔·억원·억달러는 「1.06조」, 그 밖은 「9.7만」(표와 섞여 헷갈리던 k 표기를 없앰)
+    var a = Math.abs(v), m = /^억/.test(u || "") ? "조" : /^만/.test(u || "") ? "억" : "만", w = a / 10000;
+    if (/^백만|^천/.test(u || "")) return Math.round(v).toLocaleString("ko-KR").replace("-", "−");
+    if (w >= 10000 && m === "만") { w /= 10000; m = "억"; }
+    return (v < 0 ? "−" : "") + (w >= 100 ? Math.round(w).toLocaleString("ko-KR") : w >= 10 ? w.toFixed(1) : m === "조" ? w.toFixed(2) : w.toFixed(1)).replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, "") + m;
   }
-  function yoyTxt(v) { return (v > 0 ? "+" : v < 0 ? "−" : "") + (Math.abs(v) >= 1000 ? (Math.round(Math.abs(v) / 100) / 10) + "k" : Math.round(Math.abs(v))) + "%"; }
+  function blab(v, u) {   // 막대 데이터 라벨 — 짧게(100 미만 소수 1자리)
+    var a = Math.abs(v);
+    if (a >= 10000) return big4(v, u);
+    if (a >= 100 || v % 1 === 0) return Math.round(v).toLocaleString("ko-KR").replace("-", "−");
+    return v.toFixed(1).replace("-", "−");
+  }
+  function yoyTxt(v) { return (v > 0 ? "+" : v < 0 ? "−" : "") + Math.round(Math.abs(v)).toLocaleString("ko-KR") + "%"; }
   function nice(max) {
     if (max <= 0) return 1;
     var p = Math.pow(10, Math.floor(Math.log10(max))), m = max / p;
     return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * p;
   }
-  function axisTxt(v, u) { var a = Math.abs(v); return (a >= 10000 ? Math.round(v / 1000) + "k" : a >= 1000 ? (v / 1000).toFixed(a >= 10000 ? 0 : 1).replace(/\.0$/, "") + "k" : fmt(v, a < 10 ? u : "")) + (u === "%" ? "%" : ""); }
+  function axisTxt(v, u) { var a = Math.abs(v); return a >= 10000 ? big4(v, u) : (a >= 1000 || (a >= 10 && Math.abs(v - Math.round(v)) < 1e-6) ? Math.round(v).toLocaleString("ko-KR") : fmt(v, a < 10 ? u : "").replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, "")).replace("-", "−") + (u === "%" ? "%" : ""); }
 
-  function mtable(ch, rows) {   // 표 차트(table:1, 2026-11-16 사용자 — 월차 24개월 표) — 행 = 달(최신 위), 열 = cols[{k,l,u}]
+  function mtable(ch, rows, big) {   // 표 차트(table:1, 2026-11-16 사용자 — 월차 24개월 표) — 행 = 달(최신 위), 열 = cols[{k,l,u}]
     var cols = ch.cols || [];
     rows = rows.filter(function (r) { return cols.some(function (c) { return n(r[c.k]) != null; }); }).slice(-(ch.last || 24));
     if (!rows.length) return "";
@@ -39,7 +45,7 @@
     }
     if (/^\d{2}\.\d{2}$/.test(rows[0].x)) {   // 월차: 달을 가로(열, 최신 오른쪽), 항목을 세로(행)로 (2026-11-16 사용자)
       var hc = cols.filter(function (c) { return rows.some(function (r) { return n(r[c.k]) != null; }); });
-      return '<figure class="kd-fig kd-tbl kd-tblh"><figcaption><b>' + esc(ch.t) + "</b><span>" + esc(ch.cap || "최신 달 오른쪽 · " + rows.length + "개월 · " + hc.length + "개 항목") + "</span></figcaption>" +
+      return '<figure class="kd-fig kd-tbl kd-tblh"><figcaption>' + (big ? "" : "<b>" + esc(ch.t) + "</b>") + "<span>" + esc(ch.cap || "최신 달 오른쪽 · " + rows.length + "개월 · " + hc.length + "개 항목") + "</span></figcaption>" +
         (ch.def ? '<p class="kd-def">' + esc(ch.def) + "</p>" : "") +
         '<div class="kd-tw"><table><thead><tr><th>항목</th>' + rows.map(function (r) { return "<th>" + esc(r.x) + "</th>"; }).join("") + "</tr></thead><tbody>" +
         hc.map(function (c) {
@@ -48,7 +54,7 @@
         '<p class="kd-src">출처: ' + esc(ch.src || "") + "</p></figure>";
     }
     rows = rows.reverse();
-    return '<figure class="kd-fig kd-tbl"><figcaption><b>' + esc(ch.t) + "</b><span>" + esc(ch.cap || (/^\d{2}\.\d{2}$/.test(rows[0].x) ? "최신 달 위 · " + rows.length + "개월" : rows.length + "개 항목")) + "</span></figcaption>" +
+    return '<figure class="kd-fig kd-tbl"><figcaption>' + (big ? "" : "<b>" + esc(ch.t) + "</b>") + "<span>" + esc(ch.cap || (/^\d{2}\.\d{2}$/.test(rows[0].x) ? "최신 달 위 · " + rows.length + "개월" : rows.length + "개 항목")) + "</span></figcaption>" +
       (ch.def ? '<p class="kd-def">' + esc(ch.def) + "</p>" : "") +
       '<div class="kd-tw"><table><thead><tr><th>' + esc(ch.xl || (/^\d{2}\.\d{2}$/.test(rows[0].x) ? "달" : "")) + '</th>' + cols.map(function (c) { return "<th>" + esc(c.l) + (c.u ? "<small>" + esc(c.u) + "</small>" : "") + "</th>"; }).join("") + "</tr></thead><tbody>" +
       rows.map(function (r) {
@@ -89,109 +95,223 @@
       '<div class="kd-mwrap"><svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(ch.t) + '">' + g + "</svg>" + tbl + "</div>") +
       '<p class="kd-src">출처: ' + esc(ch.src || "") + "</p></figure>";
   }
-  function chart(ch, rows) {
+  /* ---------- 그래프 ----------
+   * 작은 그림(big 없음) = 흐름만: 막대 숫자는 모두 겹치지 않고 들어갈 때만, 꺾은선은 끝 값만. 세로 글씨·막대 안 글씨는 쓰지 않는다(2026-12-22 사용자)
+   * 확대(big) = 숫자까지: 새 것부터 자리를 잡고, 이미 놓인 글씨·점과 겹치면 건너뛴다 → 어떤 회사도 겹치지 않는다
+   * 막대 + 오른쪽 축 꺾은선(YoY·이익률)은 그림을 위아래로 나눠 선은 위 칸, 막대는 아래 칸 — 서로 지나가지 않는다 */
+  function tw(t, f) { var w = 0; String(t).split("").forEach(function (c) { w += c === "%" ? 0.92 : /[.,]/.test(c) ? 0.3 : /[−+k0-9]/.test(c) ? 0.57 : /[ㄱ-힣]/.test(c) ? 0.96 : 0.62; }); return w * f + 2; }
+  var FIN = /^(sales|op|gp|sga|net|ord|opm|gpm|npm|sgar|(sales|op|gp|sga|net|ord)_yoy)$/;   // 10년 분기 자료로 채워지는 열
+  function trim(ch, rows) {   // 앞쪽을 10년으로 늘린 표에서, 이 그래프의 주인공 값이 시작되는 곳부터
+    var bars = ch.bars || [], all = bars.concat(ch.lines || []), own = bars.length ? bars : all.filter(function (s) { return !FIN.test(s.k); });
+    if (!own.length) own = all;
+    for (var i = 0; i < rows.length; i++) if (own.some(function (s) { return n(rows[i][s.k]) != null; })) return rows.slice(i);
+    return [];
+  }
+  function chart(ch, rows, big) {
     if (ch.map) return jpmap(ch, rows);
-    if (ch.table) return mtable(ch, rows);
+    if (ch.table) return mtable(ch, rows, big);
     var xk = ch.x || "x", bars = ch.bars || [], lines = ch.lines || [];
     if (ch.noplan) rows = rows.filter(function (r) { return !r.plan; });
     if (lines.length && rows.some(function (r) { return r.plan; }))   // 회사 계획 행에는 꺾은선을 잇지 않는다(실적만 선, 계획은 옅은 막대 — 2026-11-16 사용자)
       rows = rows.map(function (r) { if (!r.plan) return r; var o = {}; for (var k in r) o[k] = r[k]; lines.forEach(function (l) { if (!l.plan) o[l.k] = null; }); return o; });
-    rows = rows.filter(function (r) { return bars.concat(lines).some(function (s) { return n(r[s.k]) != null; }); });
-    var W = 440, H = 200, L = 34, R = lines.some(function (s) { return s.r; }) ? 36 : 10, T = 22, B = 24, nn = rows.length;
-    if (!nn) return "";
-    var left = lines.filter(function (s) { return !s.r; }), right = lines.filter(function (s) { return s.r; });
-    var lv = [];
+    rows = trim(ch, rows.filter(function (r) { return bars.concat(lines).some(function (s) { return n(r[s.k]) != null; }); }));
+    var nn = rows.length; if (!nn) return "";
+    var left = lines.filter(function (s) { return !s.r; }), right = lines.filter(function (s) { return s.r; }), split = bars.length > 0 && right.length > 0;
+    var slot = ch.stack || bars.length < 2 ? 42 : bars.length * 34 + 10;
+    var ph = big && window.innerWidth <= 760, W = ph ? Math.max(window.innerWidth - 24, Math.min(1900, nn * (slot + 4) + 110)) : big ? Math.max(1080, Math.min(1760, nn * slot + 130)) : ch.w || 460, H = ph ? Math.round(Math.max(340, Math.min(560, window.innerHeight * 0.6))) : big ? Math.round(W * (split ? 0.46 : 0.42)) : split ? 236 : 210;
+    var FM = ph ? 13 : big ? Math.max(13, W / 98) : 12;
+    if (big && bars.length && !ch.stack) {   // 분기 40개도 숫자가 다 들어가게 글씨를 칸에 맞춘다(너무 작아지기 전까지만)
+      var em = 0; rows.forEach(function (r) { bars.forEach(function (b) { var v = n(r[b.k]); if (v != null) em = Math.max(em, tw(blab(v, b.u), 100) / 100); }); });
+      FM = Math.max(ph ? 11.5 : W / 135, Math.min(FM, (W * 0.915 / nn * (bars.length > 1 ? 0.8 / bars.length : 1) - 2) / (em || 1)));
+    }
+    var F = FM, FL = big ? F : 11.5, L = F * (big ? 4.6 : 3.7), R = right.length ? F * 3.9 : F * 1.2, T = F * 2, B = F * 2.3, PB = H - B;
+    var bt0 = split ? T + (PB - T) * 0.36 + F * 2 : T, lb1 = split ? T + (PB - T) * 0.36 : PB;   // bt0 = 막대 칸 위 끝, lb1 = 선 칸 아래 끝
+    var lv = [], neg = false;
     rows.forEach(function (r) {
-      if (ch.stack) lv.push(bars.reduce(function (s, b) { return s + (n(r[b.k]) || 0); }, 0));
+      if (ch.stack) { var up = 0, dn = 0; bars.forEach(function (b) { var v = n(r[b.k]) || 0; if (v > 0) up += v; else dn += v; }); lv.push(up); if (dn < 0) lv.push(dn); }
       else bars.forEach(function (b) { var v = n(r[b.k]); if (v != null) lv.push(v); });
       left.forEach(function (s) { var v = n(r[s.k]); if (v != null) lv.push(v); });
     });
-    var split = bars.length && right.length && !ch.max;   // 막대 + 오른쪽 꺾은선: 막대는 아래, 선은 위
-    var lmin = Math.min(0, Math.min.apply(null, lv)), lmax = ch.max || nice(Math.max.apply(null, lv) * (split ? 1.55 : 1.12));
-    if (lmin < 0) lmin = -nice(-lmin);
+    var lo0 = lv.length ? Math.min.apply(null, lv) : 0, hi0 = lv.length ? Math.max.apply(null, lv) : 1, auto = false, lmin, lmax;
+    neg = lo0 < 0;
+    if (split) { lmin = neg ? lo0 - (Math.max(0, hi0) - lo0) * 0.12 : 0; lmax = ch.max || Math.max(hi0, 0) || 1; }
+    else { lmin = Math.min(0, lo0); lmax = ch.max || nice(hi0 * 1.12); if (lmin < 0) lmin = -nice(-lmin * 1.12); }
     /* 2026-12-11 사용자: 0~200 축이라 일자로 보이는 차트를 다 고침 — 꺾은선만 있는 차트는 값 범위에 맞추고(100 기준 전년비 포함),
        막대도 값이 위쪽에 몰려(최소 ÷ 최대 > 0.6) 차이가 안 보이면 축 아래를 올린다. 축 눈금에 시작값을 적어 둔다 */
-    var lo0 = Math.min.apply(null, lv), hi0 = Math.max.apply(null, lv), auto = false;
-    if (ch.min == null && !ch.max && lv.length && !split) {
+    if ((ch.min == null || !bars.length) && !ch.max && lv.length && !split) {
       if (!bars.length) { var pd = (hi0 - lo0) * 0.18 || Math.abs(hi0) * 0.05 || 1; lmin = lo0 - pd; lmax = hi0 + pd; auto = true; }
       else if (!ch.stack && lo0 > 0 && lo0 / hi0 > 0.6) { lmin = Math.max(0, lo0 - (hi0 - lo0) * 0.8); lmax = hi0 + (hi0 - lo0) * 0.25; auto = true; }
     }
-    if (ch.min != null) lmin = ch.min;   // 0에서 시작하면 납작해지는 선(환율 등) — 축 아래 끝을 직접 지정
+    if (ch.min != null && !auto) lmin = ch.min;   // 0에서 시작하면 납작해지는 선(환율 등) — 축 아래 끝을 직접 지정
     if (lmax <= lmin) lmax = lmin + 1;
-    var rv = []; rows.forEach(function (r) { right.forEach(function (s) { var v = n(r[s.k]); if (v != null) rv.push(Math.min(v, 300)); }); });
-    var rmin = Math.min(0, Math.min.apply(null, rv.concat([0]))), rmax = Math.max.apply(null, rv.concat([10])); var pad = (rmax - rmin) * 0.15; rmax += pad; if (rmin < 0) rmin -= pad;
-    if (rv.length) {   // 오른쪽 축도 값 범위에 맞춤(2026-12-11 — 전년비 100 안팎이 0~200 축에서 납작하던 것)
-      var rlo = Math.min.apply(null, rv), rhi = Math.max.apply(null, rv), rp = (rhi - rlo) * 0.18 || Math.abs(rhi) * 0.05 || 2;
-      rmin = rlo - rp; rmax = rhi + rp;
-    }
-    if (split) rmin -= (rmax - rmin) * 0.9;   // 선을 위쪽 절반에
+    L = Math.max(L, tw(axisTxt(lmax, (bars[0] || left[0] || {}).u || ""), F) + 12, tw(axisTxt(lmin, (bars[0] || left[0] || {}).u || ""), F) + 12);   // 왼쪽 눈금 글자가 길면 자리를 더
+    var RP = !right.length || right.some(function (s) { return s.yoy || (s.u || "%") === "%"; }), CAP = RP ? 300 : Infinity, RT = function (v) { return RP ? String(Math.round(v)).replace("-", "−") + "%" : axisTxt(v, right[0].u); }, clip = function (v) { return Math.max(-CAP, Math.min(CAP, v)); }, rv = [];
+    rows.forEach(function (r) { right.forEach(function (s) { var v = n(r[s.k]); if (v != null) rv.push(clip(v)); }); });
+    var rmin = 0, rmax = 10;
+    var over = rows.some(function (r) { return right.some(function (s) { return Math.abs(n(r[s.k]) || 0) > CAP; }); });
+    if (rv.length) { var rlo = Math.min.apply(null, rv), rhi = Math.max.apply(null, rv), rp = (rhi - rlo) * (split ? big ? 0.12 : 0.06 : 0.18) || Math.abs(rhi) * 0.05 || 2; rmin = rlo - rp; rmax = rhi + rp; }
     var bw = (W - L - R) / nn, x = function (i) { return L + bw * i + bw / 2; };
-    var yl = function (v) { return T + (H - T - B) * (1 - (v - lmin) / (lmax - lmin)); };
-    var yr = function (v) { return T + (H - T - B) * (1 - (Math.min(v, 300) - rmin) / (rmax - rmin)); };
-    var unitL = (bars[0] || left[0] || {}).u || "";
-    var g = "";
-    (auto ? [0, 0.5, 1] : [0.5, 1]).forEach(function (f) { var v = lmin + (lmax - lmin) * f, y = yl(v); g += '<line class="kd-gl" x1="' + L + '" x2="' + (W - R) + '" y1="' + y.toFixed(1) + '" y2="' + y.toFixed(1) + '"/>' + (lv.length ? '<text class="kd-ax" x="' + (L - 4) + '" y="' + (y + 3).toFixed(1) + '" text-anchor="end">' + esc(axisTxt(v, unitL)) + "</text>" : ""); });   // 왼쪽 계열이 없으면 왼쪽 눈금 글자 없음
-    // 선을 위로 올린 차트는 오른쪽 축 맨 위 값만
-    if (right.length) (split ? [1] : [0, 0.5, 1]).forEach(function (f) { var v = rmin + (rmax - rmin) * f; g += '<text class="kd-ax" x="' + (W - R + 4) + '" y="' + (yr(v) + 3).toFixed(1) + '">' + Math.round(v) + "%</text>"; });
+    var yl = function (v) { return bt0 + (PB - bt0) * (1 - (v - lmin) / (lmax - lmin)); };
+    var yr = function (v) { return T + (lb1 - T) * (1 - (clip(v) - rmin) / (rmax - rmin)); };
+    var unitL = (bars[0] || left[0] || {}).u || "", g = "", f1 = function (v) { return v.toFixed(1); };
+    var occ = [], hit = function (b) { return occ.some(function (o) { return b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]; }); };
+    var text = function (cls, tx, ty, t, a) { if (/kd-(ax|xl)/.test(cls)) { var bw0 = tw(t, F), l0 = a === "end" ? tx - bw0 : a === "start" ? tx : tx - bw0 / 2; occ.push([l0, ty - F * 0.86, l0 + bw0, ty + F * 0.2]); } return '<text class="' + cls + '" font-size="' + f1(/kd-(ax|xl)/.test(cls) ? F : FL) + '" x="' + f1(tx) + '" y="' + f1(ty) + '" text-anchor="' + (a || "middle") + '">' + esc(t) + "</text>"; };
+    var TK = []; (function () {
+      var sp = lmax - lmin, p10 = Math.pow(10, Math.floor(Math.log10(sp / 2))), st = [5, 2.5, 2, 1, 0.5, 0.25, 0.2, 0.1].map(function (m) { return m * p10; }).filter(function (q) { return Math.floor(lmax / q + 1e-9) - Math.ceil(lmin / q - 1e-9) + (lmin <= 0 && lmax >= 0 ? 0 : 1) >= 2; })[0] || sp / 2;
+      for (var q = Math.ceil(lmin / st - 1e-9); q <= Math.floor(lmax / st + 1e-9); q++) if (q || lmin < 0) TK.push(+(q * st).toPrecision(8));
+    })();
+    TK.forEach(function (v) { var y = yl(v); g += '<line class="kd-gl" x1="' + f1(L) + '" x2="' + f1(W - R) + '" y1="' + f1(y) + '" y2="' + f1(y) + '"/>' + (lv.length ? text("kd-ax", L - 5, y + F * 0.35, axisTxt(v, unitL), "end") : ""); });   // 왼쪽 계열이 없으면 왼쪽 눈금 글자 없음
+    if (split) g += '<line class="kd-z" x1="' + f1(L) + '" x2="' + f1(W - R) + '" y1="' + f1(lb1 + F * 0.55) + '" y2="' + f1(lb1 + F * 0.55) + '" stroke-dasharray="1 5"/>';
+    if (right.length) {
+      (rv.length < 2 ? [] : split || yr(rmin) - yr(rmax) < F * 3.4 ? [rmin, rmax] : [rmin, (rmin + rmax) / 2, rmax]).forEach(function (v) { g += text("kd-ax", W - R + 5, yr(v) + F * 0.35, over && v === rmax && rmax > CAP ? "300%↑" : RT(v), "start"); });
+      if (rmin < 0 && rmax > 0 && rv.length > 1) g += '<line class="kd-gl" x1="' + f1(L) + '" x2="' + f1(W - R) + '" y1="' + f1(yr(0)) + '" y2="' + f1(yr(0)) + '"/>' + (split && Math.min(yr(rmin) - yr(0), yr(0) - yr(rmax)) > F * 1.3 ? text("kd-ax", W - R + 5, yr(0) + F * 0.35, RP ? "0%" : "0", "start") : "");
+    }
+    if (over && big) g += text("kd-xl", W - R, T - F * 0.6, "▲ = 300% 넘음(실제 값은 숫자)", "end");
     var z = yl(Math.max(0, lmin));
-    if (lmin <= 0 && lv.length) g += '<line class="kd-z" x1="' + L + '" x2="' + (W - R) + '" y1="' + z.toFixed(1) + '" y2="' + z.toFixed(1) + '"/>';
-    var step = Math.max(1, Math.ceil((nn * 34) / (W - L - R)));
-    var gw = bw * (ch.stack ? 0.62 : 0.74), sub = ch.stack ? gw : gw / Math.max(1, bars.length);
+    if (lmin <= 0 && lv.length) g += '<line class="kd-z" x1="' + f1(L) + '" x2="' + f1(W - R) + '" y1="' + f1(z) + '" y2="' + f1(z) + '"/>';
+    var labs = rows.map(function (r) { var t = String(r[xk]) + (ch.xs || ""); while (t.length > 2 && tw(t, F) > Math.max(bw * 1.6, F * 6.5)) t = t.slice(0, -1); return t; }), step = Math.max(1, Math.ceil((Math.max.apply(null, labs.map(function (t) { return tw(t, F); })) + F * 0.6) / bw));
+    var gw = bw * (ch.stack ? 0.66 : bars.length > 1 ? 0.8 : 0.68), sub = ch.stack ? gw : gw / Math.max(1, bars.length), BL = [];
     rows.forEach(function (r, i) {
-      var acc = 0, mut = ch.muted && r[ch.muted] ? " m" : "";
+      var up = 0, dn = 0, mut = ch.muted && r[ch.muted] ? " m" : "";
       bars.forEach(function (b, j) {
         var v = n(r[b.k]); if (v == null) return;
         var y0, y1, xx;
-        if (ch.stack) { y0 = yl(acc); y1 = yl(acc + v); acc += v; xx = x(i) - gw / 2; }
+        if (ch.stack) { if (v >= 0) { y0 = yl(up); up += v; y1 = yl(up); } else { y0 = yl(dn); dn += v; y1 = yl(dn); } xx = x(i) - gw / 2; }
         else { y0 = yl(Math.max(0, lmin)); y1 = yl(v); xx = x(i) - gw / 2 + sub * j; }   // 축 아래를 올린 차트는 축 바닥에서
-        g += '<rect class="kd-b c' + b.c + (b.f ? " m" : mut) + '" x="' + (xx + (ch.stack ? 0 : 0.6)).toFixed(1) + '" y="' + Math.min(y0, y1).toFixed(1) + '" width="' + Math.max(1, sub - (ch.stack ? 0 : 1.2)).toFixed(1) + '" height="' + Math.max(0.8, Math.abs(y1 - y0)).toFixed(1) + '" rx="1.5"/>';
+        g += '<rect class="kd-b c' + b.c + (b.f ? " m" : mut) + '" x="' + f1(xx + (ch.stack ? 0 : sub * 0.04)) + '" y="' + f1(Math.min(y0, y1)) + '" width="' + f1(Math.max(1, sub * (ch.stack ? 1 : 0.92))) + '" height="' + f1(Math.max(0.8, Math.abs(y1 - y0))) + '" rx="' + (big ? 3 : 1.5) + '"/>';
+        if (!ch.stack && !b.f) BL.push({ i: i, j: j, t: blab(v, b.u), x: xx + sub / 2, y: v < 0 ? y1 + FL * 1.05 : y1 - FL * 0.35, w: 0 });
       });
-      var lab = String(r[xk]) + (ch.xs || "");
-      if ((nn - 1 - i) % step === 0) g += '<text class="kd-xl" x="' + x(i).toFixed(1) + '" y="' + (H - 8) + '">' + esc(lab.length > 7 && ch.x ? lab.slice(0, 7) : lab) + "</text>";
+      if (ch.stack && bars.length && (up || dn)) BL.push({ i: i, j: 0, t: blab(up + dn, bars[0].u), x: x(i), y: yl(up) - FL * 0.35 });
+      if ((nn - 1 - i) % step === 0) g += text("kd-xl", Math.max(tw(labs[i], F) / 2, Math.min(W - tw(labs[i], F) / 2, x(i))), PB + F * 1.55, labs[i]);
     });
-    if (bars.length && !ch.stack) {   // 막대 데이터 라벨 — 칸이 좁으면 첫 계열(민트)만, 옅은 막대는 빼고
-      var wide = sub >= 19;
-      rows.forEach(function (r, i) {
-        bars.forEach(function (b, j) {
-          var v = n(r[b.k]); if (v == null || b.f || (!wide && j > 0)) return;
-          var cx = wide ? x(i) - gw / 2 + sub * j + sub / 2 : x(i) - gw / 2 + sub / 2;
-          var bt = blab(v), lw = String(bt).length * 4.9 + 2, ty = yl(Math.max(0, v));
-          if ((wide ? sub : gw) >= lw) g += '<text class="kd-bl' + (wide || bars.length === 1 ? "" : " sm") + '" x="' + cx.toFixed(1) + '" y="' + (ty - 3.5).toFixed(1) + '">' + esc(bt) + "</text>";
-          else {   // 칸이 글자보다 좁으면 세로로(2026-12-16 사용자: 숫자 겹침 — 숫자는 지우지 말고) — 막대 안에 들어가면 안에, 아니면 위에
-            var bh = yl(Math.max(0, lmin)) - ty, inb = v > 0 && bh >= lw + 4, yy = inb ? ty + 3 : ty - 3;
-            g += '<text class="kd-bl v' + (inb ? " in" : "") + '" x="' + (cx + 3).toFixed(1) + '" y="' + yy.toFixed(1) + '" transform="rotate(-90 ' + (cx + 3).toFixed(1) + " " + yy.toFixed(1) + ')">' + esc(bt) + "</text>";
-          }
-        });
+    var pts = lines.map(function (s) { var y = s.r ? yr : yl, o = []; rows.forEach(function (r, i) { var v = n(r[s.k]); if (v != null) o.push([x(i), y(v), v, s.r && Math.abs(v) > CAP ? (v > 0 ? 1 : -1) : 0]); }); return o; });
+    var rad = big ? F * 0.3 : nn > 24 ? 2 : 3;
+    lines.forEach(function (s, k) {
+      if (pts[k].length > 1) g += '<polyline class="kd-l c' + s.c + '" points="' + pts[k].map(function (p) { return f1(p[0]) + "," + f1(p[1]); }).join(" ") + '"/>';
+      pts[k].forEach(function (p, i) { if (big || nn <= 28 || i === pts[k].length - 1) g += p[3] ? '<polygon class="kd-d c' + s.c + '" points="' + [[0, -1.7], [1.5, 1], [-1.5, 1]].map(function (q) { return f1(p[0] + q[0] * rad) + "," + f1(p[1] + q[1] * rad * p[3]); }).join(" ") + '"/>' : '<circle class="kd-d c' + s.c + '" cx="' + f1(p[0]) + '" cy="' + f1(p[1]) + '" r="' + f1(rad) + '"/>'; });
+    });
+    var ltxt = function (s, v) { return s.yoy ? yoyTxt(v) : fmt(v, s.u) + (s.u === "%" ? "%" : ""); };
+    var boxOf = function (cx, y, w) { return [cx - w / 2, y - FL * 0.86, cx + w / 2, y + FL * 0.2]; }, keep = function (cx, w) { return Math.max(L + w / 2 - 3, Math.min(W - R - w / 2 + (right.length ? 0 : F), cx)); };
+    if (!big) {   // 작은 그림 — 선의 끝 값만, 11px 씩 벌린다
+      var last = lines.map(function (s, k) { var p = pts[k][pts[k].length - 1]; return p && { c: s.c, x: p[0], y: p[1] - FL * 0.7, t: ltxt(s, p[2]) }; }).filter(Boolean).sort(function (a, b) { return a.y - b.y; });
+      var roof = split ? lb1 + F * 0.5 : PB - 2; last.forEach(function (o, i) { if (i && o.y - last[i - 1].y < FL * 1.1) o.y = last[i - 1].y + FL * 1.1; o.y = Math.max(FL, o.y); });
+      for (var li = last.length - 1; li >= 0; li--) last[li].y = Math.min(last[li].y, li === last.length - 1 ? roof : last[li + 1].y - FL * 1.1);
+      last = last.filter(function (o) { return o.y > FL * 0.8; });   // 계열이 너무 많아 넘치면 위에서부터 뺀다(확대하면 다 나옴)
+      last.forEach(function (o) { var w = tw(o.t, FL); o.x = keep(o.x, w); occ.push(boxOf(o.x, o.y, w)); });
+      var fit = BL.length && !(left.length && bars.length) && BL.every(function (b) { return tw(b.t, FL) <= (bars.length > 1 && !ch.stack ? sub : bw); });
+      if (fit) BL.forEach(function (b) { var q = boxOf(b.x, b.y, tw(b.t, FL)); if (!hit(q)) { occ.push(q); g += text("kd-bl", b.x, b.y, b.t); } });
+      last.forEach(function (o) { g += text("kd-lt c" + o.c, o.x, o.y, o.t); });
+    } else {
+      lines.forEach(function (s, k) { if (!s.r || !split) pts[k].forEach(function (p) { occ.push([p[0] - rad, p[1] - rad, p[0] + rad, p[1] + rad]); }); });
+      var cross = function (b) {   // 꺾은선이 글씨 칸을 지나가는가
+        return pts.some(function (P) { for (var i = 1; i < P.length; i++) { var a = P[i - 1], c = P[i]; if (c[0] < b[0] || a[0] > b[2]) continue; var x1 = Math.max(a[0], b[0]), x2 = Math.min(c[0], b[2]), m = (c[1] - a[1]) / ((c[0] - a[0]) || 1), y1 = a[1] + m * (x1 - a[0]), y2 = a[1] + m * (x2 - a[0]); if (Math.max(y1, y2) > b[1] + 1 && Math.min(y1, y2) < b[3] - 1) return true; } return false; });
+      };
+      var LL = [];
+      lines.forEach(function (s, k) { pts[k].forEach(function (p, i) { var a = pts[k][i - 1], c = pts[k][i + 1], top = !((a && a[1] < p[1]) && (!c || c[1] < p[1])) && !(!a && c && c[1] < p[1]); LL.push({ c: s.c, p: p, t: ltxt(s, p[2]), top: top, z: i === pts[k].length - 1 ? 1e6 : i, r: s.r }); }); });
+      LL.sort(function (a, b) { return b.z - a.z; });
+      var lim = [T - F * 1.6, split ? lb1 + F * 0.5 : PB];
+      LL.forEach(function (o) {
+        var w = tw(o.t, FL) + FL * 0.35, cx = keep(o.p[0], w), ys = [o.p[1] - rad - FL * 0.4, o.p[1] + rad + FL * 1.05]; if (!o.top) ys.reverse();
+        var sd = w * 0.42, C = [[cx, ys[0]], [cx, ys[1]], [cx - sd, ys[0]], [cx + sd, ys[0]], [cx - sd, ys[1]], [cx + sd, ys[1]]], best = null;
+        for (var q = 0; q < C.length; q++) {   // 글씨·점과 안 겹치는 자리 중, 선이 지나가지 않는 곳을 먼저
+          var qx = keep(C[q][0], w), bx = boxOf(qx, C[q][1], w); if (bx[1] < lim[0] || bx[3] > lim[1] || hit(bx)) continue;
+          var cs = cross(bx); if (!cs) { best = [qx, C[q][1], bx]; break; } if (!best && q < 2) best = [qx, C[q][1], bx];
+        }
+        if (best) { occ.push(best[2]); g += text("kd-lt c" + o.c, best[0], best[1], o.t); }
       });
+      BL.sort(function (a, b) { return b.i - a.i || a.j - b.j; }).forEach(function (b) { var q = boxOf(b.x, b.y, tw(b.t, FL)); if (!hit(q)) { occ.push(q); g += text("kd-bl", b.x, b.y, b.t); } });
     }
-    var lastLab = [];   // 꺾은선은 최신 값만 글자로(2026-11-16 사용자) - 나머지는 마우스를 올리면 값 상자로
-    lines.forEach(function (s) {
-      var y = s.r ? yr : yl, pts = [];
-      rows.forEach(function (r, i) { var v = n(r[s.k]); if (v != null) pts.push([x(i), v, i]); });
-      if (pts.length > 1) g += '<polyline class="kd-l c' + s.c + '" points="' + pts.map(function (p) { return p[0].toFixed(1) + "," + y(p[1]).toFixed(1); }).join(" ") + '"/>';
-      pts.forEach(function (p, k) {
-        g += '<circle class="kd-d c' + s.c + '" cx="' + p[0].toFixed(1) + '" cy="' + y(p[1]).toFixed(1) + '" r="3.2"/>';
-        if (k === pts.length - 1) lastLab.push({ c: s.c, x: p[0], y: y(p[1]) - 7, t: s.yoy ? yoyTxt(p[1]) : fmt(p[1], s.u) + (s.u === "%" ? "%" : "") });
-      });
-    });
-    lastLab.sort(function (a, b) { return a.y - b.y; });   // 끝 글자끼리 겹치지 않게 11px 씩 벌린다
-    for (var li = 1; li < lastLab.length; li++) if (lastLab[li].y - lastLab[li - 1].y < 11) lastLab[li].y = lastLab[li - 1].y + 11;
-    lastLab.forEach(function (o) { g += '<text class="kd-lt c' + o.c + '" x="' + o.x.toFixed(1) + '" y="' + Math.max(9, o.y).toFixed(1) + '">' + esc(o.t) + "</text>"; });
     rows.forEach(function (r, i) {   // 칸마다 마우스 올리면 값 상자(kd-tip) - 계열마다 한 줄씩 색 표시와 함께
       var t = "<b>" + esc(String(r[xk]) + (ch.xs || "")) + "</b>" + bars.map(function (s) { return [s, 0]; }).concat(lines.map(function (s) { return [s, 1]; })).map(function (z) {
         var s = z[0], v = n(r[s.k]); if (v == null) return "";
         return '<span><i class="kd-sw ' + (z[1] ? "ln " : "") + "c" + s.c + '"></i>' + esc(s.l) + " <em>" + esc(s.yoy ? yoyTxt(v) : fmt(v, s.u) + (s.u ? " " + s.u : "")) + "</em></span>";
       }).join("");
-      g += '<rect class="kd-hit" x="' + (L + bw * i).toFixed(1) + '" y="' + T + '" width="' + bw.toFixed(1) + '" height="' + (H - T - B) + '" data-tip="' + esc(t) + '"/>';
+      g += '<rect class="kd-hit" x="' + f1(L + bw * i) + '" y="' + f1(T) + '" width="' + f1(bw) + '" height="' + f1(PB - T) + '" data-tip="' + esc(t) + '"/>';
     });
     var leg = bars.map(function (b) { return '<i class="kd-sw c' + b.c + (b.f ? " m" : "") + '"></i>' + esc(b.l) + (b.u ? "(" + esc(b.u) + ")" : ""); })
       .concat(lines.map(function (s) { return '<i class="kd-sw ln c' + s.c + '"></i>' + esc(s.l) + (s.u && !s.yoy ? "(" + esc(s.u) + ")" : s.yoy ? "(%)" : ""); }));
-    if (ch.muted) leg.push('<i class="kd-sw c0 m"></i>회사 계획');
-    return '<figure class="kd-fig"><figcaption><b>' + esc(ch.t) + "</b><span>" + leg.join(" ") + "</span></figcaption>" +
+    if (ch.muted && rows.some(function (r) { return r[ch.muted]; })) leg.push('<i class="kd-sw c0 m"></i>회사 계획');
+    return '<figure class="kd-fig' + (big ? " big" : "") + '"><figcaption>' + (big ? "" : "<b>" + esc(ch.t) + "</b>") + "<span>" + leg.map(function (l) { return '<span class="kd-lg">' + l + "</span>"; }).join("") + "</span></figcaption>" +
       (ch.def ? '<p class="kd-def">' + esc(ch.def) + "</p>" : "") +
-      '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(ch.t) + '">' + g + "</svg>" +
+      '<svg' + (ph ? ' class="one" width="' + W + '" height="' + H + '"' : "") + ' viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(ch.t) + '">' + g + "</svg>" +
       '<p class="kd-src">출처: ' + esc(ch.src || "") + "</p></figure>";
   }
+
+  /* ---------- 10년 분기 자료로 앞을 늘리기 ---------- */
+  function r1(v) { return v == null || !isFinite(v) ? null : +v.toFixed(1); }
+  function rate(a, b) { return a != null && b > 0 ? r1((a / b - 1) * 100) : null; }
+  function fromQ10(q) {   // q10 행 → 그래프 표 행(전년 같은 분기는 결산월로 찾는다)
+    var by = {}, key = function (e) { var m = /^(\d{4})-(\d\d)/.exec(e || ""); return m ? +m[1] * 12 + +m[2] : null; };
+    q.forEach(function (r) { var k = key(r.e); if (k) by[k] = r; });
+    return q.map(function (r) {
+      var k = key(r.e), p = k ? by[k - 12] || by[k - 13] || by[k - 11] || {} : {}, pc = function (a) { return a != null && r.s > 0 ? r1(a / r.s * 100) : null; };
+      return { x: r.p, e: r.e, sales: r.s, gp: r.g, sga: r.sg, op: r.o, net: r.n, opm: pc(r.o), gpm: pc(r.g), sales_yoy: rate(r.s, p.s), op_yoy: rate(r.o, p.o), gp_yoy: rate(r.g, p.g), sga_yoy: rate(r.sg, p.sg), net_yoy: rate(r.n, p.n) };
+    });
+  }
+  function years(q) {   // 분기 넷이 다 있는 해만 더한다
+    var by = {}, out = []; q.forEach(function (r) { var m = /^(\d\d)\.([1-4])Q$/.exec(r.p); if (m) (by[m[1]] = by[m[1]] || {})[m[2]] = r; });
+    var sum = function (o, k) { var t = 0; for (var i = 1; i < 5; i++) { if (o[i][k] == null) return null; t += o[i][k]; } return +t.toFixed(2); };
+    Object.keys(by).sort().forEach(function (y) { var o = by[y]; if (o[1] && o[2] && o[3] && o[4]) { var s = sum(o, "s"), p = sum(o, "o"); if (s != null) out.push({ x: "20" + y, sales: s, op: p, gp: sum(o, "g"), sga: sum(o, "sg"), net: sum(o, "n") }); } });
+    return yoyA(out);
+  }
+  function front(a, old) {   // 분기 40개 앞의 온전한 해(data/jp/y10.json)
+    if (!old || !a.length) return a;
+    var f = +a[0].x, add = old.filter(function (r) { return r[0] < f; }).map(function (r) { return { x: String(r[0]), sales: r[1], op: r[2] }; });
+    return add.length && +add[add.length - 1].x === f - 1 ? yoyA(add.concat(a).map(function (r) { var o = Object.assign({}, r); if (o.x === String(f)) o.sales_yoy = o.op_yoy = null; return o; })) : a;
+  }
+  var Y10 = null, YP = null;
+  function y10() { return YP || (YP = fetch("data/jp/y10.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }).then(function (d) { return (Y10 = d.c || {}); })); }
+  function yoyA(a) {
+    var by = {}; a.forEach(function (r) { by[String(r.x).slice(0, 4)] = r; });
+    a.forEach(function (r) { var p = by[+String(r.x).slice(0, 4) - 1] || {}; if (r.sales_yoy == null) r.sales_yoy = rate(r.sales, p.sales); if (r.op_yoy == null) r.op_yoy = rate(r.op, p.op); if (r.opm == null && r.op != null && r.sales > 0) r.opm = r1(r.op / r.sales * 100); });
+    return a;
+  }
+  function older(rows, ext) {   // 가진 행은 그대로(빈 칸만 채움), 그보다 앞선 행만 붙인다
+    if (!rows.length) return ext.slice();
+    var by = {}; ext.forEach(function (r) { by[r.x] = r; });
+    var out = rows.map(function (r) { var e = by[String(r.x)], o = Object.assign({}, r); if (e) Object.keys(e).forEach(function (k) { if (o[k] == null) o[k] = e[k]; }); return o; });
+    var first = ext.map(function (r) { return r.x; }).indexOf(String(rows[0].x));
+    return first > 0 ? ext.slice(0, first).concat(out) : out;
+  }
+  function extend(doc, q, old) {
+    var T = Object.assign({}, doc.tables), Q = fromQ10(q), A = front(years(q), old), a = T.a || [];
+    if ((T.q || []).length) T.q = older(T.q, Q);
+    var bad = a.some(function (r) { var y = A.filter(function (z) { return z.x === String(r.x); })[0]; return !r.plan && y && r.sales > 0 && Math.abs(y.sales / r.sales - 1) > 0.01; });   // 연간 발표 값과 분기 합이 다르면(결산기 변경·소급) 옛 해를 붙이지 않는다
+    if (a.length && !bad) { var ov = a.filter(function (r) { return A.some(function (z) { return z.x === String(r.x); }); }).length; if (ov) T.a = yoyA(older(a, A)); }
+    return Object.assign({}, doc, { tables: T });
+  }
+  function annual(c, rows, src) { if (PERF[c] && rows.length > 1) { PERF[c].a = yoyA(rows); PERF[c].as = src; perf(null, c); } }   // 연간 자료가 따로 있는 회사(한국 DART 10년)
+  var PERF = {}, DOC = {};
+  var PT = /^(연간 |분기 )?(매출액|매출수익|매출|영업이익)$/;
+  function isPerf(c) { return (c.d === "q" || c.d === "a") && PT.test(c.t || "") && !c.table && !c.map; }
+  /* 매출액·영업이익 그래프(분기·연간) — 분기 재무제표(cofin.js)가 그려질 때마다 같이. 자료 파일이 없는 회사·한국·미국도 똑같이 나온다 */
+  function perf(el, c, rows, opt) {
+    if (el) { var old = PERF[c] || {}; PERF[c] = { el: el, rows: rows, opt: opt || {}, a: old.a, as: old.as }; }
+    var P = PERF[c]; if (!P || !P.el.isConnected) return;
+    if (P.opt.m === "jp" && !Y10) y10().then(function () { perf(null, c); });
+    var o = P.opt, u = o.unit || "억엔", op = o.ob ? "세전이익" : "영업이익", src = o.src || "분기 재무제표와 같음", d = DOC[c], cw = P.el.clientWidth || 900, wide = Math.round(Math.max(300, Math.min(760, (cw >= 974 ? (cw - 14) / 2 : cw) - 34))), act = P.rows.filter(function (r) { return !r.plan; });
+    var q = act.map(function (r) { return { x: r.p, sales: r.s, op: r.o, sales_yoy: r.ys, op_yoy: r.yo }; }), a = P.a || (d && (d.tables.a || []).length ? d.tables.a : o.m === "jp" && Y10 ? front(years(act), Y10[c]) : years(act)), cut = a.some(function (r) { return r.plan; });
+    var mk = function (t, k, yk, yl, tb, yoy) { var y = tb === a; return { t: t, w: wide, d: y ? "a" : "q", bars: [{ k: k, l: k === "op" ? op : "매출액", u: u, c: k === "op" ? "op" : 0 }], lines: [{ k: yk, l: yl, u: "%", c: 0, yoy: yoy, r: 1 }], muted: y && cut ? "plan" : null, src: y && P.as ? P.as : src + (y && !d ? " · 분기 넷을 더한 값" : ""), _r: tb }; };
+    var L = [mk("분기 매출액", "sales", "sales_yoy", "전년 대비", q, 1), mk("분기 " + op, "op", "op_yoy", "전년 대비", q, 1)];
+    if (a.length > 1) L.push(mk("연간 매출액", "sales", "sales_yoy", "전년 대비", a, 1), mk("연간 " + op, "op", "opm", op + "률", a, 0));
+    P.el.innerHTML = '<div class="kd-grid two">' + L.map(function (c2) { return card(c2, c2._r, o.name); }).join("") + "</div>";
+    bindTip(P.el);
+  }
+
+  /* ---------- 확대 단추 ---------- */
+  var REG = [];   // 그려진 그래프 — 확대할 때 같은 자료로 크게 다시 그린다
+  function card(ch, rows, name) {
+    var h = chart(ch, rows); if (!h || !window.ZOOM || (ch.map && ch.big)) return h;
+    var id = REG.push({ ch: ch, rows: rows, name: name || "" }) - 1;
+    return h.replace(/^<figure class="/, '<figure data-z="' + id + '" class="').replace("</figure>", '<button type="button" class="kd-zoom" title="크게 보고 이미지로 복사">확대</button></figure>');
+  }
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest(".kd-zoom"); if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    var me = b.closest("[data-z]"), root = me.closest("#pin,#main,body"), figs = [].filter.call(root.querySelectorAll("[data-z]"), function (f) { return f.getClientRects().length; });
+    var hd = document.querySelector(".cobar .cb-n b"), who = hd && hd.textContent;   // 창 맨 위에 보이는 회사 이름과 같게
+    ZOOM.open(figs.map(function (f) { var o = REG[+f.dataset.z], w = who || o.name; return { t: (w ? w + " · " : "") + o.ch.t, cls: o.ch.table ? "tbl" : "", html: function () { return chart(o.ch, o.rows, 1); }, after: bindTip }; }), figs.indexOf(me));
+  });
 
   function annualTable(doc) {   // 분기 표와 같은 항목·틀(app.js FTABLE)
     var a = (doc.tables || {}).a || [];
@@ -222,17 +342,26 @@
       });
     });
   }
+  function colW(el, min) {   // 그래프 한 칸의 그림 폭 — 글씨가 어느 칸에서나 같은 크기로 보이게
+    var cw = el && el.clientWidth || 0, k = Math.max(1, Math.floor((cw + 14) / (min + 14))); return cw ? Math.round(Math.max(300, Math.min(760, (cw - 14 * (k - 1)) / k - 34))) : 0;
+  }
   function draw(doc, keyEl, mainEl, opt) {
+    var card0 = card, kw = keyEl && keyEl.clientWidth >= 900 ? Math.round((keyEl.clientWidth - 14) / 2 - 34) : colW(keyEl, 400), mw = colW(mainEl, 400);
+    card = function (c, r, nm) { var w = c.sec === "key" ? kw : mw; return card0(w ? Object.assign({ w: w }, c) : c, r, nm); };
+    try { draw1(doc, keyEl, mainEl, opt); } finally { card = card0; }
+  }
+  function draw1(doc, keyEl, mainEl, opt) {
     var T = doc.tables || {}, charts = (doc.charts || []).filter(function (c) { return !(opt && opt.nomo && c.table && /월차|24개월/.test(c.t || "")); });   // 월차 탭 창: 위에 이미 24개월 표가 있어 KD 월차 표는 뺌(2026-12-11 사용자: 왜 두 개)
     var rows = function (ch) { return T[ch.d] || []; };
-    if (keyEl) keyEl.innerHTML = charts.filter(function (c) { return c.sec === "key" && !/^(매출액|매출수익|매출|영업이익)$/.test(c.t || ""); }).map(function (c) { return chart(c, rows(c)); }).join("");
+    if (keyEl) keyEl.innerHTML = charts.filter(function (c) { return c.sec === "key" && !isPerf(c); }).map(function (c) { return card(c, rows(c), doc.n); }).join("");
     if (!mainEl) return;
     var secs = [];
-    charts.forEach(function (c) { if (c.sec !== "key" && secs.indexOf(c.sec) < 0) secs.push(c.sec); });
+    charts = charts.filter(function (c) { return c.sec !== "key" && !isPerf(c); });   // 매출액·영업이익은 분기 재무제표 아래 10년 그래프로
+    charts.forEach(function (c) { if (secs.indexOf(c.sec) < 0) secs.push(c.sec); });
     mainEl.innerHTML = annualTable(doc) +
       '<div class="dsec"><span>데이터</span><span class="hint">' + esc(doc.latest || "") + " 자료 · " + esc(doc.unit || "") + "</span></div>" +
       secs.map(function (s) {
-        return '<div class="kd-sec">' + esc(s) + '</div><div class="kd-grid">' + charts.filter(function (c) { return c.sec === s; }).map(function (c) { return chart(c, rows(c)); }).join("") + "</div>";
+        return '<div class="kd-sec">' + esc(s) + '</div><div class="kd-grid">' + charts.filter(function (c) { return c.sec === s; }).map(function (c) { return card(c, rows(c), doc.n); }).join("") + "</div>";
       }).join("") +
       '<details class="kd-rule"><summary>차트 원칙</summary><p>절댓값은 막대, 비율·성장률·비교는 꺾은선. 막대 색은 민트 → 보라 → 하늘 → 살구 → 분홍 → 버터 → 회청 순서로, 최신 값이 큰 계열부터. 꺾은선은 노랑 → 초록 → 파랑 → 빨강 → 보라 → 청록 → 회색. YoY 는 노란 선과 오른쪽 축.</p></details>';
     [keyEl, mainEl].forEach(bindTip);
@@ -242,6 +371,7 @@
   }
 
   window.KD = {
+    perf: perf, annual: annual, chart: chart, extend: extend,
     mount: function (c, keyEl, mainEl, opt) {
       if (!keyEl && !mainEl) return;
       var idx = CACHE._idx || (CACHE._idx = fetch("data/jp/kd/index.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }));
@@ -249,7 +379,13 @@
         if (!ix[c]) throw new Error("none");
         return fetch("data/jp/kd/" + encodeURIComponent(c) + ".json?v=" + encodeURIComponent(ix[c]), { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
       }));
-      p.then(function (doc) { draw(doc, keyEl, mainEl, opt); }).catch(function () { if (keyEl) keyEl.remove(); if (mainEl) mainEl.remove(); });
+      p.then(function (doc) {   // 10년 분기 파일이 있으면 앞을 늘린다 — 새로 넣는 회사도 자동
+        return (window.COFIN && COFIN.q10 ? COFIN.q10("jp", c) : Promise.resolve(null)).then(function (d) { return y10().then(function (y) { return d && d.q && d.q.length ? extend(doc, d.q, y[c]) : doc; }); });
+      }).then(function (doc) { DOC[c] = doc; perf(null, c); draw(doc, keyEl, mainEl, opt);
+        if (opt && opt.nomo && keyEl && (doc.tables.q || []).length) {   // 월차 창에는 분기 재무제표가 없어 여기서 그린다
+          var g = document.createElement("div"); g.className = "cf-g"; keyEl.parentNode.insertBefore(g, keyEl);
+          perf(g, c, doc.tables.q.filter(function (r) { return !r.plan; }).map(function (r) { return { p: r.x, s: r.sales, o: r.op, ys: r.sales_yoy, yo: r.op_yoy }; }), { name: doc.n, src: "결산단신" });
+        } }).catch(function () { if (keyEl) keyEl.remove(); if (mainEl) mainEl.remove(); });
     },
   };
 })();

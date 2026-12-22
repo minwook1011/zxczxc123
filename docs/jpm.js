@@ -33,8 +33,9 @@
   function mLabel(m) { return m ? m.slice(2, 4) + "." + m.slice(5, 7) : "—"; }
 
   /* 목록(2026-12-22 사용자: 가독성) — 달을 열로 고정하고 최신 달·전달보다를 앞에 크게. 모양은 list.css */
-  function sg(v, d) { return (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(d == null ? 0 : d); }
-  function col(v, d, cls, u) { if (v == null) return '<span class="z">·</span>'; return '<span class="' + (v > 0 ? "up" : v < 0 ? "dn" : "") + (cls ? " " + cls : "") + '">' + sg(v, d) + (u || "") + "</span>"; }
+  function sg(v, d) { var t = Math.abs(v).toFixed(d == null ? 0 : d); return (+t === 0 ? "" : v > 0 ? "+" : "−") + t; }
+  function col(v, d, cls, u) { if (v == null) return '<span class="z">·</span>'; var z0 = +Math.abs(v).toFixed(d == null ? 0 : d) === 0; return '<span class="' + (z0 ? "" : v > 0 ? "up" : "dn") + (cls ? " " + cls : "") + '">' + sg(v, d) + (u || "") + "</span>"; }
+  function cell(v) { if (v == null) return '<span class="z">–</span>'; var r = Math.round(v), n = COFIN.lv(r, "mon"); return '<span class="' + (r > 0 ? "up" : r < 0 ? "dn" : "z") + (n ? " w" + n : "") + '">' + sg(r) + "</span>"; }   // 지난 달 칸 — 3 · 7 · 15% 넘을 때마다 진하게
   function addM(m, k) { var y = +m.slice(0, 4), n = +m.slice(5) - 1 + k; y += Math.floor(n / 12); n = (n % 12 + 12) % 12; return y + "-" + ("0" + (n + 1)).slice(-2); }
   function basis(k) { return /既存/.test(k) ? "기존점" : /全店|全社/.test(k) ? "전점·전사" : "기타"; }
   function px6(px) {
@@ -97,19 +98,19 @@
     host.querySelectorAll("[data-f]").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.f === st.f); b.querySelector("i").textContent = pick(b.dataset.f).length; });
     host.querySelectorAll("[data-cat]").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.cat === st.cat); });
     var h = function (k, t, c) { return '<th class="' + (c || "") + '"' + (st.k === k ? ' aria-sort="' + (st.d < 0 ? "descending" : "ascending") + '"' : "") + '><button type="button" data-k="' + k + '">' + t + "</button></th>"; };
-    var head = '<tr><th class="st"></th>' + h("nm", "회사", "l") + h("bs", "기준", "l") + h("v", mm(LAST) + "<br>%", "v") + h("dv", "전달보다<br>%p") + h("a3", "3개월 평균<br>%") + MS.map(function (m, i) { return '<th class="mo' + (i ? "" : " v") + '">' + (i === 0 || m.slice(5) === "01" ? m.slice(2, 4) + "년<br>" : "") + mm(m) + "</th>"; }).join("") + '<th class="v">주가 6개월</th>' + h("mc", "시총<br>억엔") + h("pub", "발표일") + "</tr>";
+    var head = '<tr><th class="st"></th>' + h("nm", "회사", "l") + h("bs", "기준", "l") + h("v", mm(LAST) + "<br>%", "v ge") + h("dv", "전달보다<br>%p", "ge") + h("a3", "3개월 평균<br>%", "ge") + MS.map(function (m, i) { return '<th class="mo ge' + (i ? "" : " v") + '">' + (i === 0 || m.slice(5) === "01" ? m.slice(2, 4) + "년<br>" : "") + mm(m) + "</th>"; }).join("") + '<th class="v gp">주가 6개월</th>' + h("mc", "시총<br>억엔") + h("pub", "발표일") + "</tr>";
     var body = L.map(function (x) {
       var on = isFav(x.c), op = st.open === x.c;
       return '<tr data-c="' + esc(x.c) + '"' + (op ? ' class="on"' : "") + '><td class="st"><button type="button" class="ls-star' + (on ? " on" : "") + '" data-s="' + esc(x.c) + '" aria-pressed="' + on + '" aria-label="즐겨찾기">' + (on ? "★" : "☆") + "</button></td>" +
         '<td class="l nm"><b><button type="button" class="ls-a" data-o="' + esc(x.c) + '" aria-expanded="' + op + '">' + esc(x.nm) + "</button></b><small>" + esc(x.c) + " · " + esc(x.cat || "") + '</small></td><td class="l bs" title="' + esc(x.hkk) + '">' + (x.bs || "—") + "<small>" + esc(x.hkk.replace(/^기존점\s*/, "")) + "</small></td>" +
         '<td class="v last big">' + (x.v == null ? '<span class="z">·</span>' + (x.m && x.m < LAST ? "<small>" + mm(x.m) + "까지</small>" : "") : col(x.v, 1) + (x.pre && x.m === LAST ? "<small>속보</small>" : "")) + "</td><td>" + col(x.dv, 1) + "</td><td>" + col(x.a3, 1) + "</td>" +
-        MS.map(function (m, i) { return '<td class="mo' + (i ? "" : " v") + '">' + col(x.h[m]) + "</td>"; }).join("") + '<td class="v">' + px6(x.px) + "</td><td>" + (x.mc == null ? "—" : Math.round(x.mc).toLocaleString("ko-KR")) + "</td><td>" + (x.pub ? +x.pub.slice(5, 7) + "/" + +x.pub.slice(8) : "—") + "</td></tr>" +
+        MS.map(function (m, i) { return '<td class="mo' + (i ? "" : " v") + '">' + cell(x.h[m]) + "</td>"; }).join("") + '<td class="v">' + px6(x.px) + "</td><td>" + (x.mc == null ? "—" : Math.round(x.mc).toLocaleString("ko-KR")) + "</td><td>" + (x.pub ? +x.pub.slice(5, 7) + "/" + +x.pub.slice(8) : "—") + "</td></tr>" +
         (op ? '<tr class="jpm-dr"><td colspan="' + (MS.length + 9) + '"><div class="jpm-det" id="jpm-det">불러오는 중…</div></td></tr>' : "");
     }).join("");
     host.querySelector(".ls-x").innerHTML = L.length ? '<table class="ls-t jpm-l"><thead>' + head + "</thead><tbody>" + body + "</tbody></table>" : '<p class="ls-e">' + (st.f === "fav" ? "즐겨찾기한 회사가 없습니다. 회사 이름 왼쪽 ☆을 누르면 여기 모입니다." : "조건에 맞는 회사가 없습니다.") + "</p>";
     top(); if (st.open) detail(st.open);
   }
-  function top() { var f = host && host.querySelector(".ls-f"); if (f) host.querySelector(".ls-x").style.setProperty("--ls-top", 52 + f.offsetHeight + "px"); }
+  function top() { var f = host && host.querySelector(".ls-f"); if (f) host.querySelector(".ls-x").style.setProperty("--ls-top", (document.getElementById("topnav") || {}).offsetHeight + f.offsetHeight + "px"); }
   window.addEventListener("resize", top);
   function click(e) {
     var b = e.target.closest("button,a"), t = e.target;

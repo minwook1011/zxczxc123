@@ -79,7 +79,7 @@
 .nt-strip { display: flex; flex-wrap: wrap; gap: 8px; }
 .nt-strip a { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; font-size: 13.5px; font-weight: 700; text-decoration: none; border: 1px solid color-mix(in srgb, var(--tc) 55%, transparent); background: color-mix(in srgb, var(--tc) 12%, transparent); transition: transform .12s; }
 .nt-strip a:hover { transform: translateY(-1px); } .nt-strip i { font-style: normal; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--tc); color: #111; font-size: 12px; font-weight: 800; }
-.nt-th { border-left: 4px solid var(--tc); scroll-margin-top: 80px; } .nt-th.flash { animation: x-flash 1.4s ease; }
+.nt-th { border-left: 4px solid var(--tc); scroll-margin-top: 116px; } .nt-th.flash { animation: x-flash 1.4s ease; }
 .nt-th-h { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; } .nt-th-h > i { font-style: normal; display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 11px; background: var(--tc); color: #111; font-size: 17px; font-weight: 800; }
 .nt-th-h h3 { margin: 0; font-size: 21px; font-weight: 800; letter-spacing: -.02em; } .nt-th-h p { margin: 2px 0 0; font-size: 13px; color: var(--ink-mute); }
 .nt-why { margin: 0 0 10px; font-size: 15px; line-height: 1.75; }
@@ -201,7 +201,7 @@
 .x-tile-f, .td-ta { display: flex; flex-wrap: wrap; gap: 5px; } .x-tile-f span, .td-ta span { font-size: 12px; padding: 3px 8px; }
 
 /* 한 줄에 한 지수 */
-.x-row { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 28px; padding: 26px 28px; scroll-margin-top: 80px; }
+.x-row { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 28px; padding: 26px 28px; scroll-margin-top: 116px; }
 .x-row.flash { animation: x-flash 1.4s ease; } @keyframes x-flash { 0%, 60% { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); } }
 .x-row-n b { font-size: 21px; font-weight: 800; letter-spacing: -.02em; display: block; } .x-row-n small { font-size: 12.5px; color: var(--ink-mute); }
 .x-row-p { display: flex; align-items: center; gap: 12px; margin: 10px 0 6px; flex-wrap: wrap; } .x-row-p strong { font-size: 34px; font-weight: 800; letter-spacing: -.035em; line-height: 1.1; }

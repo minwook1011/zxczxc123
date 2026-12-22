@@ -362,7 +362,7 @@ function renderMatrix(){
   document.getElementById("tb").innerHTML=rows.map((r,i)=>{
     const has=!!BY[r[F.CODE]];
     const cells=months.map(m=>{ const v=tsVal(r[F.CODE],metric,m); if(v==null) return `<td class="mtna">·</td>`;
-      const d=v-100; return `<td class="hcell" style="background:${kheat(d,12)}" title="${m} ${v}%">${(d>=0?"+":"")+d.toFixed(1)}</td>`; }).join("");
+      const d=v-100; return `<td class="hcell" style="background:${kheat(d,12)}" title="${m} ${v}%">${(d>=0?"+":"−")+Math.abs(d).toFixed(1)}</td>`; }).join("");
     return `<tr data-c="${r[F.CODE]}" tabindex="0"><td class="l rk"><button class="star${FAVS.has(r[F.CODE])?" on":""}"${favSty(r[F.CODE])} data-ufav="${r[F.CODE]}">★</button>${i+1}</td><td class="l tk"><span class="${has?"hasc":"noc"}"></span>${r[F.CODE]}</td><td class="l"><span class="nm jp">${koEn(r)}</span><span class="ind">${r[F.CAT]} · ${esc(r[F.IND])}</span></td>${cells}</tr>`;
   }).join("");
 }
@@ -373,7 +373,7 @@ const fmtM = v => v===null||v===undefined ? "—" : (Math.abs(v)>=100 ? Math.rou
 const usd = v => v===null||v===undefined ? "—" : "$"+(+v).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
 const f1  = v => v===null||v===undefined ? "—" : v.toFixed(1);
 const pct = v => v===null||v===undefined ? '<span class="na">—</span>'
-              : `<span class="${v>0?"up":v<0?"dn":"na"}">${v>0?"+":""}${v.toFixed(1)}%</span>`;
+              : `<span class="${v>0?"up":v<0?"dn":"na"}">${v>0?"+":v<0?"−":""}${Math.abs(v).toFixed(1)}%</span>`;
 const esc = s => String(s).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const dstr = d => { const t=new Date(d*86400000); return t.getUTCFullYear()+"-"+String(t.getUTCMonth()+1).padStart(2,"0")+"-"+String(t.getUTCDate()).padStart(2,"0"); };
 
@@ -834,7 +834,7 @@ function hiSpark(s){
   const dot=s.brk>=0?`<circle cx="${x(n-1-s.brk).toFixed(1)}" cy="${y(p[n-1-s.brk]).toFixed(1)}" r="2.6" class="bk"/>`:"";
   return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><line x1="0" x2="${W}" y1="${hl.toFixed(1)}" y2="${hl.toFixed(1)}" class="hl"/><path d="${d}" class="ln"/>${dot}</svg>`;
 }
-const pctS=v=>v==null?"—":(v>0?"+":"")+v.toFixed(1)+"%";
+const pctS=v=>v==null?"—":(v>0?"+":v<0?"−":"")+Math.abs(v).toFixed(1)+"%";
 const pcls=v=>v==null?"":v>0?"up":v<0?"dn":"";
 function hiCard(r,s){
   const code=r[F.CODE];
@@ -897,7 +897,7 @@ function renderMoBoard(){
   const vals=L.map(x=>x.v).sort((a,b)=>a-b), med=vals.length?(vals.length%2?vals[(vals.length-1)/2]:(vals[vals.length/2-1]+vals[vals.length/2])/2):0;
   const plus=L.filter(x=>x.v>0).length, minus=L.filter(x=>x.v<0).length, tu=L.filter(x=>x.turn==="up").length, td=L.filter(x=>x.turn==="dn").length;
   const amax=Math.max(5, ...L.map(x=>Math.abs(x.v)));
-  const sgn=v=>v==null?"—":(v>0?"+":"")+v.toFixed(1);
+  const sgn=v=>v==null?"—":(v>0?"+":v<0?"−":"")+Math.abs(v).toFixed(1);
   const cl=v=>v==null?"":v>0?"up":v<0?"dn":"";
   const bar=v=>{ const w=Math.min(50, Math.abs(v)/amax*50); return v>=0?`<i class="mb up" style="left:50%;width:${w}%"></i>`:`<i class="mb dn" style="left:${50-w}%;width:${w}%"></i>`; };
   const mini=h=>{ const mx=Math.max(1,...h.filter(x=>x!=null).map(Math.abs)), n=h.length, W=60, H=22, bw=W/Math.max(n,1); return `<svg class="mh" viewBox="0 0 ${W} ${H}" aria-hidden="true"><line x1="0" x2="${W}" y1="${H/2}" y2="${H/2}" class="z"/>${h.map((x,i)=>{ if(x==null) return ""; const hh=Math.max(1.5,Math.abs(x)/mx*(H/2-1)); return `<rect x="${(i*bw+1).toFixed(1)}" y="${(x>=0?H/2-hh:H/2).toFixed(1)}" width="${(bw-2).toFixed(1)}" height="${hh.toFixed(1)}" class="${x>=0?"up":"dn"}${i===n-1?" cur":""}"/>`; }).join("")}</svg>`; };
@@ -1002,9 +1002,9 @@ function drawChart(){
   const g=TV.group(document.getElementById("tvbar"),{onRange:(a,b)=>dRange(a,b),onFit:()=>dRange(0,n-1,true)});
   const P=g.pane(box,{key:"d:"+view.code,times,height:430,margins:{top:.1,bottom:.24},
     legend:i=>{ const x=bars[i], pv=i?bars[i-1].c:x.c, ch=(x.c/pv-1)*100, cls=ch>=0?"up":"dn";
-      return `<b>${esc(view.code)}</b><span class="d">${times[i]} · ${tfL}</span><span>종가 <b class="${cls}">${usd(x.c)}</b> <em class="${cls}">${ch>=0?"+":""}${ch.toFixed(2)}%</em></span><span>거래량 <b>${vol(x.v)}</b></span>`+
+      return `<b>${esc(view.code)}</b><span class="d">${times[i]} · ${tfL}</span><span>종가 <b class="${cls}">${usd(x.c)}</b> <em class="${cls}">${ch>=0?"+":"−"}${Math.abs(ch).toFixed(2)}%</em></span><span>거래량 <b>${vol(x.v)}</b></span>`+
         MAS.filter(m=>view.ma[m]).map(m=>{ const v=CH.mas[m][i]; return v==null?"":`<span><i class="tv-sw" style="background:${MACLR[m]}"></i>MA${m} <b>${usd(v)}</b></span>`; }).join(""); }});
-  const s=P.add("area",{lineColor:"#4c8dff",topColor:"rgba(76,141,255,.26)",bottomColor:"rgba(76,141,255,0)",lineWidth:2,priceFormat:{type:"price",precision:2,minMove:0.01}},bars.map(x=>x.c));
+  const s=P.add("area",{lineColor:"#F4F7FB",topColor:"rgba(244,247,251,.14)",bottomColor:"rgba(244,247,251,0)",lineWidth:2,priceFormat:{type:"price",precision:2,minMove:0.01}},bars.map(x=>x.c));
   P.add("hist",{priceScaleId:"vol",priceFormat:{type:"volume"},lastValueVisible:false,notMain:true},
     bars.map((x,i)=>({value:x.v,color:CH.spikes.some(sp=>sp.x===i)?"rgba(245,180,0,.75)":(i&&x.c<bars[i-1].c?"rgba(91,155,255,.33)":"rgba(255,107,107,.33)")})));
   P.chart.priceScale("vol").applyOptions({scaleMargins:{top:.8,bottom:0}});
@@ -1042,7 +1042,7 @@ function dRange(a,b,pad){
   const sp=CH.spikes.filter(x=>x.x>=a&&x.x<=b).length;
   const yrs=((bars[b].d-bars[a].d)/365.25);
   const cagr=yrs>=1?(Math.pow(bars[b].c/bars[a].c,1/yrs)-1)*100:null;
-  const c=v=>v>=0?"up":"dn", sg=v=>(v>=0?"+":"")+v.toFixed(1)+"%";
+  const c=v=>v>=0?"up":"dn", sg=v=>(v>=0?"+":"−")+Math.abs(v).toFixed(1)+"%";
   el.innerHTML=`<div class="rh"><b>${TVD.times[a]} ~ ${TVD.times[b]}</b><em>${yrs.toFixed(1)}년 · ${b-a}봉</em></div>
     <div class="rr"><span>수익률 <b class="${c(r)}">${sg(r)}</b> <em>${usd(bars[a].c)} → ${usd(bars[b].c)}</em></span>
     ${cagr!=null?`<span>연평균 <b class="${c(cagr)}">${sg(cagr)}</b></span>`:""}
@@ -1122,7 +1122,7 @@ function monthsBack(latest,n){ if(!/^\d{4}-\d{2}$/.test(latest||"")) return Arra
 function heatMonthly(ts){
   const labels=ts.m.map(x=>x.slice(2)), rows=[];
   for(const [name] of KSER){ const arr=ts.s[name]; if(!arr||!arr.some(v=>v!=null))continue;
-    rows.push({name, cells: arr.map(v=> v==null?null:{d:v-100,cap:12,txt:(v-100>=0?"+":"")+(v-100).toFixed(1),title:name+" "+v+"%"})}); }
+    rows.push({name, cells: arr.map(v=> v==null?null:{d:v-100,cap:12,txt:(v-100>=0?"+":"−")+Math.abs(v-100).toFixed(1),title:name+" "+v+"%"})}); }
   return rows.length? heatTable(labels, rows):"";
 }
 // 분기 실적 성장(전년동기비) 히트맵
@@ -1147,11 +1147,11 @@ function kpiKBlock(kk){
     if(yoy && vals.length>=3){   // 시계열(3개월+)만 미니 히트맵
       const lbls = freq==="m" ? monthsBack(latest, vals.length) : Array.from({length:vals.length},(_,i)=>String(vals.length-i));
       const rev=vals.slice().reverse();   // 최신순 → 오래된→최신
-      yoyRows.push({name, cells: rev.map(v=>({d:v-100,cap:12,txt:(v-100>=0?"+":"")+(v-100).toFixed(1),title:name+" "+v+"%"}))});
+      yoyRows.push({name, cells: rev.map(v=>({d:v-100,cap:12,txt:(v-100>=0?"+":"−")+Math.abs(v-100).toFixed(1),title:name+" "+v+"%"}))});
       if(!yoyLabels || lbls.length>yoyLabels.length) yoyLabels=lbls;
     } else {   // 단일값/비율 → 스탯 행
       const v=vals[0], cl = yoy ? (v>=100?"up":"dn") : "";
-      const vt = yoy ? ((v-100>=0?"+":"")+(v-100).toFixed(1)+"%") : (unit==="%" ? v.toFixed(1)+"%" : v.toLocaleString("ko-KR")+(unit||""));
+      const vt = yoy ? ((v-100>=0?"+":"−")+Math.abs(v-100).toFixed(1)+"%") : (unit==="%" ? v.toFixed(1)+"%" : v.toLocaleString("ko-KR")+(unit||""));
       statRows.push(`<div class="krow2"><span class="kn2">${esc(name)}</span><span class="kv ${cl}">${vt}</span></div>`);
     }
   }
@@ -1280,7 +1280,7 @@ function drawKpiChart(){
   const Y=v=> PT + (1-(v-lo)/(hi-lo))*chh;
   KC.geo={PL,PR,PT,PB,cw,chh,W,H,X,Y,n,lo,hi};
   const line=cssv("--line-soft"), mute=cssv("--ink-mute");
-  g.font='10px "IBM Plex Mono",monospace'; g.textAlign="left";
+  g.font='12px "Noto Sans KR",sans-serif'; g.textAlign="left";
   for(let k=0;k<=4;k++){ const v=lo+(hi-lo)*k/4, y=Math.round(Y(v))+.5;
     g.strokeStyle=line; g.lineWidth=1; g.beginPath(); g.moveTo(PL,y); g.lineTo(PL+cw,y); g.stroke();
     const pct=Math.round(v-100); g.fillStyle=mute; g.fillText((pct>0?"+":"")+pct+"%", PL+cw+6, y+3); }
@@ -1465,6 +1465,8 @@ function openDetail(code){
   document.getElementById("scrim").classList.add("on");
   document.getElementById("panel").scrollTop=0;
   document.getElementById("dx").onclick=closeDetail;
+  if(window.COBAR){ const pn=document.getElementById("pin"), pt=pn.querySelector(".ptop");   // 맨 위 줄·메모(2026-12-22) — cobar.js
+    COBAR.mount({host:pn,before:pt,memoAfter:pt,x:document.getElementById("dx"),m:"us",k:"usre",c:code,n:(pt.querySelector(".dnm")||{}).textContent||code,root:document.querySelector("main")||document.body,go:c=>openDetail(c),on:()=>document.getElementById("panel").classList.contains("on")}); }
   document.getElementById("dfav").onclick=e=>toggleFav(code,e);
   wireDetail(b);
   requestAnimationFrame(()=>{ if(BY[code] && view.code===code) drawChart(); });

@@ -12,7 +12,7 @@
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function getJSON(p) { return fetch(p + "?t=" + Date.now(), { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); }
   function cls(v) { return v == null ? "" : v > 0 ? "up" : v < 0 ? "dn" : ""; }
-  function pct(v, d) { if (v == null || isNaN(v)) return "—"; return (v > 0 ? "+" : "") + v.toFixed(d == null ? 1 : d) + "%"; }
+  function pct(v, d) { if (v == null || isNaN(v)) return "—"; return (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(d == null ? 1 : d) + "%"; }
   function P(v, d) { return '<span class="' + cls(v) + '">' + pct(v, d) + "</span>"; }
   function won(v) { if (v == null) return "—"; return Math.round(v).toLocaleString("ko-KR"); }
   function eok(v, sign) {   // 억원 → "1.2조" / "345억"
@@ -273,7 +273,7 @@
       { name: "50일선(EMA) 위 종목", short: "50일선", col: "var(--x-violet)", pts: br.map(function (r) { return [r[0], r[3]]; }), w: 1.4 }];
     var bal = [{ name: "5·10·20·60·120일선 정배열", short: "장기", col: "var(--x-mint)", pts: br.map(function (r) { return [r[0], r[4]]; }), w: 2.6 },
       { name: "5·10·20일선 정배열", short: "단기", col: "var(--x-violet)", pts: br.map(function (r) { return [r[0], r[5]]; }), w: 1.4 }];
-    var dl = function (c, p) { var d = c - p; return '<span class="' + cls(d) + '">1주 전보다 ' + (d > 0 ? "+" : "") + d.toFixed(1) + "%p</span>"; };
+    var dl = function (c, p) { var d = c - p; return '<span class="' + cls(d) + '">1주 전보다 ' + (d > 0 ? "+" : d < 0 ? "−" : "") + Math.abs(d).toFixed(1) + "%p</span>"; };
     return '<section class="td-card td-trend" id="td-trendcard" data-io><div class="td-ch"><h2>시장 체력 <small>코스피·코스닥 보통주 ' + last[1].toLocaleString("ko-KR") + "곳 · " + ymd(TR.asof) + " 마감 · 카드를 누르면 해당 종목과 업종</small></h2>" + seg + "</div>" +
       '<div class="td-tr-grid"><div class="td-sc"><div class="td-gw">' + gauge(TR.score, scC) + '<div class="td-gn"><b data-cnt="' + TR.score + '" data-st="color:' + scC + '">' + TR.score + "</b><small>/ 100</small><em data-st=\"color:" + scC + '\">' + esc(TR.label) + "</em></div></div>" +
       (hist.length > 1 ? '<div class="td-dt">추세 점수 흐름</div>' + lineChart([{ name: "추세 점수", short: "", col: scC, pts: hist, w: 2.2 }], { h: 110, r: 40, fmt: function (v) { return Math.round(v); } }) : "") +
@@ -354,7 +354,7 @@
       var all = Object.keys(KA.items).map(function (c) { var o = KA.items[c]; o.code = c; return o; });
       var hit = all.filter(K.f), hit2 = K.f2 ? all.filter(K.f2) : null, hasNl = all.some(function (o) { return o.nl != null; });
       var br = TR.breadth.slice(-260), last = br[br.length - 1], hl = kind === "hl";
-      var dl = function (lab, k) { var p = br[br.length - 1 - k]; if (!p || hl) return ""; var d = last[K.col] - p[K.col]; return "<span>" + lab + ' <b class="' + cls(d) + '">' + (d > 0 ? "+" : "") + d.toFixed(1) + "%p</b></span>"; };
+      var dl = function (lab, k) { var p = br[br.length - 1 - k]; if (!p || hl) return ""; var d = last[K.col] - p[K.col]; return "<span>" + lab + ' <b class="' + cls(d) + '">' + (d > 0 ? "+" : d < 0 ? "−" : "") + Math.abs(d).toFixed(1) + "%p</b></span>"; };
       var big = hl ? '<b class="up" data-cnt="' + last[8] + '">' + last[8] + '</b><i>/</i><b class="dn" data-cnt="' + last[9] + '">' + last[9] + "</b>" : '<b data-cnt="' + last[K.col] + '" data-dec="1">' + last[K.col].toFixed(1) + "</b><i>%</i>";
       var ser = hl ? null : [{ name: K.t, short: kind === "a200" ? "200일선" : "장기", col: "var(--x-amber)", pts: br.map(function (r) { return [r[0], r[K.col]]; }), w: 2.8 }]
         .concat(kind === "a200" ? [{ name: "50일선(EMA) 위 종목", short: "50일선", col: "var(--x-violet)", pts: br.map(function (r) { return [r[0], r[3]]; }), w: 1.4 }] : [{ name: "5·10·20일선 정배열(단기)", short: "단기", col: "var(--x-violet)", pts: br.map(function (r) { return [r[0], r[5]]; }), w: 1.4 }]);
@@ -573,7 +573,7 @@
     host.querySelectorAll("[data-lvb]").forEach(function (e) { e.innerHTML = KRLIVE.badge(); });
     var L = {}, n = 0;
     Object.keys(D.stocks).forEach(function (c) { var s = D.stocks[c], q = KRLIVE.q(c, { c: s.c, pct: s.d1, d: D.asof }); if (q) { L[c] = q; n++; } });
-    ["KOSPI", "KOSDAQ"].forEach(function (k) { var q = KRLIVE.idx(k); if (!q) return; host.querySelectorAll('[data-li="' + k + '"]').forEach(function (e) { e.innerHTML = P(q.pct, 2); }); host.querySelectorAll('[data-lic="' + k + '"]').forEach(function (e) { e.textContent = q.c.toLocaleString("ko-KR", { maximumFractionDigits: 2 }); }); });
+    ["KOSPI", "KOSDAQ"].forEach(function (k) { var q = KRLIVE.idx(k); if (!q) return; host.querySelectorAll('[data-li="' + k + '"]').forEach(function (e) { e.innerHTML = P(q.pct, 2); }); host.querySelectorAll('[data-lid="' + k + '"]').forEach(function (e) { e.textContent = "오늘 · 실시간"; }); host.querySelectorAll('[data-lic="' + k + '"]').forEach(function (e) { e.textContent = q.c.toLocaleString("ko-KR", { maximumFractionDigits: 2 }); }); });
     if (!n) return;
     var v = function (c) { return L[c] ? L[c].pct : null; };
     var avg = function (cs) { var a = cs.map(v).filter(function (x) { return x != null; }); return a.length ? a.reduce(function (x, y) { return x + y; }, 0) / a.length : null; };

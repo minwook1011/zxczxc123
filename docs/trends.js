@@ -22,7 +22,7 @@
   try { var sv = JSON.parse(localStorage.getItem("trends-view") || "null"); if (sv) { st.cat = sv.cat || "all"; st.mk = sv.mk || "all"; st.sort = sv.sort || "spk"; } } catch (e) {}
   function keep() { try { localStorage.setItem("trends-view", JSON.stringify({ cat: st.cat, mk: st.mk, sort: st.sort })); } catch (e) {} }
 
-  function pct(v) { return v == null ? "—" : (v > 0 ? "+" : "") + v.toFixed(1) + "%"; }
+  function pct(v) { return v == null ? "—" : (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(1) + "%"; }
   function cls(v) { return v == null ? "" : v > 0 ? "up" : v < 0 ? "dn" : ""; }
   function spark(pts, partial) {
     var n = pts.length; if (n < 2) return "";
