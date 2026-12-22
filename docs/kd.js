@@ -278,7 +278,11 @@
     var f = +a[0].x, add = old.filter(function (r) { return r[0] < f; }).map(function (r) { return { x: String(r[0]), sales: r[1], op: r[2] }; });
     return add.length && +add[add.length - 1].x === f - 1 ? yoyA(add.concat(a).map(function (r) { var o = Object.assign({}, r); if (o.x === String(f)) o.sales_yoy = o.op_yoy = null; return o; })) : a;
   }
-  var Y10 = null, YP = null;
+  var Y10 = null, YP = null, KP = null;
+  function k10(c) {   // 앞쪽 분기 파일이 있는 회사만 부른다
+    var j = function (u) { return fetch(u).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); };
+    return (KP || (KP = fetch("data/jp/kd10/index.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }))).then(function (ix) { return ix[c] ? j("data/jp/kd10/" + encodeURIComponent(c) + ".json?v=" + ix[c]) : null; });
+  }
   function y10() { return YP || (YP = fetch("data/jp/y10.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }).then(function (d) { return (Y10 = d.c || {}); })); }
   function yoyA(a) {
     var by = {}; a.forEach(function (r) { by[String(r.x).slice(0, 4)] = r; });
@@ -292,9 +296,22 @@
     var first = ext.map(function (r) { return r.x; }).indexOf(String(rows[0].x));
     return first > 0 ? ext.slice(0, first).concat(out) : out;
   }
-  function extend(doc, q, old) {
-    var T = Object.assign({}, doc.tables), Q = fromQ10(q), A = front(years(q), old), a = T.a || [];
-    if ((T.q || []).length) T.q = older(T.q, Q);
+  function qx(x) { var m = /^(\d\d)\.([1-4])Q/.exec(String(x)); return m ? +m[1] * 4 + +m[2] : null; }
+  function join(a, b) {   // 같은 분기는 한 행으로, 분기 순서대로
+    var by = {}; a.concat(b).forEach(function (r) { by[r.x] = Object.assign(by[r.x] || {}, r); });
+    return Object.keys(by).filter(qx).sort(function (x, y) { return qx(x) - qx(y); }).map(function (x) { return by[x]; });
+  }
+  function extend(doc, q, old, ext) {   // ext = data/jp/kd10 — 옛 결산단신·설명회 자료에서 찾은 앞쪽 분기(tools/kd_fill10.py)
+    var T = Object.assign({}, doc.tables), Q = fromQ10(q), A = front(years(q), old), a = T.a || [], X = (ext && ext.t) || {};
+    Q.forEach(function (r) { if (r.sales != null && r.gp != null) r.cogs = +(r.sales - r.gp).toFixed(2); if (r.sales > 0 && r.sga != null) r.sga_ratio = r1(r.sga / r.sales * 100); });
+    if ((T.q || []).length) T.q = older(T.q, X.q ? join(Q, X.q) : Q);
+    Object.keys(X).forEach(function (n) {
+      if (!Array.isArray(T[n]) || !T[n].length) return;
+      if (n !== "q") T[n] = older(T[n], join(X[n], []));
+      var ks = {}, by = {}; X[n].forEach(function (r) { Object.keys(r).forEach(function (k) { if (k !== "x") ks[k] = 1; }); });
+      T[n].forEach(function (r) { by[qx(r.x)] = r; });
+      T[n] = T[n].map(function (r) { var p = by[qx(r.x) - 4], o = Object.assign({}, r); if (p && qx(r.x)) Object.keys(ks).forEach(function (k) { if (o[k + "_yoy"] == null) o[k + "_yoy"] = rate(o[k], p[k]); }); return o; });
+    });
     var bad = a.some(function (r) { var y = A.filter(function (z) { return z.x === String(r.x); })[0]; return !r.plan && y && r.sales > 0 && Math.abs(y.sales / r.sales - 1) > 0.01; });   // 연간 발표 값과 분기 합이 다르면(결산기 변경·소급) 옛 해를 붙이지 않는다
     if (a.length && !bad) { var ov = a.filter(function (r) { return A.some(function (z) { return z.x === String(r.x); }); }).length; if (ov) T.a = yoyA(older(a, A)); }
     return Object.assign({}, doc, { tables: T });
@@ -411,7 +428,7 @@
         return fetch("data/jp/kd/" + encodeURIComponent(c) + ".json?v=" + encodeURIComponent(ix[c]), { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
       }));
       p.then(function (doc) {   // 10년 분기 파일이 있으면 앞을 늘린다 — 새로 넣는 회사도 자동
-        return (window.COFIN && COFIN.q10 ? COFIN.q10("jp", c) : Promise.resolve(null)).then(function (d) { return y10().then(function (y) { return d && d.q && d.q.length ? extend(doc, d.q, y[c]) : doc; }); });
+        return (window.COFIN && COFIN.q10 ? COFIN.q10("jp", c) : Promise.resolve(null)).then(function (d) { return y10().then(function (y) { return k10(c).then(function (x) { return (d && d.q && d.q.length) || x ? extend(doc, (d && d.q) || [], y[c], x) : doc; }); }); });
       }).then(function (doc) { DOC[c] = doc; perf(null, c); draw(doc, keyEl, mainEl, opt);
         if (opt && opt.nomo && keyEl && (doc.tables.q || []).length) {   // 월차 창에는 분기 재무제표가 없어 여기서 그린다
           var g = document.createElement("div"); g.className = "cf-g"; keyEl.parentNode.insertBefore(g, keyEl);
