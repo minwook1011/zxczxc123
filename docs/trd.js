@@ -209,7 +209,7 @@
   var CP = { 1: "오늘", 5: "1주", 20: "1개월", 60: "3개월" };
   function cmpRet(pts, n) { if (!pts || pts.length < 2) return null; var a = pts[Math.max(0, pts.length - 1 - n)][1], b = pts[pts.length - 1][1]; return a ? (b / a - 1) * 100 : null; }
   function cmpBoard() {
-    var C = D.cmp || {}, n = +(V.cmp || 5), pal = ["#e11d48", "#2563eb", "#059669", "#d97706", "#7c3aed"];
+    var C = D.cmp || {}, n = +(V.cmp || 5), pal = ["#e11d48", "#2563eb", "#059669", "#d97706", "#5CC8F0"];
     var rows = D.themes.map(function (t) { return { t: t, r: cmpRet(C[t.id], n) }; }).filter(function (x) { return x.r != null; }).sort(function (a, b) { return b.r - a.r; });
     if (!rows.length) return "";
     var top = rows.slice(0, 5), span = Math.max(n, 5);

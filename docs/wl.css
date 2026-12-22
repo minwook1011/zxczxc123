@@ -1,7 +1,7 @@
 /* wl.css — 트레이딩 → 관심종목(#trd/wl). 블룸버그 터미널 느낌: 검정 바탕 · 호박색 글씨 · 고정폭 숫자. 상승 빨강 · 하락 파랑(HTS)
    위 = 큰 차트(직접 긋는 선) · 아래 = 테마별 종목(얇은 테마 줄) · 맨 아래 = 테마 스크리닝 기준(접힘) */
 .wl { --bg: #050607; --pn: #0c0e11; --pn2: #12151a; --ln: #1c2129; --ln2: #2a313b; --tx: #e6e8eb; --mu: #8a929e; --am: #f0a030; --am2: #ffc266; --amd: #2a1d07;
-  --u: #ff4d5a; --d: #3d94ff; --m10: #f0a030; --m20: #35c9e0; --m60: #b07cff; --dl: #f5f5f5;
+  --u: #ff4d5a; --d: #3d94ff; --m10: #f0a030; --m20: #35c9e0; --m60: #E85FB0; --dl: #f5f5f5;
   background: var(--bg); color: var(--tx); border: 1px solid var(--ln); border-radius: 6px; overflow: hidden;
   font-family: var(--mono), Consolas, monospace; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
 .wl .up { color: var(--u); } .wl .dn { color: var(--d); }

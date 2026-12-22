@@ -1,9 +1,9 @@
 /* trd.css — 트레이딩(#trd) · 지수(#idx) 새 디자인 「x2」(2026-12-13 사용자: 디자인 다시, 동적인 느낌, 색도. 괜찮으면 사이트 전체로 통일).
    .xv2 가 화면에 있는 동안만 색 토큰을 바꿈(html:has(.xv2)) → 다른 탭은 그대로. 한국 관례: 오름 = 빨강, 내림 = 파랑.
    숫자 글꼴은 Pretendard(굵기가 제대로 있음 — 예전엔 굵기 없는 고정폭을 억지로 굵게 해서 뭉개졌음). 차트는 ta.js 가 칸의 실제 폭으로 그림. */
-:root { --td-f: #e0874a; --td-i: #7c6bd6; --td-k1: #94a3b8; --td-k2: #c3a46b; --td-h0: var(--surface-2); --td-gold: #b7791f; --x-amber: #d98a00; --x-violet: #7c5ce0; --x-mint: #0a9e78; --x-r: 16px; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --td-f: #f0a26b; --td-i: #a597f0; --td-k1: #7c8aa3; --td-k2: #b89a62; --td-gold: #f0c060; --x-amber: #ffb224; --x-violet: #a78bfa; --x-mint: #36dfae; } }
-:root[data-theme="dark"] { --td-f: #f0a26b; --td-i: #a597f0; --td-k1: #7c8aa3; --td-k2: #b89a62; --td-gold: #f0c060; --x-amber: #ffb224; --x-violet: #a78bfa; --x-mint: #36dfae; }
+:root { --td-f: #e0874a; --td-i: #2F74E6; --td-k1: #94a3b8; --td-k2: #c3a46b; --td-h0: var(--surface-2); --td-gold: #b7791f; --x-amber: #d98a00; --x-violet: #2F74E6; --x-mint: #0a9e78; --x-r: 16px; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --td-f: #f0a26b; --td-i: #5CC8F0; --td-k1: #7c8aa3; --td-k2: #b89a62; --td-gold: #f0c060; --x-amber: #ffb224; --x-violet: #5CC8F0; --x-mint: #36dfae; } }
+:root[data-theme="dark"] { --td-f: #f0a26b; --td-i: #5CC8F0; --td-k1: #7c8aa3; --td-k2: #b89a62; --td-gold: #f0c060; --x-amber: #ffb224; --x-violet: #5CC8F0; --x-mint: #36dfae; }
 /* 색은 skin.css 한 곳에서(2026-12-22). 여기 있던 트레이딩 전용 색은 지움 */
 .xv2 { font-size: 14px; line-height: 1.5; font-variant-numeric: tabular-nums; color: var(--ink); padding-top: 22px; }
 .xv2 .up { color: var(--up); } .xv2 .dn { color: var(--down); } .xv2 .na { color: var(--ink-mute); }

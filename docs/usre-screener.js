@@ -86,7 +86,7 @@ function loadGroups(){
   return g;
 }
 // 그룹 색(2026-10-07 사용자: 그룹별로 별 색을 정하게). 종목이 여러 그룹에 있으면 먼저 만든 그룹 색
-const FAV_PAL=["#e0901f","#d64545","#2f7de1","#1f9d6b","#8e5bd6","#d6559b","#16a3b5","#6b7a8f"];
+const FAV_PAL=["#e0901f","#d64545","#2f7de1","#1f9d6b","#C3E86B","#d6559b","#16a3b5","#6b7a8f"];
 function grpCol(g,i){ return g.col || FAV_PAL[(i==null?GROUPS.indexOf(g):i)%FAV_PAL.length]; }
 function favCol(code){ for(let i=0;i<GROUPS.length;i++) if(GROUPS[i].c.includes(code)) return grpCol(GROUPS[i],i); return ""; }
 // 여러 그룹에 겹치면 별을 그 그룹 색들의 그라데이션으로(2026-10-07 사용자)
@@ -984,7 +984,7 @@ function prepChart(){
 }
 
 /* 종목 상세 차트 = 검정 차트(usre-tv.js, 2026-11-04 사용자) — 휠 확대·끌어서 이동·선 그리기(수평·추세·수직)·고르고 지우기 */
-const MACLR={5:"#f2c14e",10:"#e45bb3",20:"#2fd3a0",120:"#9b87f5"};
+const MACLR={5:"#f2c14e",10:"#e45bb3",20:"#2fd3a0",120:"#4c8dff"};
 const TVD={g:null,sig:"",ma:{},times:[]};
 function drawChart(){
   const box=document.getElementById("tvd"); if(!box||!window.TV) return;
@@ -1004,7 +1004,7 @@ function drawChart(){
     legend:i=>{ const x=bars[i], pv=i?bars[i-1].c:x.c, ch=(x.c/pv-1)*100, cls=ch>=0?"up":"dn";
       return `<b>${esc(view.code)}</b><span class="d">${times[i]} · ${tfL}</span><span>종가 <b class="${cls}">${usd(x.c)}</b> <em class="${cls}">${ch>=0?"+":"−"}${Math.abs(ch).toFixed(2)}%</em></span><span>거래량 <b>${vol(x.v)}</b></span>`+
         MAS.filter(m=>view.ma[m]).map(m=>{ const v=CH.mas[m][i]; return v==null?"":`<span><i class="tv-sw" style="background:${MACLR[m]}"></i>MA${m} <b>${usd(v)}</b></span>`; }).join(""); }});
-  const s=P.add("area",{lineColor:"#F4F7FB",topColor:"rgba(244,247,251,.14)",bottomColor:"rgba(244,247,251,0)",lineWidth:2,priceFormat:{type:"price",precision:2,minMove:0.01}},bars.map(x=>x.c));
+  const s=P.add("area",{lineColor:"#FFFFFF",topColor:"rgba(244,247,251,.14)",bottomColor:"rgba(244,247,251,0)",lineWidth:2,priceFormat:{type:"price",precision:2,minMove:0.01}},bars.map(x=>x.c));
   P.add("hist",{priceScaleId:"vol",priceFormat:{type:"volume"},lastValueVisible:false,notMain:true},
     bars.map((x,i)=>({value:x.v,color:CH.spikes.some(sp=>sp.x===i)?"rgba(245,180,0,.75)":(i&&x.c<bars[i-1].c?"rgba(91,155,255,.33)":"rgba(255,107,107,.33)")})));
   P.chart.priceScale("vol").applyOptions({scaleMargins:{top:.8,bottom:0}});

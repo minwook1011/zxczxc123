@@ -10,7 +10,7 @@ const $=id=>document.getElementById(id);
 if(!$("r-p1")) return;
 const R=RTS, dates=R.dates, N=dates.length, W=R.w, Y=R.years;
 const T=s=>Date.parse(s+"T00:00:00Z"), DAY=864e5;
-const COL={t10:"#e8ecf3",re:"#4c8dff",be:"#f2c14e",f5:"#f59e0b",tp:"#ef4444",exp:"#2fd3a0",t2:"#a78bfa",fed:"#9aa3b4"};
+const COL={t10:"#e8ecf3",re:"#4c8dff",be:"#f2c14e",f5:"#f59e0b",tp:"#ef4444",exp:"#2fd3a0",t2:"#E85FB0",fed:"#9aa3b4"};
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const f2=v=>v==null?"–":(+v).toFixed(2);
 const pc=v=>v==null?"–":(+v).toFixed(2)+"%";

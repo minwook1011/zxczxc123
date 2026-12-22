@@ -17,7 +17,7 @@
   }
 
   var M = null, ch = null, ser = null, rows = [], code = null, mode = null, pend = null, sel = null, hover = null, plines = [], raf = 0;
-  var UP = "#d23b3b", DN = "#2f6bd8", MAS = [[5, "#e0a100"], [20, "#d23b8f"], [60, "#2a9d5c"], [120, "#7a5cd6"]];
+  var UP = "#d23b3b", DN = "#2f6bd8", MAS = [[5, "#e0a100"], [20, "#d23b8f"], [60, "#2a9d5c"], [120, "#2F74E6"]];
 
   function shell() {
     if (M) return M;

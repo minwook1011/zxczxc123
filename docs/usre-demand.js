@@ -14,7 +14,7 @@ const fmt=(v,d=0)=>v==null?"–":(+v).toLocaleString(undefined,{minimumFractionD
 const sgn=(v,d=1)=>v==null?"–":(v>0?"+":"")+(+v).toFixed(d);
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const sw=c=>`<i class="tv-sw" style="background:${c}"></i>`;
-const COL={zs:"#4c8dff",zn:"#ff7a45",nhs:"#2fd3a0",zi:"#f2c14e",rl:"#e45bb3",mort:"#a78bfa",real:"#e8ecf3",pti:"#22d3ee"};
+const COL={zs:"#4c8dff",zn:"#ff7a45",nhs:"#2fd3a0",zi:"#f2c14e",rl:"#e45bb3",mort:"#D9A066",real:"#e8ecf3",pti:"#22d3ee"};
 const RANGES=[
   {id:"all",label:"전체 2000~",start:"2000-01-01"},
   {id:"r08",label:"2008~ (Zillow 판매)",start:"2008-01-01"},
@@ -140,7 +140,7 @@ window.__demDraw=function(){
 })();
 
 /* ---------- 수급(파는 쪽·사는 쪽·잠금 효과) ---------- */
-const FC={znm:"#ff7a45",zp:"#4c8dff",rnl:"#ffb38a",rpl:"#9cc0ff",abs:"#2fd3a0",mos:"#f2c14e",msa:"#e45bb3",cut:"#ef4444",rcut:"#fca5a5",above:"#22d3ee",doz:"#a78bfa",rdom:"#c4b5fd",mort:"#e8ecf3",lka:"#f2c14e",lt4:"#2fd3a0",ge6:"#ef4444"};
+const FC={znm:"#ff7a45",zp:"#4c8dff",rnl:"#ffb38a",rpl:"#9cc0ff",abs:"#2fd3a0",mos:"#f2c14e",msa:"#e45bb3",cut:"#ef4444",rcut:"#fca5a5",above:"#22d3ee",doz:"#D9A066",rdom:"#D9A066",mort:"#e8ecf3",lka:"#f2c14e",lt4:"#2fd3a0",ge6:"#ef4444"};
 const FR=[
   {id:"f13",label:"2013~ (FHFA)",start:"2013-01-01"},
   {id:"f16",label:"2016~ (Realtor)",start:"2016-07-01"},

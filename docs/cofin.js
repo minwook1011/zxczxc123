@@ -143,7 +143,7 @@
     if (!el) return;
     if (el._ch) { try { el._ch.remove(); } catch (e) {} el._ch = null; }
     el.innerHTML = '<div class="cf-h"><h3>주가 <small>2년 · 일봉</small></h3><span class="cf-b"><span class="cf-seg">' + [["6개월", 125], ["1년", 250], ["2년", 500]].map(function (r) { return '<button type="button" data-n="' + r[1] + '" aria-pressed="' + (r[1] === 500) + '">' + r[0] + "</button>"; }).join("") + "</span>" +
-      (opt.big ? '<button type="button" class="cf-btn line" data-big>큰 차트</button>' : "") + '</span></div><p class="cf-lg"></p><div class="cf-c"></div>';
+      (opt.big ? '<button type="button" class="cf-btn line" data-big>확대</button>' : "") + '</span></div><p class="cf-lg"></p><div class="cf-c"></div>';
     var box = el.querySelector(".cf-c"), lg = el.querySelector(".cf-lg"), big = el.querySelector("[data-big]");
     if (big) big.onclick = opt.big;
     Promise.all([lib(), daily(opt.m, opt.c)]).then(function (r) {
@@ -157,21 +157,21 @@
     function draw(rows, candle) {
       var LC = window.LightweightCharts, dp = opt.m === "us" ? 2 : rows[rows.length - 1][4] < 100 ? 1 : 0;
       var ch = el._ch = LC.createChart(box, {
-        autoSize: true, layout: { background: { color: "#111720" }, textColor: "#BAC4D2", fontSize: 13, fontFamily: '"Noto Sans KR", sans-serif', attributionLogo: false },
-        grid: { vertLines: { color: "#1C2635" }, horzLines: { color: "#263243" } }, crosshair: { mode: 0 },
+        autoSize: true, layout: { background: { color: "#0A0E14" }, textColor: "#D6DEE9", fontSize: 13, fontFamily: '"Noto Sans KR", sans-serif', attributionLogo: false },
+        grid: { vertLines: { color: "#1C2635" }, horzLines: { color: "#1E2836" } }, crosshair: { mode: 0 },
         handleScroll: { mouseWheel: false, vertTouchDrag: false }, handleScale: { mouseWheel: false },
-        rightPriceScale: { borderColor: "#445268", scaleMargins: { top: 0.08, bottom: candle ? 0.24 : 0.08 } }, timeScale: { borderColor: "#445268", rightOffset: 3, minBarSpacing: 0.5, fixLeftEdge: true },
+        rightPriceScale: { borderColor: "#3E4C64", scaleMargins: { top: 0.08, bottom: candle ? 0.24 : 0.08 } }, timeScale: { borderColor: "#3E4C64", rightOffset: 3, minBarSpacing: 0.5, fixLeftEdge: true },
         localization: { locale: "ko-KR", dateFormat: "yyyy-MM-dd", priceFormatter: function (v) { return v > 0 ? num(v, dp) : ""; } }
       });
       var UP = "#F0384A", DN = "#2F80FF", s;
       if (candle) {
-        s = ch.addCandlestickSeries({ upColor: UP, downColor: DN, borderUpColor: UP, borderDownColor: DN, wickUpColor: UP, wickDownColor: DN, priceLineColor: "#8B98AC" });
+        s = ch.addCandlestickSeries({ upColor: UP, downColor: DN, borderUpColor: UP, borderDownColor: DN, wickUpColor: UP, wickDownColor: DN, priceLineColor: "#A9B5C6" });
         s.setData(rows.map(function (r) { return { time: r[0], open: r[1], high: r[2], low: r[3], close: r[4] }; }));
         var v = ch.addHistogramSeries({ priceScaleId: "vol", priceFormat: { type: "volume" }, lastValueVisible: false, priceLineVisible: false });
         ch.priceScale("vol").applyOptions({ scaleMargins: { top: 0.82, bottom: 0 } });
         v.setData(rows.map(function (r, i) { return { time: r[0], value: r[5] || 0, color: (i && r[4] < rows[i - 1][4] ? DN : UP) + "80" }; }));
-      } else { s = ch.addLineSeries({ color: "#FFFFFF", lineWidth: 2, priceLineColor: "#8B98AC" }); s.setData(rows.map(function (r) { return { time: r[0], value: r[4] }; })); }
-      var MA = [[20, "#F0B02E"], [60, "#F4F7FB"], [120, "#DB78CB"]].map(function (m) {
+      } else { s = ch.addLineSeries({ color: "#FFFFFF", lineWidth: 2, priceLineColor: "#A9B5C6" }); s.setData(rows.map(function (r) { return { time: r[0], value: r[4] }; })); }
+      var MA = [[20, "#F0B02E"], [60, "#FFFFFF"], [120, "#DB78CB"]].map(function (m) {
         var o = [], t = 0; rows.forEach(function (r, i) { t += r[4]; if (i >= m[0]) t -= rows[i - m[0]][4]; if (i >= m[0] - 1) o.push({ time: r[0], value: t / m[0] }); });
         if (o.length > 1) ch.addLineSeries({ color: m[1], lineWidth: 1, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false }).setData(o);
         return o.length > 1 ? '<i class="cf-ma m' + m[0] + '">' + m[0] + "일선</i>" : "";

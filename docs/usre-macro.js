@@ -138,8 +138,8 @@ chk("m-rec",v=>showRec=v); chk("m-fedb",v=>showFedB=v); chk("m-ur",v=>showUR=v);
 
 /* ---------- 검정 차트 3칸(① 주가 ② 금리 ③ 경기·물가) — 시간축·십자선이 같이 움직인다 ---------- */
 const PAL=["#4c8dff","#ff7a45","#2fd3a0","#f2c14e","#e45bb3"];
-const GCOL={hb:"#4c8dff",pf:"#ff7a45",rr:"#2fd3a0",cr:"#b28cff"};
-const COL={mort:"#a78bfa",t10:"#34d399",fed:"#e8ecf3",ur:"#fb923c",ppi:"#22d3ee",avg:"#f4f6fa",hike:"#ef4444",cut:"#3b82f6"};
+const GCOL={hb:"#4c8dff",pf:"#ff7a45",rr:"#2fd3a0",cr:"#E85FB0"};
+const COL={mort:"#E85FB0",t10:"#34d399",fed:"#e8ecf3",ur:"#fb923c",ppi:"#22d3ee",avg:"#f4f6fa",hike:"#ef4444",cut:"#3b82f6"};
 const wk=arr=>dT.map(t=>{ const r=lastAt(arr,t+6*DAY); return r?r[1]:null; });
 const W_MORT=wk(mort), W_T10=wk(t10), W_FED=dT.map(t=>fedAt(t+6*DAY));
 const W_UR=wk(urS), W_PPI=wk(ppS);

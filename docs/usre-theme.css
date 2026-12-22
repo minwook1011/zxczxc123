@@ -3,18 +3,18 @@
 @import url("https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap");
 :root {
   /* 밝은 테마(2026-10-03): 연한 파란빛 배경 + 흰 카드 + 진한 글자 */
-  --bg: #0B0F15;
-  --bg2: #0B0F15;
-  --card: #18202B;
-  --card-hover: #18202B;
-  --border: #3D4A5E;
+  --bg: #07090D;
+  --bg2: #07090D;
+  --card: #0E131A;
+  --card-hover: #0E131A;
+  --border: #35425A;
   --border-strong: #6B7D95;
-  --text: #F4F7FB;
-  --muted: #D5DDE8;
-  --faint: #8B98AC;
-  --up: #FF686F;      /* 상승: 빨강 (한국식) */
-  --dn: #5FA8FF;      /* 하락: 파랑 */
-  --accent: #5FA8FF;
+  --text: #FFFFFF;
+  --muted: #F0F4F9;
+  --faint: #A9B5C6;
+  --up: #FF4D59;      /* 상승: 빨강 (한국식) */
+  --dn: #4A9DFF;      /* 하락: 파랑 */
+  --accent: #4A9DFF;
   --gold: #FFD23F;
   --radius: 10px;
   --sans: "Pretendard Variable", "Pretendard", "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif;

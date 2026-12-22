@@ -6,64 +6,64 @@
 :root:root:root:root:root {
   color-scheme: dark; --navh: 88px;   /* 상단 메뉴 두 줄 높이 — 붙는 머리들이 이 값에 맞춰 선다 */
   /* 면 — 바탕 < 들어간 면(well) < 판(panel) < 머리(band). 선 — 줄(line) < 판 테두리(box) < 열 묶음·단추(line2) */
-  --k-bg: #0B0F15; --k-well: #111720; --k-panel: #18202B; --k-band: #293547; --k-hl: #1F2A38; --k-hover: #273344; --k-sel: #153534;
-  --k-line: #3D4A5E; --k-box: #445268; --k-line2: #6B7D95; --k-grid: #263243;
-  --k-ink: #F4F7FB; --k-ink2: #D5DDE8; --k-mute: #BAC4D2; --k-dim: #8B98AC;   /* dim 은 안내문·자료 없음·못 누르는 단추에만 */
+  --k-bg: #07090D; --k-well: #0A0E14; --k-panel: #0E131A; --k-band: #182130; --k-hl: #141B25; --k-hover: #1A2433; --k-sel: #0B2A29;
+  --k-line: #35425A; --k-box: #3E4C64; --k-line2: #6B7D95; --k-grid: #1E2836;
+  --k-ink: #FFFFFF; --k-ink2: #F0F4F9; --k-mute: #D6DEE9; --k-dim: #A9B5C6;   /* dim 은 안내문·자료 없음·못 누르는 단추에만 */
   --k-acc: #2FD9C4; --k-on: #06201D;   /* 청록 = 누를 것·고른 것 하나 */
-  --k-y: #FFD23F; --k-up: #FF686F; --k-dn: #5FA8FF;   /* 노랑 = 선행지표 선·켠 별·로고 */
-  --k-rev: #7F6FD6; --k-op: #C8B2FF; --k-px: #F0B02E;   /* 매출 막대·영업이익 막대(실적 = 보라), 주가 묶음 = 귤금 */
-  --k-mint: #3FC48A; --k-coral: #FF9A5C; --k-vio: #C8B2FF; --k-ghost: #3A4860;
+  --k-y: #FFD23F; --k-up: #FF4D59; --k-dn: #4A9DFF;   /* 노랑 = 선행지표 선·켠 별·로고 */
+  --k-rev: #2F74E6; --k-op: #FF8A2B; --k-px: #F0B02E;   /* 매출 막대 = 진한 파랑, 영업이익 막대 = 주황, 주가 묶음 = 귤금. 보라는 쓰지 않는다(2026-12-22 사용자) */
+  --k-mint: #3FC48A; --k-coral: #FF9A5C; --k-vio: #5CC8F0; --k-ghost: #3A4860;
   --k-cup: #F0384A; --k-cdn: #2F80FF;   /* 캔들·진한 막대 */
-  --u1: #5A2230; --u2: #97283A; --u3: #D43646; --d1: #1C3E6E; --d2: #2158AC; --d3: #2A74DB;   /* 증감 칸 세 단계(실적 10·30·100%) — 글자는 늘 흰색 */
+  --u1: #1C0C11; --u2: #520F1D; --u3: #D3222F; --d1: #0B1524; --d2: #0E3068; --d3: #1E66DC;   /* 증감 칸 세 단계(실적 10·30·100%) — 글자는 늘 흰색 */
 
   /* app.css · lk.css · trd.css 이름 */
-  --ground: var(--k-bg); --surface: var(--k-panel); --surface-2: #1F2A38; --head: var(--k-band); --rail: var(--k-well);
+  --ground: var(--k-bg); --surface: var(--k-panel); --surface-2: #0E131A; --head: var(--k-band); --rail: var(--k-well);
   --ink: var(--k-ink); --ink-mid: var(--k-ink2); --ink-mute: var(--k-mute); --th: var(--k-ink2);
-  --line: var(--k-line); --line-soft: #2B3647;
+  --line: var(--k-line); --line-soft: #222C3A;
   --accent: var(--k-acc); --accent-soft: rgba(47, 217, 196, .14); --accent-ink: var(--k-acc); --on-accent: var(--k-on);
-  --up: var(--k-up); --up-soft: rgba(255, 104, 111, .16); --down: var(--k-dn); --dn: var(--k-dn); --down-soft: rgba(95, 168, 255, .16); --flat: var(--k-mute);
+  --up: var(--k-up); --up-soft: rgba(255, 77, 89, .16); --down: var(--k-dn); --dn: var(--k-dn); --down-soft: rgba(74, 157, 255, .16); --flat: var(--k-mute);
   --tx-up: var(--k-up); --tx-dn: var(--k-dn); --tx-mg: var(--k-y); --line-up: var(--k-ink); --ann: var(--k-y);
   --bar: #64789A; --spike: rgba(255, 210, 63, .12); --spike-line: var(--k-y);
-  --ok: #8FE3B4; --ok-soft: #17372C; --warn: #FFB98A; --warn-soft: #3B271C;
-  --s1: #BAC4D2; --s2: #C8B2FF; --s3: #F0B02E; --s4: #FF9A5C;
-  --s1-soft: #222D3B; --s2-soft: #2F3043; --s3-soft: #372F1E; --s4-soft: #3B271C;
-  --hp1-bg: var(--u1); --hp1-tx: #FFFFFF; --hp2-bg: var(--u2); --hp2-tx: #FFFFFF; --hp3-bg: var(--u3); --hp3-tx: #FFFFFF;
-  --hn1-bg: var(--d1); --hn1-tx: #FFFFFF; --hn2-bg: var(--d2); --hn2-tx: #FFFFFF; --hn3-bg: var(--d3); --hn3-tx: #FFFFFF;
+  --ok: #37DB8C; --ok-soft: #07241A; --warn: #FF9A3D; --warn-soft: #24140A;
+  --s1: #D6DEE9; --s2: #5CC8F0; --s3: #F0B02E; --s4: #FF9A5C;
+  --s1-soft: #121922; --s2-soft: #10233A; --s3-soft: #221A06; --s4-soft: #24140A;
+  --hp1-bg: var(--u1); --hp1-tx: var(--k-up); --hp2-bg: var(--u2); --hp2-tx: #FFFFFF; --hp3-bg: var(--u3); --hp3-tx: #FFFFFF;
+  --hn1-bg: var(--d1); --hn1-tx: var(--k-dn); --hn2-bg: var(--d2); --hn2-tx: #FFFFFF; --hn3-bg: var(--d3); --hn3-tx: #FFFFFF;
   --h0-bg: transparent;
   --x-p1: transparent; --x-p2: var(--u1); --x-p3: var(--u2); --x-p4: var(--u3); --x-p5: var(--u3); --x-p6: var(--u3); --x-p7: var(--u3);
   --x-n1: transparent; --x-n2: var(--d1); --x-n3: var(--d2); --x-n4: var(--d3); --x-n5: var(--d3); --x-n6: var(--d3); --x-n7: var(--d3);
   --x-tp: #FFFFFF; --x-tn: #FFFFFF; --x-strong: #FFFFFF;
   --shadow: none; --box: var(--k-panel); --hero: none; --nav-bg: var(--k-well); --scrim: rgba(3, 6, 10, .76); --grid: var(--k-grid);
   --ind: var(--k-y); --ind-2: var(--k-y); --ind-soft: rgba(255, 210, 63, .12); --ind-fade: rgba(255, 210, 63, .38); --gold: var(--k-y); --gold-soft: rgba(255, 210, 63, .12);
-  --good-bg: #17372C; --good-bd: #3FA36B; --good-tx: #8FE3B4; --good-on: #3FA36B;
-  --hold-bg: #2F3043; --hold-bd: var(--k-vio); --hold-tx: #DCCEFF; --hold-on: var(--k-vio);
-  --meh-bg: #3A2F17; --meh-bd: #C99A2E; --meh-tx: #FFD98A; --meh-on: var(--k-px); --mg-bg: #3A2F17; --mg-tx: #FFD98A;
-  --td-f: var(--k-coral); --td-i: var(--k-vio); --td-k1: #8B98AC; --td-k2: var(--k-px); --td-h0: var(--k-well); --td-gold: var(--k-y);
+  --good-bg: #07241A; --good-bd: #3FA36B; --good-tx: #37DB8C; --good-on: #3FA36B;
+  --hold-bg: #24140A; --hold-bd: #FF8A2B; --hold-tx: #FFFFFF; --hold-on: #D0640F;
+  --meh-bg: #221A06; --meh-bd: #C99A2E; --meh-tx: #FFC533; --meh-on: var(--k-px); --mg-bg: #221A06; --mg-tx: #FFC533;
+  --td-f: var(--k-coral); --td-i: var(--k-vio); --td-k1: #A9B5C6; --td-k2: var(--k-px); --td-h0: var(--k-well); --td-gold: var(--k-y);
   --x-amber: var(--k-px); --x-violet: var(--k-vio); --x-mint: var(--k-mint); --x-glow: transparent; --x-r: 8px;
-  --qy-r: var(--k-rev); --qy-o: var(--k-px);
+  --qy-r: #4A9DFF; --qy-o: var(--k-op);
 
   /* lead.css 이름 */
-  --bg: var(--k-bg); --bg-2: var(--k-well); --panel: var(--k-panel); --panel-2: #1F2A38; --panel-3: var(--k-band); --line-2: var(--k-box); --glow: transparent;
+  --bg: var(--k-bg); --bg-2: var(--k-well); --panel: var(--k-panel); --panel-2: #0E131A; --panel-3: var(--k-band); --line-2: var(--k-box); --glow: transparent;
   --ink-2: var(--k-ink2); --ink-3: var(--k-mute); --ink-4: var(--k-mute);
   --acc: var(--k-acc); --acc-2: var(--k-acc); --acc-soft: rgba(47, 217, 196, .14); --bad: var(--k-up); --axis: var(--k-mute);
 
-  /* 차트 색 순서 — 막대 보라·귤금·모래·난초·연두·초록·회청 / 선 흰색·난초·연두·모래·하늘회색·연보라·주황(노랑은 선행지표 자리라 뺌) */
-  --kb0: #7F6FD6; --kb1: #F0B02E; --kb2: #C6AE92; --kb3: #DB78CB; --kb4: #C3E86B; --kb5: #3FA36B; --kb6: #64789A;
-  --kl0: #F4F7FB; --kl1: #DB78CB; --kl2: #C3E86B; --kl3: #C6AE92; --kl4: #8FB0D8; --kl5: #C8B2FF; --kl6: #FF9A5C;
-  --b1: #FFD23F; --b2: #7F6FD6; --b3: #C6AE92; --b4: #DB78CB; --b5: #C3E86B; --b6: #3FA36B; --b7: #C8B2FF;
+  /* 차트 색 순서 — 막대 파랑·귤금·모래·분홍·연두·초록·회청 / 선 흰색·분홍·연두·모래·하늘회색·하늘·주황(노랑은 선행지표 자리라 뺌) */
+  --kb0: #2F74E6; --kb1: #F0B02E; --kb2: #C6AE92; --kb3: #DB78CB; --kb4: #C3E86B; --kb5: #3FA36B; --kb6: #64789A;
+  --kl0: #FFFFFF; --kl1: #DB78CB; --kl2: #C3E86B; --kl3: #C6AE92; --kl4: #8FB0D8; --kl5: #5CC8F0; --kl6: #FF9A5C;
+  --b1: #FFD23F; --b2: #2F74E6; --b3: #C6AE92; --b4: #DB78CB; --b5: #C3E86B; --b6: #3FA36B; --b7: #5CC8F0;
 
   /* 미국 부동산(usre-*.css)·검색 트렌드 이름 */
   --bg2: var(--k-well); --card: var(--k-panel); --card-hover: var(--k-hover); --border: var(--k-box); --border-strong: var(--k-line2); --text: var(--k-ink); --muted: var(--k-mute); --faint: var(--k-dim); --radius: 8px;
-  --sans: var(--jsans); --serif: var(--jsans); --vol: #4C5C78; --ma5: #F0B02E; --ma10: #C3E86B; --ma20: #DB78CB; --ma120: #C8B2FF;
-  --kpi-sss: #F4F7FB; --kpi-all: #FFD23F; --kpi-traf: #C3E86B; --kpi-spend: #FF9A5C;
-  --ink2: var(--k-ink2); --ink3: var(--k-mute); --g1: #FFD23F; --g2: #FF9A5C; --g3: #C3E86B; --g4: #C8B2FF;
-  --mort: #FFD23F; --t10: #F4F7FB; --fed: #C8B2FF; --hike: #FF686F; --cut: #5FA8FF; --hikeBand: rgba(255, 104, 111, .12); --cutBand: rgba(95, 168, 255, .12); --rec: #64789A; --recBand: rgba(139, 152, 172, .14); --ur: #FF9A5C; --ppi: #C3E86B;
+  --sans: var(--jsans); --serif: var(--jsans); --vol: #4C5C78; --ma5: #F0B02E; --ma10: #C3E86B; --ma20: #DB78CB; --ma120: #5CC8F0;
+  --kpi-sss: #FFFFFF; --kpi-all: #FFD23F; --kpi-traf: #C3E86B; --kpi-spend: #FF9A5C;
+  --ink2: var(--k-ink2); --ink3: var(--k-mute); --g1: #FFD23F; --g2: #FF9A5C; --g3: #C3E86B; --g4: #5CC8F0;
+  --mort: #FFD23F; --t10: #FFFFFF; --fed: #5CC8F0; --hike: #FF4D59; --cut: #4A9DFF; --hikeBand: rgba(255, 77, 89, .12); --cutBand: rgba(74, 157, 255, .12); --rec: #64789A; --recBand: rgba(139, 152, 172, .14); --ur: #FF9A5C; --ppi: #C3E86B;
 
   --jsans: "Noto Sans KR", "Pretendard Variable", "Malgun Gothic", system-ui, sans-serif;
   --mono: var(--jsans);   /* 숫자도 본문 글꼴 — Noto Sans KR 은 숫자와 +−의 폭이 같아 줄이 맞는다(2026-12-22 사용자: 신문 같음) */
 }
-.jm.jm { --bg: var(--k-panel); --sea: #111C2B; --land: #3A4860; --land2: #4C5C78; --edge: #0B0F15; --ink: #F4F7FB; --mute: #BAC4D2; --or: #FFD23F; --or2: #FFE27A; --core: #5B6E8C; --card: #293547; --line: #445268; }
-.wl.wl { --bg: #0B0F15; --pn: #18202B; --pn2: #1F2A38; --ln: #3D4A5E; --ln2: #6B7D95; --tx: #F4F7FB; --mu: #BAC4D2; --am: #F0B02E; --am2: #FFD98A; --amd: #3A2F17; }
+.jm.jm { --bg: var(--k-panel); --sea: #111C2B; --land: #3A4860; --land2: #4C5C78; --edge: #07090D; --ink: #FFFFFF; --mute: #D6DEE9; --or: #FFD23F; --or2: #FFE27A; --core: #5B6E8C; --card: #182130; --line: #3E4C64; }
+.wl.wl { --bg: #07090D; --pn: #0E131A; --pn2: #141B25; --ln: #35425A; --ln2: #6B7D95; --tx: #FFFFFF; --mu: #D6DEE9; --am: #F0B02E; --am2: #FFC533; --amd: #221A06; }
 main.tb.tb.tb.tb { --up: var(--k-up); --dn: var(--k-dn); --bg: var(--k-bg); --bg2: var(--k-well); --card: var(--k-panel); --card-hover: var(--k-hover); --border: var(--k-box); --border-strong: var(--k-line2); --text: var(--k-ink); --muted: var(--k-mute); --faint: var(--k-dim); --accent: var(--k-acc); --gold: var(--k-y); --radius: 8px; --sans: var(--jsans); }
 
 /* ---------- 2. 글꼴·바탕 ---------- */
@@ -214,31 +214,31 @@ html .hc.hc.hc:is(.p0, .z, .n0, .nj):not(.v) { color: var(--k-ink2); } html .hc.
 .mc i { background: #64789A !important; }
 /* 기업 창 — 구역 제목은 띠 */
 .pin.pin { background: var(--k-bg); } .panel.panel { border-left: 1px solid var(--k-line2); }
-.dsec.dsec.dsec, .pin .cf-h.cf-h, #main .cf-h.cf-h { border: 1px solid var(--k-box); border-left: 4px solid var(--k-line2); border-radius: 6px !important; background: var(--k-band); padding: 9px 14px; margin: 28px 0 12px; } #cf-fs .cf-h.cf-h.cf-h, #kd-main .dsec.dsec.dsec.dsec { border-left-color: var(--k-op); } #cf-px .cf-h.cf-h.cf-h { border-left-color: var(--k-px); } .dsec.dsec .hint, .cf-h.cf-h h3 small { color: var(--k-ink2); } .cf-sec.cf-sec { margin-top: 28px; } .cf-sec > .cf-h.cf-h.cf-h { margin-top: 0; } .cf-h.cf-h h3 { font-size: 18px; }
+.dsec.dsec.dsec, .pin .cf-h.cf-h, #main .cf-h.cf-h { border: 1px solid var(--k-box); border-left: 4px solid var(--k-line2); border-radius: 6px !important; background: var(--k-band); padding: 9px 14px; margin: 28px 0 12px; } #cf-fs .cf-h.cf-h.cf-h, #kd-main .dsec.dsec.dsec.dsec { border-left-color: var(--k-rev); } #cf-px .cf-h.cf-h.cf-h { border-left-color: var(--k-px); } .dsec.dsec .hint, .cf-h.cf-h h3 small { color: var(--k-ink2); } .cf-sec.cf-sec { margin-top: 28px; } .cf-sec > .cf-h.cf-h.cf-h { margin-top: 0; } .cf-h.cf-h h3 { font-size: 18px; }
 .box.box { color: var(--k-ink2); } .kmini.kmini { border: 1px solid var(--k-box); border-radius: 8px !important; background: var(--k-panel); overflow: hidden; } .kmini.kmini > div { padding: 10px 14px; } .kmini.kmini > div > span { color: var(--k-mute); }
-.chip.chip, .chip.chip.k, .chip.chip.st { background: var(--k-hl); border-color: var(--k-hl); color: var(--k-ink2); } .chip.chip.k { background: #2F3043; border-color: #2F3043; color: #DCCEFF; } a.chip.chip, button.chip.chip { background: none; border-color: var(--k-line2); color: var(--k-acc); } a.chip.chip:hover { border-color: var(--k-acc); }
+.chip.chip, .chip.chip.k, .chip.chip.st { background: var(--k-hl); border-color: var(--k-hl); color: var(--k-ink2); } .chip.chip.k { background: #10233A; border-color: #10233A; color: #FFFFFF; } a.chip.chip, button.chip.chip { background: none; border-color: var(--k-line2); color: var(--k-acc); } a.chip.chip:hover { border-color: var(--k-acc); }
 .track.track > div { background: var(--k-panel); border-color: var(--k-box); } .track.track div.cur { background: var(--k-sel); border-color: var(--k-acc); }
-.jx-m.jx-m, .jx-j.jx-j { background: var(--k-panel); } :is(.c1, .c2, .c3, .c4, .on, .ok).jxj { background: #17372C; border-color: #3FA36B; color: #8FE3B4; }
-.tag.ok, .rtag.ok { background: #17372C; color: #8FE3B4; } .tag.wait { background: #3A2F17; color: #FFD98A; }
+.jx-m.jx-m, .jx-j.jx-j { background: var(--k-panel); } :is(.c1, .c2, .c3, .c4, .on, .ok).jxj { background: #07241A; border-color: #3FA36B; color: #37DB8C; }
+.tag.ok, .rtag.ok { background: #07241A; color: #37DB8C; } .tag.wait { background: #221A06; color: #FFC533; }
 /* 카드·타일 */
 html .us-card.us-card { border: 1px solid var(--k-box); border-radius: 10px !important; background: var(--k-panel); padding: 16px; } .us-card.us-card:hover { background: var(--k-hover); }
 html .x-tile.x-tile { background: var(--k-panel); border-color: var(--k-box); border-radius: 8px !important; } .kr-tile.kr-tile { background: var(--k-panel); border: 1px solid var(--k-box); }
 .cobar.cobar { background: var(--k-bg); border-bottom: 2px solid var(--k-line2); } .cb-l a { color: var(--k-acc); text-decoration-color: rgba(47, 217, 196, .5); } .cb-l span { color: var(--k-dim); } .cb-nav button { background: var(--k-panel); } html .cb-memo .memo { background: var(--k-panel); border-radius: 8px !important; }
-/* 스크리닝 표 — 주가(귤금) | 실적(보라) | 발표 | 3년 주가 묶음, 정렬은 청록 */
+/* 스크리닝 표 — 주가(귤금) | 실적(파랑) | 발표 | 3년 주가 묶음, 정렬은 청록 */
 .q3-t.q3-t thead th .ar, .main-t.main-t thead th .ar, .con-t.con-t thead th .ar, .ua-t.ua-t thead th .ar, .kr-t.kr-t thead th .ar { color: var(--k-acc); } :is(.q3-t, .main-t, .con-t, .ua-t, .kr-t) thead th.on { color: var(--k-acc) !important; }
 .q3-t.q3-t td.dd .cq { color: var(--k-ink2); font-weight: 500; } .q3-t.q3-t td.dd .cq.ot { color: var(--k-mute); }
 .q3n.q3n .tkc { color: var(--k-ink2); font-weight: 500; } .q3n.q3n small { color: var(--k-mute); }
 @media (min-width: 1101px) {
   html.lk .q3-t.q3-t :is(th, td):is(:nth-child(4), :nth-child(10), :nth-child(12), :nth-child(13)) { border-left: 1px solid var(--k-line2); }
   html.lk .q3-t.q3-t thead th:is(:nth-child(4), :nth-child(5), :nth-child(6), :nth-child(7), :nth-child(8), :nth-child(9), :nth-child(13), :nth-child(14)) { box-shadow: inset 0 3px 0 var(--k-px) !important; }
-  html.lk .q3-t.q3-t thead th:is(:nth-child(10), :nth-child(11)) { box-shadow: inset 0 3px 0 var(--k-op) !important; }
+  html.lk .q3-t.q3-t thead th:is(:nth-child(10), :nth-child(11)) { box-shadow: inset 0 3px 0 var(--k-rev) !important; }
 }
 html :is(.qp-card, .kr-tile, .wcal, .mcal).qp-card, html .kr-tile.kr-tile { border-radius: 10px !important; } .qp-card.qp-card { border: 1px solid var(--k-box); } .qp-card.qp-card.on { border-color: var(--k-line2); background: var(--k-panel); } .qp-card.qp-card.on:hover { background: var(--k-hover); border-color: var(--k-acc); }
 details > summary { color: var(--k-acc); }
 .us-card.us-card + .us-card { margin-top: 12px; } .us-list, .us-cards { margin-top: 18px; }
 /* 선행지표 기업 화면 — 선행지표 구역만 노랑 띠, 발표가 7일 안이면 주황 */
-.dd.d7, .hcard .d7, .rail .d7 { background: #3B271C; color: #FFB98A; } .fav-h { padding: 0 2px; }
-.sec-t.sec-t.st-l { border-left-color: var(--k-y); } .tree .tco .dd.d7.d7 { background: #3B271C; color: #FFB98A; padding: 2px 6px; }
+.dd.d7, .hcard .d7, .rail .d7 { background: #24140A; color: #FF9A3D; } .fav-h { padding: 0 2px; }
+.sec-t.sec-t.st-l { border-left-color: var(--k-y); } .tree .tco .dd.d7.d7 { background: #24140A; color: #FF9A3D; padding: 2px 6px; }
 :not(.us-card) + .us-card.us-card { margin-top: 18px; } html .jx-det.jx-det > summary { color: var(--k-acc) !important; }
 /* 미국 부동산 — 표를 판 위에, 검색 트렌드 — 단추·그림 */
 #v-scr .tblwrap { background: var(--k-panel); border: 1px solid var(--k-box); border-radius: 10px !important; } #v-scr .tblwrap thead th { background: var(--k-band); border-bottom: 2px solid var(--k-line2); color: var(--k-ink2); letter-spacing: 0; text-transform: none; font-family: var(--jsans); } #v-scr .tblwrap tbody tr:hover > td { background: var(--k-hover); } #v-scr .fav-star { color: var(--k-line2); } #v-scr .fav-star.on { color: var(--k-y); }
@@ -266,4 +266,10 @@ html.lk .main-t.main-t tbody tr.main > td { border-top: 10px solid var(--k-bg); 
 .ft.ft thead th.l { position: sticky; left: 0; z-index: 3; background: var(--k-panel); } .ft.ft th.l { border-right: 1px solid var(--k-line2); }
 @media (max-width: 760px) { .q3h.q3h i.hx, .q3h.q3h .ql em { flex: 1 1 0; width: auto; min-width: 0; font-size: 12px; } .q3h.q3h .lb { flex: 0 0 34px; width: 34px; font-size: 12px; padding: 0; }
   .q3h.q3h > span > :nth-last-child(n+9):not(.lb) { display: none; } }
-.q3sp.q3sp polyline { stroke: #D5DDE8; } .q3sp.q3sp polygon { fill: none; } .q3sp.q3sp.up circle { fill: var(--k-up); } .q3sp.q3sp.dn circle { fill: var(--k-dn); }
+.q3sp.q3sp polyline { stroke: #F0F4F9; } .q3sp.q3sp polygon { fill: none; } .q3sp.q3sp.up circle { fill: var(--k-up); } .q3sp.q3sp.dn circle { fill: var(--k-dn); }
+
+/* ---------- 네모 칸·글씨(2026-12-22 사용자: 칸은 검정에 가깝게, 안의 글씨는 회색·파스텔 없이 또렷하게) ---------- */
+.chip.chip, .chip.chip.k, .chip.chip.st { border: 1px solid var(--k-box); color: var(--k-ink); }
+:is(.td-note, .lv-b.lv-b, .lv-b.lv-b small, .td-wrap .chip, .td-wrap p, .td-wrap li) { opacity: 1; } .lv-b.lv-b, .lv-b.lv-b small { color: var(--k-ink2); }
+/* 증감 칸 — 약한 단계는 바탕을 거의 비우고 숫자를 진하게, 큰 변화만 꽉 찬 색 */
+.cf-t.cf-t .up.w1 > b, .ls-t.ls-t .up.w1.w1, .hx.hx.p2 { color: var(--k-up); } .cf-t.cf-t .dn.w1 > b, .ls-t.ls-t .dn.w1.w1, .hx.hx.n2 { color: var(--k-dn); }

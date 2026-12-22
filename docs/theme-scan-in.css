@@ -1,13 +1,13 @@
 /* 테마 스캔 안쪽 페이지에 바깥과 같은 겉모습을 입힌다 — theme-scan.js 가 열릴 때 끼워 넣음(날짜별 파일은 그대로) */
-:root:root { --bg: #0B0F15; --panel: #18202B; --ink: #F4F7FB; --ink2: #D5DDE8; --mute: #BAC4D2; --line: #3D4A5E; --head: #293547; --yel: #2FD9C4; --yelsoft: #153534; --yelink: #F4F7FB; --rule: #6B7D95; --up: #FF686F; --down: #5FA8FF; --dn: #5FA8FF; color-scheme: dark; }
+:root:root { --bg: #07090D; --panel: #0E131A; --ink: #FFFFFF; --ink2: #F0F4F9; --mute: #D6DEE9; --line: #35425A; --head: #182130; --yel: #2FD9C4; --yelsoft: #0B2A29; --yelink: #FFFFFF; --rule: #6B7D95; --up: #FF4D59; --down: #4A9DFF; --dn: #4A9DFF; color-scheme: dark; }
 .top h1, .top .meta { display: none; } .top { padding: 4px 0 0; border-bottom: 1px solid #6B7D95; } .wrap { max-width: none; } main { padding: 18px 0 40px; }
-.tabs { gap: 0; margin-top: 0; } .tabs button { background: none; border-radius: 0; border-bottom: 3px solid transparent; color: #D5DDE8; font-weight: 500; padding: 0 16px; } .tabs button[aria-selected=true] { background: none; color: #fff; font-weight: 700; border-bottom-color: #2FD9C4; }
+.tabs { gap: 0; margin-top: 0; } .tabs button { background: none; border-radius: 0; border-bottom: 3px solid transparent; color: #F0F4F9; font-weight: 500; padding: 0 16px; } .tabs button[aria-selected=true] { background: none; color: #fff; font-weight: 700; border-bottom-color: #2FD9C4; }
 .sum { padding: 0 0 16px; border-left: 0; border-bottom: 1px solid #6B7D95; border-radius: 0; margin: 20px 0; } .sum h2 { font-size: 18px; } .sum li { font-weight: 400; font-size: 16px; line-height: 1.75; }
 .th a, .bd { border-radius: 2px; } .th a { background: none; font-size: 14px; } * { box-shadow: none !important; }
-table, .tbl, .tw, .cards > * { border-radius: 0 !important; } td, th { border-bottom-style: solid !important; } .bd.p20 { background: #D43646; border-color: #D43646; color: #fff; } .bd.p10 { border-color: #6B7D95; } .sum ul { padding-left: 20px; } main > section > p, .th + * p { max-width: 900px; }
+table, .tbl, .tw, .cards > * { border-radius: 0 !important; } td, th { border-bottom-style: solid !important; } .bd.p20 { background: #D3222F; border-color: #D3222F; color: #fff; } .bd.p10 { border-color: #6B7D95; } .sum ul { padding-left: 20px; } main > section > p, .th + * p { max-width: 900px; }
 /* 색·구분(2026-12-22) — 숫자도 같은 글꼴, 요약은 판, 테마 제목은 띠 */
 body, body * { font-family: "Noto Sans KR", "Pretendard Variable", Pretendard, sans-serif !important; font-variant-numeric: tabular-nums; }
 .tabs, .top { background: none !important; } .tabs { padding-top: 0 !important; margin-top: 0 !important; }
-.sum { background: #18202B !important; border: 1px solid #445268 !important; border-left: 4px solid #C8B2FF !important; border-radius: 8px !important; padding: 16px 20px !important; }
+.sum { background: #0E131A !important; border: 1px solid #3E4C64 !important; border-left: 4px solid #5CC8F0 !important; border-radius: 8px !important; padding: 16px 20px !important; }
 .th a { border-color: #6B7D95; border-radius: 6px; color: #2FD9C4; } table, .tbl, .tw { border-radius: 8px !important; }
 .bd { border-radius: 4px !important; }

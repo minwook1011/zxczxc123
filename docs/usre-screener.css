@@ -1,13 +1,13 @@
 :root{
   color-scheme:light;
-  --ground:#0B0F15; --surface:#18202B; --surface-2:#18202B;
-  --ink:#F4F7FB; --ink-mid:#D5DDE8; --ink-mute:#BAC4D2;
-  --line:#3D4A5E; --line-soft:#0B0F15;
-  --accent:#5FA8FF; --accent-soft:rgba(108, 166, 255,.10); --accent-ink:#5FA8FF;
-  --up:#FF686F; --down:#5FA8FF; --flat:#BAC4D2;
+  --ground:#07090D; --surface:#0E131A; --surface-2:#0E131A;
+  --ink:#FFFFFF; --ink-mid:#F0F4F9; --ink-mute:#D6DEE9;
+  --line:#35425A; --line-soft:#07090D;
+  --accent:#4A9DFF; --accent-soft:rgba(108, 166, 255,.10); --accent-ink:#4A9DFF;
+  --up:#FF4D59; --down:#4A9DFF; --flat:#D6DEE9;
   --bar:#6B7D95; --vol:#6B7D95;
-  --ma5:#FFD23F; --ma10:#BAC4D2; --ma20:#BAC4D2; --ma120:#BAC4D2;
-  --kpi-sss:#5FA8FF; --kpi-all:#BAC4D2; --kpi-traf:#FFD23F; --kpi-spend:#FF686F;
+  --ma5:#FFD23F; --ma10:#D6DEE9; --ma20:#D6DEE9; --ma120:#D6DEE9;
+  --kpi-sss:#4A9DFF; --kpi-all:#D6DEE9; --kpi-traf:#FFD23F; --kpi-spend:#FF4D59;
   --spike:rgba(255, 212, 0,.16); --spike-line:#FFD23F;
   --shadow:0 1px 2px rgba(163, 163, 163,.10), 0 12px 40px rgba(163, 163, 163,.10);
   --jsans:"Pretendard Variable","Pretendard","Malgun Gothic",system-ui,sans-serif;
@@ -33,7 +33,7 @@ h1 .kanji{color:var(--accent-ink);margin-right:10px;font-family:"Zen Kaku Gothic
 .stat b{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:20px;font-weight:600;letter-spacing:-.02em}
 .stat span{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-mute);font-weight:600}
 
-.rail{position:sticky;top:var(--navh,92px);z-index:30;background:#0B0F15;border-bottom:1px solid var(--line)}
+.rail{position:sticky;top:var(--navh,92px);z-index:30;background:#07090D;border-bottom:1px solid var(--line)}
 .rail-in{max-width:1360px;margin:0 auto;padding:11px 24px;display:flex;gap:7px;overflow-x:auto;scrollbar-width:thin}
 .cat{flex:0 0 auto;background:none;border:1px solid var(--line);color:var(--ink-mid);padding:6px 13px;border-radius:999px;
   font:inherit;font-size:12.5px;font-weight:500;cursor:pointer;display:flex;align-items:center;gap:7px;transition:background .13s,border-color .13s,color .13s}
@@ -96,7 +96,7 @@ td.mtna{text-align:center;color:var(--ink-mute);opacity:.4;border-left:1px solid
 .tb-more{display:block;margin:14px auto 0;padding:8px 18px;border:1px solid var(--line);border-radius:999px;background:none;color:var(--ink-mid);font:inherit;font-size:12.5px;cursor:pointer}
 .tb-more:hover{border-color:var(--accent);color:var(--ink)}
 table{border-collapse:collapse;width:100%;min-width:900px}
-thead th{position:sticky;top:calc(var(--navh,92px) + var(--railh,50px));z-index:20;background:#0B0F15;font-size:12px;letter-spacing:.09em;text-transform:uppercase;
+thead th{position:sticky;top:calc(var(--navh,92px) + var(--railh,50px));z-index:20;background:#07090D;font-size:12px;letter-spacing:.09em;text-transform:uppercase;
   color:var(--ink-mute);font-weight:600;text-align:right;padding:11px 10px;border-bottom:1px solid var(--line);white-space:nowrap;cursor:pointer;user-select:none}
 thead th:first-child,thead th.l{text-align:left}
 thead th:hover{color:var(--ink)}
@@ -512,7 +512,7 @@ tbody tr:hover{background:linear-gradient(90deg,rgba(163, 163, 163,.15),rgba(20,
 .addreq button{font:inherit;font-size:12.5px;font-weight:600;border:1px solid var(--accent);background:var(--accent);color:var(--k-ink);border-radius:6px;padding:6px 12px;cursor:pointer}
 .addreq .ar-list{display:flex;flex-direction:column;gap:3px;max-height:84px;overflow:auto;font-size:12px;color:var(--ink-mid)}
 .addreq .ar-row{display:flex;gap:7px;align-items:baseline}
-.addreq .ar-st{flex:0 0 auto;font-size:12px;font-weight:700;border-radius:4px;padding:1px 6px;background:#0B0F15;color:var(--ink-mid)}
+.addreq .ar-st{flex:0 0 auto;font-size:12px;font-weight:700;border-radius:4px;padding:1px 6px;background:#07090D;color:var(--ink-mid)}
 .addreq .ar-st.added{background:rgba(79, 209, 197,.12);color:var(--k-mint)}
 .addreq .ar-st.partial{background:rgba(255, 212, 0,.14);color:var(--k-y)}
 .addreq .ar-st.failed{background:rgba(255, 95, 109,.12);color:var(--k-up)}
@@ -528,7 +528,7 @@ tbody tr:hover{background:linear-gradient(90deg,rgba(163, 163, 163,.15),rgba(20,
 .rb.sc small{font-weight:500;font-size:.85em;margin-left:2px;opacity:.8}
 .rb.sc.surp{background:rgba(255, 95, 109,.12);color:var(--k-up);border-color:rgba(255, 95, 109,.4)}
 .rb.sc.shock{background:rgba(108, 166, 255,.12);color:var(--k-dn);border-color:rgba(108, 166, 255,.4)}
-.rb.sc.inl{background:#0B0F15;color:var(--ink-mid)}
+.rb.sc.inl{background:#07090D;color:var(--ink-mid)}
 /* 실적표 왼쪽 위 기업명(코드) */
 .fintab thead th.fco-th{text-align:left;vertical-align:bottom}
 .fintab .fco{display:block;font-size:13.5px;font-weight:700;color:var(--ink);letter-spacing:0;margin-bottom:4px;white-space:nowrap;max-width:260px;overflow:hidden;text-overflow:ellipsis}

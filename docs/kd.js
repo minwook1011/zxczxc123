@@ -363,7 +363,7 @@
       secs.map(function (s) {
         return '<div class="kd-sec">' + esc(s) + '</div><div class="kd-grid">' + charts.filter(function (c) { return c.sec === s; }).map(function (c) { return card(c, rows(c), doc.n); }).join("") + "</div>";
       }).join("") +
-      '<details class="kd-rule"><summary>차트 원칙</summary><p>절댓값은 막대, 비율·성장률·비교는 꺾은선. 막대 색은 민트 → 보라 → 하늘 → 살구 → 분홍 → 버터 → 회청 순서로, 최신 값이 큰 계열부터. 꺾은선은 노랑 → 초록 → 파랑 → 빨강 → 보라 → 청록 → 회색. YoY 는 노란 선과 오른쪽 축.</p></details>';
+      '<details class="kd-rule"><summary>차트 원칙</summary><p>절댓값은 막대, 비율·성장률·비교는 꺾은선. 막대 색은 파랑 → 귤금 → 모래 → 분홍 → 연두 → 초록 → 회청 순서로, 최신 값이 큰 계열부터. 꺾은선은 흰색 → 분홍 → 연두 → 모래 순서. YoY 는 흰 선과 오른쪽 축.</p></details>';
     [keyEl, mainEl].forEach(bindTip);
     if (window.JPMAP) mainEl.querySelectorAll(".kd-rmap").forEach(function (b) { window.JPMAP.embed(b, b.getAttribute("data-code")); });   // 실제 일본 지도(2026-12-16 사용자: 고퀄로, 가로 다 쓰고 정보는 밑에)
     [keyEl, mainEl].forEach(function (el) { if (el) el.querySelectorAll(".kd-tblh .kd-tw").forEach(function (w) { w.scrollLeft = w.scrollWidth; }); });   // 월차 표는 최신 달(오른쪽)부터 보이게
