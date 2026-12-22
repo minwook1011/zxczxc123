@@ -106,6 +106,27 @@ def yahoo(code, rng):
     return rows
 
 
+def sane(rows):
+    """거래 없이(거래량 0) 종가가 5배 넘게 튄 봉은 버림 — 상장폐지된 회사에 야후가 붙이는 엉터리 값(2997 · 7523)"""
+    out = []
+    for r in rows:
+        if r[4] and not (out and not r[5] and not 0.2 < r[4] / out[-1][4] < 5):
+            out.append(r)
+    return out
+
+
+def split_mixed(old, new):
+    """쌓아 둔 일봉(old)에 새 일봉(new)을 붙이면 분할 전후 값이 섞이나 — 겹치는 날 종가가 3% 넘게 다르거나, 붙인 자리·최근 1년 안에 하루 1.6배(또는 0.62배) 넘는 계단.
+    그러면 5년치를 통째로 다시 받는다(2026-12-22, 5078 YTD −52% ↔ 실제 −5%)"""
+    ov = {r[0]: r[4] for r in new[:-2]}
+    if any(ov.get(r[0]) and abs(r[4] / ov[r[0]] - 1) > 0.03 for r in old[-40:]):
+        return True
+    m = {r[0]: r[4] for r in old}
+    m.update({r[0]: r[4] for r in new})
+    c = [m[k] for k in sorted(m)][-260:]
+    return any(not 0.62 < b / a < 1.6 for a, b in zip(c, c[1:]) if a and b)
+
+
 def bars(code):
     """캐시 + 최근 1달 → 5년 일봉 rows"""
     p = os.path.join(CACHE, f"{code}.json")
@@ -116,9 +137,12 @@ def bars(code):
     new = yahoo(code, "1mo" if len(old) > 200 else "5y")
     if not new:
         return old
+    if old and split_mixed(old, new):
+        full = yahoo(code, "5y")
+        old, new = ([], full) if len(full) >= len(new) else (old, new)
     keep = {r[0]: r for r in old}
     keep.update({r[0]: r for r in new})   # 같은 날은 새 값(장중 → 종가)
-    rows = sorted(keep.values())
+    rows = sane(sorted(keep.values()))
     cut = (datetime.now(KST).date() - timedelta(days=5 * 366)).isoformat()
     rows = [r for r in rows if r[0] >= cut]
     json.dump(rows, open(p, "w", encoding="utf-8"), separators=(",", ":"))

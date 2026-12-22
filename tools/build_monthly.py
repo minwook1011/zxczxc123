@@ -101,9 +101,40 @@ def ko_names():
     return nm, sec
 
 
-def vx_sync(vantage, src):
+def vx_extra(ix, src, nm):
+    """100억 목록에 없는 회사(tools/monthly_extra 만 있는 곳, 예: 9993)를 같은 모양의 한 줄로 목록에 더함 → 원본(hub)과 회사 수가 같아짐"""
+    from collections import Counter
+    have = {x["c"] for x in ix["items"]}
+    try:
+        con = {c: v.get("cat") for c, v in load(os.path.join(ROOT, "docs", "data", "jp", "consumer_all.json"))["items"].items()}
+    except (OSError, ValueError, KeyError):
+        con = {}
+    for c in sorted(set(src) - have):
+        d = src[c]
+        if "data" not in d and d.get("rows"):   # 화면은 달별 표(data)를 읽음
+            d["data"] = {r[0]: dict(zip(d["cols"], r[1:])) for r in d["rows"]}
+        ms = sorted(d.get("data") or {})
+        yo = [k for k in d.get("cols") or [] if "전년比" in k]
+        if not ms or not yo:
+            continue
+        hk = next((k for k in yo if "既存店" in k and "売上高" in k), yo[0])
+        cat = Counter(x.get("cat") for x in ix["items"] if x.get("cat") and con.get(x["c"]) == con.get(c) and con.get(c)).most_common(1)
+        try:
+            px = [r[4] for r in load(os.path.join(ROOT, "docs", "data", "jp", "px", f"{c}.json"))[-124:]]
+        except (OSError, ValueError):
+            px = []
+        lt = d.get("latest") or {}
+        ix["items"].append({"c": c, "h12": [[m, d["data"][m].get(hk)] for m in ms[-12:]], "n": d.get("name") or nm.get(c) or c, "en": d.get("name_en"),
+                            "ko": nm.get(c), "cat": cat[0][0] if cat else None, "mc": None, "m": ms[-1], "pub": lt.get("published"), "pre": bool(lt.get("preliminary")),
+                            "src": lt.get("url") or lt.get("pdf"), "hk": hk, "hv": d["data"][ms[-1]].get(hk), "n_m": len(ms), "n_c": len(d["cols"]), "px": px, "extra": 1})
+    ix["count"] = len(ix["items"])
+
+
+def vx_sync(vantage, src, nm):
     """월차 탭 = 100억 「일본 소비재 월차」와 같은 화면(2026-12-11 사용자) — 100억 원장을 그대로 docs/data/jp/monthly/vx/ 로.
-    index.json(회사 목록·h12·새 월차) + <코드>.json(달별 원본 표). 화면은 docs/jpm.js."""
+    index.json(회사 목록·h12·새 월차) + <코드>.json(달별 원본 표). 화면은 docs/jpm.js.
+    목록의 updated = 100억 원장이 마지막으로 바뀐 때(그대로), synced = 여기로 복사한 때. hub.json 을 다 만든 뒤에 부름(2026-12-22)."""
+    from datetime import datetime, timedelta, timezone
     vx = os.path.join(OUT, "vx")
     os.makedirs(vx, exist_ok=True)
     loc = os.path.join(vantage, "docs", "data", "jp", "monthly", "index.json")
@@ -112,6 +143,8 @@ def vx_sync(vantage, src):
     except Exception as e:  # noqa: BLE001
         print("  [vx] index 못 받음", e)
         return
+    vx_extra(ix, src, nm)
+    ix["synced"] = datetime.now(timezone(timedelta(hours=9))).strftime("%Y-%m-%d %H:%M KST")
     json.dump(ix, open(os.path.join(vx, "index.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     for c, d in src.items():
         json.dump(d, open(os.path.join(vx, f"{c}.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
@@ -120,7 +153,7 @@ def vx_sync(vantage, src):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--vantage", default=r"C:\devantage-0910")
+    ap.add_argument("--vantage", default="github", help="100억 폴더. 기본은 늘 최신인 깃허브 원본")
     a = ap.parse_args()
     if os.path.exists(os.path.join(a.vantage, "docs", "jp-screener.js")):
         js = open(os.path.join(a.vantage, "docs", "jp-screener.js"), encoding="utf-8").read()
@@ -136,7 +169,6 @@ def main():
     nm, sec = ko_names()
     index, hub = {}, []
     SRC = sources(a.vantage)
-    vx_sync(a.vantage, SRC)
     for c, d in sorted(SRC.items()):
         cols = d.get("cols") or []
         if "rows" in d:
@@ -161,6 +193,7 @@ def main():
     from datetime import datetime, timedelta, timezone
     json.dump({"updated": datetime.now(timezone(timedelta(hours=9))).strftime("%Y-%m-%d %H:%M"), "items": hub},
               open(os.path.join(OUT, "hub.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    vx_sync(a.vantage, SRC, nm)
     print(f"월차 {len(index)}곳 →", OUT)
 
 

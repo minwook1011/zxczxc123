@@ -16,7 +16,13 @@
           co/<티커>.json  패널 1년 주가 [[일수, 종가]]
           px/<티커>.json  큰 차트 2년 일봉 [[날짜, 시, 고, 저, 종, 거래량]]
 
+  분기 이름  회사마다 결산월이 이어지게 붙임(labels, 2026-12-22) — 52·53주 회계에서 분기 끝이 5/2·11/1 처럼 월초로 밀려
+        같은 이름이 두 번 나오던 것(OLLI 4Q25 두 번)을 고침. 결산월을 바꾼 회사(FDX)의 겹치는 분기는 하나만 내보냄
+  옛 분기    마지막 분기가 STALE 일보다 오래됐으면(SEC 에 새 매출 항목이 없는 회사) 분기 실적을 내보내지 않음.
+        은행은 매출 항목이 달라 BANK_TAGS → 순이자이익 + 비이자이익 순으로 따로 찾음
+
   python tools/build_us_sc.py [티커 …]
+  python tools/build_us_sc.py --calc [티커 …]   주가는 받지 않고 분기 칸·패널 날짜만 다시(티커를 주면 그 회사 재무만 새로 받음)
 """
 import json
 import os
@@ -37,6 +43,9 @@ FUND = os.path.join(ROOT, "tools", "us_fund.json")
 KST = timezone(timedelta(hours=9))
 ET = timezone(timedelta(hours=-5))
 TARGET = "3Q26"
+STALE = 270   # 일 — 마지막 분기가 이보다 오래되면 최신 분기로 내보내지 않음
+BANK_TAGS = ["RevenuesNetOfInterestExpense", "RegulatedAndUnregulatedOperatingRevenue"]   # 은행·증권 / 전력·가스
+PRICE_KEYS = ("t1", "t3", "tw", "tm", "t3m", "ty", "sp", "c3", "c1", "px", "pd", "p0")
 SEC_UA = {"User-Agent": "VantageResearch earnings-screen (research@vantage-archive.local)"}
 Y_UA = {"User-Agent": "Mozilla/5.0"}
 
@@ -125,11 +134,30 @@ def snap(q, ends):
     return out
 
 
+def is_old(e):
+    return (datetime.now(KST).date() - _d(e).date()).days > STALE
+
+
+def bank_rev(d):
+    """REV_TAGS 로 최근 매출이 안 나오는 회사 — {분기 끝: 매출}, 쓴 항목들"""
+    for t in BANK_TAGS:
+        q = quarters(facts_of(d, t))
+        if q and not is_old(max(q)):
+            return q, [t]
+    a, b = quarters(facts_of(d, "InterestIncomeExpenseNet")), quarters(facts_of(d, "NoninterestIncome"))
+    q = {e: a[e] + b[e] for e in a if e in b}
+    return (q, ["InterestIncomeExpenseNet"]) if q and not is_old(max(q)) else ({}, [])
+
+
 def fund(cik):
     d = sec_get(f"https://data.sec.gov/api/xbrl/companyfacts/CIK{int(cik):010d}.json")
     if not d:
         return None
-    rev = merge(REV_TAGS, d)
+    rev, tags = merge(REV_TAGS, d), REV_TAGS
+    if not rev or is_old(max(rev)):
+        r2, t2 = bank_rev(d)
+        if r2:
+            rev, tags = r2, t2
     if not rev:
         return {"q": []}
     ends = sorted(rev)[-16:]
@@ -148,7 +176,7 @@ def fund(cik):
             if e not in gp and e in cost:
                 gp[e] = rev[e] - cost[e]
     filed = {}
-    for t in REV_TAGS:
+    for t in tags:
         for s, e, v, fl in facts_of(d, t):
             for x in ends:
                 if abs((_d(x) - _d(e)).days) <= 10 and fl and (x not in filed or fl < filed[x]):
@@ -192,20 +220,35 @@ def bars(t):
 
 
 # ---------- 계산 ----------
-def qlab(e):
-    """분기 끝 날짜 → 달력 분기(끝 날짜 31일 전이 속한 분기). 9/30·10/31 끝 = 3Q, 1/31 끝 = 전년 4Q"""
-    t = _d(e) - timedelta(days=31)
-    return t.year, (t.month - 1) // 3 + 1
+def qidx(e):
+    """분기 끝 날짜 → 달력 분기 번호(연×4+분기−1). 월초(10일까지)에 끝나면 앞 달 끝으로 보고, 그 달의 앞 달이 속한 분기.
+    9월·10월 끝 = 3Q, 1월 끝 = 전년 4Q"""
+    t = _d(e)
+    m = t.year * 12 + t.month - 1 - (1 if t.day <= 10 else 0) - 1
+    return m // 12 * 4 + m % 12 // 3
 
 
-def cal_q(e):
-    y, q = qlab(e)
-    return f"{q}Q{y % 100:02d}"
+def labels(ends):
+    """한 회사의 분기 끝들 → {끝: 분기 번호}. 각 분기가 「내 이름 + 떨어진 분기 수」로 투표해 가장 많은 이름(같으면 이른 쪽)
+    — 12·16주 분기를 쓰는 회사(크로거)처럼 날짜만으로는 겹치는 경우도 이어지게"""
+    out = {}
+    for e in ends:
+        n = {}
+        for x in ends:
+            k = qidx(x) + round((_d(e) - _d(x)).days / 91.31)
+            n[k] = n.get(k, 0) + 1
+        out[e] = min(n, key=lambda k: (-n[k], k))
+    return out
 
 
-def fs_p(e):
-    y, q = qlab(e)
-    return f"{y % 100:02d}.{q}Q"
+def cal_q(i):
+    i = qidx(i) if isinstance(i, str) else i   # 날짜를 그대로 줘도 됨(build_q10.py)
+    return f"{i % 4 + 1}Q{i // 4 % 100:02d}"
+
+
+def fs_p(i):
+    i = qidx(i) if isinstance(i, str) else i   # 날짜를 그대로 줘도 됨(build_q10.py)
+    return f"{i // 4 % 100:02d}.{i % 4 + 1}Q"
 
 
 def period(e):
@@ -233,7 +276,7 @@ def amt(v):
 
 
 def series(f):
-    """[{e, s, op, ni, g, fl, ob, prev}] — prev = 1년 전 같은 분기"""
+    """[{e, s, op, ni, g, fl, ob, prev, pq, i}] — prev = 1년 전 같은 분기, i = 달력 분기 번호. 옛 분기만 있는 회사는 []"""
     q = [dict(zip(("e", "s", "op", "ni", "g", "fl", "ob"), x)) for x in (f or {}).get("q", []) if x[1] is not None]
     for i, x in enumerate(q):
         t = _d(x["e"]) - timedelta(days=364)
@@ -242,7 +285,21 @@ def series(f):
         t1 = _d(x["e"]) - timedelta(days=91)
         c1 = [y for y in q[:i] if abs((_d(y["e"]) - t1).days) <= 25]
         x["pq"] = c1[-1] if c1 else None
-    return q
+    if not q or is_old(q[-1]["e"]):
+        return []
+    lab = labels([x["e"] for x in q])
+    out = {}
+    for x in q:   # 같은 이름이 남으면(결산월 변경) 앞 분기와 3개월 간격으로 이어지는 쪽을 남김
+        x["i"] = lab[x["e"]]
+        if x["i"] not in out or (x["pq"] and not out[x["i"]]["pq"]):
+            out[x["i"]] = x
+    return [out[i] for i in sorted(out)]
+
+
+def ttm4(q):
+    """최근 4개 분기 — 빠진 분기가 있어 1년이 안 되거나 넘으면 []"""
+    x = q[-4:]
+    return x if len(x) == 4 and 255 <= (_d(x[-1]["e"]) - _d(x[0]["e"])).days <= 290 else []
 
 
 def price_stats(b):
@@ -286,7 +343,8 @@ def price_stats(b):
 
 
 def main():
-    only = set(sys.argv[1:])
+    calc = "--calc" in sys.argv
+    only = {a for a in sys.argv[1:] if not a.startswith("--")}
     A = load(os.path.join(US, "all.json"), {})
     stocks = A.get("stocks") or []
     if not stocks:
@@ -323,7 +381,7 @@ def main():
         age = (today - datetime.strptime(f["at"], "%Y-%m-%d").date()).days if f.get("at") else 99
         la = max(ann.get(t) or [""])
         fresh = la and la >= (today - timedelta(days=4)).isoformat() and f.get("at", "") <= la
-        if age >= 7 or fresh or only:
+        if (age >= 7 or fresh or only) and not (calc and not only):
             need.append(t)
     print(f"재무 새로 받기 {len(need)}곳 / {len(stocks)}", flush=True)
 
@@ -346,7 +404,7 @@ def main():
     json.dump(F, open(FUND, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 
     # 주가
-    tks = [s["tk"] for s in stocks if not only or s["tk"] in only]
+    tks = [] if calc else [s["tk"] for s in stocks if not only or s["tk"] in only]
     B = {}
     def pb(t):
         try:
@@ -372,7 +430,7 @@ def main():
                 del D[t]
     for s in stocks:
         t = s["tk"]
-        if only and t not in only:
+        if only and t not in only and not calc:
             continue
         q = series(F.get(t))
         b = B.get(t)
@@ -384,7 +442,7 @@ def main():
             x = q[-1]
             r, _ = yoy(x["s"], x["prev"]["s"] if x["prev"] else None)
             ov, ot = yoy(x["op"], x["prev"]["op"] if x["prev"] else None)
-            o.update({"p": fs_p(x["e"]), "cq": cal_q(x["e"]), "per": period(x["e"]), "s": amt(x["s"]), "op": amt(x["op"]),
+            o.update({"p": fs_p(x["i"]), "cq": cal_q(x["i"]), "per": period(x["e"]), "s": amt(x["s"]), "op": amt(x["op"]),
                       "r": r, "o": ov, "ot": ot,
                       "opm": round(x["op"] / x["s"] * 100, 1) if x["op"] is not None and x["s"] else None,
                       "opm0": round(x["prev"]["op"] / x["prev"]["s"] * 100, 1) if x["prev"] and x["prev"]["op"] is not None and x["prev"]["s"] else None})
@@ -394,7 +452,7 @@ def main():
             for y in q[-12:-1]:
                 rv, _ = yoy(y["s"], y["prev"]["s"] if y["prev"] else None)
                 ovv, ott = yoy(y["op"], y["prev"]["op"] if y["prev"] else None)
-                hh.append([cal_q(y["e"]), rv, ovv, ott])
+                hh.append([cal_q(y["i"]), rv, ovv, ott])
             o["h"] = hh
             # 발표일 = 이 분기 끝 뒤 75일 안의 캘린더 발표일(그 분기 실적) — 없으면 10-Q·10-K 제출일
             lim = (_d(x["e"]) + timedelta(days=75)).strftime("%Y-%m-%d")
@@ -404,9 +462,9 @@ def main():
             for y in q[-12:]:
                 rv, _ = yoy(y["s"], y["prev"]["s"] if y["prev"] else None)
                 ovv, ott = yoy(y["op"], y["prev"]["op"] if y["prev"] else None)
-                QY[t].append({k: v for k, v in {"p": fs_p(y["e"]), "e": y["e"][:7], "r": rv, "o": ovv, "ot": ott, "s": amt(y["s"]), "op": amt(y["op"])}.items() if v is not None})
+                QY[t].append({k: v for k, v in {"p": fs_p(y["i"]), "e": y["e"][:7], "r": rv, "o": ovv, "ot": ott, "s": amt(y["s"]), "op": amt(y["op"])}.items() if v is not None})
                 pv, pq = y["prev"] or {}, y["pq"] or {}
-                FS[t].append({"p": fs_p(y["e"]), "sub": y["e"], "v": [amt(y["s"]), amt(y["op"]), amt(y["ni"])], "g": amt(y["g"]),
+                FS[t].append({"p": fs_p(y["i"]), "sub": y["e"], "v": [amt(y["s"]), amt(y["op"]), amt(y["ni"])], "g": amt(y["g"]),
                               "yoy": [pct(y["s"], pv.get("s")), pct(y["op"], pv.get("op")), pct(y["ni"], pv.get("ni"))],
                               "qoq": [pct(y["s"], pq.get("s")), pct(y["op"], pq.get("op")), pct(y["ni"], pq.get("ni"))]})
             if FS[t] and q[-1]["ob"]:
@@ -415,7 +473,7 @@ def main():
             QY.pop(t, None)
             FS.pop(t, None)
         # 스크리닝 표(TTM)
-        x4 = q[-4:] if len(q) >= 4 else []
+        x4 = ttm4(q)
         y4 = [y["prev"] for y in x4]
         ttm = sum(y["s"] for y in x4) if x4 else None
         ttm0 = sum(y["s"] for y in y4) if x4 and all(y4) else None
@@ -427,7 +485,7 @@ def main():
               "roe": round(ni4 / eq * 100, 1) if ni4 is not None and eq and eq > 0 else None}
         if b:
             ps = price_stats(b)
-            o.update({k: ps[k] for k in ("t1", "t3", "tw", "tm", "t3m", "ty", "sp", "c3", "c1", "px", "pd", "p0")})
+            o.update({k: ps[k] for k in PRICE_KEYS})
             so.update({"px": ps["px"], "py": ps["py"], "ytd": ps["ty"]})
             j = judge(b)
             j["mc"] = s.get("mcap")
@@ -435,10 +493,17 @@ def main():
             c, d = b["c"], b["d"]
             wk = list(range(len(c) - 1, max(0, len(c) - 250) - 1, -5))[::-1]
             RET[t] = {"d": d[-1], "px": round(c[-1], 2), "sp": [round(c[i], 2) for i in wk]}
-            yr = [(int(_d(d[i]).timestamp() // 86400), round(c[i], 2)) for i in range(max(0, len(c) - 250), len(c))]
+            yr = [(_d(d[i]).toordinal() - 719163, round(c[i], 2)) for i in range(max(0, len(c) - 250), len(c))]
             dump(os.path.join(OUT, "co", t + ".json"), {"c": t, "px": yr})
             k0 = max(0, len(c) - 500)
             dump(os.path.join(OUT, "px", t + ".json"), [[d[i], b["o"][i], b["h"][i], b["l"][i], c[i], b["v"][i]] for i in range(k0, len(c))])
+        else:   # 주가를 못 받았거나 --calc — 앞서 만든 주가 칸을 그대로 둠
+            o.update({k: v for k, v in Q3.get(t, {}).items() if k in PRICE_KEYS})
+            so.update({k: v for k, v in SC.get(t, {}).items() if k in ("px", "py", "ytd")})
+            if calc:
+                rows = (load(os.path.join(OUT, "px", t + ".json"), []) or [])[-250:]
+                if rows:
+                    dump(os.path.join(OUT, "co", t + ".json"), {"c": t, "px": [(_d(x[0]).toordinal() - 719163, x[4]) for x in rows]})
         Q3[t] = {k: v for k, v in o.items() if v is not None}
         SC[t] = {k: v for k, v in so.items() if v is not None}
     up = datetime.now(KST).strftime("%Y-%m-%d %H:%M")
