@@ -1,7 +1,7 @@
 {
-"updated": "2026-12-22T10:59+09:00",
+"updated": "2026-12-22T16:02+09:00",
 "n": 1650,
-"late": 229,
+"late": 226,
 "items": [
 {
 "key": "m:jdsa_dept_sales.json",
@@ -5135,52 +5135,6 @@
 "days": 6
 },
 {
-"key": "i:5246:x0",
-"type": "원장",
-"own": true,
-"n": "일본 전체(설정 계좌, 월말)",
-"cos": [
-"5246"
-],
-"file": "docs/data/jp/lead/5246.json",
-"item": "x0",
-"src": "JVCEA 暗号資産取引月次データ(利用者口座数 全体 設定口座)",
-"url": "",
-"rule": "JVCEA 暗号資産",
-"slot": 14,
-"at": "15:00",
-"pub": "jvcea",
-"rel": "2026-12-18",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-18",
-"late": true,
-"days": 4
-},
-{
-"key": "i:9890:r3",
-"type": "원장",
-"own": true,
-"n": "전국 전점 전년비",
-"cos": [
-"9890"
-],
-"file": "docs/data/jp/lead/9890.json",
-"item": "r3",
-"src": "神戸物産(3038) 月次 — jp_monthly(TDnet) 業務スーパー向け商品出荷",
-"url": "",
-"rule": "神戸物産 월차 — TDnet 공시 시각(최근 6~8개월)",
-"slot": 14,
-"at": "15:30",
-"pub": "co_3038",
-"rel": "2026-12-21",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-20",
-"late": true,
-"days": 1
-},
-{
 "key": "i:4847:r1",
 "type": "원장",
 "own": true,
@@ -5245,29 +5199,6 @@
 "rel": "2026-12-21",
 "want": "2026-10",
 "last": "2026-09",
-"next": "2027-01-20",
-"late": true,
-"days": 1
-},
-{
-"key": "i:9890:r1",
-"type": "원장",
-"own": true,
-"n": "직할 에어리어 기존점 전년비",
-"cos": [
-"9890"
-],
-"file": "docs/data/jp/lead/9890.json",
-"item": "r1",
-"src": "神戸物産(3038) 月次 — jp_monthly(TDnet) 業務スーパー向け商品出荷",
-"url": "",
-"rule": "神戸物産 월차 — TDnet 공시 시각(최근 6~8개월)",
-"slot": 14,
-"at": "15:30",
-"pub": "co_3038",
-"rel": "2026-12-21",
-"want": "2026-11",
-"last": "2026-10",
 "next": "2027-01-20",
 "late": true,
 "days": 1
