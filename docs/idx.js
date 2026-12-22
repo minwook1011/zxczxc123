@@ -48,10 +48,11 @@
   function lk(k, a) { var n = (X.items[k] || {}).n, id = n === "코스피" ? "KOSPI" : n === "코스닥" ? "KOSDAQ" : ""; return id ? " data-" + a + '="' + id + '"' : ""; }
   function nm(it) { return it.n === "TOPIX" && it.u === "엔" || it.n === "TOPIX" && /1306|ETF/.test(it.sub || "") ? "TOPIX ETF(1306)" : it.n; }
   /* 대표 지수 작은 카드 */
+  function md(A) { var d = A.D && A.D[A.D.length - 1]; if (!d) return "종가"; d = new Date(d * 864e5); return (d.getUTCMonth() + 1) + "/" + d.getUTCDate() + " 종가"; }   // 장중 시세와 헷갈리지 않게 기준일을 적는다
   function tile(k) {
     var it = X.items[k], A = AN[k]; if (!A) return "";
-    return '<a class="x-tile ' + cls(A.d1) + '" href="#trd/idx/' + k + '" data-io><div class="x-tile-h"><b>' + esc(nm(it)) + "</b><small>" + esc(it.g) + '</small></div><div class="x-tile-p"><strong' + lk(k, "lic") + ">" + px(k, A.c) + '</strong><span class="x-chg ' + cls(A.d1) + '"' + lk(k, "li") + ">" + pct(A.d1, 2) + "</span></div>" +
-      TA.spark(A.C.slice(-60)) + '<div class="x-tile-f">' + dirB(A) + skB(A) + "</div></a>";
+    return '<a class="x-tile ' + cls(A.d1) + '" href="#trd/idx/' + k + '" data-io><div class="x-tile-h"><b>' + esc(nm(it)) + "</b><small>" + esc(it.g) + '</small></div><div class="x-tile-p"><strong' + lk(k, "lic") + ">" + px(k, A.c) + '</strong><span class="x-chg ' + cls(A.d1) + '"' + lk(k, "li") + ">" + pct(A.d1, 2) + '</span></div><em class="x-asof"' + lk(k, "lid") + ">" + md(A) + "</em>" +
+      TA.spark(A.C.slice(-60), "#D5DDE8") + '<div class="x-tile-f">' + dirB(A) + skB(A) + "</div></a>";
   }
   function tiles(keys) { return '<div class="x-tiles">' + (keys || X.main).map(tile).join("") + "</div>"; }
   /* 한 줄에 한 지수 — 왼쪽 읽기, 오른쪽 넓은 차트 */
@@ -63,7 +64,7 @@
     var tlv = function (lab, l) { return l ? "<li><em>" + lab + "</em><b>" + px(k, l.now) + "</b><span>" + (l.s > 0 ? "오르는 선" : "내리는 선") + " · " + pct((l.now / A.c - 1) * 100) + "</span></li>" : ""; };
     var seg = [[65, "3개월"], [130, "6개월"], [180, "9개월"], [260, "1년"]].filter(function (x) { return x[0] <= A.n + 50; }).map(function (x) { return '<button data-ixn="' + x[0] + '" data-k="' + k + '"' + ((V.n[k] || 180) === x[0] ? ' class="on"' : "") + ">" + x[1] + "</button>"; }).join("");
     return '<section class="x-card x-row" id="ix-' + k + '" data-io><div class="x-row-s">' +
-      '<div class="x-row-n"><b>' + esc(nm(it)) + "</b><small>" + esc(it.sub) + '</small></div><div class="x-row-p"><strong>' + px(k, A.c) + '</strong><span class="x-chg ' + cls(A.d1) + '">' + pct(A.d1, 2) + "</span></div>" +
+      '<div class="x-row-n"><b>' + esc(nm(it)) + "</b><small>" + esc(it.sub) + '</small></div><div class="x-row-p"><strong>' + px(k, A.c) + '</strong><em class="x-asof">' + md(A) + "</em>" + '<span class="x-chg ' + cls(A.d1) + '">' + pct(A.d1, 2) + "</span></div>" +
       '<div class="x-row-r"><span>1주 ' + Pc(A.w1) + "</span><span>1개월 " + Pc(A.m1) + "</span><span>3개월 " + Pc(A.m3) + "</span></div>" +
       '<dl class="x-read"><div><dt><i>1</i>방향</dt><dd>' + dirB(A) + "<p>20일선 " + a(A.c, A.e20[A.n - 1]) + " · 50일선 " + a(A.c, A.e50[A.n - 1]) + (A.e200d != null ? " · 200일선 대비 " + Pc(A.e200d) : "") + "</p></dd></div>" +
       "<div><dt><i>2</i>고점·저점</dt><dd>" + skB(A) + "<p>" + A.skT + "</p></dd></div>" +

@@ -10,10 +10,11 @@
 <meta name="description" content="2단계 리포트에서 고른 기업별 선행지표를 주가와 겹쳐 보고, 다음 실적 전에 확인할 기준을 모아 둔 화면">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="lead.css?v=51">
-<link rel="stylesheet" href="cofin.css?v=3">
-<link rel="stylesheet" href="skin.css?v=4">
-<link rel="stylesheet" href="lead-skin.css?v=2">
+<link rel="stylesheet" href="lead.css?v=52">
+<link rel="stylesheet" href="kd.css?v=20">
+<link rel="stylesheet" href="cofin.css?v=6">
+<link rel="stylesheet" href="skin.css?v=5">
+<link rel="stylesheet" href="lead-skin.css?v=3">
 <script src="gate.js?v=1"></script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23141a26'/%3E%3Cpath d='M7 22h4v-5H7zM14 22h4v-9h-4zM21 22h4V9h-4z' fill='%2322b07f'/%3E%3C/svg%3E">
 </head>
@@ -21,21 +22,27 @@
 <header id="topnav">
   <div class="nav-in">
     <a class="brand" href="index.html#jp">200<span>억</span></a>
-    <nav class="market" aria-label="시장">
-      <a href="index.html#jp">일본 실적</a>
-      <a href="lead.html" class="on" aria-current="page">선행지표</a>
-      <a href="index.html#jps">일본 스크리닝</a>
-      <a href="index.html#jpsm">일본 스몰캡 스크리닝</a>
-      <a href="index.html#jpc">일본 소비재</a>
-      <a href="index.html#jpm">월차</a>
-      <a href="index.html#trd">트레이딩</a>
-      <a href="index.html#kra">한국 전 종목</a>
-      <a href="index.html#krs">한국 스크리닝</a>
-      <a href="theme-scan.html">테마 스캔</a>
-      <a href="trends.html">검색 트렌드</a>
-      <a href="index.html#us">미국</a>
-      <a href="index.html#usa">미국 전체 종목</a>
-      <a href="usre.html">미국 부동산</a>
+    <nav class="mgrp" aria-label="나라·시장">
+      <a href="index.html#jp" data-g="jp" class="on">일본</a>
+      <a href="index.html#trd" data-g="kr">한국</a>
+      <a href="index.html#us" data-g="us">미국</a>
+      <a href="theme-scan.html" data-g="mk">시장</a>
+    </nav>
+    <nav class="market" data-g="jp" aria-label="화면">
+      <a href="index.html#jp" data-m="jp" data-g="jp">실적</a>
+      <a href="lead.html" data-m="lead" data-g="jp" class="on" aria-current="page">선행지표</a>
+      <a href="index.html#jps" data-m="jps" data-g="jp">스크리닝</a>
+      <a href="index.html#jpsm" data-m="jpsm" data-g="jp">스몰캡 스크리닝</a>
+      <a href="index.html#jpc" data-m="jpc" data-g="jp">소비재</a>
+      <a href="index.html#jpm" data-m="jpm" data-g="jp">월차</a>
+      <a href="index.html#trd" data-m="trd" data-g="kr">트레이딩</a>
+      <a href="index.html#kra" data-m="kra" data-g="kr">전 종목</a>
+      <a href="index.html#krs" data-m="krs" data-g="kr">스크리닝</a>
+      <a href="index.html#us" data-m="us" data-g="us">리포트</a>
+      <a href="index.html#usa" data-m="usa" data-g="us">전체 종목</a>
+      <a href="usre.html" data-m="usre" data-g="us">부동산</a>
+      <a href="theme-scan.html" data-m="ts" data-g="mk">테마 스캔</a>
+      <a href="trends.html" data-m="tr" data-g="mk">검색 트렌드</a>
     </nav>
   </div>
 </header>
@@ -58,8 +65,12 @@
 <div class="tip" id="tip" role="status" aria-live="polite"></div>
 <div class="lightbox" id="lb" hidden><button type="button" class="lb-x" id="lbx" aria-label="닫기">×</button><figure><img id="lbimg" alt=""><figcaption id="lbcap"></figcaption></figure></div>
 
-<script src="cofin.js?v=3"></script>
-<script src="lead.js?v=88"></script>
-<script src="nav.js?v=1"></script>
+<script src="memo.js?v=1"></script>
+<script src="cobar.js?v=3"></script>
+<script src="zoom.js?v=1"></script>
+<script src="kd.js?v=25"></script>
+<script src="cofin.js?v=6"></script>
+<script src="lead.js?v=90"></script>
+<script src="nav.js?v=2"></script>
 </body>
 </html>

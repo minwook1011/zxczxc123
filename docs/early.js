@@ -6,7 +6,7 @@
   var D = null, V = {};
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
   var cls = function (v) { return v == null ? "" : v > 0 ? "up" : v < 0 ? "dn" : ""; };
-  var P = function (v, d) { return v == null ? '<span class="ea-na">—</span>' : '<span class="' + cls(v) + '">' + (v > 0 ? "+" : "") + (+v).toFixed(d == null ? 1 : d) + "%</span>"; };
+  var P = function (v, d) { return v == null ? '<span class="ea-na">—</span>' : '<span class="' + cls(v) + '">' + (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(+v).toFixed(d == null ? 1 : d) + "%</span>"; };
   var X = function (v) { return v == null ? '<span class="ea-na">—</span>' : (+v).toFixed(1) + "배"; };
   var WD = ["일", "월", "화", "수", "목", "금", "토"];
   function dd(s) { return new Date(+s.slice(0, 4), +s.slice(4, 6) - 1, +s.slice(6, 8)); }

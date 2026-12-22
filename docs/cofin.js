@@ -19,9 +19,9 @@
   function merge(base, q10) {   // 10년 파일이 먼저, 빈 칸과 더 새 분기는 화면이 가진 값으로
     if (!q10 || !q10.length) return base.slice();
     if (base.length && base.every(function (r) { return ord(r.p) == null; })) return q10.length > base.length ? q10 : base.slice();
-    var by = {}, out = q10.map(function (r) { var x = Object.assign({}, r); by[r.p] = x; return x; });
+    var by = {}, em = {}, out = q10.map(function (r) { var x = Object.assign({}, r), e = mon(r); by[r.p] = x; if (e != null) em[e] = x; return x; });
     base.forEach(function (r) {
-      var x = by[r.p];
+      var e = mon(r), x = e == null ? by[r.p] : em[e] || em[e - 1] || em[e + 1];   // 분기 끝 달을 알면 달로 맞춘다(달력 분기 ↔ 결산기 분기)
       if (!x) { out.push(Object.assign({}, r)); return; }
       Object.keys(r).forEach(function (k) { if (x[k] == null) x[k] = r[k]; });
     });
@@ -42,6 +42,9 @@
     }
     return ok(given) ? [pct(given, 1), given, given] : ["—", 0];
   }
+  /* 증감 칸 단계(전 탭 하나로, 2026-12-22) — 0 빈칸 · 1 · 2 · 3. 실적·연초·3년 10/30/100, 월차·1일·3일·1주 3/7/15, 1·3개월 10/20/40. 값은 화면에 보이는 자리로 반올림해 넘긴다 */
+  var STEP = { fin: [10, 30, 100], mon: [3, 7, 15], mid: [10, 20, 40] };
+  function lv(v, k) { var a = Math.abs(v || 0), n = 0; (STEP[k] || STEP.fin).forEach(function (x) { if (a >= x) n++; }); return n; }
   function fsHtml(rows, opt) {
     var by = {}; rows.forEach(function (r) { var o = ord(r.p); if (r.plan) return; if (o != null) by[o] = r; var e = mon(r); if (e != null) by["e" + e] = r; });
     var last = -1; rows.forEach(function (r, i) { if (!r.plan) last = i; });
@@ -62,7 +65,8 @@
     var body = R.map(function (q) {
       return '<tr class="' + q[1] + '"><th>' + q[0] + "</th>" + rows.map(function (r, i) {
         var v = q[2](r), t = v[1] === "neg" ? " neg" : /y/.test(q[1]) && v[1] ? (v[1] > 0 ? " up" : " dn") : "";
-        return '<td class="n' + cls(r, i) + t + '"' + (ok(v[2]) ? ' data-v="' + (+(+v[2]).toFixed(2)) + '"' : "") + ">" + v[0] + "</td>";
+        var w = /y/.test(q[1]) && v[1] && v[1] !== "neg" ? /흑전|적전/.test(v[0]) ? 3 : /적지/.test(v[0]) ? "j" : ok(v[2]) ? lv(Math.round(v[2] * 10) / 10) : 0 : 0;
+        return '<td class="n' + cls(r, i) + t + (w ? " w" + w : "") + '"' + (ok(v[2]) ? ' data-v="' + (+(+v[2]).toFixed(2)) + '"' : "") + ">" + (w ? "<b>" + v[0] + "</b>" : v[0]) + "</td>";
       }).join("") + "</tr>";
     }).join("");
     return '<table class="cf-t"><thead>' + head + "</thead><tbody>" + body + "</tbody></table>";
@@ -78,15 +82,27 @@
         '<div class="cf-w" tabindex="0" aria-label="분기 재무제표">' + fsHtml(rows, opt) + "</div>" +
         '<p class="cf-n">' + (opt.note || "") + (src ? " 출처: " + esc(src) + "." : "") + (opt.ob ? " 영업이익을 따로 내지 않아 세전이익으로 적음." : "") + (rows.some(function (r) { return r.x; }) ? " * 회계기준이 바뀐 때라 앞뒤와 기준이 다를 수 있음." : "") + (mg.length ? " 인수: " + esc(mg.join(" · ")) + " — 그 분기부터 인수한 회사가 실적에 더해짐." : "") + "</p>";
       var w = el.querySelector(".cf-w"); w.scrollLeft = w.scrollWidth;
+      if (window.KD && KD.perf && opt.graph !== false) {
+        var by = {}; rows.forEach(function (r) { if (r.plan) return; var o = ord(r.p), e = mon(r); if (o != null) by[o] = r; if (e != null) by["e" + e] = r; });
+        var g = document.createElement("div"); g.className = "cf-g"; el.appendChild(g);
+        KD.perf(g, opt.c, rows.map(function (r) { return Object.assign({}, r, { ys: yoy(by, r, "s", r.sy)[2], yo: yoy(by, r, "o", r.oy)[2] }); }), { m: opt.m, unit: opt.unit, ob: opt.ob, src: src || opt.src, name: opt.n });
+      }
     }
     draw(base, opt.src);
-    get("data/" + opt.m + "/q10/index.json").then(function (ix) {
-      var v = (ix.items || {})[opt.c]; if (!v) return;
-      return get("data/" + opt.m + "/q10/" + encodeURIComponent(opt.c) + ".json?v=" + encodeURIComponent(v + (ix.at || ""))).then(function (d) {
-        if (d.ob) opt = Object.assign({}, opt, { ob: 1 });
-        if (el.isConnected) draw(merge(base, (d.q || []).slice(-40)), d.src);
-      });
+    if (opt.m === "kr" && window.KD && KD.annual) get("data/kr/fin10/" + encodeURIComponent(opt.c) + ".json").then(function (f) {   // 한국 연간 10년(DART) — 있는 회사만
+      KD.annual(opt.c, (f.p || []).map(function (y, i) { return { x: String(y), sales: (f.rev || [])[i], op: (f.op || [])[i] }; }).filter(function (r) { return r.sales != null; }).reverse(), "DART 사업보고서");
     }).catch(function () {});
+    q10(opt.m, opt.c).then(function (d) {
+      if (!d) return;
+      if (d.ob) opt = Object.assign({}, opt, { ob: 1 });
+      if (opt.m === "jp" && opt.note) opt = Object.assign({}, opt, { note: opt.note.replace(/분기는 달력 기준\([^)]*\)\.?/, "분기는 결산기 기준(27.2Q = 2027년에 끝나는 결산기의 2분기).") });   // 10년 자료의 분기 이름을 쓰므로
+      if (el.isConnected) draw(merge(base, (d.q || []).slice(-40)), d.src);
+    });
+  }
+  function q10(m, c) {   // 10년치 분기 파일 하나(없으면 null)
+    return get("data/" + m + "/q10/index.json").then(function (ix) {
+      var v = (ix.items || {})[c]; return v ? get("data/" + m + "/q10/" + encodeURIComponent(c) + ".json?v=" + encodeURIComponent(v + (ix.at || ""))) : null;
+    }).catch(function () { return null; });
   }
 
   /* ---------- 복사 ---------- */
@@ -141,21 +157,21 @@
     function draw(rows, candle) {
       var LC = window.LightweightCharts, dp = opt.m === "us" ? 2 : rows[rows.length - 1][4] < 100 ? 1 : 0;
       var ch = el._ch = LC.createChart(box, {
-        autoSize: true, layout: { background: { color: "#0B0B0B" }, textColor: "#A3A3A3", fontSize: 13, fontFamily: '"IBM Plex Mono", "Noto Sans KR", monospace', attributionLogo: false },
-        grid: { vertLines: { color: "#1A1A1A" }, horzLines: { color: "#222222" } }, crosshair: { mode: 0 },
+        autoSize: true, layout: { background: { color: "#111720" }, textColor: "#BAC4D2", fontSize: 13, fontFamily: '"Noto Sans KR", sans-serif', attributionLogo: false },
+        grid: { vertLines: { color: "#1C2635" }, horzLines: { color: "#263243" } }, crosshair: { mode: 0 },
         handleScroll: { mouseWheel: false, vertTouchDrag: false }, handleScale: { mouseWheel: false },
-        rightPriceScale: { borderColor: "#303030", scaleMargins: { top: 0.08, bottom: candle ? 0.24 : 0.08 } }, timeScale: { borderColor: "#303030", rightOffset: 3, minBarSpacing: 0.5, fixLeftEdge: true },
+        rightPriceScale: { borderColor: "#445268", scaleMargins: { top: 0.08, bottom: candle ? 0.24 : 0.08 } }, timeScale: { borderColor: "#445268", rightOffset: 3, minBarSpacing: 0.5, fixLeftEdge: true },
         localization: { locale: "ko-KR", dateFormat: "yyyy-MM-dd", priceFormatter: function (v) { return v > 0 ? num(v, dp) : ""; } }
       });
-      var UP = "#F23645", DN = "#2F80FF", s;
+      var UP = "#F0384A", DN = "#2F80FF", s;
       if (candle) {
-        s = ch.addCandlestickSeries({ upColor: UP, downColor: DN, borderUpColor: UP, borderDownColor: DN, wickUpColor: UP, wickDownColor: DN, priceLineColor: "#6A6A6A" });
+        s = ch.addCandlestickSeries({ upColor: UP, downColor: DN, borderUpColor: UP, borderDownColor: DN, wickUpColor: UP, wickDownColor: DN, priceLineColor: "#8B98AC" });
         s.setData(rows.map(function (r) { return { time: r[0], open: r[1], high: r[2], low: r[3], close: r[4] }; }));
         var v = ch.addHistogramSeries({ priceScaleId: "vol", priceFormat: { type: "volume" }, lastValueVisible: false, priceLineVisible: false });
         ch.priceScale("vol").applyOptions({ scaleMargins: { top: 0.82, bottom: 0 } });
         v.setData(rows.map(function (r, i) { return { time: r[0], value: r[5] || 0, color: (i && r[4] < rows[i - 1][4] ? DN : UP) + "80" }; }));
-      } else { s = ch.addLineSeries({ color: "#FFFFFF", lineWidth: 2, priceLineColor: "#6A6A6A" }); s.setData(rows.map(function (r) { return { time: r[0], value: r[4] }; })); }
-      var MA = [[20, "#FFD400"], [60, "#4FD1C5"], [120, "#B49CFF"]].map(function (m) {
+      } else { s = ch.addLineSeries({ color: "#FFFFFF", lineWidth: 2, priceLineColor: "#8B98AC" }); s.setData(rows.map(function (r) { return { time: r[0], value: r[4] }; })); }
+      var MA = [[20, "#F0B02E"], [60, "#F4F7FB"], [120, "#DB78CB"]].map(function (m) {
         var o = [], t = 0; rows.forEach(function (r, i) { t += r[4]; if (i >= m[0]) t -= rows[i - m[0]][4]; if (i >= m[0] - 1) o.push({ time: r[0], value: t / m[0] }); });
         if (o.length > 1) ch.addLineSeries({ color: m[1], lineWidth: 1, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false }).setData(o);
         return o.length > 1 ? '<i class="cf-ma m' + m[0] + '">' + m[0] + "일선</i>" : "";
@@ -172,5 +188,5 @@
       el.querySelectorAll(".cf-seg button").forEach(function (b) { b.onclick = function () { range(+b.dataset.n); el.querySelectorAll(".cf-seg button").forEach(function (x) { x.setAttribute("aria-pressed", x === b); }); }; });
     }
   }
-  window.COFIN = { fs: fs, px: px, btn: btn, copyTable: copyTable, daily: daily };
+  window.COFIN = { lv: lv, q10: q10, fs: fs, px: px, btn: btn, copyTable: copyTable, daily: daily };
 })();

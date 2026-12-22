@@ -163,7 +163,7 @@
         var x = P.x(P.lgOf(v)); if (x == null) return;
         var on = g.sel && g.sel.pane === P && g.sel.k === "v" && g.sel.i === i;
         seg(x, 0, x, H, on);
-        ctx.fillStyle = on ? C.sel : "rgba(233,237,245,.8)"; ctx.font = "600 10.5px IBM Plex Mono, monospace"; ctx.fillText(v.d, x + 4, 12);
+        ctx.fillStyle = on ? C.sel : "rgba(233,237,245,.8)"; ctx.font = "600 10.5px Noto Sans KR, sans-serif"; ctx.fillText(v.d, x + 4, 12);
       });
       if (g.pend && g.pend.r && g.hover) {
         var rx0 = P.x(g.pend.l), rx1 = P.x(g.hover.l);

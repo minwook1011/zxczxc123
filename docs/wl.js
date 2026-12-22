@@ -18,7 +18,7 @@
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function cls(v) { return v == null ? "" : v > 0 ? "up" : v < 0 ? "dn" : ""; }
   function num(v, d) { if (v == null || isNaN(v)) return "—"; return (+v).toLocaleString("ko-KR", { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); }
-  function pct(v, d) { if (v == null || isNaN(v)) return "—"; return (v > 0 ? "+" : "") + (+v).toFixed(d == null ? 2 : d) + "%"; }
+  function pct(v, d) { if (v == null || isNaN(v)) return "—"; return (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(+v).toFixed(d == null ? 2 : d) + "%"; }
   function md(d) { d = String(d || ""); return d.length >= 8 ? +d.slice(4, 6) + "/" + +d.slice(6, 8) : "—"; }
   function arrow(v) { return v > 0 ? "▲" : v < 0 ? "▼" : ""; }
   function st(root) { root.querySelectorAll("[data-st]").forEach(function (e) { e.style.cssText += ";" + e.getAttribute("data-st"); e.removeAttribute("data-st"); }); }

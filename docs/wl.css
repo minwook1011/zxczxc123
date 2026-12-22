@@ -3,7 +3,7 @@
 .wl { --bg: #050607; --pn: #0c0e11; --pn2: #12151a; --ln: #1c2129; --ln2: #2a313b; --tx: #e6e8eb; --mu: #8a929e; --am: #f0a030; --am2: #ffc266; --amd: #2a1d07;
   --u: #ff4d5a; --d: #3d94ff; --m10: #f0a030; --m20: #35c9e0; --m60: #b07cff; --dl: #f5f5f5;
   background: var(--bg); color: var(--tx); border: 1px solid var(--ln); border-radius: 6px; overflow: hidden;
-  font-family: "IBM Plex Mono", "Pretendard Variable", Pretendard, ui-monospace, Consolas, monospace; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+  font-family: var(--mono), Consolas, monospace; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
 .wl .up { color: var(--u); } .wl .dn { color: var(--d); }
 .wl a { color: inherit; }
 .wl button { font-family: inherit; }
@@ -24,7 +24,7 @@
 .wl-tk b { font-weight: 600; } .wl-tk i { font-style: normal; color: var(--mu); font-size: 12px; } .wl-tk i.up { color: var(--u); } .wl-tk i.dn { color: var(--d); }
 
 /* 위: 차트 판 */
-.wl-top { border-bottom: 1px solid var(--ln2); background: var(--bg); scroll-margin-top: 70px; }
+.wl-top { border-bottom: 1px solid var(--ln2); background: var(--bg); scroll-margin-top: 106px; }
 .wl-ph { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 12px 14px 10px; border-bottom: 1px solid var(--ln); }
 .wl-pn { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; }
 .wl-pn b { font-family: "Pretendard Variable", Pretendard, sans-serif; font-size: 21px; font-weight: 900; color: #fff; letter-spacing: -.03em; }
@@ -56,7 +56,7 @@
 .wl-cv { padding: 0 2px 6px; min-height: 120px; }
 .wl-cv .loading { padding: 60px; text-align: center; color: var(--mu); }
 .wl-cn { margin: 0; padding: 0 12px 10px; font-size: 12px; color: var(--mu); font-family: "Pretendard Variable", Pretendard, sans-serif; }
-.wl-svg { display: block; font-family: "IBM Plex Mono", monospace; touch-action: none; user-select: none; }
+.wl-svg { display: block; font-family: var(--mono); touch-action: none; user-select: none; }
 .wl-gl { stroke: #161b22; stroke-width: 1; } .wl-gl.v { stroke-dasharray: 2 3; } .wl-gl.base { stroke: var(--ln2); }
 .wl-ax { fill: #6f7783; font-size: 10.5px; }
 .wl-v.u { fill: var(--u); opacity: .35; } .wl-v.d { fill: var(--d); opacity: .35; }
@@ -92,7 +92,7 @@
 .wl-gn { font-size: 12px; font-weight: 800; letter-spacing: -.02em; }
 .wl-memo { font-size: 12px; font-weight: 700; color: #000; background: #c98a2a; padding: 0 5px; border-radius: 2px; line-height: 15px; }
 .wl-memo.pk { background: transparent; color: var(--am2); box-shadow: inset 0 0 0 1px #5a4214; }
-.wl-gs { margin-left: auto; font-size: 12px; color: #8f7c5c; white-space: nowrap; font-family: "IBM Plex Mono", monospace; }
+.wl-gs { margin-left: auto; font-size: 12px; color: #8f7c5c; white-space: nowrap; font-family: var(--mono); }
 .wl-gs b { font-weight: 700; } .wl-gs b.up { color: var(--u); } .wl-gs b.dn { color: var(--d); } .wl-gs i { font-style: normal; font-weight: 700; margin-left: 2px; color: var(--am); }
 .wl-g.mine { cursor: default; box-shadow: inset 2px 0 0 var(--m20); background: #08100f; border-color: #12292b; color: var(--m20); }
 .wl-add { display: flex; gap: 4px; margin-left: 6px; }
@@ -111,7 +111,7 @@
 .wl-del { flex: none; margin-left: auto; width: 18px; height: 18px; line-height: 14px; font-size: 14px; color: var(--mu); background: transparent; border: 1px solid var(--ln2); border-radius: 2px; cursor: pointer; opacity: 0; }
 .wl-r:hover .wl-del, .wl-r.on .wl-del { opacity: 1; } .wl-del:hover { color: var(--u); border-color: var(--u); }
 .wl-m10 { color: var(--m10); }
-.wl-st { font-style: normal; font-size: 12px; font-weight: 600; padding: 1px 5px; border-radius: 2px; color: var(--tx); font-family: "IBM Plex Mono", "Pretendard Variable", monospace; }
+.wl-st { font-style: normal; font-size: 12px; font-weight: 600; padding: 1px 5px; border-radius: 2px; color: var(--tx); font-family: var(--mono); }
 .wl .wl-st.up { color: var(--tx); }
 .wl-st.tch { color: #000; background: var(--am); font-weight: 800; }
 .wl-st.near { color: var(--am2); box-shadow: inset 0 0 0 1px var(--am); }
