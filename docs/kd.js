@@ -107,8 +107,27 @@
     for (var i = 0; i < rows.length; i++) if (own.some(function (s) { return n(rows[i][s.k]) != null; })) return rows.slice(i);
     return [];
   }
+  /* 분기별 매출 비중은 늘 꺾은선(2026-12-22 사용자) — 분기 매출을 부문별로 쌓은 막대는 비중(%)으로 바꿔 선으로, 비중(%) 막대도 선으로. 금액은 마우스 올리면 나온다.
+     수주·이익·차입·인원처럼 매출이 아닌 것, 음수가 있는 것은 그대로 */
+  function mix(ch, rows) {
+    var b = ch.bars || [], xk = ch.x || "x", q = rows.filter(function (r) { return /^\d\d\.\dQ/.test(String(r[xk])); }).length;
+    if (!b.length || q < 3 || q < rows.length / 2) return null;
+    if (b.every(function (s) { return s.u === "%"; })) return /비중|구성비/.test(ch.t || "") && !(ch.lines || []).length ? [Object.assign({}, ch, { bars: null, stack: 0, mix: 1, lines: b }), rows] : null;
+    var w = (ch.t || "") + (ch.stack ? "" : " " + (ch.def || ""));
+    if (b.length < 2 || (ch.lines || []).length || !/엔|원|달러/.test(b[0].u || "") || b.some(function (s) { return s.u !== b[0].u; })) return null;
+    if (/수주|차입|부채|이익|비용|원가|현금|자산|선급|EBITDA/.test(w) || !(ch.stack || /매출/.test(w)) || rows.some(function (r) { return b.some(function (s) { return n(r[s.k]) < 0; }); })) return null;
+    var seen = {}, out = rows.map(function (r) {
+      var o = Object.assign({}, r), hole = false, sum = 0;
+      b.forEach(function (s) { var v = n(r[s.k]); if (v == null) hole = hole || seen[s.k]; else { seen[s.k] = 1; sum += v; } });   // 앞 분기엔 있던 부문이 비면 합이 틀리므로 그 분기는 비운다
+      b.forEach(function (s) { var v = n(r[s.k]); o[s.k + "$"] = v; o[s.k] = v == null || hole || !(sum > 0) ? null : +(v / sum * 100).toFixed(1); });
+      return o;
+    }), t = ch.t || "";
+    return [Object.assign({}, ch, { t: /매출/.test(t) ? t.replace("매출", "매출 비중") : "매출 비중 — " + t, bars: null, stack: 0, mix: 1, muted: null,
+      lines: b.map(function (s) { return { k: s.k, l: s.l, u: "%", c: s.c, amt: s.u }; }) }), out];
+  }
   function chart(ch, rows, big) {
     if (ch.map) return jpmap(ch, rows);
+    var mx = mix(ch, rows); if (mx) { ch = mx[0]; rows = mx[1]; }
     if (ch.table) return mtable(ch, rows, big);
     var xk = ch.x || "x", bars = ch.bars || [], lines = ch.lines || [];
     if (ch.noplan) rows = rows.filter(function (r) { return !r.plan; });
@@ -139,7 +158,7 @@
     /* 2026-12-11 사용자: 0~200 축이라 일자로 보이는 차트를 다 고침 — 꺾은선만 있는 차트는 값 범위에 맞추고(100 기준 전년비 포함),
        막대도 값이 위쪽에 몰려(최소 ÷ 최대 > 0.6) 차이가 안 보이면 축 아래를 올린다. 축 눈금에 시작값을 적어 둔다 */
     if ((ch.min == null || !bars.length) && !ch.max && lv.length && !split) {
-      if (!bars.length) { var pd = (hi0 - lo0) * 0.18 || Math.abs(hi0) * 0.05 || 1; lmin = lo0 - pd; lmax = hi0 + pd; auto = true; }
+      if (!bars.length) { var pd = (hi0 - lo0) * 0.18 || Math.abs(hi0) * 0.05 || 1; lmin = lo0 - pd; lmax = hi0 + pd; if (ch.mix) lmin = Math.max(0, lmin); auto = true; }
       else if (!ch.stack && lo0 > 0 && lo0 / hi0 > 0.6) { lmin = Math.max(0, lo0 - (hi0 - lo0) * 0.8); lmax = hi0 + (hi0 - lo0) * 0.25; auto = true; }
     }
     if (ch.min != null && !auto) lmin = ch.min;   // 0에서 시작하면 납작해지는 선(환율 등) — 축 아래 끝을 직접 지정
@@ -224,13 +243,13 @@
     rows.forEach(function (r, i) {   // 칸마다 마우스 올리면 값 상자(kd-tip) - 계열마다 한 줄씩 색 표시와 함께
       var t = "<b>" + esc(String(r[xk]) + (ch.xs || "")) + "</b>" + bars.map(function (s) { return [s, 0]; }).concat(lines.map(function (s) { return [s, 1]; })).map(function (z) {
         var s = z[0], v = n(r[s.k]); if (v == null) return "";
-        return '<span><i class="kd-sw ' + (z[1] ? "ln " : "") + "c" + s.c + '"></i>' + esc(s.l) + " <em>" + esc(s.yoy ? yoyTxt(v) : fmt(v, s.u) + (s.u ? " " + s.u : "")) + "</em></span>";
+        return '<span><i class="kd-sw ' + (z[1] ? "ln " : "") + "c" + s.c + '"></i>' + esc(s.l) + " <em>" + esc(s.yoy ? yoyTxt(v) : fmt(v, s.u) + (s.u ? " " + s.u : "") + (s.amt && n(r[s.k + "$"]) != null ? " · " + fmt(n(r[s.k + "$"]), s.amt) + " " + s.amt : "")) + "</em></span>";
       }).join("");
       g += '<rect class="kd-hit" x="' + f1(L + bw * i) + '" y="' + f1(T) + '" width="' + f1(bw) + '" height="' + f1(PB - T) + '" data-tip="' + esc(t) + '"/>';
     });
     var leg = bars.map(function (b) { return '<i class="kd-sw c' + b.c + (b.f ? " m" : "") + '"></i>' + esc(b.l) + (b.u ? "(" + esc(b.u) + ")" : ""); })
       .concat(lines.map(function (s) { return '<i class="kd-sw ln c' + s.c + '"></i>' + esc(s.l) + (s.u && !s.yoy ? "(" + esc(s.u) + ")" : s.yoy ? "(%)" : ""); }));
-    if (ch.muted && rows.some(function (r) { return r[ch.muted]; })) leg.push('<i class="kd-sw c0 m"></i>회사 계획');
+    if (ch.muted && rows.some(function (r) { return r[ch.muted]; })) leg.push('<i class="kd-sw c0 m"></i>' + esc(ch.mutedL || "회사 계획"));
     return '<figure class="kd-fig' + (big ? " big" : "") + '"><figcaption>' + (big ? "" : "<b>" + esc(ch.t) + "</b>") + "<span>" + leg.map(function (l) { return '<span class="kd-lg">' + l + "</span>"; }).join("") + "</span></figcaption>" +
       (ch.def ? '<p class="kd-def">' + esc(ch.def) + "</p>" : "") +
       '<svg' + (ph ? ' class="one" width="' + W + '" height="' + H + '"' : "") + ' viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(ch.t) + '">' + g + "</svg>" +

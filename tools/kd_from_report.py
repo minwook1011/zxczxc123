@@ -133,6 +133,11 @@ def build(code, path=None, name=None, ann=None):
     if not C:
         return 0
     C.sort(key=lambda c: ("분기 지표", "월별 지표", "연간 지표").index(c["sec"]))
+    if os.path.exists(out):   # 손으로 더한 그래프("keep")는 다시 만들어도 남긴다(닛토쿠 다음 분기 수주잔고 추정, 2026-12-22)
+        old = json.load(open(out, encoding="utf-8"))
+        kp = [c for c in old.get("charts") or [] if c.get("keep")]
+        C = kp + C
+        T.update({c["d"]: old["tables"][c["d"]] for c in kp})
     m = d.get("meta") or {}
     nm = name or m.get("name") or m.get("company") or code
     doc = {"c": code, "n": nm, "asof": ann or "", "latest": "2단계 리포트", "unit": "금액 억엔", "auto": "kd_from_report",

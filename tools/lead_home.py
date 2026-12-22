@@ -94,6 +94,16 @@ def main():
     ev = {}      # (날짜, 키) → 이벤트
     cards = []
     sec = {}
+    used = {}   # 공용 통계 파일마다 회사들이 쓰는 계열
+    for c in ix["cos"]:
+        try:
+            for m in (json.load(open(os.path.join(LEAD, c + ".json"), encoding="utf-8")).get("lead") or {}).get("macro") or []:
+                a = alias.get(m.get("id"))
+                if a:
+                    used.setdefault(a["file"], set()).add(a.get("key"))
+        except (OSError, ValueError):
+            pass
+    multi = {"mic_cpi_tokyo.json"} & {f for f, k in used.items() if len(k) > 1}
     for g in ix["tree"]:
         for k in g["kids"]:
             sec[g["id"] + "/" + k["id"]] = (g["n"], k["n"])
@@ -144,8 +154,9 @@ def main():
                     macf[a["file"]] = {}
             md = macf[a["file"]]
             nm = m.get("name") or md.get("name") or m["id"]
+            enm = (md.get("name") or nm) if a["file"] in multi else nm   # 여러 품목이 한 파일에 있으면 달력에는 파일 이름으로(도쿄 속보 21개 품목이 첫 회사 품목 이름으로 뜨던 것, 2026-12-22)
             for d, dm, est in releases("macro", nm, md.get("release") or "", None if "예상" in str(md.get("next")) and (RL.match((md.get("src") or "") + " " + nm + " " + a["file"]) or {}).get("day") else first_date(md.get("next")), (md.get("src") or "") + " " + nm + " " + a["file"]):
-                add(d, "m:" + a["file"][:-5], md.get("name_ko") or nm if False else nm, cat_of("macro", nm, md.get("src")), est, dm, c, bool(m.get("bt")), (md.get("src") or "")[:80])
+                add(d, "m:" + a["file"][:-5], enm, cat_of("macro", nm, md.get("src")), est, dm, c, bool(m.get("bt")), (md.get("src") or "")[:80])
         # 카드
         rows = []
         try:

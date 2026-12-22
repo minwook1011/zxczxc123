@@ -5115,6 +5115,116 @@
    "file": "sg_fnb_index.json",
    "key": "index",
    "yoy": false
+  },
+  "mic_cpi_tokyo#tofu": {
+   "file": "mic_cpi_tokyo.json",
+   "key": "tofu",
+   "yoy": false
+  },
+  "mic_cpi_tokyo#aburaage": {
+   "file": "mic_cpi_tokyo.json",
+   "key": "aburaage",
+   "yoy": false
+  },
+  "mic_cpi_tokyo#egg": {
+   "file": "mic_cpi_tokyo.json",
+   "key": "egg",
+   "yoy": false
+  },
+  "mic_cpi_tokyo#food_ex_fresh": {
+   "file": "mic_cpi_tokyo.json",
+   "key": "food_ex_fresh",
+   "yoy": false
+  },
+  "mic_cpi_tokyo#rice": {
+   "file": "mic_cpi_tokyo.json",
+   "key": "rice",
+   "yoy": false
+  },
+  "mic_cpi_tokyo#fish": {
+   "file": "mic_cpi_tokyo.json",
+   "key": "fish",
+   "yoy": false
+  },
+  "mic_cpi_tokyo#shimeji": {
+   "file": "mic_cpi_tokyo.json",
+   "key": "shimeji",
+   "yoy": false
+  },
+  "mic_cpi_tokyo#enoki": {
+   "file": "mic_cpi_tokyo.json",
+   "key": "enoki",
+   "yoy": false
+  },
+  "mic_cpi_tokyo#fresh_veg": {
+   "file": "mic_cpi_tokyo.json",
+   "key": "fresh_veg",
+   "yoy": false
+  },
+  "mic_cpi_tokyo#juku": {
+   "file": "mic_cpi_tokyo.json",
+   "key": "juku",
+   "yoy": false
+  },
+  "mic_cpi_tokyo#juku_mid": {
+   "file": "mic_cpi_tokyo.json",
+   "key": "juku_mid",
+   "yoy": false
+  },
+  "mic_cpi_tokyo#airfare": {
+   "file": "mic_cpi_tokyo.json",
+   "key": "airfare",
+   "yoy": false
+  },
+  "mic_cpi_tokyo#vet": {
+   "file": "mic_cpi_tokyo.json",
+   "key": "vet",
+   "yoy": false
+  },
+  "mic_cpi_tokyo#fitness": {
+   "file": "mic_cpi_tokyo.json",
+   "key": "fitness",
+   "yoy": false
+  },
+  "mic_cpi_tokyo#bread": {
+   "file": "mic_cpi_tokyo.json",
+   "key": "bread",
+   "yoy": false
+  },
+  "mic_cpi_tokyo#anpan": {
+   "file": "mic_cpi_tokyo.json",
+   "key": "anpan",
+   "yoy": false
+  },
+  "mic_cpi_tokyo#prepared": {
+   "file": "mic_cpi_tokyo.json",
+   "key": "prepared",
+   "yoy": false
+  },
+  "mic_cpi_tokyo#tire": {
+   "file": "mic_cpi_tokyo.json",
+   "key": "tire",
+   "yoy": false
+  },
+  "mic_cpi_tokyo#karaoke": {
+   "file": "mic_cpi_tokyo.json",
+   "key": "karaoke",
+   "yoy": false
+  },
+  "mic_cpi_tokyo#cabbage": {
+   "file": "mic_cpi_tokyo.json",
+   "key": "cabbage",
+   "yoy": false
+  },
+  "mic_cpi_tokyo#ramen": {
+   "file": "mic_cpi_tokyo.json",
+   "key": "ramen",
+   "yoy": false
+  },
+  "mic_cpi_tokyo": {
+   "file": "mic_cpi_tokyo.json",
+   "key": "tofu",
+   "yoy": false
   }
  }
 }
