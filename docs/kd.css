@@ -1,7 +1,7 @@
 /* 기업 데이터 차트(kd.js) — 색 순서는 사용자 지정(2026-11-13): 막대 민트·보라·하늘·살구·분홍·버터·회청, 꺾은선 노랑·초록·파랑·빨강·보라·청록·회색 */
 :root {
-  --kb0: #4FD1B5; --kb1: #B794F6; --kb2: #7CC4F5; --kb3: #FFB088; --kb4: #F4A6C6; --kb5: #F3D26B; --kb6: #A9B6C9;
-  --kl0: #F5A524; --kl1: #2F9E44; --kl2: #2B6CB0; --kl3: #E03131; --kl4: #7048E8; --kl5: #0C8599; --kl6: #6B7280;
+  --kb0: #4FD1B5; --kb1: #5CC8F0; --kb2: #7CC4F5; --kb3: #FFB088; --kb4: #F4A6C6; --kb5: #F3D26B; --kb6: #A9B6C9;
+  --kl0: #F5A524; --kl1: #2F9E44; --kl2: #2B6CB0; --kl3: #E03131; --kl4: #2F74E6; --kl5: #0C8599; --kl6: #6B7280;
 }
 .kd-sec { margin: 18px 0 8px; font-size: 12.5px; font-weight: 700; color: var(--ink-mid); padding-left: 8px; border-left: 3px solid var(--kb0); }
 .kd-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 400px), 1fr)); gap: 14px; }

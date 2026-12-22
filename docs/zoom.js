@@ -64,7 +64,7 @@
     });
     [].forEach.call(el.childNodes, function (n) { if (n.nodeType === 3) { g.globalAlpha = op; text(g, n, s, ox, oy); } else if (n.nodeType === 1) dom(g, n, ox, oy, op); });
   }
-  function bg(el) { for (var p = el; p; p = p.parentElement) { var c = getComputedStyle(p).backgroundColor; if (!clear(c)) return c; } return "#111720"; }
+  function bg(el) { for (var p = el; p; p = p.parentElement) { var c = getComputedStyle(p).backgroundColor; if (!clear(c)) return c; } return "#0A0E14"; }
   function shot(el) {
     var ready = document.fonts && document.fonts.ready || Promise.resolve();
     return ready.then(function () {

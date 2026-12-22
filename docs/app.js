@@ -246,7 +246,7 @@
     return (t.getUTCMonth() + 1) + "월 " + t.getUTCDate() + "일 (" + "일월화수목금토"[t.getUTCDay()] + ")";
   }
   function cl(t) { return '<span class="cl">' + t + "</span>"; }
-  /* 1·2·3·4 분류(4 = 보라, 2026-11-15 사용자 추가 — 저장된 기존 분류는 그대로) — 2단계 목록에서 회사마다 1(파랑)·2(초록)·3(빨강)을 매기면 그 순서(1→2→3→없음)로 정렬되고 이 브라우저에 저장(es-grade). 같은 번호를 다시 누르면 지움. 옛 「3단계로」 버튼은 없앰(2026-11-12 사용자) */
+  /* 1·2·3·4 분류(4 = 주황, 2026-11-15 사용자 추가 — 저장된 기존 분류는 그대로) — 2단계 목록에서 회사마다 1(파랑)·2(초록)·3(빨강)을 매기면 그 순서(1→2→3→없음)로 정렬되고 이 브라우저에 저장(es-grade). 같은 번호를 다시 누르면 지움. 옛 「3단계로」 버튼은 없앰(2026-11-12 사용자) */
   function load(k) { try { return JSON.parse(localStorage.getItem(k) || "{}") || {}; } catch (e) { return {}; } }
   var GRADE = load("es-grade");
   function stOf(o) { return o.stage; }
@@ -663,7 +663,7 @@
       '<div class="fld"><span>최소 시총</span><div class="seg" id="amin">' + [[0, "전체"], [1000, "1천억엔↑"], [5000, "5천억엔↑"], [10000, "1조엔↑"]].map(function (v) { return '<button data-v="' + v[0] + '" aria-pressed="' + (S.amin === v[0]) + '">' + v[1] + "</button>"; }).join("") + "</div></div>" +
       '<div class="fld q"><label for="aq">검색</label><input type="search" id="aq" placeholder="종목명 · 코드 · 업종 · 섹터" value="' + esc(S.aq) + '"></div>' +
       '<div class="count"><b>' + rows.length + "</b>개 종목</div></div>";
-    var note = '<p class="stage-note">' + bd.note + (isAll ? "" : " 카드를 누르면 5년 큰 차트(Alt+H 수평선 · Alt+T 추세선).") + "</p>";
+    var note = '<p class="stage-note">' + bd.note + (isAll ? "" : " 카드를 누르면 5년 차트 확대(Alt+H 수평선 · Alt+T 추세선).") + "</p>";
     var today = kstYmd();
     function astar(c) { return '<button type="button" class="star' + (FAV[c] ? " on" : "") + '" data-afav="' + esc(c) + '" aria-pressed="' + !!FAV[c] + '" title="즐겨찾기">' + (FAV[c] ? "★" : "☆") + "</button>"; }
     function badges(o) { return o.pa ? (o.new ? '<i class="cb new">신고가</i>' : "") + (o.near ? '<i class="cb near">근접</i>' : "") + (o.turn ? '<i class="cb turn">턴</i>' : "") + (o.up ? '<i class="cb up">' + (o.up.stop ? "상한가" : "+8%") + "</i>" : "") : ""; }
@@ -1342,7 +1342,7 @@
       '<div class="count"><span class="today">' + todayKo() + "</span> · <b>" + rows.length + "</b>개 종목</div></div>" +
       '<div class="smart"><div class="smart-in"><span class="smart-ic">⌕</span><input type="text" id="sq" placeholder="조건으로 검색 — 예: 시총 1000억 이상, 매출성장 10% 이상, 주가 상승률 30% 이상, 영업이익률 15% 이상 순" value="' + esc(S.sq || "") + '"><button id="sqgo">검색</button>' + (sm ? '<button id="sqclear">해제</button>' : "") + "</div>" +
       '<div class="smart-hint">' + (sm ? "적용: " + sm.conds.map(function (c) { var x = SC.filter(function (y) { return y.k === c.k; })[0]; return "<b>" + esc(x.t) + " " + c.v + (c.lo ? " 이하" : " 이상") + "</b>"; }).join(" · ") + (sm.sort ? " · " + esc(SC.filter(function (y) { return y.k === sm.sort; })[0].t) + " 순" : "") : "시총·매출·매출성장·주가 상승률(1년·YTD)·PER·ROE·영업이익률 조건을 알아듣습니다. “~순”을 붙이면 그 기준으로 정렬합니다.") + "</div></div>" +
-      '<p class="stage-note">' + (bd.f ? bd.note + " 주가 " + esc(md(S.px.updated)) + " " + esc((S.px.updated || "").slice(11)) + " 기준 · 카드를 누르면 큰 차트가 열립니다(Alt+H 수평선 · Alt+T 추세선)." : MK.m === "kr" ? '한국 스크리너입니다(시총 500 · 코스피·코스닥 거래대금 각 500). 매출·이익은 최근 4개 분기 합(TTM), 매출성장은 8개 분기가 모이기 전까지 연간 매출 성장률, PER·ROE 는 네이버 증권 값, 금액은 억원. 둘째 줄은 1년 주가와 분기별 매출액·영업이익 YoY — 노란 네모가 최근 실적 분기입니다. 회사를 누르면 재무제표·주가가 열립니다.' : MK.m === "us" ? '미국 전체 종목 스크리너입니다. 매출·이익은 SEC 분기 단독 최근 4개 분기 합(TTM), ROE = 최근 4개 분기 순이익 ÷ 최근 자기자본, 금액은 억달러. 둘째 줄은 1년 주가와 분기별 매출액·영업이익 YoY — 노란 네모가 최근 실적 분기입니다. 회사를 누르면 재무제표·주가가 열립니다.' : '텔레 2단계에 올라온 회사와 2단계 리포트를 쓴 회사를 모두 쌓아 둔 스크리너입니다. 매출·이익은 최근 4개 분기 합(TTM), ROE = 최근 4개 분기 순이익 ÷ 분기말 자기자본. 둘째 줄은 1년 주가와 분기별 매출액·영업이익 YoY — 노란 네모가 최근 실적발표 분기입니다. 회사를 누르면 리포트·재무제표·주가가 열립니다.') + "</p>";
+      '<p class="stage-note">' + (bd.f ? bd.note + " 주가 " + esc(md(S.px.updated)) + " " + esc((S.px.updated || "").slice(11)) + " 기준 · 카드를 누르면 차트가 확대됩니다(Alt+H 수평선 · Alt+T 추세선)." : MK.m === "kr" ? '한국 스크리너입니다(시총 500 · 코스피·코스닥 거래대금 각 500). 매출·이익은 최근 4개 분기 합(TTM), 매출성장은 8개 분기가 모이기 전까지 연간 매출 성장률, PER·ROE 는 네이버 증권 값, 금액은 억원. 둘째 줄은 1년 주가와 분기별 매출액·영업이익 YoY — 노란 네모가 최근 실적 분기입니다. 회사를 누르면 재무제표·주가가 열립니다.' : MK.m === "us" ? '미국 전체 종목 스크리너입니다. 매출·이익은 SEC 분기 단독 최근 4개 분기 합(TTM), ROE = 최근 4개 분기 순이익 ÷ 최근 자기자본, 금액은 억달러. 둘째 줄은 1년 주가와 분기별 매출액·영업이익 YoY — 노란 네모가 최근 실적 분기입니다. 회사를 누르면 재무제표·주가가 열립니다.' : '텔레 2단계에 올라온 회사와 2단계 리포트를 쓴 회사를 모두 쌓아 둔 스크리너입니다. 매출·이익은 최근 4개 분기 합(TTM), ROE = 최근 4개 분기 순이익 ÷ 분기말 자기자본. 둘째 줄은 1년 주가와 분기별 매출액·영업이익 YoY — 노란 네모가 최근 실적발표 분기입니다. 회사를 누르면 리포트·재무제표·주가가 열립니다.') + "</p>";
     if (Q4T) head = head.replace('<div class="ctl">', jxCrit(false) + '<div class="ctl">').replace(/<p class="stage-note">[\s\S]*?<\/p>/, '<p class="stage-note">일본 주요 전 종목 ' + num(S.q4.n_universe || 1758) + "곳 가운데 4Q26 분기(10~12월에 끝난 분기) 결산단신이 1단계 발송 기준을 통과하고 제외 조건에 안 걸린 회사와 4Q26 리포트를 쓴 회사입니다. 결산단신이 나오는 대로 평일 15:40·16:10·16:45·17:10·18:00에 다시 돌립니다(판정 " + esc(S.q4.jx_updated || "—") + "). 줄을 누르면 재무·리포트가 열립니다.</p>");
     if (!rows.length) return head + '<div class="empty">조건에 맞는 종목이 없습니다.</div>';
     if (bd.f) return head + '<div class="pgrid' + (bd.k === "turn" ? " wide" : "") + '">' + rows.map(pcard).join("") + "</div>";

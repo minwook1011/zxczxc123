@@ -834,7 +834,7 @@
   }
 
   /* ---------- 주요 아티스트(엠업 등, grp="artist") — 검색 한눈에 · 공연 일정 × 최대 관객 · 팬클럽 (2026-12-07 사용자) ---------- */
-  var ACOL = ["#C8B2FF", "#3FA36B", "#FF9A5C", "#DB78CB", "#C6AE92", "#F0B02E", "#C3E86B", "#64789A"];
+  var ACOL = ["#5CC8F0", "#3FA36B", "#FF9A5C", "#DB78CB", "#C6AE92", "#F0B02E", "#C3E86B", "#64789A"];
   function artistsOf(co) { return co.lead.items.filter(function (x) { return x.grp === "artist" && x.pts && x.pts.length; }); }
   function artistSec(co) {
     var A = artistsOf(co), lv = co.live, fc = co.fc; if (!A.length && !lv && !fc) return "";
@@ -1263,7 +1263,7 @@
     var d0 = new Date(tA), mt = Date.UTC(d0.getUTCFullYear(), d0.getUTCMonth() + 1, 1), span = (tB - tA) / DAY, stepM = span > 1500 ? 6 : span > 700 ? 3 : span > 300 ? 2 : 1;
     for (; mt < tB;) { var dm = new Date(mt), mo = dm.getUTCMonth(); if (mo % stepM === 0) { el("line", { x1: X(mt), x2: X(mt), y1: pT, y2: pT + PH }, gg); txt(ga, X(mt), H - 8, mo === 0 ? String(dm.getUTCFullYear()) : String(dm.getUTCFullYear()).slice(2) + "." + pad(mo + 1), null, "middle"); } mt = Date.UTC(dm.getUTCFullYear(), mo + 1, 1); }
     // 배수 선 — 낮은 배수(파랑) → 높은 배수(빨강), 사이는 옅게 채움
-    var cols = ["#60a5fa", "#38bdf8", "#34d399", "#facc15", "#fb923c", "#f87171", "#e879f9"];
+    var cols = ["#60a5fa", "#38bdf8", "#34d399", "#facc15", "#fb923c", "#f87171", "#E85FB0"];
     var seg = function (m) { var dd = "", pen = false, last = null; pts.forEach(function (p) { if (!(p.eps > 0)) { pen = false; return; } var x = X(p.t), y = Y(p.eps * m); if (pen && last != null && Math.abs(last - y) > 0.5) dd += "L" + x.toFixed(1) + "," + last.toFixed(1); dd += (pen ? "L" : "M") + x.toFixed(1) + "," + y.toFixed(1); pen = true; last = y; }); return dd; };
     mults.forEach(function (m, j) {
       if (j < mults.length - 1) {
@@ -1529,7 +1529,7 @@
     pts.forEach(function (p, i) { el("circle", { cx: p[0], cy: p[1], r: 2.6, fill: "var(--l1)" }, svg); if (i === pts.length - 1) txt(svg, p[0], p[1] - 7, (p[2] > 0 ? "+" : "") + nf(p[2], 0) + "%", "fg-v", "middle"); });
     txt(svg, W - pR + 6, yy(ymax) + 4, nf(ymax, 0) + "%", "fg-a"); txt(svg, W - pR + 6, yy(ymin) + 4, nf(ymin, 0) + "%", "fg-a");
   }
-  function finBand(co, L, x, from, xEnd, top, bot, pL, IW) {   // 주가 위에 매출 YoY(노랑)·영업이익 YoY(보라) 점선 겹치기 — 결산 발표일 위치
+  function finBand(co, L, x, from, xEnd, top, bot, pL, IW) {   // 주가 위에 매출 YoY(노랑)·영업이익 YoY(주황) 점선 겹치기 — 결산 발표일 위치
     var q = (S.fin && S.fin[co.c]) || []; if (!q.length) return;
     var vis = q.filter(function (r) { return r.t && r.t >= from - 20 * DAY && r.t <= xEnd; }); if (!vis.length) return;
     var CL = function (v) { return Math.max(-100, Math.min(150, v)); };

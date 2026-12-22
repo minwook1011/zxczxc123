@@ -10,7 +10,7 @@ const DAY=864e5, T=s=>Date.parse(s+"T00:00:00Z");
 const C=CYC, dates=C.dates, N=dates.length, dT=dates.map(T);
 const VER=dates[N-1];
 const ERA=C.rangeEra;
-const COL={px:"#4c8dff",fed:"#e8ecf3",mort:"#a78bfa",t10:"#34d399",yoy:"#f2c14e",rev:"#2fd3a0",oi:"#ff9f43"};
+const COL={px:"#4c8dff",fed:"#e8ecf3",mort:"#E85FB0",t10:"#34d399",yoy:"#f2c14e",rev:"#2fd3a0",oi:"#ff9f43"};
 const KIND={up:{t:"인상",c:"up",band:"rgba(239,68,68,.055)",bandOn:"rgba(239,68,68,.12)",lc:"rgba(255,150,150,.6)"},
             dn:{t:"인하",c:"dn",band:"rgba(59,130,246,.06)",bandOn:"rgba(59,130,246,.13)",lc:"rgba(150,185,255,.65)"},
             hold:{t:"동결",c:"hold",band:"rgba(255,255,255,0)",bandOn:"rgba(255,255,255,.05)",lc:"rgba(220,226,236,.5)"}};
@@ -181,7 +181,7 @@ function draw(keepRange){
   const P1=G.pane(b1,{key:"cyc1:"+tk,times:dates,height:430,log:scale==="log",margins:{top:.08,bottom:.06},legend:legend1});
   P1.chart.applyOptions({leftPriceScale:{visible:true,borderColor:"#232833",minimumWidth:52,scaleMargins:{top:.08,bottom:.06}}});
   P1.add("area",{lineColor:COL.px,topColor:"rgba(76,141,255,.07)",bottomColor:"rgba(76,141,255,0)",lineWidth:1.5,priceFormat:{type:"price",precision:2,minMove:0.01}},PX);
-  P1.add("line",{color:"rgba(167,139,250,.85)",lineWidth:1,priceScaleId:"left",priceFormat:{type:"price",precision:2,minMove:0.01}},C.mort);
+  P1.add("line",{color:"rgba(92, 200, 240,.85)",lineWidth:1,priceScaleId:"left",priceFormat:{type:"price",precision:2,minMove:0.01}},C.mort);
   if(ovT10) P1.add("line",{color:"rgba(52,211,153,.8)",lineWidth:1,priceScaleId:"left",priceFormat:{type:"price",precision:2,minMove:0.01}},C.t10);
   const fs=P1.add("line",{color:"rgba(232,236,243,.7)",lineWidth:1,lineType:1,priceScaleId:"left",priceFormat:{type:"price",precision:2,minMove:0.01}},C.fed);
   const mk={}; C.ev.forEach(e=>{ const w=wIdx(e[0]); mk[w]=(mk[w]||0)+(e[2]-e[1]); });

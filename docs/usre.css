@@ -2,14 +2,14 @@
 .fld:has(#onlych){display:none!important}
 #v-scr[hidden],#v-mac[hidden],#v-dem[hidden],#v-cyc[hidden]{display:none!important}
 .mac{
-  --surface:#18202B; --ink:#F4F7FB; --ink2:#D5DDE8; --ink3:#8B98AC;
-  --grid:#0B0F15; --axis:#6B7D95;
-  --s1:#5FA8FF; --s2:#FF686F; --s3:#2FD9C4; --s4:#FFD23F; --s5:#8B98AC;
-  --g1:#5FA8FF; --g2:#FF686F; --g3:#2FD9C4; --g4:#5FA8FF;
-  --mort:#5FA8FF; --t10:#2FD9C4; --fed:#F4F7FB;
-  --hike:#FF686F; --cut:#5FA8FF; --hikeBand:rgba(255, 95, 109,.08); --cutBand:rgba(108, 166, 255,.08);
-  --rec:#BAC4D2; --recBand:rgba(207, 207, 207,.17);
-  --ur:#FF686F; --ppi:#5FA8FF;
+  --surface:#0E131A; --ink:#FFFFFF; --ink2:#F0F4F9; --ink3:#A9B5C6;
+  --grid:#07090D; --axis:#6B7D95;
+  --s1:#4A9DFF; --s2:#FF4D59; --s3:#2FD9C4; --s4:#FFD23F; --s5:#A9B5C6;
+  --g1:#4A9DFF; --g2:#FF4D59; --g3:#2FD9C4; --g4:#4A9DFF;
+  --mort:#4A9DFF; --t10:#2FD9C4; --fed:#FFFFFF;
+  --hike:#FF4D59; --cut:#4A9DFF; --hikeBand:rgba(255, 95, 109,.08); --cutBand:rgba(108, 166, 255,.08);
+  --rec:#D6DEE9; --recBand:rgba(207, 207, 207,.17);
+  --ur:#FF4D59; --ppi:#4A9DFF;
   max-width:1240px;margin:0 auto;padding:6px 18px 60px;color:var(--ink)
 }
 .mac .msub{font-size:13.5px;line-height:1.6;color:var(--ink2);margin:6px 0 14px}

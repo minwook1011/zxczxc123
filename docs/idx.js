@@ -52,7 +52,7 @@
   function tile(k) {
     var it = X.items[k], A = AN[k]; if (!A) return "";
     return '<a class="x-tile ' + cls(A.d1) + '" href="#trd/idx/' + k + '" data-io><div class="x-tile-h"><b>' + esc(nm(it)) + "</b><small>" + esc(it.g) + '</small></div><div class="x-tile-p"><strong' + lk(k, "lic") + ">" + px(k, A.c) + '</strong><span class="x-chg ' + cls(A.d1) + '"' + lk(k, "li") + ">" + pct(A.d1, 2) + '</span></div><em class="x-asof"' + lk(k, "lid") + ">" + md(A) + "</em>" +
-      TA.spark(A.C.slice(-60), "#D5DDE8") + '<div class="x-tile-f">' + dirB(A) + skB(A) + "</div></a>";
+      TA.spark(A.C.slice(-60), "#F0F4F9") + '<div class="x-tile-f">' + dirB(A) + skB(A) + "</div></a>";
   }
   function tiles(keys) { return '<div class="x-tiles">' + (keys || X.main).map(tile).join("") + "</div>"; }
   /* 한 줄에 한 지수 — 왼쪽 읽기, 오른쪽 넓은 차트 */

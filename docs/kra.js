@@ -128,7 +128,7 @@
     host.querySelectorAll(".kr-tile").forEach(function (t) {   // CSP: style 속성 대신 CSSOM 으로 색칠
       var v = t.dataset.ch === "" ? null : +t.dataset.ch; if (v == null) return;
       var a = Math.min(1, Math.abs(v) / 4);
-      t.style.background = "color-mix(in srgb, " + (v > 0 ? "var(--k-cup)" : v < 0 ? "var(--k-cdn)" : "#6B7D95") + " " + Math.round(14 + a * 56) + "%, #111720)";
+      t.style.background = "color-mix(in srgb, " + (v > 0 ? "var(--k-cup)" : v < 0 ? "var(--k-cdn)" : "#6B7D95") + " " + Math.round(14 + a * 56) + "%, #0A0E14)";
       if (a > 0.55) t.classList.add("hot");
     });
     host.querySelectorAll(".kr-sh").forEach(function (e) { e.firstChild.style.width = e.dataset.w + "%"; });

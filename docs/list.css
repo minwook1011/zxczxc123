@@ -56,7 +56,7 @@ html .ls-x:has(> table) { border: 1px solid var(--k-box); border-radius: 10px !i
 .ls-t.ls-t thead th { background: var(--k-band); color: var(--k-ink2); padding: 8px; border-bottom: 2px solid var(--k-line2); font-weight: 500; }
 .ls-t.ls-t thead th.g { text-align: left; height: 36px; padding: 5px 10px; border-bottom: 1px solid var(--k-line2); font: 700 14px/1.4 var(--jsans); color: #fff; } .ls-t.ls-t thead th.g small { font: 400 13px var(--jsans); color: var(--k-ink2); margin-left: 3px; }
 .ls-t.ls-t thead tr + tr th { top: calc(var(--ls-top, 154px) + 36px); }
-.ls-t.ls-t thead th.ge { border-top: 3px solid var(--k-op); } .ls-t.ls-t thead th.gp { border-top: 3px solid var(--k-px); }
+.ls-t.ls-t thead th.ge { border-top: 3px solid var(--k-rev); } .ls-t.ls-t thead th.gp { border-top: 3px solid var(--k-px); }
 .ls-t.ls-t thead th[aria-sort] button { color: var(--k-acc); } .ls-t.ls-t thead th[aria-sort] button::after { font-size: 12px; } .ls-t.ls-t thead th[aria-sort] { border-bottom-color: var(--k-acc); }
 .ls-t.ls-t .v { border-left: 1px solid var(--k-line2); } .ls-t.ls-t tbody td { border-top-color: var(--k-line); } .ls-t.ls-t tbody tr:first-child td { border-top: 0; }
 .ls-t.ls-t td.zw { background: var(--k-well); padding: 5px 2px; } .ls-t.ls-t td.zw.ls-lab { padding: 5px 6px 5px 10px; color: var(--k-ink2) !important; } .ls-t.ls-t th.c { text-align: center; }
