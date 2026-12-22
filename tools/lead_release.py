@@ -9,6 +9,8 @@
       {"t": "last_bday", "off": 1}                   E+off 달의 마지막 영업일
       {"t": "day", "off": 1, "d": 25, "adj": "next"} E+off 달 d일(휴일이면 adj: next=다음 영업일, prev=앞 영업일)
       {"t": "nth_wd", "off": 1, "wd": 4, "n": 3}     E+off 달의 n번째 wd요일(월=0)
+      {"t": "wd_from", "off": 1, "wd": 4, "d": 18}   E+off 달 d일부터 처음 오는 wd요일
+      dates: {"2026-12": "2027-01-22"}               기관이 공표 예정일을 내놓은 달(자료 달 → 공표일) — 규칙보다 먼저
   쓰는 곳  lead_due(언제부터 30분마다 확인) · lead_home(달력 날짜) · lead_cal_send(일정 시간대)
 """
 import calendar
@@ -58,6 +60,9 @@ def release_date(p, e):
     r = (p or {}).get("day")
     if not r:
         return None
+    fixed = (p.get("dates") or {}).get("%04d-%02d" % _ym(e))
+    if fixed:
+        return date.fromisoformat(fixed)
     y, m = _ym(e + r.get("off", 1))
     last = calendar.monthrange(y, m)[1]
     t = r["t"]
@@ -79,6 +84,13 @@ def release_date(p, e):
         step = -1 if r.get("adj") == "prev" else 1
         while not bday(d):
             d += timedelta(days=step)
+        return d
+    if t == "wd_from":
+        d = date(y, m, r["d"])
+        while d.weekday() != r["wd"]:
+            d += timedelta(days=1)
+        while not bday(d):
+            d += timedelta(days=1)
         return d
     if t == "nth_wd":
         d = date(y, m, 1)
