@@ -176,4 +176,5 @@
 .m-info:empty{display:none}
 #c-bar[hidden],#m-bar[hidden],#d-bar[hidden],#tvbar[hidden]{display:none}
 .cov button.t10 i{background:#4FD1C5}.cov button[aria-pressed="true"].t10{border-color:#4FD1C5}
-@media (max-width: 760px) { header.jhd { padding: 14px 16px 0; } header.jhd .hd { padding: 0; } header.jhd nav { overflow-x: auto; } }
+html body header.jhd.jhd.jhd { padding: 24px 24px 0; } html body header.jhd.jhd.jhd .hd { padding: 0 0 18px; margin: 0; max-width: none; }
+@media (max-width: 760px) { html body header.jhd.jhd.jhd { padding: 14px 16px 0; } }
