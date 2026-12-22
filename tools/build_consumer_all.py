@@ -14,6 +14,10 @@
                     기업용 소프트웨어·SI·인재·광고대행, 건설·부동산 개발·임대, 처방약·의료기기·바이오.
   이름·시총  100억(vantage-0910) 스크리너 RAW·RAW_EXT·RAW_MAJ 에 있는 종목은 거기 시총(억엔)으로 바꾼다(build_pxall 과 같은 경로).
              거기 없는 소형주는 판정 때 카부탄 시총을 그대로 둔다.
+  주가 기준(2026-12-22)  시총 = 주식 수(sh, 자기주식 뺌) × 마지막 종가(px, 날짜 pd), ytd = 작년 마지막 종가 대비 % (tools/jp_val.py).
+             일봉은 tools/pxall_cache(build_pxall.py 가 매일 받음 — 다른 곳에 있으면 환경변수 PXALL_CACHE) · docs/data/jp/px 가운데 최신, 7일 넘게 묵었으면 야후로 새로.
+             일봉이나 주식 수가 없으면(상장폐지 등) 예전 시총을 그대로 두고 old:1 을 붙임. 전체 기준일은 맨 위 asof.
+             build_pxall.py 다음에 돌려야 그날 종가가 들어간다.
   새 상장·재판정  consumer_all_class.json 에 한 줄 넣고(또는 고치고) 이 스크립트를 다시 돌린다.
 
   python tools/build_consumer_all.py
@@ -24,7 +28,8 @@ import sys
 from datetime import datetime, timedelta, timezone
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from build_pxall import arr, vfile  # noqa: E402
+import jp_val as jv  # noqa: E402
+from build_pxall import CACHE, arr, sane, split_mixed, vfile, yahoo  # noqa: E402
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -36,6 +41,9 @@ KST = timezone(timedelta(hours=9))
 CATS = ["식품", "음료·주류·담배", "외식", "의류·신발·가방", "시계·주얼리·명품", "화장품·향수·퍼스널케어", "건강식품·보충제·OTC",
         "장난감·캐릭터·가챠", "게임·콘텐츠", "레저·여행·스포츠", "백화점·쇼핑몰", "슈퍼·편의점·할인점", "드럭스토어", "전문점·EC",
         "생활잡화·인테리어·가전", "주택·자동차", "생활서비스", "도매·원료"]
+
+
+TV_OK = {"2814"}   # 발행주식의 절반이 자기주식이라 카부탄 발행주식수보다 트레이딩뷰 값이 맞음(순이익 ÷ EPS 로 확인)
 
 
 def vantage_mcap():
@@ -52,6 +60,52 @@ def vantage_mcap():
     return out
 
 
+def daily(code, today):
+    """마감된 일봉(최신 쪽). 7일 넘게 묵었으면 야후 1년치"""
+    rows = sane(jv.closed(jv.rows_of(code, CACHE, os.environ.get("PXALL_CACHE") or CACHE)))
+    mixed = split_mixed(rows, [])   # 분할 전후 값이 섞인 캐시
+    if not rows or mixed or rows[-1][0] < (today - timedelta(days=7)).isoformat():
+        try:
+            new = sane(jv.closed(yahoo(code, "2y")))
+        except Exception as e:  # noqa: BLE001
+            print("  [주가]", code, e)
+            new = []
+        if new and (not rows or mixed or new[-1][0] > rows[-1][0]):
+            rows = new
+    return rows
+
+
+def reprice(items, src):
+    """시총·YTD 를 마지막 종가로. 주식 수가 판정 때(10-30) 시총에서 구한 값과 크게 다르면 카부탄 발행주식수로 확인(jp_val.pick_shares) —
+    한 번 확인한 회사는 트레이딩뷰 값(shv)이 바뀔 때까지 다시 묻지 않음"""
+    prev = (jv.load(OUT, {}) or {}).get("items", {})
+    tv, today, ds = jv.tv_shares(), datetime.now(KST).date(), []
+    for c, o in items.items():
+        rows = daily(c, today)
+        if len(rows) < 2:
+            o["old"] = 1
+            continue
+        v = jv.rets(rows)
+        w, t = prev.get(c) or {}, tv.get(c)
+        if w.get("sh") and (not t or t in (w["sh"], w.get("shv"))):
+            sh = w["sh"]
+        elif t and (len(c) == 5 or c in TV_OK):   # 우선주(5자리)는 예전 시총이 보통주 값이라 비교하지 않음
+            sh = t
+        else:
+            p0 = jv.close_at(rows, "2026-10-30")
+            m0 = (src.get(c) or {}).get("mc")
+            sh = jv.pick_shares(c, tv, m0 * 1e8 / p0 if m0 and p0 else None)
+        if t and sh != t:
+            o["shv"] = t
+        o.update({"px": v["px"], "pd": v["pd"], "ytd": v["ytd"], "py": v["py"]})
+        ds.append(v["pd"])
+        if sh and v["pd"] >= (today - timedelta(days=14)).isoformat():
+            o["sh"], o["mc"] = sh, jv.mcap(sh, v["px"])
+        else:
+            o["old"] = 1
+    return max(set(ds), key=ds.count) if ds else None
+
+
 def main():
     src = json.load(open(SRC, encoding="utf-8"))
     mc = vantage_mcap()
@@ -66,9 +120,12 @@ def main():
         if x.get("amb"):
             it["note"] = x["amb"]
         items[code] = it
-    out = {"updated": datetime.now(KST).strftime("%Y-%m-%d"), "cats": CATS, "items": items}
+    asof = reprice(items, src)
+    items = dict(sorted(items.items(), key=lambda x: -(x[1].get("mc") or 0)))
+    out = {"updated": datetime.now(KST).strftime("%Y-%m-%d"), "asof": asof, "cats": CATS, "items": items}
     with open(OUT, "w", encoding="utf-8", newline="\n") as f:
         json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
+    print(f"기준일 {asof} · YTD {sum(1 for v in items.values() if v.get('ytd') is not None)}곳 · 예전 시총 그대로 {[c for c, v in items.items() if v.get('old')]}")
     print(f"완료 {len(items)}곳 · 애매 {sum(1 for v in items.values() if v.get('note'))} · "
           f"100억 시총 반영 {sum(1 for c in items if c in mc)} · {os.path.getsize(OUT) / 1e3:.0f}KB")
     print(" / ".join(f"{c}({sum(1 for v in items.values() if v['cat'] == c)})" for c in CATS))

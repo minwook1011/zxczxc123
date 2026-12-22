@@ -8,3 +8,9 @@ python -X utf8 tools\build_ret.py --force
 python -X utf8 tools\build_scr.py
 python -X utf8 tools\build_jx.py
 python -X utf8 tools\gpush.py "data: 일본 스크리닝 주가·수익률" docs/data/jp/px docs/data/jp/ret.json docs/data/jp/scr.json docs/data/jp/jx.json docs/data/jp/co tools/px_shares.json
+rem 2026-12-22: small-cap prices once a week (Friday 16:30 run) - about 1,800 files
+for /f %%h in ('powershell -NoProfile -Command "'' + [int](Get-Date).DayOfWeek + (Get-Date -Format HH)"') do set WH=%%h
+if "%WH%"=="516" (
+  python -X utf8 tools\build_small.py --px
+  python -X utf8 tools\gpush.py "data: 스몰캡 주가" docs/data/jp/small
+)

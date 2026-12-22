@@ -13,7 +13,12 @@
 
   python tools/build_small.py            카부탄 7일 지난 것만 다시 + 주가 갱신
   python tools/build_small.py --all      카부탄 전부 다시
+  python tools/build_small.py --px       카부탄은 안 받고 주가·시총·PER 만 최신 종가로(매일 돌리기용, 2026-12-22)
   python tools/build_small.py --limit 50 시험용
+
+  시총·PER(2026-12-22)  카부탄 값을 받은 날(b.d)의 시총·PER(b.mc·b.per)은 그대로 적어 두고, 화면 값은 마지막 종가로 다시 셈(tools/jp_val.py)
+        mc = 주식 수(sh, 자기주식 뺌) × 종가 · per = b.per × 종가 ÷ b.d 종가. 기준일은 회사마다 pd, 전체는 맨 위 asof. 실적을 받은 때는 fin_updated
+        다시 셈한 값이 조건(PER 15배 미만·시총 1,000억 엔 미만)을 벗어나거나 거래가 끊긴 회사는 items 에서 out_items 로 옮기고, 다시 들어오면 되돌린다
 """
 import json
 import os
@@ -25,7 +30,8 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from build_pxall import KST, ROOT, get, yahoo  # noqa: E402
+import jp_val as jv  # noqa: E402
+from build_pxall import KST, ROOT, get, sane, split_mixed, yahoo  # noqa: E402
 
 TOOLS = os.path.join(ROOT, "tools")
 KB = os.path.join(TOOLS, "small_cache", "kb")
@@ -139,6 +145,8 @@ def px(code):
     p = os.path.join(PX, f"{code}.json")
     old = load(p, [])
     new = yahoo(code, "1mo" if len(old) > 300 else "5y")
+    if new and old and split_mixed(old, new):   # 분할 — 옛 값과 섞이지 않게 통째로 다시
+        old, new = [], yahoo(code, "5y") or old
     if new:
         keep = {r[0]: r for r in old}
         keep.update({r[0]: r for r in new})
@@ -174,6 +182,76 @@ def enrich(items):
         o["c3"] = round((cl[-1] / cl[0] - 1) * 100, 1) if cl[0] else None
 
 
+def reprice(c, o, rows, tv):
+    """마지막 종가 기준 시총·PER·수익률 + 카드 차트 + 기업 창(co) 주가. 일봉이 없으면 그대로 둠(False)"""
+    rows = jv.closed(sane(rows))
+    b = o.get("b") or {}
+    p0 = jv.close_at(rows, b.get("d") or "")
+    if len(rows) < 2 or not p0:
+        return False
+    v = jv.rets(rows)
+    t = tv.get(c)
+    if not (o.get("sh") and (not t or t in (o["sh"], o.get("shv")))):   # 트레이딩뷰 값이 그대로면 확인해 둔 주식 수를 씀
+        o["sh"] = jv.pick_shares(c, tv, b["mc"] * 1e8 / p0 if b.get("mc") else None, o.get("sh"))
+    o.pop("shv", None)
+    if t and o["sh"] != t:
+        o["shv"] = t
+    o["mc"], o["per"] = jv.mcap(o["sh"], v["px"]), round(b["per"] * v["px"] / p0, 1) if b.get("per") else None
+    o["ytd"], o["py"], o["d"] = v["ytd"], v["py"], v["pd"]
+    json.dump({"d0": rows[0][0], "d1": rows[-1][0], "c": [rnd(r[4]) for r in rows]}, open(os.path.join(OUT, f"{c}.json"), "w", encoding="utf-8"), separators=(",", ":"))
+    p = os.path.join(OUT, "co", f"{c}.json")
+    d = load(p)
+    if d:
+        d.update({"mc": o["mc"], "per": o["per"], "px": jv.co_px(rows)})
+        json.dump(d, open(p, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    return True
+
+
+def split(res, every):
+    """조건을 지키는 회사 = items, 벗어난 회사 = out_items. 기준일(asof)·통과 수도 적음"""
+    ds = [o.get("d") for o in every.values() if o.get("d")]
+    asof = max(set(ds), key=ds.count) if ds else None
+    old = (datetime.strptime(asof, "%Y-%m-%d") - timedelta(days=7)).strftime("%Y-%m-%d") if asof else ""
+    ok = lambda o: (o.get("per") is not None and 0 < o["per"] < PER_MAX and o.get("mc") is not None and o["mc"] < MC_MAX
+                    and (o.get("d") or "") >= old)   # 일주일 넘게 거래가 없으면(상장폐지·정지) 뺌
+    order = sorted(every.items(), key=lambda x: -(x[1].get("mc") or 0))
+    res["items"], res["out_items"] = {c: o for c, o in order if ok(o)}, {c: o for c, o in order if not ok(o)}
+    res["asof"], res["n_pass"] = asof, len(res["items"])
+
+
+def px_only():
+    """--px: 지금 목록의 회사만 주가를 다시 받아 셈"""
+    os.makedirs(PX, exist_ok=True)
+    ip = os.path.join(OUT, "index.json")
+    res = load(ip)
+    every = {**res["items"], **(res.get("out_items") or {})}
+    for o in every.values():   # 처음 한 번 — 지금 적힌 값이 카부탄 값
+        o.setdefault("b", {"d": o.get("d"), "mc": o.get("mc"), "per": o.get("per")})
+    tv = jv.tv_shares()
+    bad, n = [], [0]
+
+    def one(c):
+        try:
+            ok = reprice(c, every[c], px(c), tv)
+        except Exception as e:
+            print("  [주가]", c, e, flush=True)
+            ok = False
+        with LOCK:
+            n[0] += 1
+            if not ok:
+                bad.append(c)
+            if n[0] % 200 == 0:
+                print(f"  주가 {n[0]}/{len(every)}", flush=True)
+    with ThreadPoolExecutor(4) as ex:
+        list(ex.map(one, list(every)))
+    enrich(every)
+    res.setdefault("fin_updated", res["updated"])
+    res["updated"] = datetime.now(KST).strftime("%Y-%m-%d %H:%M")
+    split(res, every)
+    json.dump(res, open(ip, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    print(f"스몰캡 주가 {len(every) - len(bad)}/{len(every)} · 기준일 {res['asof']} · 조건 통과 {res['n_pass']} · 벗어남 {len(res['out_items'])} · 못 고침 {bad}")
+
+
 def main(a):
     os.makedirs(KB, exist_ok=True)
     os.makedirs(PX, exist_ok=True)
@@ -201,6 +279,7 @@ def main(a):
     pas = [c for c, k in K.items() if k.get("per") is not None and 0 < k["per"] < PER_MAX and k.get("mc") is not None and k["mc"] < MC_MAX]
     print(f"카부탄 읽음 {len(K)}/{len(codes)} · 조건 통과 {len(pas)}", flush=True)
     items = {}
+    tv = jv.tv_shares()
 
     def two(c):
         k = K[c]
@@ -212,15 +291,9 @@ def main(a):
         if q and len(q) >= 3 and (q[-1][3] or 0) > 0 and (q[-2][3] or 0) <= 0 and (q[-3][3] or 0) <= 0:
             o["tb"] = 1                                           # 직전 2개 분기 연속 적자 → 흑자
         o["ld"] = (k.get("q8") or [[None] * 5])[-1][4]
+        o["b"] = {"d": k["at"], "mc": round(k["mc"]), "per": k["per"]}
         if rows:
-            cl = [r[4] for r in rows]
-            last = rows[-1]
-            y0 = [r[4] for r in rows if r[0] < f"{last[0][:4]}-01-01"]
-            o["ytd"] = round((last[4] / y0[-1] - 1) * 100, 1) if y0 else None
-            a1 = [r[4] for r in rows if r[0] <= (datetime.strptime(last[0], "%Y-%m-%d") - timedelta(days=365)).strftime("%Y-%m-%d")]
-            o["py"] = round((last[4] / a1[-1] - 1) * 100, 1) if a1 else None
-            o["d"] = last[0]
-            json.dump({"d0": rows[0][0], "d1": last[0], "c": [rnd(x) for x in cl]}, open(os.path.join(OUT, f"{c}.json"), "w", encoding="utf-8"), separators=(",", ":"))
+            reprice(c, o, rows, tv)
         with LOCK:
             items[c] = o
     with ThreadPoolExecutor(6) as ex:
@@ -229,22 +302,24 @@ def main(a):
         c = f[:-5]
         if f.endswith(".json") and f != "index.json" and c not in items:
             os.remove(os.path.join(OUT, f))
-    res = {"updated": datetime.now(KST).strftime("%Y-%m-%d %H:%M"), "rule": {"per_max": PER_MAX, "mc_max": MC_MAX},
-           "n_universe": len(U), "n_read": len(K), "n_pass": len(items), "items": dict(sorted(items.items(), key=lambda x: -x[1]["mc"]))}
-    enrich(res["items"])
+    now = datetime.now(KST).strftime("%Y-%m-%d %H:%M")
+    res = {"updated": now, "fin_updated": now, "rule": {"per_max": PER_MAX, "mc_max": MC_MAX},
+           "n_universe": len(U), "n_read": len(K), "items": {}}
+    enrich(items)
     try:   # 한국어 이름(2026-12-11 사용자: 일본어를 못 읽음) — tools/small_names_ko.json 캐시 + 번역
         import small_names_ko
-        ko = small_names_ko.fill({c: v.get("jn") or v.get("n") for c, v in res["items"].items()})
-        for c, v in res["items"].items():
+        ko = small_names_ko.fill({c: v.get("jn") or v.get("n") for c, v in items.items()})
+        for c, v in items.items():
             if ko.get(c):
                 v["n"] = ko[c]
     except Exception as e:
         print("  [이름 한국어] 실패", e)
+    split(res, items)
     json.dump(res, open(os.path.join(OUT, "index.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     print(f"스몰캡 {len(items)}곳 → docs/data/jp/small/index.json")
     try:   # 기업 창 상세(2026-12-11 사용자: 스몰캡 기업을 눌러도 일본 스크리닝처럼) — docs/data/jp/small/co/
         import build_small_co
-        build_small_co.run(res["items"])
+        build_small_co.run(items)
     except Exception as e:
         print("  [스몰캡 상세] 실패", e)
 
@@ -255,5 +330,7 @@ if __name__ == "__main__" and "--enrich" in sys.argv:   # 받지 않고 지금 �
     enrich(_d["items"])
     json.dump(_d, open(_p, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     print("칸 채움", sum(1 for v in _d["items"].values() if v.get("sp")), "/", len(_d["items"]))
+elif __name__ == "__main__" and "--px" in sys.argv:
+    px_only()
 elif __name__ == "__main__":
     main(sys.argv[1:])

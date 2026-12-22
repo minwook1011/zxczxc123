@@ -694,7 +694,7 @@ def us_fund(t, cik):
                 if y and m:
                     out[e] = y[0] - m[0]
                     break
-    rows, last = [], us_ends(ends)
+    rows, last, lab = [], us_ends(ends), US.labels(ends)   # 분기 이름은 fs.json 과 같은 방식(2026-12-22)
     for e in ends:
         if rev[e] is None or rev[e] <= 0:
             continue
@@ -703,7 +703,7 @@ def us_fund(t, cik):
             v["g"] = None
         if v["sg"] is not None and v["sg"] < 0:
             v["sg"] = None
-        rows.append({"p": US.fs_p(e), "e": last[e], **{k: x + 0.0 if x is not None else None for k, x in v.items()}})
+        rows.append({"p": US.fs_p(lab[e]), "e": last[e], **{k: x + 0.0 if x is not None else None for k, x in v.items()}})
     return rows, ob
 
 

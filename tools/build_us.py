@@ -6,11 +6,15 @@
   주가  야후 일봉 1년(전 종목 같은 날 기준으로 다시 계산). 1일·5일·1개월(21거래일)·3·6·12개월·52주 고점 대비·
         거래량 배수(오늘 ÷ 50일 평균)·RS(3·6·9·12개월 가중 수익률 백분위, 1~99)·6개월 추이
   시총  억달러. 100억 표에 있는 종목 = 100억 시총 × (지금 가격 ÷ 100억 가격). 없는 종목 = 나스닥 요약 시총(주식 수를 tools/us_shares.json 에 7일 보관)
-  일정  100억 earnings_dates(나스닥·야후 교차) 의 다음·지난 발표일 + 직전 cal.json 의 지난 날짜를 이어받음(지우지 않음)
+  일정  다음 발표일 = 100억 earnings_calendar.json 의 확정 날짜 → 트레이딩뷰 스캐너(전 종목 요청 한 번) → 100억 추정 날짜 순. 지난 발표일 = 트레이딩뷰
+        (2026-12-22 — 전에 쓰던 100억 earnings_dates.json 은 나스닥이 이 PC 에 403 을 주면서 11-10 에 멈춤. 다시 갱신되면(7일 안) 그쪽을 먼저 씀)
+        est(예상) = 회사가 날짜를 확정하지 않은 것. 트레이딩뷰는 장 전·후 시각까지 나온 날짜만 확정으로 본다
+        직전 cal.json 의 지난 날짜는 이어받되, 멈춘 원본의 예정일이라 실제 발표일과 다른 것은 뺀다
         지난 발표는 '발표 후 주가'(장 전 = 그날, 장 후·미정 = 다음 거래일 종가 등락)와 EPS 서프라이즈(100억 earnings_calendar.json)
   결과  docs/data/us/all.json   {updated, as_of, idx:{n,v,c}, count, stocks:[...]}
         docs/data/us/cal.json   {updated, n_universe, days:{"YYYY-MM-DD":[{t,n,en,sec,mc,tm,fq,eps,est,rx,rxd,sp}]}}  하루 안은 시총 큰 순
   python tools/build_us.py
+  python tools/build_us.py --cal    캘린더와 all.json 의 다음 발표일만(주가는 받지 않고 docs/data/us/sc/px 일봉으로 발표 후 주가 계산)
 """
 import json
 import os
@@ -175,7 +179,71 @@ def surprise(hist, d):
     return None if not best else {"sp": best["eps_surprise_pct"], "ea": best.get("eps_actual"), "ee": round(best["eps_estimate"], 2) if best.get("eps_estimate") is not None else None}
 
 
+def tv_dates():
+    """트레이딩뷰 스캐너 → {티커: {"last": {date, time}, "next": {date, time, eps_fc}}} (미 동부 날짜). 못 받으면 {}"""
+    et = timezone(timedelta(hours=-5))
+    tm = {-1: "pre", 1: "after"}
+    body = {"columns": ["earnings_release_date", "earnings_release_time", "earnings_release_next_date", "earnings_release_next_time",
+                        "earnings_per_share_forecast_next_fq"], "range": [0, 9000], "markets": ["america"],
+            "sort": {"sortBy": "market_cap_basic", "sortOrder": "desc"}}
+    try:
+        r = urllib.request.Request("https://scanner.tradingview.com/america/scan", data=json.dumps(body).encode(),
+                                   headers={"User-Agent": "Mozilla/5.0", "Content-Type": "application/json"})
+        d = json.loads(urllib.request.urlopen(r, timeout=60).read())["data"]
+    except Exception as e:
+        print("  [일정] 트레이딩뷰 못 받음", e)
+        return {}
+    day = lambda x: datetime.fromtimestamp(x, et).strftime("%Y-%m-%d")
+    out = {}
+    for x in d:
+        t = x["s"].split(":")[1]
+        if t in out:
+            continue
+        a, at, b, bt, eps = x["d"]
+        o = {}
+        if a:
+            o["last"] = {"date": day(a), "time": tm.get(at, "na")}
+        if b:
+            o["next"] = {"date": day(b), "time": tm.get(bt, "na"), "src": "tradingview",
+                         "eps_fc": None if eps is None else f"${eps:.2f}" if eps >= 0 else f"(${-eps:.2f})"}
+        out[t] = o
+    return out
+
+
+def fresh_dates(D, src, ec, univ, now):
+    """발표일을 최신 자료로 바꾼 D 와 원본 시각, 트레이딩뷰 표를 돌려줌(머리말 「일정」)"""
+    at = (src or "")[:10]
+    live = at >= (now - timedelta(days=7)).strftime("%Y-%m-%d")
+    tv = tv_dates()
+    today = (now - timedelta(hours=14)).strftime("%Y-%m-%d")   # 미 동부 날짜
+    out = {}
+    for t in univ:
+        e, v, c = dict(D.get(t) or {}), tv.get(t) or tv.get(t.replace("-", ".")) or {}, ec.get(t) or {}
+        cd = c.get("next_earnings_date") or ""
+        nx = v.get("next") or {}
+        nx = nx if nx.get("date", "") >= today else {}
+        if not (live and (e.get("next") or {}).get("date", "") >= today):
+            if cd >= today and not c.get("is_estimate"):
+                same = nx if nx.get("date") == cd else {}
+                e["next"] = {"date": cd, "time": same.get("time", "na"), "eps_fc": nx.get("eps_fc"), "est": False}
+            elif nx:
+                e["next"] = {**nx, "est": nx["time"] == "na"}
+            elif cd >= today:
+                e["next"] = {"date": cd, "time": "na", "est": True}
+            elif (e.get("next") or {}).get("date", "") < today:   # 지난 예정일은 다음 발표일이 아님
+                e["next"] = {}
+            else:
+                e["next"] = {**e["next"], "est": True}   # 멈춘 원본의 앞날 예정일 — 예상으로만
+        if v.get("last") and v["last"]["date"] > ((e.get("last") or {}).get("date") or ""):
+            e["last"] = v["last"]
+        out[t] = e
+    for t in D:
+        out.setdefault(t, D[t])
+    return out, (src if live else now.strftime("%Y-%m-%d %H:%M") + " KST"), tv, at
+
+
 def main():
+    cal_only = "--cal" in sys.argv
     ta = vjson(r"docs\data\ta\us.json")
     ed = vjson(r"docs\data\us\earnings_dates.json")
     ec = vjson(r"docs\earnings_calendar.json").get("calendar", {})
@@ -189,13 +257,22 @@ def main():
     SCR = load(os.path.join(OUT, "scr.json"), {})
     scr = {t: o for t, o in (SCR.get("items") or {}).items() if o.get("st") == "pass"}
     univ += [t for t in scr if t not in univ]
+    now = datetime.now(KST)
+    D, src, tv, src_at = fresh_dates(D, ed.get("updated"), ec, univ, now)
+    if cal_only:
+        A = load(os.path.join(OUT, "all.json"), {})
+        for r in A["stocks"]:
+            nx = (D.get(r["tk"]) or {}).get("next") or {}
+            r["nx"], r["nxt"] = nx.get("date"), nx.get("time")
+        json.dump(A, open(os.path.join(OUT, "all.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+        px = lambda t: [(x[0], x[4], x[5]) for x in load(os.path.join(OUT, "sc", "px", t + ".json"), [])]
+        return calendar(A["stocks"], {t: px(t) for t in univ}, D, ec, ko, univ, now, src, tv, src_at)
 
     with ThreadPoolExecutor(8) as ex:
         bars = dict(zip(univ, ex.map(chart, univ)))
     idx = chart("^GSPC", "5d")
 
     sh = load(SHARES, {})
-    now = datetime.now(KST)
     need = [t for t in univ if t not in T and bars.get(t) and (t not in sh or sh[t].get("at", "") < (now - timedelta(days=7)).strftime("%Y-%m-%d"))]
     with ThreadPoolExecutor(4) as ex:
         for t, (mc, sec) in zip(need, ex.map(nasdaq_mcap, need)):
@@ -256,7 +333,12 @@ def main():
     json.dump({"updated": now.strftime("%Y-%m-%d %H:%M"), "as_of": asof, "idx": iv, "count": len(rows), "src_ta": ta.get("generated_at"),
                "stocks": rows}, open(os.path.join(OUT, "all.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 
-    # ── 실적 캘린더 ──
+    calendar(rows, bars, D, ec, ko, univ, now, src, tv, src_at)
+    print(f"미국 전체 {len(rows)}종목(기준 {asof})")
+
+
+def calendar(rows, bars, D, ec, ko, univ, now, src, tv, src_at):
+    """실적 캘린더 → cal.json"""
     R = {r["tk"]: r for r in rows}
     old = load(os.path.join(OUT, "cal.json"), {}).get("days", {})
     days = {}
@@ -270,12 +352,18 @@ def main():
              "mc": r.get("mcap") or (D.get(t) or {}).get("mcap"), "tm": ev.get("time") or "na", "fq": ev.get("fq"), "eps": ev.get("eps_fc"),
              "est": bool(src_est)}
         lst = days.setdefault(d, [])
+        for x in lst:   # 새 원본에 없는 칸(회계분기·컨센서스)은 앞서 적어 둔 것을 지킴
+            if x["t"] == t:
+                o["fq"], o["eps"] = o["fq"] or x.get("fq"), o["eps"] or x.get("eps")
         lst[:] = [x for x in lst if x["t"] != t] + [o]
 
     for d, lst in old.items():           # 지난 날짜는 이어받음
         for o in lst:
             days.setdefault(d, []).append(dict(o))
     today = now.strftime("%Y-%m-%d")
+    for d in list(days):   # 멈춘 원본이 남긴 예정일(원본 시각 뒤 ~ 어제) 가운데 실제 발표일과 다른 것
+        if src_at < d < today:
+            days[d] = [o for o in days[d] if (tv.get(o["t"]) or {}).get("last", {}).get("date", d) == d]
     for t, e in D.items():
         ls, nx = e.get("last") or {}, e.get("next") or {}
         if ls.get("date"):
@@ -285,7 +373,7 @@ def main():
             for d in list(days):
                 if d >= today and d != nx["date"]:
                     days[d] = [x for x in days[d] if x["t"] != t]
-            put(nx["date"], t, nx, nx.get("src") == "yahoo" and not (e.get("yahoo") or {}).get("confirmed"))
+            put(nx["date"], t, nx, nx["est"] if "est" in nx else nx.get("src") == "yahoo" and not (e.get("yahoo") or {}).get("confirmed"))
     lo = (now - timedelta(days=70)).strftime("%Y-%m-%d")
     hi = (now + timedelta(days=130)).strftime("%Y-%m-%d")
     days = {d: v for d, v in days.items() if lo <= d <= hi and v}
@@ -306,9 +394,9 @@ def main():
             if r and r.get("mcap"):
                 o["mc"] = r["mcap"]
         lst.sort(key=lambda o: -(o.get("mc") or 0))
-    json.dump({"updated": now.strftime("%Y-%m-%d %H:%M"), "src": ed.get("updated"), "n_universe": len(univ), "days": dict(sorted(days.items()))},
+    json.dump({"updated": now.strftime("%Y-%m-%d %H:%M"), "src": src, "n_universe": len(univ), "days": dict(sorted(days.items()))},
               open(os.path.join(OUT, "cal.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
-    print(f"미국 전체 {len(rows)}종목(기준 {asof}) · 캘린더 {len(days)}일 {sum(len(v) for v in days.values())}건")
+    print(f"캘린더(원본 {src}) {len(days)}일 {sum(len(v) for v in days.values())}건")
 
 
 if __name__ == "__main__":

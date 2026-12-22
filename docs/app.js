@@ -974,7 +974,7 @@
     var chips = '<nav class="boards" id="ccats"><button data-cc="" aria-pressed="' + !S.ccat + '">전체<span>' + all.length + "</span></button>" + cats.map(function (k) { return '<button data-cc="' + esc(k) + '" aria-pressed="' + (S.ccat === k) + '">' + esc(k) + "<span>" + cnt(k) + "</span></button>"; }).join("") + "</nav>";
     var ctl = '<div class="ctl"><div class="fld q"><label for="cq">검색</label><input type="search" id="cq" placeholder="종목명 · 코드 · 분류" value="' + esc(S.cq) + '"></div><div class="count"><b>' + rows.length + "</b>개 종목</div></div>";
     var tb = '<div class="tbl-wrap"><table class="con-t"><thead><tr><th>종목</th><th>코드</th><th>분류</th><th class="r">시총(억엔)</th><th class="r">YTD</th><th>판</th><th>메모</th></tr></thead><tbody>' +
-      rows.map(function (o) { var p = pa[o.c]; return '<tr' + (p ? ' data-cp="' + esc(o.c) + '" class="hasch"' : "") + "><td><b>" + esc(o.n) + "</b>" + (o.jp && o.jp !== o.n ? '<span class="jp">' + esc(o.jp) + "</span>" : "") + '</td><td class="mono">' + esc(o.c) + "</td><td>" + esc(o.cat) + '</td><td class="r mono">' + num(o.mc) + '</td><td class="r">' + (p && p.ytd != null ? pct(p.ytd) : "—") + "</td><td>" + badges(o.c) + '</td><td class="nt">' + esc(o.note || "") + "</td></tr>"; }).join("") + "</tbody></table></div>";
+      rows.map(function (o) { var p = pa[o.c]; return '<tr' + (p ? ' data-cp="' + esc(o.c) + '" class="hasch"' : "") + "><td><b>" + esc(o.n) + "</b>" + (o.jp && o.jp !== o.n ? '<span class="jp">' + esc(o.jp) + "</span>" : "") + '</td><td class="mono">' + esc(o.c) + "</td><td>" + esc(o.cat) + '</td><td class="r mono">' + num(o.mc) + '</td><td class="r">' + (o.ytd != null ? pct(o.ytd) : p && p.ytd != null ? pct(p.ytd) : "—") + "</td><td>" + badges(o.c) + '</td><td class="nt">' + esc(o.note || "") + "</td></tr>"; }).join("") + "</tbody></table></div>";
     app.innerHTML = '<div class="wrap" id="view">' + head + chips + ctl + '<p class="stage-note">판(신고가·근접·턴어라운드·상한가)에 걸린 종목은 줄을 누르면 5년 차트가 열립니다.</p>' + tb + "</div>";
     app.querySelectorAll("#ccats button").forEach(function (b) { b.onclick = function () { S.ccat = b.dataset.cc; renderCon(); }; });
     var cq = document.getElementById("cq");
@@ -2783,7 +2783,7 @@
         (list.length > CAL_SHOW && !q ? '<button class="more" data-ucm="' + d + '">' + (open ? "접기" : "+" + (list.length - CAL_SHOW) + "곳 더 보기") + "</button>" : "") + "</section>";
     }).join("");
     var head = '<header class="jhd"><div class="hd"><div class="jbrand"><div class="eyebrow">NYSE · NASDAQ · Earnings Calendar</div><h1>미국 전체 종목</h1>' +
-      '<div class="sub">' + (S.ucal.n_universe || "—") + '종목 · 나스닥·야후 교차 발표일 <span class="mono">' + esc(S.ucal.src || "") + '</span> · 업데이트 <span class="mono">' + esc(S.ucal.updated || "") + "</span></div></div></div></header>";
+      '<div class="sub">' + (S.ucal.n_universe || "—") + '종목 · 지난 발표일은 SEC 공시, 앞날은 대부분 예상 날짜 · 업데이트 <span class="mono">' + esc(S.ucal.updated || "") + "</span></div></div></div></header>";
     var ctl = '<div class="ctl"><div class="fld q"><label for="ucq">검색</label><input type="search" id="ucq" placeholder="티커 · 종목명 · 업종" value="' + esc(S.ucq) + '"></div>' +
       '<div class="count"><span class="today">' + todayKo() + "</span> · 이 주 <b>" + (weeks[mon] || 0) + "</b>곳</div></div>";
     app.innerHTML = '<div class="wrap" id="view">' + head + utabs("uscal") + ctl +
