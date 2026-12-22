@@ -2320,6 +2320,13 @@
     "ord_info": 71.0,
     "ord_chem": 137.0,
     "ord_ec": 94.0
+   },
+   {
+    "x": "26.10",
+    "ord_all": 173.0,
+    "ord_info": null,
+    "ord_chem": 140.0,
+    "ord_ec": 194.0
    }
   ]
  }
