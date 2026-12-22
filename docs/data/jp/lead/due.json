@@ -1,7 +1,7 @@
 {
-"updated": "2026-12-18T18:49+09:00",
+"updated": "2026-12-22T10:59+09:00",
 "n": 1650,
-"late": 233,
+"late": 229,
 "items": [
 {
 "key": "m:jdsa_dept_sales.json",
@@ -26,7 +26,7 @@
 "last": "2026-06",
 "next": "2026-12-23",
 "late": true,
-"days": 24
+"days": 28
 },
 {
 "key": "m:mlit_rail_kanto.json",
@@ -40,16 +40,16 @@
 "file": "docs/data/jp/lead/macro/mlit_rail_kanto.json",
 "src": "国土交通省 鉄道輸送統計調査 旅客数量 運輸局別(e-Stat 0003423095) 関東 計",
 "url": "https://www.e-stat.go.jp/dbview?sid=0003423095",
-"rule": "国交省 航空·鉄道·自動車輸送統計 — 두 달 뒤 하순, 시각 미공표 · next 2026-12 하순(2026-08분)",
+"rule": "国交省 航空·鉄道·自動車輸送統計 — 두 달 뒤 하순, 시각 미공표 · next 2027-01 하순(예상, 2026-09분)",
 "slot": 14,
 "at": "14:00",
 "pub": "transport",
 "rel": "2026-11-25",
 "want": "2026-09",
-"last": "2026-07",
+"last": "2026-08",
 "next": "2026-12-25",
 "late": true,
-"days": 23
+"days": 27
 },
 {
 "key": "m:mlit_rail_kinki.json",
@@ -63,16 +63,16 @@
 "file": "docs/data/jp/lead/macro/mlit_rail_kinki.json",
 "src": "国土交通省 鉄道輸送統計調査 旅客数量 運輸局別(e-Stat 0003423095) 近畿",
 "url": "https://www.e-stat.go.jp/dbview?sid=0003423095",
-"rule": "国交省 航空·鉄道·自動車輸送統計 — 두 달 뒤 하순, 시각 미공표 · next 2026-12 하순(2026-08분)",
+"rule": "国交省 航空·鉄道·自動車輸送統計 — 두 달 뒤 하순, 시각 미공표 · next 2027-01 하순(예상, 2026-09분)",
 "slot": 14,
 "at": "14:00",
 "pub": "transport",
 "rel": "2026-11-25",
 "want": "2026-09",
-"last": "2026-07",
+"last": "2026-08",
 "next": "2026-12-25",
 "late": true,
-"days": 23
+"days": 27
 },
 {
 "key": "i:2938:s2",
@@ -95,7 +95,7 @@
 "last": "2026-06",
 "next": "2026-12-25",
 "late": true,
-"days": 22
+"days": 26
 },
 {
 "key": "m:jraia_pac.json",
@@ -117,31 +117,7 @@
 "last": "2026-06",
 "next": "2026-12-28",
 "late": true,
-"days": 21
-},
-{
-"key": "m:mhlw_kaigo_monthly.json",
-"type": "공용",
-"own": true,
-"n": "개호 서비스 수급자·비용·사업소(개호급부비 월보)",
-"cos": [
-"2175",
-"6184",
-"9262"
-],
-"file": "docs/data/jp/lead/macro/mhlw_kaigo_monthly.json",
-"src": "厚生労働省 介護給付費等実態統計 月報(e-Stat 파일 CSV) 第2表 介護サービス受給者数・費用額(要介護状態区分・サービス種類別)·第20表 請求事業所数(サービス種類別) — 審査月 기준",
-"url": "https://www.e-stat.go.jp/stat-search/files?toukei=00450049&tstat=000001123535",
-"rule": "厚労省 介護給付費等実態統計 — 심사월 3~4개월 뒤 월말, 시각 없음 · next 2026-11-下旬(2026-08 審査分)",
-"slot": 14,
-"at": "14:00",
-"pub": "kaigo",
-"rel": "2026-11-30",
-"want": "2026-08",
-"last": "2026-07",
-"next": "2026-12-28",
-"late": true,
-"days": 18
+"days": 25
 },
 {
 "key": "i:5038:x0",
@@ -161,33 +137,10 @@
 "pub": "kaigo",
 "rel": "2026-11-30",
 "want": "2026-08",
-"last": "2026-06",
-"next": "2026-12-28",
-"late": true,
-"days": 18
-},
-{
-"key": "i:5038:r1",
-"type": "원장",
-"own": true,
-"n": "개호보험(일본 전국)",
-"cos": [
-"5038"
-],
-"file": "docs/data/jp/lead/5038.json",
-"item": "r1",
-"src": "厚生労働省 介護給付費等実態統計 月報 第20表 請求事業所数(訪問看護·訪問看護ステーション, 審査月 기준)",
-"url": "",
-"rule": "厚労省 介護給付費等実態統計 — 심사월 3~4개월 뒤 월말, 시각 없음",
-"slot": 14,
-"at": "14:00",
-"pub": "kaigo",
-"rel": "2026-11-30",
-"want": "2026-08",
 "last": "2026-07",
 "next": "2026-12-28",
 "late": true,
-"days": 18
+"days": 22
 },
 {
 "key": "i:9699:x1",
@@ -210,7 +163,7 @@
 "last": "2026-09",
 "next": "2026-12-28",
 "late": true,
-"days": 18
+"days": 22
 },
 {
 "key": "i:9699:x0",
@@ -233,7 +186,7 @@
 "last": "2026-09",
 "next": "2026-12-28",
 "late": true,
-"days": 18
+"days": 22
 },
 {
 "key": "m:mlit_bizhotel_occ_pref.json",
@@ -256,7 +209,7 @@
 "last": "2026-09",
 "next": "2026-12-28",
 "late": true,
-"days": 18
+"days": 22
 },
 {
 "key": "m:mlit_hotel_guests_pref.json",
@@ -282,7 +235,7 @@
 "last": "2026-09",
 "next": "2026-12-28",
 "late": true,
-"days": 18
+"days": 22
 },
 {
 "key": "m:mlit_hotel_occ_city_pref.json",
@@ -304,7 +257,7 @@
 "last": "2026-09",
 "next": "2026-12-28",
 "late": true,
-"days": 18
+"days": 22
 },
 {
 "key": "m:mlit_foreign_guests_pref.json",
@@ -327,7 +280,7 @@
 "last": "2026-09",
 "next": "2026-12-28",
 "late": true,
-"days": 18
+"days": 22
 },
 {
 "key": "i:7309:x0",
@@ -350,7 +303,7 @@
 "last": "2026-09",
 "next": "2026-12-31",
 "late": true,
-"days": 18
+"days": 22
 },
 {
 "key": "i:7803:r1",
@@ -373,7 +326,7 @@
 "last": "2026-09",
 "next": "2026-12-31",
 "late": true,
-"days": 18
+"days": 22
 },
 {
 "key": "i:6547:x0",
@@ -396,7 +349,7 @@
 "last": "2026-09",
 "next": "2026-12-28",
 "late": true,
-"days": 18
+"days": 22
 },
 {
 "key": "i:6284:r0",
@@ -419,7 +372,7 @@
 "last": "2026-08",
 "next": "2026-12-31",
 "late": true,
-"days": 18
+"days": 22
 },
 {
 "key": "i:6284:r2",
@@ -442,7 +395,7 @@
 "last": "2026-08",
 "next": "2026-12-31",
 "late": true,
-"days": 18
+"days": 22
 },
 {
 "key": "i:8920:x0",
@@ -465,7 +418,7 @@
 "last": "2026-09",
 "next": "2026-12-28",
 "late": true,
-"days": 18
+"days": 22
 },
 {
 "key": "i:9271:x0",
@@ -488,7 +441,7 @@
 "last": "2026-09",
 "next": "2026-12-28",
 "late": true,
-"days": 18
+"days": 22
 },
 {
 "key": "i:6229:r4",
@@ -511,7 +464,7 @@
 "last": "2025-06",
 "next": "2026-12-31",
 "late": true,
-"days": 18
+"days": 22
 },
 {
 "key": "i:6229:r6",
@@ -534,7 +487,7 @@
 "last": "2025-06",
 "next": "2026-12-31",
 "late": true,
-"days": 18
+"days": 22
 },
 {
 "key": "i:4650:r0",
@@ -554,10 +507,10 @@
 "pub": "shogai",
 "rel": "2026-11-30",
 "want": "2026-10",
-"last": "2026-07",
+"last": "2026-08",
 "next": "2026-12-31",
 "late": true,
-"days": 18
+"days": 22
 },
 {
 "key": "i:5258:r3",
@@ -580,7 +533,7 @@
 "last": "2026-06",
 "next": "2026-12-31",
 "late": true,
-"days": 18
+"days": 22
 },
 {
 "key": "i:6284:r4",
@@ -603,7 +556,7 @@
 "last": "2026-08",
 "next": "2026-12-31",
 "late": true,
-"days": 18
+"days": 22
 },
 {
 "key": "m:px_jetfuel.json",
@@ -627,7 +580,7 @@
 "last": "2026-08",
 "next": "2026-12-31",
 "late": true,
-"days": 18
+"days": 22
 },
 {
 "key": "i:3452:x0",
@@ -650,7 +603,7 @@
 "last": "2026-09",
 "next": "2026-12-28",
 "late": true,
-"days": 18
+"days": 22
 },
 {
 "key": "i:184A:cls",
@@ -673,29 +626,7 @@
 "last": "2026-04",
 "next": "2026-12-31",
 "late": true,
-"days": 18
-},
-{
-"key": "m:jma_quake.json",
-"type": "공용",
-"own": true,
-"n": "지진 횟수(진도1·4 이상)",
-"cos": [
-"4058"
-],
-"file": "docs/data/jp/lead/macro/jma_quake.json",
-"src": "気象庁 震度データベース検索（地震回数の集計：月別回数、最大震度1以上）",
-"url": "https://www.data.jma.go.jp/eqdb/data/shindo/",
-"rule": "気象庁 過去の気象データ(월값) — 다음 달 1일(확정값 14:00 무렵) · next 수시(며칠 지연)",
-"slot": 14,
-"at": "14:00",
-"pub": "jma",
-"rel": "2026-12-01",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-04",
-"late": true,
-"days": 17
+"days": 22
 },
 {
 "key": "i:3659:ip2",
@@ -718,7 +649,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:3659:ip3",
@@ -741,7 +672,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:3765:r4",
@@ -764,7 +695,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:3659:ip4",
@@ -787,7 +718,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:3659:ip1",
@@ -810,7 +741,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:3851:ip2",
@@ -833,7 +764,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:7832:r8",
@@ -856,7 +787,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:7846:ip1",
@@ -879,7 +810,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:3765:r2",
@@ -902,7 +833,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:4680:ip2",
@@ -925,7 +856,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:7974:hot1",
@@ -948,7 +879,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:3851:r3",
@@ -971,7 +902,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:8008:ip1",
@@ -994,7 +925,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:5892:ip1",
@@ -1017,7 +948,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:2670:ip1",
@@ -1040,7 +971,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:7860:ip1",
@@ -1063,7 +994,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:7458:ip1",
@@ -1086,7 +1017,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:6758:ip3",
@@ -1109,7 +1040,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:5892:ip2",
@@ -1132,7 +1063,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:3046:ip1",
@@ -1155,7 +1086,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:2264:ip3",
@@ -1178,7 +1109,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:7860:ip2",
@@ -1201,7 +1132,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:7694:ip1",
@@ -1224,7 +1155,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:4691:ip1",
@@ -1247,7 +1178,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:2121:ip1",
@@ -1270,7 +1201,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:5332:ip2",
@@ -1293,7 +1224,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:7640:ip1",
@@ -1316,7 +1247,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:9271:ip2",
@@ -1339,7 +1270,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:7860:ip4",
@@ -1362,7 +1293,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:9271:ip1",
@@ -1385,7 +1316,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:7832:ip5",
@@ -1408,7 +1339,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:4343:ip2",
@@ -1431,7 +1362,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:8179:ip1",
@@ -1454,7 +1385,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:9861:ip1",
@@ -1477,7 +1408,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:4337:ip1",
@@ -1500,7 +1431,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:5244:ip1",
@@ -1523,7 +1454,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:3851:ip3",
@@ -1546,7 +1477,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:3635:r0",
@@ -1569,7 +1500,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:2121:ip2",
@@ -1592,7 +1523,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:2872:ip1",
@@ -1615,7 +1546,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:3028:ip3",
@@ -1638,7 +1569,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:3758:ip1",
@@ -1661,7 +1592,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:3758:ip2",
@@ -1684,7 +1615,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:3911:ip1",
@@ -1707,7 +1638,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:5332:ip1",
@@ -1730,7 +1661,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:2674:ip1",
@@ -1753,7 +1684,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:7793:ip1",
@@ -1776,7 +1707,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:3932:ip3",
@@ -1799,7 +1730,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:3911:ip3",
@@ -1822,7 +1753,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:7952:ip1",
@@ -1845,7 +1776,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:7952:ip2",
@@ -1868,7 +1799,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:7832:ip4",
@@ -1891,7 +1822,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:7832:ip1",
@@ -1914,7 +1845,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:8136:ip4",
@@ -1937,7 +1868,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:7550:ip1",
@@ -1960,7 +1891,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:4176:ip1",
@@ -1983,7 +1914,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:7792:ip1",
@@ -2006,7 +1937,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:3028:ip2",
@@ -2029,7 +1960,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:3333:ip1",
@@ -2052,7 +1983,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:9900:ip1",
@@ -2075,7 +2006,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:7806:ip1",
@@ -2098,7 +2029,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:8136:ip3",
@@ -2121,7 +2052,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:7309:ip1",
@@ -2144,7 +2075,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:9417:ip1",
@@ -2167,7 +2098,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:7974:ip1",
@@ -2190,7 +2121,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:3563:ip1",
@@ -2213,7 +2144,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:3791:r0",
@@ -2236,7 +2167,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:3028:ip1",
@@ -2259,7 +2190,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:3656:ip2",
@@ -2282,7 +2213,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:7974:ip5",
@@ -2305,7 +2236,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:2531:ip2",
@@ -2328,7 +2259,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:2791:ip1",
@@ -2351,7 +2282,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:7990:ip1",
@@ -2374,7 +2305,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:9633:ip1",
@@ -2397,7 +2328,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:8207:ip1",
@@ -2420,7 +2351,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:3851:ip1",
@@ -2443,7 +2374,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:7867:ip1",
@@ -2466,7 +2397,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:7974:ip4",
@@ -2489,7 +2420,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:3932:ip1",
@@ -2512,7 +2443,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:3911:ip2",
@@ -2535,7 +2466,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:3556:ip1",
@@ -2558,7 +2489,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:3791:ip1",
@@ -2581,7 +2512,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:2670:ip2",
@@ -2604,7 +2535,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:3932:ip4",
@@ -2627,7 +2558,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:5244:ip2",
@@ -2650,7 +2581,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:7803:ip3",
@@ -2673,7 +2604,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:3197:ip1",
@@ -2696,7 +2627,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:3765:ip1",
@@ -2719,7 +2650,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:3086:ip1",
@@ -2742,7 +2673,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:9766:ip5",
@@ -2765,7 +2696,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:3656:ip1",
@@ -2788,7 +2719,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:2264:ip1",
@@ -2811,7 +2742,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:2264:ip2",
@@ -2834,7 +2765,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:8136:ip2",
@@ -2857,7 +2788,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:4644:ip1",
@@ -2880,7 +2811,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:6238:ip2",
@@ -2903,7 +2834,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:8255:ip1",
@@ -2926,7 +2857,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:9278:ip1",
@@ -2949,7 +2880,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:7867:ip2",
@@ -2972,7 +2903,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:6238:ip1",
@@ -2995,7 +2926,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:9766:ip1",
@@ -3018,7 +2949,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:6547:ip1",
@@ -3041,7 +2972,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:7974:ip2",
@@ -3064,7 +2995,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:2702:ip1",
@@ -3087,7 +3018,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:9766:ip2",
@@ -3110,7 +3041,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:2702:ip2",
@@ -3133,7 +3064,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:9823:ip1",
@@ -3156,7 +3087,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:7974:ip3",
@@ -3179,7 +3110,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:8252:ip1",
@@ -3202,7 +3133,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:4424:ip1",
@@ -3225,7 +3156,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:472A:ip1",
@@ -3248,7 +3179,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:4644:ip2",
@@ -3271,7 +3202,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:4343:ip1",
@@ -3294,7 +3225,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:3415:ip1",
@@ -3317,7 +3248,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:7906:ip1",
@@ -3340,7 +3271,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:4680:ip1",
@@ -3363,7 +3294,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:3556:ip2",
@@ -3386,7 +3317,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:7522:ip1",
@@ -3409,7 +3340,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:7832:ip2",
@@ -3432,7 +3363,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:7803:ip1",
@@ -3455,7 +3386,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:7832:ip3",
@@ -3478,7 +3409,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:3635:ip3",
@@ -3501,7 +3432,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:3635:ip1",
@@ -3524,7 +3455,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:3058:ip1",
@@ -3547,7 +3478,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:3099:ip1",
@@ -3570,7 +3501,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:5537:gt3",
@@ -3593,7 +3524,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:9956:ip1",
@@ -3616,7 +3547,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:3097:ip1",
@@ -3639,7 +3570,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:3635:ip2",
@@ -3662,7 +3593,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:9616:ip1",
@@ -3685,7 +3616,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:9900:ip2",
@@ -3708,7 +3639,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:138A:ip1",
@@ -3731,7 +3662,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:3791:ip2",
@@ -3754,7 +3685,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:3932:ip5",
@@ -3777,7 +3708,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:7803:ip2",
@@ -3800,7 +3731,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:8291:ip1",
@@ -3823,7 +3754,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:3563:ip2",
@@ -3846,7 +3777,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:2531:ip1",
@@ -3869,7 +3800,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:9766:ip4",
@@ -3892,7 +3823,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:4755:ip1",
@@ -3915,7 +3846,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:7860:ip3",
@@ -3938,7 +3869,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:8200:ip1",
@@ -3961,7 +3892,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:9417:ip2",
@@ -3984,7 +3915,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:3791:ip3",
@@ -4007,7 +3938,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:9766:ip3",
@@ -4030,7 +3961,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:1375:ip1",
@@ -4053,7 +3984,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:6758:ip1",
@@ -4076,7 +4007,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:2819:ip1",
@@ -4099,7 +4030,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:3659:r3",
@@ -4122,7 +4053,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:7944:ip2",
@@ -4145,7 +4076,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:3656:r3",
@@ -4168,7 +4099,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:3656:ip3",
@@ -4191,7 +4122,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:6758:ip2",
@@ -4214,7 +4145,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:7990:ip2",
@@ -4237,7 +4168,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:3932:ip2",
@@ -4260,7 +4191,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:6758:hot1",
@@ -4283,7 +4214,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:8136:ip1",
@@ -4306,7 +4237,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:3659:gt",
@@ -4329,7 +4260,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:7974:gt",
@@ -4352,7 +4283,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:3635:r2",
@@ -4375,7 +4306,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:3765:ip2",
@@ -4398,7 +4329,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:7944:ip1",
@@ -4421,7 +4352,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:9766:gt",
@@ -4444,7 +4375,7 @@
 "last": null,
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:6572:r2",
@@ -4467,7 +4398,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:7090:r1",
@@ -4490,7 +4421,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:7791:r8",
@@ -4513,7 +4444,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:7782:r2",
@@ -4536,7 +4467,7 @@
 "last": "2026-08",
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:7792:x0",
@@ -4559,7 +4490,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:9564:r0",
@@ -4582,7 +4513,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:9831:r4",
@@ -4605,7 +4536,7 @@
 "last": "2026-10",
 "next": "2027-01-06",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:9831:mo",
@@ -4628,7 +4559,7 @@
 "last": "2026-09",
 "next": "2027-01-06",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:9045:mo",
@@ -4651,30 +4582,7 @@
 "last": "2026-10",
 "next": "2027-01-06",
 "late": true,
-"days": 15
-},
-{
-"key": "i:9204:mo",
-"type": "월차",
-"own": true,
-"n": "월차: 全路線 객수",
-"cos": [
-"9204"
-],
-"file": "docs/data/jp/lead/9204.json",
-"item": "mo",
-"src": "회사 月次 공시(TDnet·회사 IR) — jp_monthly 원장",
-"url": "https://www.skymark.co.jp/ja/company/traffic_and_capacity_statistics/__icsFiles/afieldfile/2026/10/16/202609_investor_loadfactor.pdf",
-"rule": "회사 월차(일반) — 상장사 월차 대부분 15:30(장 마감 뒤), 1~5영업일",
-"slot": 14,
-"at": "15:30",
-"pub": "co_monthly",
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-06",
-"late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:9706:mo",
@@ -4697,30 +4605,7 @@
 "last": "2026-09",
 "next": "2027-01-06",
 "late": true,
-"days": 15
-},
-{
-"key": "i:7522:mo",
-"type": "월차",
-"own": true,
-"n": "월차: 국내 外食기존점 サブウェイ除く 매출 YoY",
-"cos": [
-"7522"
-],
-"file": "docs/data/jp/lead/7522.json",
-"item": "mo",
-"src": "회사 月次 공시(TDnet·회사 IR) — jp_monthly 원장",
-"url": "https://www.watami.co.jp/ir/library/recent/fy2026/",
-"rule": "회사 월차(일반) — 상장사 월차 대부분 15:30(장 마감 뒤), 1~5영업일",
-"slot": 14,
-"at": "15:30",
-"pub": "co_monthly",
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-06",
-"late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:9206:mo",
@@ -4743,7 +4628,7 @@
 "last": "2026-10",
 "next": "2027-01-06",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:7043:mo",
@@ -4766,30 +4651,7 @@
 "last": "2026-09",
 "next": "2027-01-06",
 "late": true,
-"days": 15
-},
-{
-"key": "i:3461:mo",
-"type": "월차",
-"own": true,
-"n": "월차: 전사 クラリス登録室数",
-"cos": [
-"3461"
-],
-"file": "docs/data/jp/lead/3461.json",
-"item": "mo",
-"src": "회사 月次 공시(TDnet·회사 IR) — jp_monthly 원장",
-"url": "https://www.release.tdnet.info/inbs/140120261020553276.pdf",
-"rule": "회사 월차(일반) — 상장사 월차 대부분 15:30(장 마감 뒤), 1~5영업일",
-"slot": 14,
-"at": "15:30",
-"pub": "co_monthly",
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-06",
-"late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:9519:mo",
@@ -4812,7 +4674,7 @@
 "last": "2026-10",
 "next": "2027-01-06",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:9513:mo",
@@ -4835,7 +4697,7 @@
 "last": "2026-10",
 "next": "2027-01-06",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:9616:mo",
@@ -4858,7 +4720,7 @@
 "last": "2026-10",
 "next": "2027-01-06",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:6768:mo",
@@ -4881,7 +4743,7 @@
 "last": "2026-10",
 "next": "2027-01-06",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:4015:mo",
@@ -4904,7 +4766,7 @@
 "last": "2026-10",
 "next": "2027-01-06",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:9831:r2",
@@ -4927,7 +4789,7 @@
 "last": "2026-10",
 "next": "2027-01-06",
 "late": true,
-"days": 15
+"days": 19
 },
 {
 "key": "i:6098:x1",
@@ -4950,7 +4812,7 @@
 "last": "2026-10",
 "next": "2027-01-04",
 "late": true,
-"days": 14
+"days": 18
 },
 {
 "key": "i:6098:r4",
@@ -4973,7 +4835,7 @@
 "last": "2026-10",
 "next": "2027-01-07",
 "late": true,
-"days": 11
+"days": 15
 },
 {
 "key": "i:6098:r8",
@@ -4996,7 +4858,7 @@
 "last": "2026-10",
 "next": "2027-01-07",
 "late": true,
-"days": 11
+"days": 15
 },
 {
 "key": "i:6571:r2",
@@ -5019,7 +4881,7 @@
 "last": "2026-09",
 "next": "2027-01-08",
 "late": true,
-"days": 11
+"days": 15
 },
 {
 "key": "m:boj_emoney.json",
@@ -5041,57 +4903,7 @@
 "last": "2026-09",
 "next": "2027-01-12",
 "late": true,
-"days": 10
-},
-{
-"key": "m:antiphishing_reports.json",
-"type": "공용",
-"own": true,
-"n": "피싱 신고 건수",
-"cos": [
-"153A",
-"2326",
-"4258",
-"4475",
-"4476",
-"4847"
-],
-"file": "docs/data/jp/lead/macro/antiphishing_reports.json",
-"src": "フィッシング対策協議会 月次報告書 フィッシング報告件数",
-"url": "https://www.antiphishing.jp/report/monthly/",
-"rule": "フィッシング対策協議会 · next 2026-12-中旬(11월분)",
-"slot": 14,
-"at": "14:00",
-"pub": "phish",
-"rel": "2026-12-10",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-12",
-"late": true,
-"days": 8
-},
-{
-"key": "i:7272:r4",
-"type": "원장",
-"own": true,
-"n": "야마하(인도)",
-"cos": [
-"7272"
-],
-"file": "docs/data/jp/lead/7272.json",
-"item": "r4",
-"src": "Rushlane 월간 'Yamaha Sales Breakup' 기사(SIAM 집계 제조사 국내 출하 기준) — https://www.rushlane.com/tag/yamaha-sales",
-"url": "",
-"rule": "인도 SIAM",
-"slot": 14,
-"at": "14:00",
-"pub": "siam",
-"rel": "2026-12-14",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-12",
-"late": true,
-"days": 4
+"days": 14
 },
 {
 "key": "m:us_retail_auto_parts.json",
@@ -5113,7 +4925,7 @@
 "last": "2026-10",
 "next": "2027-01-15",
 "late": true,
-"days": 3
+"days": 7
 },
 {
 "key": "i:7219:x0",
@@ -5136,30 +4948,7 @@
 "last": "2026-10",
 "next": "2027-01-15",
 "late": true,
-"days": 3
-},
-{
-"key": "i:194A:r0",
-"type": "원장",
-"own": true,
-"n": "아니콤 보유 계약 건수(월차)",
-"cos": [
-"194A"
-],
-"file": "docs/data/jp/lead/194A.json",
-"item": "r0",
-"src": "アニコムHD 月次(TDnet)",
-"url": "",
-"rule": "アニコム 월차 — TDnet 공시 시각(최근 6~8개월)",
-"slot": 14,
-"at": "15:30",
-"pub": "co_8715",
-"rel": "2026-12-15",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-15",
-"late": true,
-"days": 3
+"days": 7
 },
 {
 "key": "m:moj_japanese_departures.json",
@@ -5183,7 +4972,7 @@
 "last": "2026-09",
 "next": "2027-01-15",
 "late": true,
-"days": 3
+"days": 7
 },
 {
 "key": "m:moj_haneda_immigration.json",
@@ -5205,7 +4994,7 @@
 "last": "2026-09",
 "next": "2027-01-15",
 "late": true,
-"days": 3
+"days": 7
 },
 {
 "key": "i:7048:r3",
@@ -5228,7 +5017,7 @@
 "last": "2026-09",
 "next": "2027-01-15",
 "late": true,
-"days": 3
+"days": 7
 },
 {
 "key": "i:2264:r8",
@@ -5251,7 +5040,7 @@
 "last": "2026-09",
 "next": "2027-01-18",
 "late": true,
-"days": 2
+"days": 6
 },
 {
 "key": "i:2264:r10",
@@ -5274,7 +5063,7 @@
 "last": "2026-09",
 "next": "2027-01-18",
 "late": true,
-"days": 2
+"days": 6
 },
 {
 "key": "i:7309:r6",
@@ -5297,7 +5086,7 @@
 "last": "2026-09",
 "next": "2027-01-18",
 "late": true,
-"days": 2
+"days": 6
 },
 {
 "key": "i:7309:r8",
@@ -5320,7 +5109,7 @@
 "last": "2026-09",
 "next": "2027-01-18",
 "late": true,
-"days": 2
+"days": 6
 },
 {
 "key": "i:7309:r10",
@@ -5343,7 +5132,7 @@
 "last": "2026-09",
 "next": "2027-01-18",
 "late": true,
-"days": 2
+"days": 6
 },
 {
 "key": "i:5246:x0",
@@ -5366,7 +5155,122 @@
 "last": "2026-10",
 "next": "2027-01-18",
 "late": true,
-"days": 0
+"days": 4
+},
+{
+"key": "i:9890:r3",
+"type": "원장",
+"own": true,
+"n": "전국 전점 전년비",
+"cos": [
+"9890"
+],
+"file": "docs/data/jp/lead/9890.json",
+"item": "r3",
+"src": "神戸物産(3038) 月次 — jp_monthly(TDnet) 業務スーパー向け商品出荷",
+"url": "",
+"rule": "神戸物産 월차 — TDnet 공시 시각(최근 6~8개월)",
+"slot": 14,
+"at": "15:30",
+"pub": "co_3038",
+"rel": "2026-12-21",
+"want": "2026-11",
+"last": "2026-10",
+"next": "2027-01-20",
+"late": true,
+"days": 1
+},
+{
+"key": "i:4847:r1",
+"type": "원장",
+"own": true,
+"n": "주요 26사",
+"cos": [
+"4847"
+],
+"file": "docs/data/jp/lead/4847.json",
+"item": "r1",
+"src": "日本クレジット協会 クレジットカード動態調査(月次, dynamicsurvey_creditcard_list.xlsx). 2023년은 2024년 값÷(1+전년동월비)로 역산",
+"url": "",
+"rule": "日本クレジット協会 — 약 두 달 늦음",
+"slot": 14,
+"at": "15:00",
+"pub": "credit",
+"rel": "2026-12-21",
+"want": "2026-10",
+"last": "2026-09",
+"next": "2027-01-20",
+"late": true,
+"days": 1
+},
+{
+"key": "i:4755:r6",
+"type": "원장",
+"own": true,
+"n": "주요 26사",
+"cos": [
+"4755"
+],
+"file": "docs/data/jp/lead/4755.json",
+"item": "r6",
+"src": "日本クレジット協会「クレジットカード動態調査」(주요 26사) 월차 — dynamicsurvey_creditcard_list.xlsx",
+"url": "",
+"rule": "日本クレジット協会 — 약 두 달 늦음",
+"slot": 14,
+"at": "15:00",
+"pub": "credit",
+"rel": "2026-12-21",
+"want": "2026-10",
+"last": "2026-09",
+"next": "2027-01-20",
+"late": true,
+"days": 1
+},
+{
+"key": "i:4755:r8",
+"type": "원장",
+"own": true,
+"n": "주요 26사",
+"cos": [
+"4755"
+],
+"file": "docs/data/jp/lead/4755.json",
+"item": "r8",
+"src": "日本クレジット協会「クレジットカード動態調査」(주요 26사) 월차 — dynamicsurvey_creditcard_list.xlsx",
+"url": "",
+"rule": "日本クレジット協会 — 약 두 달 늦음",
+"slot": 14,
+"at": "15:00",
+"pub": "credit",
+"rel": "2026-12-21",
+"want": "2026-10",
+"last": "2026-09",
+"next": "2027-01-20",
+"late": true,
+"days": 1
+},
+{
+"key": "i:9890:r1",
+"type": "원장",
+"own": true,
+"n": "직할 에어리어 기존점 전년비",
+"cos": [
+"9890"
+],
+"file": "docs/data/jp/lead/9890.json",
+"item": "r1",
+"src": "神戸物産(3038) 月次 — jp_monthly(TDnet) 業務スーパー向け商品出荷",
+"url": "",
+"rule": "神戸物産 월차 — TDnet 공시 시각(최근 6~8개월)",
+"slot": 14,
+"at": "15:30",
+"pub": "co_3038",
+"rel": "2026-12-21",
+"want": "2026-11",
+"last": "2026-10",
+"next": "2027-01-20",
+"late": true,
+"days": 1
 }
 ],
 "stale": []

@@ -307,6 +307,11 @@
       "2026-10",
       82563.0,
       "mo"
+     ],
+     [
+      "2026-11",
+      83117,
+      "mo"
      ]
     ],
     "src": [
@@ -316,7 +321,7 @@
       "freq": "월(다음 달 초~중순)",
       "auto": "반자동",
       "how": "월 1회 jp_monthly 다시 받기",
-      "url": "https://www.release.tdnet.info/inbs/140120261020553276.pdf"
+      "url": "https://www.release.tdnet.info/inbs/140120261217598453.pdf"
      }
     ]
    },
