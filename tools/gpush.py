@@ -198,7 +198,15 @@ def run():
         paths.append(IDX)
     if git("status", "--porcelain", "--", PDFJ).stdout.strip():   # 결산단신 PDF 목록(research_queue 가 단신을 받으면 갱신, 2026-11-13)
         paths.append(PDFJ)
+    pend = os.path.join(ROOT, "tools", ".fill_paths.json")   # fill_report.py 가 채운 파일(2026-12-22) — 부른 쪽이 몰라도 같이 올린다
+    if os.path.exists(pend):
+        try:
+            paths += [p for p in json.load(open(pend, encoding="utf-8")) if p not in paths and os.path.exists(os.path.join(ROOT, p))]
+        except ValueError:
+            pass
     git("add", "--", *paths)
+    if os.path.exists(pend):
+        os.remove(pend)
     if git("diff", "--cached", "--quiet", ok=True).returncode == 0:
         git("fetch", "-q", "origin", ok=True)   # 다른 회차가 커밋만 하고 못 올린 것(자동 커밋 등)이 남아 있으면 그것만 올린다(2026-11-03)
         if git("rev-list", "--count", "origin/main..HEAD", ok=True).stdout.strip() in ("", "0"):

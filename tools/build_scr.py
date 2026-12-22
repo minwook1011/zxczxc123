@@ -149,7 +149,8 @@ def shares(c):
     return bx.shares_of(bx.zip_of(c, used[0]["doc"])) if used else None
 
 
-def main():
+def main(only=None):
+    """only = 코드 집합이면 그 회사만 다시 계산해 기존 표에 끼운다(fill_report.py)."""
     rep = reported()
     global RIX
     RIX = rd(os.path.join(JP, "research", "index.json"), {}).get("items", {})
@@ -160,10 +161,13 @@ def main():
     qh = rd(os.path.join(ROOT, "tools", "qhist", "jp.json"), {})
     old = rd(OUT, {}).get("items", {})
     today = date.today()
-    sync_co_px()   # 먼저 맞춰 두면 아래 co_px 가 야후를 다시 부르지 않는다
+    if not only:
+        sync_co_px()   # 먼저 맞춰 두면 아래 co_px 가 야후를 다시 부르지 않는다
     tv = jv.tv_shares()
-    out = {}
+    out = dict(old) if only else {}
     for c, t in pipe.items():
+        if only and c not in only:
+            continue
         if t.get("stage", 1) < 2 and c not in rep:
             continue
         r, card = s1.get(c, {}), t["cards"].get(str(t["stage"])) or t["cards"].get("2") or {}

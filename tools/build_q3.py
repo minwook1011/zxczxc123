@@ -170,15 +170,18 @@ def shares(code):
     return None
 
 
-def main():
+def main(only=None):
+    """only = 코드 집합이면 그 회사만 다시 계산해 기존 판에 끼운다(fill_report.py)."""
     res = (load(os.path.join(J, "research", "index.json"), {}) or {}).get("items", {})
     qh = load(QH, {}) or {}
     ev = load(EVT, {}) or {}
     st = {x["c"]: x for x in (load(os.path.join(J, "stage1.json"), {}) or {}).get("rows", [])}
     scr = (load(os.path.join(J, "scr.json"), {}) or {}).get("items", {})
     pipe = (load(os.path.join(J, "pipeline.json"), {}) or {}).get("companies", {})
-    items = {}
+    items = dict((load(OUT, {}) or {}).get("items", {})) if only else {}
     for c, r in res.items():
+        if only and c not in only:
+            continue
         r2 = (r or {}).get("2") or {}
         if r2.get("status") != "완료" or not r2.get("html"):
             continue

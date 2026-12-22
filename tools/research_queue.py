@@ -231,8 +231,13 @@ def done(c, st, verdict, artifact=None):
     print(f"{c} {st}단계 리서치 완료 표시")
 
 
+DEEP = None   # attach 한 HTML 옆의 <코드>_deep.json(기업 창 「데이터」 칸을 만드는 자료)
+
+
 def attach(c, st, html, verdict, rid=None):
     """리서치 스킬이 만든 HTML 을 다시 쓰지 않고 사이트로 복사(토큰 0). 검색 노출 안 함 표시를 넣는다."""
+    global DEEP
+    DEEP = next((p for p in (os.path.join(os.path.dirname(os.path.abspath(html)), f"{c}_deep.json"),) if os.path.exists(p)), None)
     src = open(html, encoding="utf-8").read()
     if 'name="robots"' not in src:
         meta = '<meta name="robots" content="noindex, nofollow, noarchive">'
@@ -292,10 +297,11 @@ def put(c, st, src, verdict, rid=None):
     print(f"{c} {st}단계 리서치 HTML 올림 → docs/{rel}")
     if str(st) == "2":   # 분기별 보관(research/<코드>/stage2_<분기>.html · 인덱스 "2q", 2026-12-16 사용자)
         try:
-            import res_quarters
-            res_quarters.main()
+            import fill_report   # 분기별 보관 + 스크리닝 칸·기업 창·판 데이터까지 그 자리에서(2026-12-22 사용자: 닛토쿠)
+            fill_report.fill([c], {c: DEEP} if DEEP else None)
+            fill_report.show([c])
         except Exception as e:
-            print(f"{c} 분기별 보관 실패: {e}")
+            print(f"{c} 데이터 채우기 실패: {e} — python -X utf8 tools/fill_report.py {c} 로 다시")
 
 
 TBTN = ('<style>.es-tanshin-bar{margin:0 0 14px}.es-tanshin{display:inline-block;padding:7px 14px;border-radius:999px;'

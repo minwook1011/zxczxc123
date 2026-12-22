@@ -99,13 +99,13 @@ def fill_px(codes):
     return need
 
 
-def fill_co(c, rows, about=""):
+def fill_co(c, rows, about="", target=None):
     """기업 창 자료 — 분기표(qs)를 qhist 최근 8개 분기로(4Q26 이 안 들어 있으면 다시), 1년 주가는 px 에서."""
     p = os.path.join(J, "co", c + ".json")
     d = b3.load(p, {}) or {}
     ch = False
     qs0 = d.get("qs") or []
-    if rows and not (qs0 and qs0[-1].get("cq") == TARGET):
+    if rows and not (qs0 and qs0[-1].get("cq") == (target or TARGET)):
         rr = [r for r in reversed(rows) if b3.qkey(r[0])][-12:]
         qs = []
 

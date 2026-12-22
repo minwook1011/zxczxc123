@@ -1,5 +1,6 @@
 /* 큰 차트(트레이딩뷰 느낌) — 일본 스크리닝 카드를 누르면 열림(2026-10-29 사용자).
  * 차트 = vendor/lightweight-charts(TradingView 오픈소스, CSP 때문에 사이트 안에 둠). 일봉 5년 data/jp/px/<코드>.json
+ * 「10년」 = 주봉. 옛 5년은 data/jp/px10/<코드>.json(build_px10.py), 최근 5년은 일봉을 주봉으로 묶어 잇는다(2026-12-22 사용자)
  * 선 긋기: Alt+H 수평선(커서 높이) · Alt+T 추세선(두 번 클릭) · 선 클릭 → Delete 로 지움 · 우클릭으로 바로 지움 · Esc 취소
  * 그린 선은 이 브라우저에 저장(localStorage "es-draw" — 종목별) */
 (function () {
@@ -16,7 +17,7 @@
     return libP || (libP = new Promise(function (ok, no) { var s = document.createElement("script"); s.src = LIB; s.onload = ok; s.onerror = no; document.head.appendChild(s); }));
   }
 
-  var M = null, ch = null, ser = null, rows = [], code = null, mode = null, pend = null, sel = null, hover = null, plines = [], raf = 0;
+  var M = null, ch = null, ser = null, rows = [], code = null, mode = null, pend = null, sel = null, hover = null, plines = [], raf = 0, day = [], wk = null, old = null, TEN = -1, RK = "es-rng2";
   var UP = "#d23b3b", DN = "#2f6bd8", MAS = [[5, "#e0a100"], [20, "#d23b8f"], [60, "#2a9d5c"], [120, "#2F74E6"]];
 
   function shell() {
@@ -24,7 +25,7 @@
     M = document.createElement("div");
     M.className = "pxm"; M.setAttribute("role", "dialog"); M.setAttribute("aria-modal", "true");
     M.innerHTML = '<div class="pxm-in"><div class="pxm-hd"><div class="pxm-tt"><b id="pxm-n"></b><span id="pxm-c"></span><span id="pxm-p"></span></div>' +
-      '<div class="pxm-tools"><div class="seg" id="pxm-rng">' + [["3M", 63], ["6M", 126], ["1Y", 250], ["2Y", 500], ["5Y", 0]].map(function (r) { return '<button data-n="' + r[1] + '">' + r[0] + "</button>"; }).join("") + "</div>" +
+      '<div class="pxm-tools"><div class="seg" id="pxm-rng">' + [["3M", 63], ["6M", 126], ["1Y", 250], ["2Y", 500], ["3Y", 740], ["5Y", 0], ["10Y", -1]].map(function (r) { return '<button data-n="' + r[1] + '">' + r[0] + "</button>"; }).join("") + "</div>" +
       '<button data-tool="h" title="Alt+H — 커서 높이에 수평선">수평선 <kbd>Alt+H</kbd></button><button data-tool="t" title="Alt+T — 두 점을 클릭">추세선 <kbd>Alt+T</kbd></button>' +
       '<button data-tool="del" title="선을 클릭해 고른 뒤 Delete">선 지우기</button><button data-tool="clr">모두 지우기</button>' +
       '<button data-tool="co" class="pxm-co">리포트·재무</button><button class="pxm-x" data-tool="x" aria-label="닫기">✕</button></div></div>' +
@@ -106,17 +107,41 @@
     return best;
   }
 
+  /* 일봉 → 주봉(월요일 날짜), 앞에 옛 주봉을 잇는다. 겹치는 주의 종가로 배율을 맞춤(그 뒤 분할 대비) */
+  function weekly() {
+    if (wk) return wk;
+    var out = [], cur = null;
+    day.forEach(function (r) {
+      var t = new Date(r[0] + "T00:00:00Z"); t.setUTCDate(t.getUTCDate() - (t.getUTCDay() + 6) % 7); var k = t.toISOString().slice(0, 10);
+      if (!cur || cur[0] !== k) { cur = [k, r[1], r[2], r[3], r[4], r[5] || 0]; out.push(cur); }
+      else { cur[2] = Math.max(cur[2], r[2]); cur[3] = Math.min(cur[3], r[3]); cur[4] = r[4]; cur[5] += r[5] || 0; }
+    });
+    if (old && old.length && out.length) {
+      var by = {}, z = 1; old.forEach(function (r) { by[r[0]] = r; });
+      for (var i = 1; i < out.length; i++) if (by[out[i][0]]) { z = out[i][4] / by[out[i][0]][4]; break; }
+      if (Math.abs(z - 1) < 0.02) z = 1;
+      var f = out[0][0], add = old.filter(function (r) { return r[0] < f; }).map(function (r) { return [r[0], r[1] * z, r[2] * z, r[3] * z, r[4] * z, r[5] / z]; });
+      if (add.length) out = add.concat(out);
+    }
+    return (wk = out);
+  }
   function range(n) {
+    if (n === TEN && !(old && old.length)) n = 0;
+    try { localStorage.setItem(RK, n); } catch (e) {}
+    var want = n === TEN ? weekly() : day;
+    if (rows !== want) { rows = want; MAC = {}; sel = null; pend = null; build(); return; }
+    show(n);
+  }
+  function show(n) {
     if (!ch) return;
     var L = rows.length;
-    if (!n || n >= L) ch.timeScale().setVisibleLogicalRange({ from: -2, to: L + 4 }); else ch.timeScale().setVisibleLogicalRange({ from: L - n, to: L + 4 });
+    if (n <= 0 || n >= L) ch.timeScale().setVisibleLogicalRange({ from: -2, to: L + 4 }); else ch.timeScale().setVisibleLogicalRange({ from: L - n, to: L + 4 });
     M.querySelectorAll("#pxm-rng button").forEach(function (b) { b.setAttribute("aria-pressed", +b.dataset.n === n); });
-    try { localStorage.setItem("es-rng", n); } catch (e) {}
   }
   function legend(i) {
     var r = rows[i == null ? rows.length - 1 : i]; if (!r) return;
     var j = rows.indexOf(r), pv = j > 0 ? rows[j - 1][4] : r[4], chg = (r[4] / pv - 1) * 100;
-    var mas = MAS.map(function (m) { var v = ma(m[0])[j]; return '<span class="ma" data-c="' + m[1] + '"><i class="ma' + m[0] + '"></i>MA' + m[0] + " " + fmt(v) + "</span>"; }).join("");
+    var mas = MAS.map(function (m) { var v = ma(m[0])[j]; return '<span class="ma" data-c="' + m[1] + '"><i class="ma' + m[0] + '"></i>MA' + m[0] + (rows === wk ? "주 " : " ") + fmt(v) + "</span>"; }).join("");
     document.getElementById("pxm-leg").innerHTML = '<span class="d">' + esc(r[0]) + "</span> 시 <b>" + fmt(r[1]) + "</b> 고 <b>" + fmt(r[2]) + "</b> 저 <b>" + fmt(r[3]) + "</b> 종 <b class=\"" + (chg >= 0 ? "up" : "dn") + "\">" + fmt(r[4]) + " (" + (chg >= 0 ? "+" : "") + chg.toFixed(2) + "%)</b> 거래량 <b>" + (r[5] || 0).toLocaleString("ko-KR") + "</b>" + mas;
   }
   var MAC = {};
@@ -131,9 +156,14 @@
     document.getElementById("pxm-n").textContent = name; document.getElementById("pxm-c").textContent = c;
     document.getElementById("pxm-p").textContent = ""; document.getElementById("pxm-leg").textContent = "불러오는 중…";
     M.classList.add("on"); document.documentElement.classList.add("pxm-open");
-    Promise.all([lib(), fetch((dir || "data/jp/px/") + c + ".json", { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })]).then(function (x) {
+    old = null; wk = null;
+    var jp = /^data\/jp\//.test(dir || "data/jp/px/"), ten = !jp ? null : fetch("data/jp/px10/index.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : {}; }).then(function (ix) { return (ix.items || {})[c] ? fetch("data/jp/px10/" + c + ".json").then(function (r) { return r.ok ? r.json() : null; }) : null; }).catch(function () { return null; });
+    Promise.all([lib(), fetch((dir || "data/jp/px/") + c + ".json", { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }), ten]).then(function (x) {
       if (code !== c) return;
-      rows = x[1]; build();
+      day = x[1]; old = x[2];
+      M.querySelector('#pxm-rng [data-n="-1"]').hidden = !(old && old.length);
+      var n0 = TEN; try { var s0 = localStorage.getItem(RK); if (s0 != null) n0 = +s0; } catch (e) {}   // 처음 열면 10년, 그 뒤로는 마지막에 고른 기간
+      rows = null; range(n0);
     }).catch(function (e) { document.getElementById("pxm-leg").textContent = "차트를 못 불러왔습니다(" + e.message + ")"; });
   }
   function build() {
@@ -156,7 +186,7 @@
       s.setData(ma(m[0]).map(function (v, i) { return v == null ? { time: rows[i][0] } : { time: rows[i][0], value: v }; }));
     });
     // 52주 고가
-    var w = rows.slice(-250), hi = Math.max.apply(null, w.map(function (r) { return r[2]; }));
+    var w = rows.slice(rows === wk ? -52 : -250), hi = Math.max.apply(null, w.map(function (r) { return r[2]; }));
     ser.createPriceLine({ price: hi, color: "#f2a900", lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: "52주 고가" });
     var last = rows[rows.length - 1], pv = rows[rows.length - 2] || last, chg = (last[4] / pv[4] - 1) * 100;
     var pe = document.getElementById("pxm-p"); pe.textContent = (window.MKCUR === "$" ? "$" + fmt(last[4]) : fmt(last[4]) + (window.MKCUR === "원" ? "원" : "엔")) + " " + (chg >= 0 ? "+" : "") + chg.toFixed(2) + "% · 52주 고가 " + fmt(hi) + " (" + ((last[4] / hi - 1) * 100).toFixed(1) + "%)"; pe.className = chg >= 0 ? "up" : "dn";
@@ -182,8 +212,8 @@
       if (h) { e.preventDefault(); remove(h); }
     };
     drawH();
-    var n0 = 250; try { var s0 = localStorage.getItem("es-rng"); if (s0 != null) n0 = +s0; } catch (e) {}
-    range(n0);
+    var n1 = 250; try { var s1 = localStorage.getItem(RK); if (s1 != null) n1 = +s1; } catch (e) {}
+    show(n1);
     cancelAnimationFrame(raf); loop();
   }
   function close() {

@@ -68,6 +68,9 @@ html.zm-on { overflow: hidden; }
 .zm-t i { flex: 1; }
 .zm-t button { height: 40px; min-width: 40px; padding: 0 12px; border: 1px solid var(--k-line2); border-radius: 6px; background: none; color: var(--k-ink); font: 700 16px var(--jsans); cursor: pointer; }
 .zm-t button[hidden] { display: none; }
+.zm-r { display: inline-flex; gap: 0; border: 1px solid var(--k-line2); border-radius: 6px; overflow: hidden; } .zm-r[hidden] { display: none; }
+.zm-r button { border: 0; border-right: 1px solid var(--k-line2); border-radius: 0; font-size: 15px; } .zm-r button:last-child { border-right: 0; }
+.zm-r button[aria-pressed="true"] { background: var(--k-acc); color: var(--k-on); }
 .zm-t button:hover { border-color: var(--k-acc); background: var(--k-hl); }
 .zm-t .zm-c { min-width: 128px; border-color: var(--k-acc); background: var(--k-acc); color: var(--k-on); }
 .zm-t .zm-c:hover { background: #6BEBDA; } .zm-t .zm-c.done { background: var(--k-mint); border-color: var(--k-mint); }
@@ -79,4 +82,4 @@ html.zm-on { overflow: hidden; }
 .zm-h b { font: 700 20px/1.4 var(--jsans); color: #fff; } .zm-h span { font: 400 14px var(--jsans); color: var(--k-ink2); }
 .zm svg { display: block; width: 100%; height: auto; } .zm svg.one { width: auto; max-width: none; }
 @media (max-width: 760px) { .zm .legend { max-width: calc(100vw - 24px); position: sticky; left: 0; flex-wrap: wrap; } }
-@media (max-width: 760px) { .zm { padding: 0; } .zm-b { height: 100%; border: 0; border-radius: 0; } .zm-t { padding: 8px; gap: 6px; } .zm-w { padding: 12px; } .zm-f { width: max-content; } .zm-h, .zm .kd-fig figcaption, .zm .kd-def, .zm .kd-src { position: sticky; left: 0; width: max-content; max-width: calc(100vw - 24px); } }
+@media (max-width: 760px) { .zm { padding: 0; } .zm-b { height: 100%; border: 0; border-radius: 0; } .zm-t { padding: 8px; gap: 6px; flex-wrap: wrap; } .zm-r { order: 9; display: flex; flex: 1 0 100%; } .zm-r button { flex: 1; min-width: 0; padding: 0 4px; } .zm-w { padding: 12px; } .zm-f { width: max-content; } .zm-h, .zm .kd-fig figcaption, .zm .kd-def, .zm .kd-src { position: sticky; left: 0; width: max-content; max-width: calc(100vw - 24px); } }

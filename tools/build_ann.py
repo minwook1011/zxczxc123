@@ -71,7 +71,7 @@ def main(a):
         if lc and (x.get("ld") or "") < lc and x.get("at") != t and lc >= (today - timedelta(days=10)).isoformat():
             return True
         return (x.get("at") or "") < old
-    todo = [c for c in sorted(U) if due(c)]
+    todo = [c for c in sorted(U) if due(c)] if "--codes" not in a else a[a.index("--codes") + 1:]
     if "--limit" in a:
         todo = todo[: int(a[a.index("--limit") + 1])]
     ok = bad = 0

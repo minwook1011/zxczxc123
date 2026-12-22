@@ -112,7 +112,7 @@ def main():
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     json.dump(out, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     json.dump(fsout, open(FS_OUT, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
-    print("분기 성장률", {c: len(v) for c, v in out.items() if not c.startswith("_")})
+    print("분기 성장률", sum(1 for c in out if not c.startswith("_")), "곳")
 
 
 if __name__ == "__main__":

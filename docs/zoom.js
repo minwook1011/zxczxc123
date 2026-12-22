@@ -1,10 +1,10 @@
 /* 그래프·표 확대 창과 이미지 복사(2026-12-22 사용자) — 전 화면 공용.
-   ZOOM.open(목록, i)      목록 = [{ t 제목, sub 덧붙임, html(칸을 채울 HTML을 돌려주는 함수), after(칸) }]. ‹ › 와 ← → 로 넘긴다
+   ZOOM.open(목록, i)      목록 = [{ t 제목, sub 덧붙임, html(칸을 채울 HTML을 돌려주는 함수), after(칸), rng 기간 [[이름, 행 수], …] }]. rng 가 있으면 위에 기간 단추가 생기고 html(행 수)로 다시 그린다. ‹ › 와 ← → 로 넘긴다
    ZOOM.copy(요소, 단추)    보이는 모양 그대로(글씨 비율 그대로) 가로 2000px 안팎 PNG 로 클립보드에
    그림은 화면 요소를 캔버스에 다시 그려 만든다 — 외부 글꼴이 그대로 나오고 CSP(img-src)에도 걸리지 않는다. */
 (function () {
   "use strict";
-  var box = null, L = [], at = 0, back = null;
+  var box = null, L = [], at = 0, back = null, span = "";   // span = 고른 기간(다음 그래프로 넘겨도 유지)
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (m) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]; }); }
 
   /* ---------- 화면 요소 → 캔버스 ---------- */
@@ -87,7 +87,9 @@
   function show(i) {
     at = (i + L.length) % L.length; var o = L[at], f = box.querySelector(".zm-f");
     f.className = "zm-f" + (o.cls ? " " + o.cls : "");
-    f.innerHTML = '<div class="zm-h"><b>' + esc(o.t) + "</b>" + (o.sub ? "<span>" + esc(o.sub) + "</span>" : "") + "</div>" + o.html();
+    var R = o.rng || [], on = R.filter(function (r) { return r[0] === span; })[0] || R[R.length - 1], rb = box.querySelector(".zm-r");
+    rb.hidden = R.length < 2; rb.innerHTML = R.map(function (r) { return '<button type="button" data-zr="' + esc(r[0]) + '" aria-pressed="' + (r === on) + '">' + esc(r[0]) + "</button>"; }).join("");
+    f.innerHTML = '<div class="zm-h"><b>' + esc(o.t) + "</b>" + (o.sub ? "<span>" + esc(o.sub) + "</span>" : "") + "</div>" + o.html(on && on[1]);
     box.querySelector(".zm-n").textContent = L.length > 1 ? (at + 1) + " / " + L.length : "";
     box.querySelectorAll("[data-zs]").forEach(function (b) { b.hidden = L.length < 2; });
     var w = box.querySelector(".zm-w"); w.scrollTop = 0; w.scrollLeft = f.scrollWidth > w.clientWidth ? w.scrollWidth : 0;
@@ -98,10 +100,11 @@
     if (!list.length) return;
     if (!box) {
       box = document.createElement("div"); box.className = "zm"; box.hidden = true; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-label", "그래프 확대");
-      box.innerHTML = '<div class="zm-b"><div class="zm-t"><button type="button" data-zs="-1" aria-label="이전 그래프">‹</button><span class="zm-n"></span><button type="button" data-zs="1" aria-label="다음 그래프">›</button><i></i><button type="button" class="zm-c">이미지 복사</button><button type="button" class="zm-x" aria-label="닫기">✕</button></div><div class="zm-w"><div class="zm-f"></div></div></div>';
+      box.innerHTML = '<div class="zm-b"><div class="zm-t"><button type="button" data-zs="-1" aria-label="이전 그래프">‹</button><span class="zm-n"></span><button type="button" data-zs="1" aria-label="다음 그래프">›</button><span class="zm-r" role="group" aria-label="기간"></span><i></i><button type="button" class="zm-c">이미지 복사</button><button type="button" class="zm-x" aria-label="닫기">✕</button></div><div class="zm-w"><div class="zm-f"></div></div></div>';
       document.body.appendChild(box);
       box.addEventListener("click", function (e) {
         var s = e.target.closest("[data-zs]"); if (s) return show(at + +s.dataset.zs);
+        var zr = e.target.closest("[data-zr]"); if (zr) { span = zr.dataset.zr; show(at); return; }
         if (e.target.closest(".zm-c")) { var zw = box.querySelector(".zm-w"), x0 = zw.scrollLeft, nn = L[at].t; zw.scrollLeft = 0; return copy(box.querySelector(".zm-f"), box.querySelector(".zm-c"), nn).then(function () { zw.scrollLeft = x0; }); }
         if (e.target === box || e.target.closest(".zm-x")) close();
       });

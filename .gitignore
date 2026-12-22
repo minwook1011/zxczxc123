@@ -36,3 +36,4 @@ tools/private/
 
 # 10년 분기 재무(build_q10.py) 진행 기록
 tools/q10_log.txt
+tools/.fill_paths.json

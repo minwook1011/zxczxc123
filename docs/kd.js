@@ -301,16 +301,28 @@
   /* ---------- 확대 단추 ---------- */
   var REG = [];   // 그려진 그래프 — 확대할 때 같은 자료로 크게 다시 그린다
   function card(ch, rows, name) {
-    var h = chart(ch, rows); if (!h || !window.ZOOM || (ch.map && ch.big)) return h;
+    var h = chart(ch, ch.show ? live(ch, rows).slice(-ch.show) : rows); if (!h || !window.ZOOM || (ch.map && ch.big)) return h;
     var id = REG.push({ ch: ch, rows: rows, name: name || "" }) - 1;
     return h.replace(/^<figure class="/, '<figure data-z="' + id + '" class="').replace("</figure>", '<button type="button" class="kd-zoom" title="크게 보고 이미지로 복사">확대</button></figure>');
+  }
+  function live(ch, rows) {   // 그래프에 실제로 그려지는 행(확대 창 기간 단추가 세는 것)
+    var s = (ch.bars || []).concat(ch.lines || [], ch.cols || []);
+    rows = rows.filter(function (r) { return !(ch.noplan && r.plan) && s.some(function (x) { return n(r[x.k]) != null; }); });
+    return ch.table ? rows : trim(ch, rows);
+  }
+  function spans(ch, rows) {   // 1·3·5·10년 가운데 자료보다 짧은 것 + 끝에 전체(10년이면 「10년」)
+    if (ch.map || !rows.length) return null;
+    var x = String(rows[rows.length - 1][ch.x || "x"]), per = /^\d\d\.[1-4]Q|^\d\d\.\d+~/.test(x) ? 4 : /^\d\d\.\d\d/.test(x) ? 12 : /^20\d\d/.test(x) ? 1 : 0, N = rows.length;
+    if (!per) return null;
+    var y = N / per, out = [1, 3, 5, 10].filter(function (k) { return k * per >= 3 && k * per < N && k < y - 0.4; }).map(function (k) { return [k + "년", k * per]; });
+    return out.concat([[y >= 9 && y < 11.5 && !out.some(function (o) { return o[0] === "10년"; }) ? "10년" : "전체 " + (y < 1 ? N + "개월" : Math.round(y * 10) / 10 + "년"), N]]);
   }
   document.addEventListener("click", function (e) {
     var b = e.target.closest && e.target.closest(".kd-zoom"); if (!b) return;
     e.preventDefault(); e.stopPropagation();
     var me = b.closest("[data-z]"), root = me.closest("#pin,#main,body"), figs = [].filter.call(root.querySelectorAll("[data-z]"), function (f) { return f.getClientRects().length; });
     var hd = document.querySelector(".cobar .cb-n b"), who = hd && hd.textContent;   // 창 맨 위에 보이는 회사 이름과 같게
-    ZOOM.open(figs.map(function (f) { var o = REG[+f.dataset.z], w = who || o.name; return { t: (w ? w + " · " : "") + o.ch.t, cls: o.ch.table ? "tbl" : "", html: function () { return chart(o.ch, o.rows, 1); }, after: bindTip }; }), figs.indexOf(me));
+    ZOOM.open(figs.map(function (f) { var o = REG[+f.dataset.z], w = who || o.name; return { t: (w ? w + " · " : "") + o.ch.t, cls: o.ch.table ? "tbl" : "", rng: spans(o.ch, live(o.ch, o.rows)), html: function (k) { return k ? chart(o.ch.table ? Object.assign({}, o.ch, { last: k }) : o.ch, live(o.ch, o.rows).slice(-k), 1) : chart(o.ch, o.rows, 1); }, after: bindTip }; }), figs.indexOf(me));
   });
 
   function annualTable(doc) {   // 분기 표와 같은 항목·틀(app.js FTABLE)
