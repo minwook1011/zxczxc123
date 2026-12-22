@@ -31,7 +31,7 @@ def jl(*p):
         return {}
 
 
-def rows_of(c, q):
+def rows_of(c, q, last=12):
     """[기간, 공표일, basis, 매출(엔), 문서번호] — 결산단신 제목의 기·분기로 q10 값과 맞춘다"""
     import build_q10
     val, out = {r["p"]: r["s"] for r in q}, {}
@@ -47,7 +47,7 @@ def rows_of(c, q):
         p = f"{y % 100:02d}.{n}Q"
         if val.get(p) is not None and p not in out:
             out[p] = [f"{y}/{int(m[2])}期 {n}Q", f["date"][:10], "derived", round(val[p] * 1e8), f["doc"]]
-    return [out[p] for p in sorted(out)][-12:]
+    return [out[p] for p in sorted(out)][-last:]
 
 
 def main(a):

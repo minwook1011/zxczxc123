@@ -23,7 +23,10 @@ D = os.path.join(ROOT, "tools", "lead_cand_data")
 DAY = "2026-11-25"
 DRY = "--dry" in sys.argv
 
-R = json.load(open(os.path.join(D, "_result_all.json"), encoding="utf-8"))
+RES = sys.argv[sys.argv.index("--result") + 1] if "--result" in sys.argv else None   # 한 회사만(tools/lead_one.py, 2026-12-22)
+if RES:
+    DAY = __import__("datetime").date.today().isoformat()
+R = json.load(open(RES or os.path.join(D, "_result_all.json"), encoding="utf-8"))
 st = {"co": 0, "new": 0, "old_top": 0, "old_tag": 0, "miss": 0}
 for r in R:
     if r["grade"] not in ("확정", "유망") or not r["items"]:
