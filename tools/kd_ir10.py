@@ -10,7 +10,7 @@
 """
 import gzip, json, os, re, shutil, sys, time
 from bisect import bisect_left, bisect_right
-from concurrent.futures import ProcessPoolExecutor
+from multiprocessing import Pool
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_q10 as q10
@@ -106,7 +106,7 @@ def one(a):
 #      해마다 같은 분기만 늘어놓은 줄은 3개 이상
 #   ② 줄 이름 · 숫자 칸 수 · 몇 번째 칸이 같은 줄을 자료끼리 견줘, 그 칸이 「이번 분기」 「전년 같은 분기」처럼 늘 같은 분기를 가리키는 것이
 #      아는 값으로 확인되면(3번 이상, 어긋남 없음) 옛 자료의 같은 칸을 읽는다. 누계 줄도 같은 방법으로 읽은 뒤 뺀다
-#   자료끼리 다르게 말하거나 이웃 분기와 3배 넘게 차이 나면 버린다. 추정·보간 없음
+#   자료끼리 다르게 말하거나 이웃 분기와 2.2배 넘게 차이 나면 버린다. 추정·보간 없음
 #   정확도는 check 로 잰다 — 답을 아는 매출·영업이익(q10)을 최근 12분기만 주고 앞을 읽게 해 채점
 NUM = re.compile(r"^[(（]?([▲△−\-‐－+＋]?)[¥￥$]?(\d{1,3}(?:,\d{3})+|\d+)(\.\d+)?[)）]?(%|％|億円?|百万円?|千円|円|店舗?|人|名|件|社|倍|pt)?$")
 SC = (1, 100, 0.01, 10, 0.1, 1000, 1e5)
@@ -165,13 +165,14 @@ def prep(P):
     return out
 
 
-def runs(xs, known, s, dv, yr=1):
+def runs(xs, known, s, dv, yr, pairs):
     """x 순서로 늘어선 숫자(칸마다 후보 목록)에서 분기 배열 찾기 → {분기: 값}. yr=4 면 해마다 같은 분기만 늘어놓은 줄"""
-    n, best = len(xs), None
-    for i in range(n):
-        for q, v in known.items():
-            if not any(t[2] >= 2 and hit(t, v, s, dv) for t in xs[i][1]):
+    n, best, seen = len(xs), None, set()
+    for i, q in pairs:                                   # 아는 값과 닿은 (칸, 분기)만
+        if True:
+            if (q - i * yr, 0) in seen and (yr == 4 or (i, q) in seen):
                 continue
+            seen.add((q - i * yr, 0))                    # 같은 배열을 두 번 보지 않음
             for tot in ((0, 1) if yr == 1 else (0,)):    # 1 = 해마다 4분기 뒤에 합계 칸
                 seq = {}
                 for step in (1, -1):
@@ -180,6 +181,7 @@ def runs(xs, known, s, dv, yr=1):
                         seq[k] = j
                         j += step + (step if tot and ((step == 1 and k % 4 == 0) or (step == -1 and k % 4 == 1)) else 0)
                         k += step * yr
+                seen.update((j, k) for k, j in seq.items() if tot)
                 ov = [k for k in seq if k in known]
                 ok = [k for k in ov if any(hit(t, known[k], s, dv) for t in xs[seq[k]][1])]
                 need = 4 if yr == 1 else 3
@@ -284,7 +286,7 @@ def rules(TB, known, s, dv):
                 continue
             twin = [x[1] for z in range(1, 9) if z != key[2] for x in R.get((key[0], key[1], z), ()) if x[0] == dq]
             for i, o, m, phs in best:
-                if dq + o in known or not vs[i] or vs[i][2] < 2 or dq % 4 not in phs:      # 1분기 자료에서만 확인된 칸은 2분기 자료에선 누계일 수 있음
+                if dq + o in known or not vs[i] or vs[i][2] < 2 or (s == 1 and vs[i][1] > dv) or dq % 4 not in phs:      # 1분기 자료에서만 확인된 칸은 2분기 자료에선 누계일 수 있음
                     continue
                 if not fix and any(not w[i] or w[i][0] != vs[i][0] for w in twin):     # 같은 이름의 줄이 둘(연결·단체) — 아는 값이 같이 있는 줄만
                     continue
@@ -292,7 +294,10 @@ def rules(TB, known, s, dv):
     return votes
 
 
-def settle(votes, K, lim=3.0):
+SUP = {}                                                 # 분기 → (표 수, 그 값을 말한 자료 줄 수)
+
+
+def settle(votes, K, lim=2.2):
     """여러 줄이 말한 값 → 하나로 모이고 이웃과 어울리는 것만"""
     out = {}
     for q, vs in votes.items():
@@ -303,7 +308,8 @@ def settle(votes, K, lim=3.0):
         v, m = max(c.items(), key=lambda a: a[1])
         if m < 0.75 * sum(c.values()):
             continue
-        nb = [K[x] for x in (q + 4, q + 1, q + 2, q + 3, q - 1, q - 4) if x in K]
+        SUP[q] = (m, sum(1 for x, _ in vs if abs(x - v) <= max(abs(v) * 0.004, 0.11)))
+        nb = [K[q + 4]] if q + 4 in K else [K[x] for x in (q + 1, q + 2, q + 3, q - 1, q - 4) if x in K]
         if v and nb and min(abs(x) for x in nb[:2]) / lim <= abs(v) <= max(abs(x) for x in nb[:2]) * lim:
             out[q] = v
     return out
@@ -315,17 +321,21 @@ def lines(D):
     for dq, P in D:
         for pn, L, G in P:
             out += [xs for xs in ([(x, [v]) for x, v in ns if v] for _, ns in L if len(ns) >= 4) if len(xs) >= 4] + [c for c in map(cols, G) if len(c) >= 5]
-    return [xs for xs in out if len(xs) <= 60]
+    out = [xs for xs in out if len(xs) <= 60]
+    ix = sorted((n[0], (i, j)) for i, xs in enumerate(out) for j, (x, c) in enumerate(xs) for n in c if n[2] >= 3)     # 숫자 → 줄 번호
+    return out, [a[0] for a in ix], [a[1] for a in ix]
 
 
 def chain(LINES, TB, known, dv, flow):
     """known 을 앞으로 늘린다 → (새 값들, 방법)"""
-    K, Y, got, how = dict(known), {}, {}, {}
+    K, Y, got, how, tried = dict(known), {}, {}, {}, {}
     lo = min(known)
+    pos = min(known.values()) >= 0
     def put(q, v, h):
-        if q not in K and q < max(known):
+        if q not in K and q < max(known) and (v >= 0 or not pos):
             K[q] = got[q] = v
             how[q] = h
+            how[(q, 's')] = SUP.get(q, (0, 0))
     for s in SC:
         for _ in range(12):
             n0 = len(got) + len(Y)
@@ -339,16 +349,22 @@ def chain(LINES, TB, known, dv, flow):
                     elif q % 4 != 1:
                         Y[q] = v
             if _ == 0 or len(got) + len(Y) > n0:
-                vo, kv = {}, sorted(v * s for v in K.values())
-                w = 0.501 * 10 ** -dv * s + 0.51
-                near = lambda a: (lambda i: i < len(kv) and kv[i] <= a + w)(bisect_left(kv, a - w))
-                for xs in LINES:
-                    if sum(1 for x, c in xs if any(t[2] >= 3 and near(t[0]) for t in c)) < 3:
+                vo, cnt, w = {}, {}, 0.501 * 10 ** -dv * s + 0.51
+                AL, AX, AI = LINES
+                for q, v in K.items():                   # 아는 분기 셋 이상이 들어 있는 줄만
+                    for z, j in AI[bisect_left(AX, v * s - w):bisect_right(AX, v * s + w)]:
+                        cnt.setdefault(z, {})[(j, q)] = 1
+                for z, m in cnt.items():
+                    if len({q for j, q in m}) < 3 or len({j for j, q in m}) < 3 or tried.get((z, s)) == len(m):
                         continue
+                    tried[(z, s)] = len(m)
+                    xs = AL[z]
                     for yr in (1, 4):
                         if len(xs) >= (5 if yr == 1 else 4):
-                            r = runs(xs, K, s, dv, yr)
+                            r = runs(xs, K, s, dv, yr, m)
                             for k, t in (r[1] if r else {}).items():
+                                if s == 1 and t[1] > dv:
+                                    continue
                                 vo.setdefault(k, []).append((round(t[0] / s, max(dv, 1)), r[0]))
                 for q, v in settle(vo, K).items():
                     put(q, v, "표")
@@ -385,11 +401,46 @@ def make_one(code):
     for t, k, src in series(d):
         rows = [r for r in d["tables"][t] if F.yq(r.get("x"))]
         kn = {F.yq(r["x"])[0] * 4 + F.yq(r["x"])[1]: float(r[k]) for r in rows if isinstance(r.get(k), (int, float))}
-        if len(kn) < 4 or len(set(kn.values())) < 3:
-            continue
-        g, how = chain(LN, TB, kn, max(dec(v) for v in kn.values()), not STOCK.search(lab.get((t, k), "")))
+        if len(kn) < 4 or len(set(kn.values())) < 3 or sorted(len(re.sub(r"\D", "", "%g" % abs(v)).strip("0")) for v in kn.values())[len(kn) // 2] < 2:
+            continue                                     # 한 자리 숫자뿐인 계열은 우연히 맞는 일이 많아 하지 않음
+        dv, fl = max(dec(v) for v in kn.values()), not STOCK.search(lab.get((t, k), ""))
+        g, how = chain(LN, TB, kn, dv, fl)
+        if "all" in sys.argv[1:2] or __name__ != "__main__":
+            h = HOLD.setdefault(code, [0, 0, []])
+            hs = [0, 0]
+            if len(kn) >= 6:
+                hid = sorted(kn)[:min(4, len(kn) - 4)]
+                sub = {x: v for x, v in kn.items() if x not in hid}
+                if len(set(sub.values())) >= 3:
+                    g2, how2 = chain(LN, TB, sub, dv, fl)
+                    for x in hid:
+                        if x in g2:
+                            h[0] += 1
+                            hs[0] += 1
+                            WAY.setdefault(how2[x], [0, 0])[0] += 1
+                            if abs(g2[x] - kn[x]) <= max(0.02 * abs(kn[x]), 1.01 * 10 ** -dv, 0.11 if dv else 1):
+                                h[1] += 1
+                                hs[1] += 1
+                                WAY[how2[x]][1] += 1
+                            else:
+                                h[2].append((t, k, x, g2[x], kn[x], how2[x]))
+            HS[(code, t, k)] = hs
+            if hs[0] > hs[1] or hs[0] < 2:               # 가려 놓은 분기를 하나라도 틀리게 읽었거나 둘도 못 읽은(확인 못 한) 계열은 통째로 뺀다
+                g = {}
+            for x in sorted(g, reverse=True):            # 자료 두 줄 넘게 같은 값을 말하고, 바로 뒤 분기와 크게 튀지 않는 값만
+                nx = g.get(x + 1, kn.get(x + 1))
+                if how[(x, "s")][1] < 2 or (nx and not 0.4 <= abs(g[x] / nx) <= 2.5) or (fl and nx == g[x]):
+                    del g[x]
+            if not fl and dv == 0:                       # 점포·인원처럼 세는 숫자에 소수는 없다
+                g = {x: v for x, v in g.items() if v == int(v)}
+            nx = min(kn)                                 # 1년 넘게 비고 홀로 떨어진 값은 뺀다
+            for x in sorted((x for x in g if x < min(kn)), reverse=True):
+                if nx - x > 4:
+                    g = {y: v for y, v in g.items() if y > x}
+                    break
+                nx = x
         old = {x: v for x, v in g.items() if x < min(kn)}
-        rep[(t, k)] = (len(kn), len(old), lab.get((t, k), "")[:26], "".join(sorted({how[x][0] for x in old})))
+        rep[(t, k)] = (len(kn), len(old), lab.get((t, k), "")[:26], "".join(sorted({how[x][0] for x in old})), *HS.pop((code, t, k), [0, 0]))
         for x, v in g.items():
             res.setdefault(t, {}).setdefault("%02d.%dQ" % ((x - 1) // 4, (x - 1) % 4 + 1), {})[k] = v
     return code, res, rep
@@ -409,18 +460,65 @@ def check(code):
         kn = {x: A[x] for x in sorted(A)[-12:]}
         if len(kn) < 12:
             continue
-        g, how = chain(LN, TB, kn, max(dec(v) for v in kn.values()), True)
+        dv = max(dec(v) for v in kn.values())
+        hid = sorted(kn)[:4]                             # 실제로 쓰는 규칙과 똑같이 — 아는 분기 4개를 가려 보고 틀리거나 못 읽으면 쓰지 않음
+        g2, _ = chain(LN, TB, {x: v for x, v in kn.items() if x not in hid}, dv, True)
+        z = [abs(g2[x] - kn[x]) <= max(0.02 * abs(kn[x]), 0.11) for x in hid if x in g2]
+        if not z or not all(z):
+            continue
+        g, how = chain(LN, TB, kn, dv, True)
         for x, v in g.items():
             if x in A:
                 n += 1
+                w = WAY.setdefault("매출" + how[x], [0, 0])
+                w[0] += 1
                 if abs(v - A[x]) <= max(0.02 * abs(A[x]), 0.11):
                     ok += 1
+                    w[1] += 1
                 else:
                     bad.append((code, k, "%02d.%dQ" % ((x - 1) // 4, (x - 1) % 4 + 1), v, A[x], how[x]))
     return n, ok, bad
 
 
+def full(code):
+    """한 회사 — 채우기 + 매출 채점 + 가려 놓고 맞히기(아는 분기 중 앞 4개를 숨김)"""
+    try:
+        t0 = time.time()
+        _, res, rep = make_one(code)
+        n, ok, bad = check(code) if keep(code) and "--chk" in sys.argv else (0, 0, [])
+        return {"c": code, "res": res, "rep": [[*k, *v] for k, v in rep.items()], "chk": [n, ok, bad], "hold": HOLD.pop(code, [0, 0, []]), "way": {k: WAY.pop(k) for k in list(WAY)}, "sec": round(time.time() - t0, 1)}
+    except Exception as e:
+        return {"c": code, "err": repr(e)[:200]}
+
+
+HOLD, HS, WAY = {}, {}, {}
+
+
 def main():
+    if sys.argv[1] == "all":
+        out, done = os.path.join(q10.ROOT, "tools", "xbrl_cache", "_ir10_res.jsonl"), set()
+        if os.path.exists(out) and "--new" not in sys.argv:
+            done = {json.loads(l)["c"] for l in open(out, encoding="utf-8")}
+        cs = [c for c in F.codes(sys.argv[2:]) if c not in done and (keep(c) or keep(c, "_t"))]
+        cs.sort(key=lambda c: -os.path.getsize(os.path.join(KEEP, c + ".json.gz")) if os.path.exists(os.path.join(KEEP, c + ".json.gz")) else 0)
+        t0 = time.time()
+        with open(out, "w" if "--new" in sys.argv else "a", encoding="utf-8") as f, Pool(3, maxtasksperchild=6) as ex:
+            for i, r in enumerate(ex.imap_unordered(full, cs), 1):
+                f.write(json.dumps(r, ensure_ascii=False) + "\n"); f.flush()
+                if i % 10 == 0:
+                    print(i, len(cs), "%.0f초" % (time.time() - t0), flush=True)
+        return
+    if sys.argv[1] == "put":                             # all 이 남긴 결과를 kd10 에 쓰기
+        n = [0, 0, 0]
+        for l in open(os.path.join(q10.ROOT, "tools", "xbrl_cache", "_ir10_res.jsonl"), encoding="utf-8"):
+            r = json.loads(l)
+            for t, rows in (r.get("res") or {}).items():
+                F.write(r["c"], t, rows, {k: "옛 결산설명회·보충자료·결산단신" for x in rows.values() for k in x})
+            up = [x for x in r.get("rep") or [] if x[3] > 0]
+            n[0] += bool(up); n[1] += len(up); n[2] += sum(x[3] for x in up)
+        F.index()
+        print("회사 %d · 계열 %d · 새 분기 %d" % tuple(n))
+        return
     if sys.argv[1] == "check":
         N = OK = 0
         for c in F.codes(sys.argv[2:]):
@@ -452,8 +550,8 @@ def main():
             cs.append(c)
     print("받을 회사", len(cs), flush=True)
     t0 = time.time()
-    with ProcessPoolExecutor(2, max_tasks_per_child=12) as ex:
-        for i, (c, n, new, err) in enumerate(ex.map(one, [(c, tan) for c in cs]), 1):
+    with Pool(2, maxtasksperchild=8) as ex:      # 일꾼을 자주 새로 띄워 메모리를 비움
+        for i, (c, n, new, err) in enumerate(ex.imap(one, [(c, tan) for c in cs]), 1):
             if err or i % 10 == 0 or len(cs) < 9:
                 print(f"{i}/{len(cs)} {c} 자료 {n} 새로 {new} {err} · {time.time() - t0:.0f}초", flush=True)
             if err == "디스크 부족":

@@ -293,6 +293,7 @@
     if (!rows.length) return ext.slice();
     var by = {}; ext.forEach(function (r) { by[r.x] = r; });
     var out = rows.map(function (r) { var e = by[String(r.x)], o = Object.assign({}, r); if (e) Object.keys(e).forEach(function (k) { if (o[k] == null) o[k] = e[k]; }); return o; });
+    var q0 = qx(rows[0].x); if (q0) return ext.filter(function (r) { return qx(r.x) && qx(r.x) < q0; }).concat(out);   // 분기는 날짜로 견준다 — 사이에 빈 분기가 있어도 붙인다
     var first = ext.map(function (r) { return r.x; }).indexOf(String(rows[0].x));
     return first > 0 ? ext.slice(0, first).concat(out) : out;
   }
