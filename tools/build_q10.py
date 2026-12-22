@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """기업 창에 쓸 10년치(최대 40분기) 분기 재무 — 2026-12-22 사용자. 토큰 안 씀.
 
-  결과  docs/data/{jp,us}/q10/<코드>.json
+  결과  docs/data/{jp,us,kr}/q10/<코드>.json
         {"c":코드,"u":단위,"src":원천,"at":만든 날,"q":[{"p":"17.3Q","e":"2016-12","s":매출,"g":매출총이익,"sg":판관비,"o":영업이익,"n":순이익(지배주주)}, …]}
         오래된 것 → 최근. 없는 값은 null, 빠진 분기는 행이 없음(추정·보간 안 함). 분기 이름·단위는 각 나라 fs.json 과 같다.
         일본 행의 "x":1 = 회계 기준·연결 범위가 바뀐 두 누계의 차라 그 분기 값이 어긋날 수 있음(화면 주석용, 없어도 됨).
@@ -14,11 +14,17 @@
         정정 결산단신(XBRL 있는 것)은 처음 것을 덮는다. 연결이 있으면 연결만, 없으면 개별.
         zip 은 메모리에서 읽고 버리고, 손익 숫자만 tools/xbrl_cache/_q10/<코드>.json.gz 에 남긴다(깃 제외) → 다시 돌리면 새 결산단신만 받음.
   미국  SEC companyfacts(us-gaap) — build_us_sc.py 의 merge·snap 그대로, 분기 수만 40개로.
-  한국  아직 못 만듦 — 저장소가 쓰는 원천(네이버 모바일 재무·와이즈리포트 cF3002)은 최근 5개 분기만 준다.
-        분기는 build_kr_sc.py 가 data/kr/sc/fs.json 에 쌓는 중. DART 재무정보(열쇠 또는 일괄 파일)를 쓰기로 하면 여기 붙인다.
+  한국  DART 재무정보 일괄다운로드(opendart.fss.or.kr, 로그인·키 없음)의 분기별 손익계산서 zip — 계산은 tools/kr_q10.py.
+        원본은 tools/xbrl_cache/_dart/, 뽑은 줄은 tools/xbrl_cache/_q10/_dart/ (둘 다 깃 제외). 전 종목이 한 파일이라 회사별이 아니라 통째로 다시 만든다.
+        매출 = Revenue, 영업이익 = OperatingIncomeLoss, 순이익 = 지배기업 소유주 귀속(없으면 당기순이익). 자기 항목코드를 쓴 회사는 줄 이름으로 보충.
+        최근 보고서가 연결이면 연결만, 아니면 별도만(섞지 않음). 1~3분기 = 3개월 칸, 4분기 = 연간 − 3분기 누적(같은 기준끼리).
+        이듬해 보고서의 전기 칸(고친 값)을 먼저 쓰고, 네 분기 합이 연간과 맞는 짝을 고른다. 기준이 섞였거나 5% 넘게 다시 쓰인 분기는 "x":1.
+        화면 분기(sc/fs.json, 없으면 all/co 의 네이버 분기)와 대조해 까닭 없이 어긋나면 그 회사는 뺀다. 매출 정의가 다른 곳(금융·지주)은 매출만 null.
+        원화가 아닌 회사·6개월 결산 리츠는 못 만듦. 은행·보험·증권은 DART 가 2023년 3분기부터 줘서 분기가 짧다.
 
   python -X utf8 tools/build_q10.py jp [코드 …]     없는 파일만 만듦(이어받기). 코드를 주면 그 회사는 다시. 대상 = fs.json → co → small/co
   python -X utf8 tools/build_q10.py us [티커 …]     --all 이면 있는 것도 다시
+  python -X utf8 tools/build_q10.py kr [코드 …]     새로 나온 zip 만 받고 전 종목 다시(3~4분). --rebuild 면 안 받고 계산만
   python -X utf8 tools/build_q10.py --fresh         새 결산이 나온 회사만 갱신(일본·미국). 바뀐 게 없으면 파일을 안 건드림
         묶음(30곳)마다 docs/data/{나라}/q10/index.json(코드 → 마지막 분기)도 다시 씀
   python -X utf8 tools/build_q10.py check           fs.json 과 대조 + 통계
@@ -737,6 +743,103 @@ def us(codes, mode=""):
     return run("us", us_one, [(t, cik[t]) for t in todo if t in cik], ThreadPoolExecutor(3))
 
 
+# ==================== 한국 ====================
+def kr_screen(codes, K):
+    """화면이 이미 가진 분기 {코드: [(분기, 매출, 영업이익)]} — sc/fs.json, 없으면 전 종목 창의 네이버 분기"""
+    fs = load(os.path.join(DATA, "kr", "sc", "fs.json"), {}) or {}
+    out = {}
+    for c in codes:
+        if c in fs:
+            out[c] = [(r["p"], r["v"][0], r["v"][1]) for r in fs[c]]
+            continue
+        f = (load(os.path.join(DATA, "kr", "all", "co", c + ".json"), {}) or {}).get("fq") or {}
+        g = lambda k, i: ((f.get("rows") or {}).get(k) or [None] * 99)[i]
+        out[c] = [(K.fp(K.mi(k["t"].replace(".", "-"))), g("매출액", i), g("영업이익", i)) for i, k in enumerate(f.get("cols") or []) if not k.get("e")]
+    return out
+
+
+def kr_verdict(rows, scr, alt, fin, K):
+    """화면 분기와 대조 → ("" | "drop" | "nosales", 어긋난 것, [같음, 까닭 있음, 까닭 없음])"""
+    by, bad, n, same = {r["p"]: r for r in rows}, [], [0, 0, 0], 0
+    for p, *v in scr:
+        r = by.get(p)
+        for j, k in enumerate("so"):
+            if not r or v[j] is None or r[k] is None:
+                continue
+            tol = max(1.05, abs(v[j]) * 0.01)
+            if abs(v[j] - r[k]) <= tol:
+                n[0] += 1
+                same += k == "s"
+            elif r.get("x") or any(a[j] is not None and abs(a[j] / 1e8 - v[j]) <= tol for a in alt.get(K.mi(r["e"]), [])):
+                n[1] += 1                      # 고치기 전·후 값 가운데 하나와 같음
+            else:
+                n[2] += 1
+                bad.append((p, k, v[j], r[k]))
+    ks = [b[1] for b in bad]
+    if not bad:
+        return "", bad, n
+    if "o" in ks:
+        return "drop", bad, n
+    if fin or (len(ks) >= 3 and not same):     # 매출 정의가 다름(금융, 지분법이익을 매출에 넣는 지주사)
+        return "nosales", bad, n
+    return ("" if len(ks) >= 3 else "drop"), bad, n      # 3분기 넘게 매출만 다르고 그 전은 같음 = 회사가 매출 범위를 바꿈(LG에너지솔루션 2026)
+
+
+def kr(codes, mode=""):
+    import kr_q10 as K
+    if mode != "rebuild" and not K.download(log):
+        log("kr 다 받지 못해 멈춤 — 다시 돌리면 이어감")
+        return 0
+    K.extract_all()
+    fs = load(os.path.join(DATA, "kr", "sc", "fs.json"), {}) or {}
+    main = {c for c in fs if not c.startswith("_")} | set((load(os.path.join(DATA, "kr", "fin10", "_index.json"), {}) or {}).get("targets") or [])
+    tg = set(codes) or main | set((load(os.path.join(DATA, "kr", "all", "index.json"), {}) or {}).get("items") or {})
+    A = K.load_all(tg)
+    scr = kr_screen(tg, K)
+    st, miss, chg, made = {}, {}, 0, {}
+    for c in sorted(tg):
+        why, rows = "", []
+        if c not in A:
+            why = "DART 자료 없음"
+        else:
+            info, fin = {}, any(f[4] for f in A[c][1])
+            rows = K.company(A[c][1], info)
+            if rows is None:
+                why, rows = "원화 아님", []
+            elif info.get("half"):
+                why = "6개월 결산"
+            elif not rows:
+                why = "분기 값 없음"
+            else:
+                v, bad, n = kr_verdict(rows, scr.get(c) or [], info.get("alt", {}), fin, K)
+                for i, k in enumerate(("같음", "까닭 있음", "까닭 없음")):
+                    st[k] = st.get(k, 0) + n[i]
+                if v == "drop":
+                    why, rows = "대조 어긋남 " + json.dumps(bad[:3], ensure_ascii=False), []
+                elif v == "nosales":
+                    rows = [dict(r, s=None, g=None, sg=None) for r in rows]
+                    st["매출 뺌"] = st.get("매출 뺌", 0) + 1
+        if rows:
+            made[c] = len(rows)
+            chg += write("kr", c, "억원", "DART 정기보고서", rows)
+        else:
+            miss[c] = why
+            if os.path.exists(path("kr", c)):
+                os.remove(path("kr", c))
+    index("kr", None if not codes else codes)
+    m = load(os.path.join(KEEP, "_miss.json"), {}) or {}
+    m["kr"] = miss if not codes else {**m.get("kr", {}), **miss}
+    json.dump(m, open(os.path.join(KEEP, "_miss.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=0)
+    for nm, T in (("시총·거래대금 상위", tg & main), ("전체", tg)):
+        why = {}
+        for c in T & set(miss):
+            k = miss[c].split(" [")[0]
+            why[k] = why.get(k, 0) + 1
+        log(f"kr {nm} {len(T)}곳 · 만듦 {len(T & set(made))} · 40분기 {sum(made.get(c) == NQ for c in T)} · 못 함 {why}")
+    log(f"kr 바뀜 {chg} · 화면 분기 대조 {st}")
+    return chg
+
+
 # ==================== 새 결산만 ====================
 def fresh():
     """일본 = TDnet 공식 목록에서 마지막 실행 뒤 결산단신을 낸 회사 · 미국 = fs.json 최근 분기가 q10 보다 새것인 회사"""
@@ -798,8 +901,10 @@ if __name__ == "__main__":
         jp(cs, mode)
     elif A[:1] == ["us"]:
         us(cs, "all" if "--all" in A else "")
+    elif A[:1] == ["kr"]:
+        kr(cs, mode)
     elif A[:1] == ["check"]:
-        for mk in cs or ("jp", "us"):
+        for mk in cs or ("jp", "us", "kr"):
             b = check(mk)
             for c, l in list(b.items())[:40]:
                 print(" ", c, len(l), l[:4])
