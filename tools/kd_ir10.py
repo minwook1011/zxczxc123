@@ -381,6 +381,72 @@ def chain(LINES, TB, known, dv, flow):
     return {q: v for q, v in got.items()}, how
 
 
+def seg(D, KN):
+    """③ 결산단신 부문 표 — 자료마다 「작년 같은 기간 누계」 줄과 「올해 누계」 줄이 같은 이름으로 나란히 있다.
+    올해 자료의 작년 줄 = 작년 자료의 올해 줄. 이걸 이어 해마다 거슬러 올라간다. KN {열쇠: {분기: 값}} → {열쇠: {분기: 값}}"""
+    Y = {}
+    for k, kn in KN.items():
+        dv = max(dec(v) for v in kn.values())
+        Y[k] = ({**{q: v for q, v in kn.items() if q % 4 == 1}, **ytd(kn)}, dv)
+    def tol(q, dv, s):
+        return (0.5 * ((q - 1) % 4 + 1) + 0.1) * 10 ** -dv * s + 0.6
+    ROW = {}                                             # 자료 분기 → [(줄들, 값 색인)]
+    for dq, P in D:
+        rows = [(lab, [v for _, v in ns]) for pn, L, G in P for lab, ns in L if len(lab) >= 2 and 2 <= len(ns) <= 16]
+        ix = sorted((z[0], j, i) for j, (lab, vs) in enumerate(rows) for i, z in enumerate(vs) if z and z[2] >= 3)
+        ROW.setdefault(dq, []).append((rows, [a[0] for a in ix], ix))
+    way, OLD = {-1: 0, 1: 0}, min(ROW) if ROW else 0      # 작년 줄이 올해 줄의 앞(-1)에 있나 뒤(1)에 있나
+    for dq in sorted(ROW, reverse=True):                 # 새 자료부터
+        for rows, X, ix in ROW[dq]:
+            for s in (100, 100000):
+                H = {}
+                for k, (y, dv) in Y.items():
+                    if y.get(dq):
+                        w = tol(dq, dv, s)
+                        for _, j, i in ix[bisect_left(X, y[dq] * s - w):bisect_right(X, y[dq] * s + w)]:
+                            H.setdefault(j, {})[k] = i
+                done = set()
+                for j in sorted(H, key=lambda j: -len(H[j])):
+                    ks = {k: i for k, i in H[j].items() if k not in done}
+                    if len(set(ks.values())) < 2:      # 부문 둘 이상이 한 줄에서 같이 맞아야
+                        continue
+                    lab, vs = rows[j]
+                    sib = [x for x in range(len(rows)) if x != j and rows[x][0] == lab and abs(len(rows[x][1]) - len(vs)) <= 2 and len(rows[x][1]) > max(ks.values())]
+                    sib.sort(key=lambda x: (abs(len(rows[x][1]) - len(vs)), abs(x - j)))      # 칸 수가 같은 줄부터(부문이 늘고 줄면 한두 칸 다를 수 있음)
+                    kw = [(k, i) for k, i in ks.items() if Y[k][0].get(dq - 4)]
+                    ok = lambda x: all(rows[x][1][i] and abs(rows[x][1][i][0] - Y[k][0][dq - 4] * s) <= tol(dq, Y[k][1], s) for k, i in kw)
+                    if kw:                               # 작년 값을 하나라도 알면 그 값이 있는 줄
+                        pick = next((x for x in sib if ok(x)), None)
+                        if pick is not None:
+                            way[1 if pick > j else -1] += 1
+                    else:
+                        o = -1 if way[-1] >= way[1] else 1
+                        c = [x for x in sib if (x - j) * o > 0 and abs(x - j) <= 60]
+                        pick = c[0] if c and way[-1] + way[1] else None
+                    if pick is None:
+                        continue
+                    new = {k: rows[pick][1][i] for k, i in ks.items() if dq - 4 not in Y[k][0]}
+                    if new and dq - 4 >= OLD:            # 작년 자료에도 같은 값들이 한 줄에 있어야(소급해 고친 값은 여기서 멈춤)
+                        if not any({z[0] for z in new.values() if z} <= {z[0] for z in v2 if z} for r2, _, _ in ROW.get(dq - 4, ()) for l2, v2 in r2):
+                            continue
+                    for k, i in ks.items():
+                        z = new.get(k)
+                        if z and z[0] and 0.25 <= abs(z[0] / s / Y[k][0][dq]) <= 4:
+                            Y[k][0][dq - 4] = z[0] / s
+                        done.add(k)
+    out = {}
+    for k, (y, dv) in Y.items():
+        kn, o = KN[k], {}
+        for q, v in y.items():
+            if q in kn or q >= max(kn):
+                continue
+            b = 0 if q % 4 == 1 else y.get(q - 1)
+            if b is not None:
+                o[q] = round(v - b, max(dv, 1))
+        out[k] = o
+    return out
+
+
 STOCK = re.compile(r"점포|매장|인원|종업원|직원|계정|회원|잔고|가동|비중|비율|률|단가|재고|수$|ARR|MRR")
 
 
@@ -446,6 +512,58 @@ def make_one(code):
     return code, res, rep
 
 
+def tidy(g, kn, lab):
+    """부문 매출에서 음수이거나, 앞뒤·전년 분기 모두와 2.2배 넘게 다른 값(과 그 앞뒤)을 뺀다. 코로나 때(20년 4월~21년 3월 무렵)는 실제로 급감해 그대로 둔다"""
+    if "이익" in lab or min(kn.values()) < 0:
+        return g
+    a, cut = {**g, **kn}, set()
+    for x, v in g.items():
+        p = [a[y] for y in (x - 1, x + 1, x - 4, x + 4) if y in a and a[y] > 0]
+        if v < 0 or (len(p) >= 3 and not 84 <= x <= 88 and (v > 2.2 * max(p) or v < min(p) / 2.2)):
+            cut |= {x - 1, x, x + 1}
+    return {x: v for x, v in g.items() if x not in cut}
+
+
+def seg_one(code):
+    """한 회사 — seg 로 부문 매출·이익을 늘린다. 아는 분기 4개를 가리고 맞혀 하나라도 틀리거나 둘도 못 읽은 계열은 뺀다"""
+    try:
+        d = q10.load(os.path.join(F.KD, code + ".json"), {}) or {}
+        raw = dict(keep(code) or {}, **(keep(code, "_t") or {}))
+        q = (q10.load(q10.path("jp", code), {}) or {}).get("q") or []
+        lab, KN, res, rep, h, bad = {}, {}, {}, [], [0, 0], []
+        for c in d.get("charts") or []:
+            for b in (c.get("bars") or []) + (c.get("lines") or []):
+                lab.setdefault((c.get("d"), b["k"]), (c.get("t") or "") + " " + (b.get("l") or "") + " " + (b.get("u") or ""))
+        for t, k, _src in series(d):
+            kn = {F.yq(r["x"])[0] * 4 + F.yq(r["x"])[1]: float(r[k]) for r in d["tables"][t] if F.yq(r.get("x")) and isinstance(r.get(k), (int, float))}
+            if len(kn) >= 8 and "억엔" in lab.get((t, k), "") and not STOCK.search(lab[(t, k)]):
+                KN[(t, k)] = kn
+        if not raw or not q or len(KN) < 2:
+            return {"c": code, "res": {}, "rep": [], "hold": h}
+        fe = next((int(r["e"][5:7]) for r in reversed(q) if r["p"].endswith("4Q")), 3)
+        D = [(docq(x["d"], fe), prep(x["P"])) for x in sorted(raw.values(), key=lambda x: x["d"], reverse=True) if x.get("P")]
+        A, B = seg(D, KN), seg(D, {k: {x: v for x, v in kn.items() if x not in sorted(kn)[:4]} for k, kn in KN.items()})
+        for (t, k), kn in KN.items():
+            z = [(x, B[(t, k)][x], kn[x]) for x in sorted(kn)[:4] if x in B[(t, k)]]
+            no = [a for a in z if abs(a[1] - a[2]) > max(0.02 * abs(a[2]), 0.06)]
+            h[0] += len(z)
+            h[1] += len(z) - len(no)
+            bad += [(t, k, *a) for a in no]
+            g, nx = {}, min(kn)
+            if len(z) >= 2 and not no:
+                for x in sorted((x for x in A[(t, k)] if x < min(kn)), reverse=True):
+                    if nx - x > 4:
+                        break
+                    g[x], nx = A[(t, k)][x], x
+            g = tidy(g, kn, lab[(t, k)])
+            rep.append((t, k, len(kn), len(g), lab[(t, k)][:26], "부문", len(z), len(z) - len(no)))
+            for x, v in g.items():
+                res.setdefault(t, {}).setdefault("%02d.%dQ" % ((x - 1) // 4, (x - 1) % 4 + 1), {})[k] = v
+        return {"c": code, "res": res, "rep": rep, "hold": h, "bad": bad}
+    except Exception as e:
+        return {"c": code, "err": repr(e)[:200]}
+
+
 def check(code):
     """답을 아는 매출·영업이익으로 채점 → (읽은 수, 맞은 수, 틀린 것)"""
     raw = dict(keep(code) or {}, **(keep(code, "_t") or {}))
@@ -495,6 +613,18 @@ HOLD, HS, WAY = {}, {}, {}
 
 
 def main():
+    if sys.argv[1] == "seg":                             # 결산단신 부문 표 이어 읽기 → _ir10_seg.jsonl
+        out, done = os.path.join(q10.ROOT, "tools", "xbrl_cache", "_ir10_seg.jsonl"), set()
+        if os.path.exists(out) and "--new" not in sys.argv:
+            done = {json.loads(l)["c"] for l in open(out, encoding="utf-8")}
+        cs, t0 = [c for c in F.codes(sys.argv[2:]) if c not in done and (keep(c) or keep(c, "_t"))], time.time()
+        print("할 회사", len(cs), flush=True)
+        with open(out, "w" if "--new" in sys.argv else "a", encoding="utf-8") as f, Pool(3, maxtasksperchild=8) as ex:
+            for i, r in enumerate(ex.imap_unordered(seg_one, cs), 1):
+                f.write(json.dumps(r, ensure_ascii=False) + "\n"); f.flush()
+                if i % 20 == 0:
+                    print(i, len(cs), "%.0f초" % (time.time() - t0), flush=True)
+        return
     if sys.argv[1] == "all":
         out, done = os.path.join(q10.ROOT, "tools", "xbrl_cache", "_ir10_res.jsonl"), set()
         if os.path.exists(out) and "--new" not in sys.argv:
@@ -509,15 +639,27 @@ def main():
                     print(i, len(cs), "%.0f초" % (time.time() - t0), flush=True)
         return
     if sys.argv[1] == "put":                             # all 이 남긴 결과를 kd10 에 쓰기
-        n = [0, 0, 0]
-        for l in open(os.path.join(q10.ROOT, "tools", "xbrl_cache", "_ir10_res.jsonl"), encoding="utf-8"):
-            r = json.loads(l)
-            for t, rows in (r.get("res") or {}).items():
-                F.write(r["c"], t, rows, {k: "옛 결산설명회·보충자료·결산단신" for x in rows.values() for k in x})
-            up = [x for x in r.get("rep") or [] if x[3] > 0]
-            n[0] += bool(up); n[1] += len(up); n[2] += sum(x[3] for x in up)
+        M, up = {}, {}
+        for fn in ("_ir10_res.jsonl", "_ir10_seg.jsonl"):   # 같은 분기를 둘 다 읽었으면 부문 표 쪽(뒤)
+            fp = os.path.join(q10.ROOT, "tools", "xbrl_cache", fn)
+            for l in open(fp, encoding="utf-8") if os.path.exists(fp) else ():
+                r = json.loads(l)
+                for t, rows in (r.get("res") or {}).items():
+                    for x, v in rows.items():
+                        M.setdefault(r["c"], {}).setdefault(t, {}).setdefault(x, {}).update(v)
+        for c, T in M.items():
+            for t, rows in T.items():
+                for k in {k for v in rows.values() for k in v}:
+                    s = sorted((x for x in rows if k in rows[x]), key=F.yq)
+                    al = [abs(rows[x][k]) for x in s]
+                    md = sorted(al)[len(al) // 2]
+                    for x in s:                          # 자릿수가 다른 값은 버림
+                        if md and abs(rows[x][k]) > 8 * md and len(al) >= 5:
+                            print("뺌", c, t, k, x, rows[x].pop(k), md)
+                F.write(c, t, rows, {k: "옛 결산설명회·보충자료·결산단신" for x in rows.values() for k in x})
+                up[c] = up.get(c, 0) + len({k for v in rows.values() for k in v})
         F.index()
-        print("회사 %d · 계열 %d · 새 분기 %d" % tuple(n))
+        print("회사 %d · 계열 %d · 분기 %d" % (len(up), sum(up.values()), sum(len(v) for T in M.values() for r in T.values() for v in r.values())))
         return
     if sys.argv[1] == "check":
         N = OK = 0
