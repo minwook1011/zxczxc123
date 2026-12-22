@@ -502,7 +502,7 @@ def main():
         cs = [c for c in F.codes(sys.argv[2:]) if c not in done and (keep(c) or keep(c, "_t"))]
         cs.sort(key=lambda c: -os.path.getsize(os.path.join(KEEP, c + ".json.gz")) if os.path.exists(os.path.join(KEEP, c + ".json.gz")) else 0)
         t0 = time.time()
-        with open(out, "w" if "--new" in sys.argv else "a", encoding="utf-8") as f, Pool(3, maxtasksperchild=6) as ex:
+        with open(out, "w" if "--new" in sys.argv else "a", encoding="utf-8") as f, Pool(2, maxtasksperchild=6) as ex:
             for i, r in enumerate(ex.imap_unordered(full, cs), 1):
                 f.write(json.dumps(r, ensure_ascii=False) + "\n"); f.flush()
                 if i % 10 == 0:
