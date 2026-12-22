@@ -11,7 +11,7 @@
                마지막 달이 3개월보다 오래된 지표 제외 · 한 번 보낸 (기업, 지표, 달)은 다시 안 보냄(tools/lead_alert_sent.json)
          「가속 중」 = 기울기가 3개월 연속 커짐(백테스트에서 이게 겹친 알림 성과가 더 좋았음) → 표시만, 기준 아님
   사진   사이트 lead.html#c/<코드> 를 로컬로 띄워(docs 폴더 정적 서버) 그 지표 칩을 누른 뒤
-         ① 「01 선행지표」 카드(지표 × 분기 매출) ② 「02 주가 × 선행지표」 카드를 스크린샷
+         ① 「01 선행지표」 카드(「지표만」 — 매출 없이, 2026-12-22 사용자) ② 「02 주가 × 선행지표」 카드를 스크린샷
   보내기 telegram_bot.json(저장소 맨 위, 깃에 안 올라감) {"token", "chat_id"} — sendMediaGroup(사진 2장, 첫 장에 설명)
 
   python tools/lead_alert_send.py                 찾아서 보냄
@@ -313,8 +313,11 @@ def shots(alerts, outd):
                 pg.add_style_tag(content="*{animation:none!important;transition:none!important}.rv{opacity:1!important;transform:none!important}")
                 for b in pg.query_selector_all('#prange button[data-v="3Y"]'):
                     b.click()
+                pg.click('#lso button[data-v="1"]')   # 첫 장은 「지표만」 — 매출 막대·매출 YoY 없이(2026-12-22 사용자)
                 pg.wait_for_timeout(1800)
                 pg.evaluate("""() => { for (const e of document.querySelectorAll('body *')) { const p = getComputedStyle(e).position; if (p === 'fixed' || p === 'sticky') e.style.position = 'static'; } }""")
+                # 첫 장 숫자 칸에서도 매출이 들어간 칸(매출과의 R · 매출 추정)은 숨김
+                pg.evaluate("""() => { for (const b of document.querySelectorAll('#ls .ls-box')) { const t = b.querySelector('span'); if (t && t.textContent.includes('매출')) b.style.display = 'none'; } }""")
                 # 첫 사진 맨 위에 기업 이름·코드·지표 이름(2026-12-01 사용자)
                 pg.evaluate("""(t) => { const g = document.querySelector('#lc .lead-grid'); if (!g) return;
                   const h = document.createElement('div');
@@ -323,7 +326,7 @@ def shots(alerts, outd):
                   h.firstChild.textContent = t[0]; h.lastChild.textContent = t[1];
                   g.prepend(h); }""", [f"{a['n']} ({a['c']})", a.get("short") or ""])
                 a["img"] = []
-                for i, cid in enumerate(("#lc .lead-grid", "#mc .card-b")):   # 지표×매출 차트+수치 / 주가×지표 차트(칩·설명 목록은 뺌)
+                for i, cid in enumerate(("#lc .lead-grid", "#mc .card-b")):   # 지표만 차트+수치 / 주가×지표 차트(칩·설명 목록은 뺌)
                     el = pg.query_selector(cid)
                     if el:
                         f = os.path.join(outd, f"{a['c']}_{a['chip']}_{i + 1}.png")
