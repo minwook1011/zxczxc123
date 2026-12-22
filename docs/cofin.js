@@ -45,9 +45,10 @@
   /* 증감 칸 단계(전 탭 하나로, 2026-12-22) — 0 빈칸 · 1 · 2 · 3. 실적·연초·3년 10/30/100, 월차·1일·3일·1주 3/7/15, 1·3개월 10/20/40. 값은 화면에 보이는 자리로 반올림해 넘긴다 */
   var STEP = { fin: [10, 30, 100], mon: [3, 7, 15], mid: [10, 20, 40] };
   function lv(v, k) { var a = Math.abs(v || 0), n = 0; (STEP[k] || STEP.fin).forEach(function (x) { if (a >= x) n++; }); return n; }
-  function fsHtml(rows, opt) {
+  function fsHtml(rows, opt, k) {   // k = 최근 k분기만(예상 칸은 늘 같이). 증감은 전체 자료로 계산
     var by = {}; rows.forEach(function (r) { var o = ord(r.p); if (r.plan) return; if (o != null) by[o] = r; var e = mon(r); if (e != null) by["e" + e] = r; });
     var last = -1; rows.forEach(function (r, i) { if (!r.plan) last = i; });
+    var from = k ? Math.max(0, last + 1 - k) : 0, each = function (f) { return rows.map(function (r, i) { return i < from ? "" : f(r, i); }).join(""); };
     rows.forEach(function (r) { if (r.sg == null && ok(r.g) && ok(r.o)) r.sg = +(r.g - r.o).toFixed(2); });
     var has = function (k) { return rows.some(function (r) { return ok(r[k]); }); };
     var rate = function (k) { return function (r) { return ok(r[k]) && r.s ? [pct(r[k] / r.s * 100), 0, r[k] / r.s * 100] : ["—", 0]; }; };
@@ -58,29 +59,46 @@
     if (has("sg")) R.push(["판매관리비", "t", val("sg")], ["판관비율", "s", rate("sg")]);
     if (has("o")) R.push([opt.ob ? "세전이익" : "영업이익", "m", val("o")], [opt.ob ? "세전이익률" : "영업이익률", "s", rate("o")], ["YoY", "s y", yo("o", "oy")]);
     if (has("n")) R.push(["순이익", "m", val("n")], ["YoY", "s y", yo("n", "ny")]);
-    var cls = function (r, i) { var m = PR.exec(r.p), y = i && (m ? m[2] === "1" : /^1Q/.test(r.p)); return (y ? " yr" : "") + (i === last ? " now" : "") + (r.plan ? " e" : ""); };
-    var head = "<tr><th>" + esc(opt.unit || "") + "</th>" + rows.map(function (r, i) {
+    var cls = function (r, i) { var m = PR.exec(r.p), y = i > from && (m ? m[2] === "1" : /^1Q/.test(r.p)); return (y ? " yr" : "") + (i === last ? " now" : "") + (r.plan ? " e" : ""); };
+    var head = "<tr><th>" + esc(opt.unit || "") + "</th>" + each(function (r, i) {
       return '<th class="n' + cls(r, i) + '">' + (r.plan ? "<small>" + esc(opt.plan || "컨센서스") + "</small>" : r.m ? '<small class="mg" title="' + esc(r.m) + '">인수</small>' : "") + esc(r.p) + (r.x ? '<i title="회계기준이 바뀐 때라 앞뒤 분기와 기준이 다를 수 있음">*</i>' : "") + (r.e ? "<small>" + esc(String(r.e).slice(0, 7).replace("-", ".")) + "</small>" : "") + "</th>";
-    }).join("") + "</tr>";
+    }) + "</tr>";
     var body = R.map(function (q) {
-      return '<tr class="' + q[1] + '"><th>' + q[0] + "</th>" + rows.map(function (r, i) {
+      return '<tr class="' + q[1] + '"><th>' + q[0] + "</th>" + each(function (r, i) {
         var v = q[2](r), t = v[1] === "neg" ? " neg" : /y/.test(q[1]) && v[1] ? (v[1] > 0 ? " up" : " dn") : "";
         var w = /y/.test(q[1]) && v[1] && v[1] !== "neg" ? /흑전|적전/.test(v[0]) ? 3 : /적지/.test(v[0]) ? "j" : ok(v[2]) ? lv(Math.round(v[2] * 10) / 10) : 0 : 0;
         return '<td class="n' + cls(r, i) + t + (w ? " w" + w : "") + '"' + (ok(v[2]) ? ' data-v="' + (+(+v[2]).toFixed(2)) + '"' : "") + ">" + (w ? "<b>" + v[0] + "</b>" : v[0]) + "</td>";
-      }).join("") + "</tr>";
+      }) + "</tr>";
     }).join("");
     return '<table class="cf-t"><thead>' + head + "</thead><tbody>" + body + "</tbody></table>";
+  }
+  /* 재무제표 확대(2026-12-23 사용자) — 그래프와 같은 확대 창. 글씨는 창 높이에 맞춰 키우고, 폭에 다 들어가면 폭에도 맞춘다 */
+  function fit(f) {
+    var t = f.querySelector(".cf-t"), w = f.parentNode, small = innerWidth <= 760; if (!t) return;
+    var set = function (z) { t.style.fontSize = z + "px"; }, base = 20; set(base); t.style.minWidth = "0";
+    var st = getComputedStyle(w), W = w.clientWidth - parseFloat(st.paddingLeft) - parseFloat(st.paddingRight), H = innerHeight - (small ? 0 : 40) - box(w) - (f.offsetHeight - t.offsetHeight) - parseFloat(st.paddingTop) - parseFloat(st.paddingBottom) - 24;
+    var h = Math.min(small ? 18 : 26, base * H / t.offsetHeight), v = base * W / t.offsetWidth;
+    set(Math.floor(Math.max(small ? 15 : 16, v >= (small ? 14 : 15) ? Math.min(h, v) : Math.min(h, small ? 17 : 22)) * 2) / 2);
+    t.style.minWidth = ""; w.scrollTop = 0; w.scrollLeft = w.scrollWidth;
+  }
+  function box(w) { return w.previousElementSibling ? w.previousElementSibling.offsetHeight : 0; }
+  function big(rows, opt, note) {
+    var n = rows.filter(function (r) { return !r.plan; }).length, R = [[4, "1년"], [12, "3년"], [20, "5년"]].filter(function (x) { return x[0] < n; }).map(function (x) { return [x[1], x[0]]; });
+    R.push([n >= 38 ? "10년" : "전체 " + +(n / 4).toFixed(1) + "년", n]);
+    ZOOM.open([{ t: (opt.n ? opt.n + " · " : "") + "분기 재무제표", sub: opt.unit || "", cls: "tbl fs", rng: R, after: fit, html: function (k) { return fsHtml(rows, opt, k) + '<p class="cf-n">' + note + "</p>"; } }], 0);
   }
   function fs(el, opt) {
     if (!el) return;
     var base = (opt.rows || []).filter(function (r) { return ok(r.s) || ok(r.o); });
     function draw(rows, src) {
+      var note = "";
       if (!rows.length) { el.innerHTML = '<div class="cf-h"><h3>분기 재무제표</h3></div><p class="cf-n">' + esc(opt.none || "분기 실적 자료가 아직 없습니다.") + "</p>"; return; }
       var n = rows.filter(function (r) { return !r.plan; }).length, mg = rows.filter(function (r) { return r.m; }).map(function (r) { return r.m; }).filter(function (v, i, a) { return a.indexOf(v) === i; });
       el.innerHTML = '<div class="cf-h"><h3>분기 재무제표 <small>' + (n >= 38 ? "10년 · " : "") + n + "분기 · " + esc(opt.unit || "") + ' · 오른쪽이 최근</small></h3><span class="cf-b">' +
-        (opt.xl ? '<a class="cf-btn line" href="' + esc(opt.xl) + '" download>엑셀 받기</a>' : "") + '<button type="button" class="cf-btn" data-cf-copy>표 복사</button></span></div>' +
+        (opt.xl ? '<a class="cf-btn line" href="' + esc(opt.xl) + '" download>엑셀 받기</a>' : "") + (window.ZOOM ? '<button type="button" class="cf-btn line" data-cf-big title="크게 보고 이미지로 복사">확대</button>' : "") + '<button type="button" class="cf-btn" data-cf-copy>표 복사</button></span></div>' +
         '<div class="cf-w" tabindex="0" aria-label="분기 재무제표">' + fsHtml(rows, opt) + "</div>" +
-        '<p class="cf-n">' + (opt.note || "") + (src ? " 출처: " + esc(src) + "." : "") + (opt.ob ? " 영업이익을 따로 내지 않아 세전이익으로 적음." : "") + (rows.some(function (r) { return r.x; }) ? " * 회계기준이 바뀐 때라 앞뒤와 기준이 다를 수 있음." : "") + (mg.length ? " 인수: " + esc(mg.join(" · ")) + " — 그 분기부터 인수한 회사가 실적에 더해짐." : "") + "</p>";
+        '<p class="cf-n">' + (note = (opt.note || "") + (src ? " 출처: " + esc(src) + "." : "") + (opt.ob ? " 영업이익을 따로 내지 않아 세전이익으로 적음." : "") + (rows.some(function (r) { return r.x; }) ? " * 회계기준이 바뀐 때라 앞뒤와 기준이 다를 수 있음." : "") + (mg.length ? " 인수: " + esc(mg.join(" · ")) + " — 그 분기부터 인수한 회사가 실적에 더해짐." : "")) + "</p>";
+      var bb = el.querySelector("[data-cf-big]"); if (bb) bb.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); big(rows, opt, note); });
       var w = el.querySelector(".cf-w"); w.scrollLeft = w.scrollWidth;
       if (window.KD && KD.perf && opt.graph !== false) {
         var by = {}; rows.forEach(function (r) { if (r.plan) return; var o = ord(r.p), e = mon(r); if (o != null) by[o] = r; if (e != null) by["e" + e] = r; });

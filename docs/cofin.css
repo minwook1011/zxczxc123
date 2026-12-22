@@ -81,5 +81,15 @@ html.zm-on { overflow: hidden; }
 .zm-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; margin: 0 0 6px; }
 .zm-h b { font: 700 20px/1.4 var(--jsans); color: #fff; } .zm-h span { font: 400 14px var(--jsans); color: var(--k-ink2); }
 .zm svg { display: block; width: 100%; height: auto; } .zm svg.one { width: auto; max-width: none; }
+/* 재무제표 확대 — 글씨 크기는 cofin.js fit() 이 정하고 칸·여백은 em 으로 따라 커진다 */
+.zm-b:has(.zm-f.fs) { width: 100%; }
+.zm-f.fs .cf-t th, .zm-f.fs .cf-t td { font-size: 1em; padding: .5em .7em; min-width: 0; line-height: 1.4; }
+.zm-f.fs .cf-t tr.m > * { font-size: 1.05em; } .zm-f.fs .cf-t tr.s > * { font-size: .92em; padding-top: 0; }
+.zm-f.fs .cf-t tr:has(+ tr.s) > * { padding-bottom: .2em; } .zm-f.fs .cf-t tr.s > th:first-child { padding-left: 1.2em; font-size: .92em; }
+.zm-f.fs .cf-t thead th { font-size: 1em; position: sticky; top: -18px; z-index: 3; } .zm-f.fs .cf-t thead th:first-child { z-index: 4; font-size: .85em; } .zm-f.fs .cf-t thead small { font-size: .8em; }
+.zm-f.fs .cf-t th:first-child { padding-left: calc(.6em + 3px); left: -25px; } .zm-n:empty { display: none; }   /* 창 안쪽 여백까지 덮어 지나간 숫자가 비치지 않게 */
+.zm-f.fs .cf-t td > b { min-width: 0; padding: .05em .4em; margin-right: -.4em; }
+.zm-f.fs .cf-n { position: sticky; left: 0; width: max-content; max-width: min(1200px, calc(100vw - 90px)); font-size: 14px; color: var(--k-ink2); } .zm-f.fs .zm-h { position: sticky; left: 0; width: max-content; }
+@media (max-width: 760px) { .zm-f.fs .cf-n { max-width: calc(100vw - 24px); } .zm-f.fs .cf-t th:first-child { left: -15px; } .zm-f.fs .cf-t thead th { top: -12px; } .zm-f.fs .cf-t th, .zm-f.fs .cf-t td { padding: .5em .55em; } }
 @media (max-width: 760px) { .zm .legend { max-width: calc(100vw - 24px); position: sticky; left: 0; flex-wrap: wrap; } }
 @media (max-width: 760px) { .zm { padding: 0; } .zm-b { height: 100%; border: 0; border-radius: 0; } .zm-t { padding: 8px; gap: 6px; flex-wrap: wrap; } .zm-r { order: 9; display: flex; flex: 1 0 100%; } .zm-r button { flex: 1; min-width: 0; padding: 0 4px; } .zm-w { padding: 12px; } .zm-f { width: max-content; } .zm-h, .zm .kd-fig figcaption, .zm .kd-def, .zm .kd-src { position: sticky; left: 0; width: max-content; max-width: calc(100vw - 24px); } }

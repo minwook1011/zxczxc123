@@ -105,7 +105,7 @@
       box.addEventListener("click", function (e) {
         var s = e.target.closest("[data-zs]"); if (s) return show(at + +s.dataset.zs);
         var zr = e.target.closest("[data-zr]"); if (zr) { span = zr.dataset.zr; show(at); return; }
-        if (e.target.closest(".zm-c")) { var zw = box.querySelector(".zm-w"), x0 = zw.scrollLeft, nn = L[at].t; zw.scrollLeft = 0; return copy(box.querySelector(".zm-f"), box.querySelector(".zm-c"), nn).then(function () { zw.scrollLeft = x0; }); }
+        if (e.target.closest(".zm-c")) { var zw = box.querySelector(".zm-w"), x0 = zw.scrollLeft, nn = L[at].t, y0 = zw.scrollTop; zw.scrollLeft = 0; zw.scrollTop = 0; return copy(box.querySelector(".zm-f"), box.querySelector(".zm-c"), nn).then(function () { zw.scrollLeft = x0; zw.scrollTop = y0; }); }
         if (e.target === box || e.target.closest(".zm-x")) close();
       });
     }
