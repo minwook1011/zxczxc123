@@ -1,0 +1,7 @@
+/* 테마 스캔 안쪽 페이지에 바깥과 같은 겉모습을 입힌다 — theme-scan.js 가 열릴 때 끼워 넣음(날짜별 파일은 그대로) */
+:root:root { --bg: #0B0B0B; --panel: #0B0B0B; --ink: #F2F2F2; --ink2: #CFCFCF; --mute: #A3A3A3; --line: #303030; --head: #0B0B0B; --yel: #FFD400; --yelsoft: #0B0B0B; --yelink: #F2F2F2; --rule: #6A6A6A; --up: #FF5F6D; color-scheme: dark; }
+.top h1, .top .meta { display: none; } .top { padding: 4px 0 0; border-bottom: 1px solid #303030; } .wrap { max-width: none; } main { padding: 18px 0 40px; }
+.tabs { gap: 0; margin-top: 0; } .tabs button { background: none; border-radius: 0; border-bottom: 2px solid transparent; color: #A3A3A3; font-weight: 500; padding: 0 16px; } .tabs button[aria-selected=true] { background: none; color: #fff; font-weight: 700; border-bottom-color: #fff; }
+.sum { padding: 0 0 16px; border-left: 0; border-bottom: 1px solid #303030; border-radius: 0; margin: 20px 0; } .sum h2 { font-size: 18px; } .sum li { font-weight: 400; font-size: 16px; line-height: 1.75; }
+.th a, .bd { border-radius: 2px; } .th a { background: none; font-size: 14px; } * { box-shadow: none !important; }
+table, .tbl, .tw, .cards > * { border-radius: 0 !important; } td, th { border-bottom-style: solid !important; } .bd.p20 { background: #F2F2F2; border-color: #F2F2F2; color: #0B0B0B; } .bd.p10 { border-color: #A3A3A3; } .sum ul { padding-left: 20px; } main > section > p, .th + * p { max-width: 900px; }

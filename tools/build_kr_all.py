@@ -14,7 +14,11 @@
         docs/data/kr/all/trend.json   시장 추세(트레이딩 탭): 코스피·코스닥 EMA20·50·200, 상태, 시장 폭, 추세 점수
         docs/data/kr/all/co/<코드>.json 기업 창(트레이딩과 같은 모양). 새로 쓰는 건 판에 걸렸거나 7일 지난 것만(저장소가 덜 불어나게)
 
+  거래대금(amt, 억원) = 마지막으로 거래가 있었던 거래일(amtd)의 종가 × 거래량(근사 — 실제 체결 금액 합계와 몇 % 다를 수 있음, 2026-12-22).
+        네이버 목록의 「오늘 누적 거래대금」은 장 시작 전에 받으면 전부 0 이라 쓰지 않는다. 바탕 = 일봉(px)이라 a20(20일 평균)과 셈법이 같음.
+
   python -X utf8 tools/build_kr_all.py [--about-cap 500] [--workers 16]
+  python -X utf8 tools/build_kr_all.py --amt [--workers 4]   지금 index.json 의 거래대금만 다시(asof 날짜 기준)
 """
 import argparse
 import concurrent.futures as cf
@@ -50,8 +54,7 @@ def universe():
                 c, n = s.get("itemCode") or "", s.get("stockName") or ""
                 if s.get("stockEndType") != "stock" or "스팩" in n or not c.endswith("0") or re.search(r"우[A-Z]?$|우\(", n):
                     continue
-                out[c] = {"n": n, "m": "KQ" if mk == "KOSDAQ" else "KS", "mc": num(s.get("marketValue")),
-                          "amt": round((num(s.get("accumulatedTradingValue")) or 0) / 100, 1)}
+                out[c] = {"n": n, "m": "KQ" if mk == "KOSDAQ" else "KS", "mc": num(s.get("marketValue"))}
             if p * 100 >= (d.get("totalCount") or 0):
                 break
             p += 1
@@ -75,6 +78,51 @@ def sectors():
                 break
             p += 1
     return sec
+
+
+# ---------------------------------------------------------------- 거래대금
+def amt_day(rows_by_code):
+    """거래대금 기준일 — 거래량이 있는 가장 최근 거래일. 장 시작 전엔 오늘 봉이 없거나 거래량이 0 이라 전 거래일이 된다."""
+    n = {}
+    for rows in rows_by_code.values():
+        for r in (rows or [])[-3:]:
+            if r[5]:
+                n[r[0]] = n.get(r[0], 0) + 1
+    top = max(n.values(), default=0)
+    return max((d for d, k in n.items() if k >= top * 0.5), default="")   # 몇 곳만 먼저 뜬 날은 아직 아님
+
+
+def amt_of(rows, day):
+    """기준일 거래대금(억원) ≈ 종가 × 거래량. 그날 봉이 없으면(거래정지) 0, 일봉을 못 받았으면 None"""
+    if not rows:
+        return None
+    r = next((x for x in reversed(rows) if x[0] == day), None)
+    return round(r[4] * r[5] / 1e8, 1) if r else 0.0
+
+
+def refill_amt(workers=4):
+    """--amt: 종목 표의 거래대금만 다시 채움(일봉 5개씩만 받음). 기준일 = 그 표의 asof."""
+    p = os.path.join(OUT, "index.json")
+    d = load(p, None)
+    day, it = d["asof"], d["items"]
+
+    def one(c):
+        try:
+            return c, BT.daily(c, 5)[1]
+        except Exception:
+            return c, None
+    done = bad = 0
+    with cf.ThreadPoolExecutor(workers) as ex:
+        for c, rows in ex.map(one, list(it)):
+            v = amt_of(rows, day)
+            it[c]["amt"] = v
+            bad += v is None
+            done += 1
+            if done % 300 == 0:
+                print(f"  거래대금 {done}/{len(it)}", flush=True)
+    d["amtd"] = day
+    save(p, d)
+    print(f"거래대금 {len(it) - bad}곳({day}) · 못 받음 {bad}")
 
 
 # ---------------------------------------------------------------- 주가 캐시
@@ -332,7 +380,10 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--about-cap", type=int, default=500)
     ap.add_argument("--workers", type=int, default=16)
+    ap.add_argument("--amt", action="store_true")
     a = ap.parse_args()
+    if a.amt:
+        return refill_amt(min(a.workers, 4))
     t0 = time.time()
     now = dt.datetime.now(KST)
     U = universe()
@@ -403,16 +454,17 @@ def main():
 
     # 종목 표
     items_ = {}
+    aday = amt_day(PXR)
     for c, u in U.items():
         st = ST.get(c)
         if not st:
             continue
         f = fin_sum(FIN.get(c))
-        items_[c] = {"n": u["n"], "m": u["m"], "s": SEC.get(c) or ABOUT[c].get("wics") or "", "mc": u["mc"], "amt": u["amt"],
+        items_[c] = {"n": u["n"], "m": u["m"], "s": SEC.get(c) or ABOUT[c].get("wics") or "", "mc": u["mc"], "amt": amt_of(PXR.get(c), aday),
                      **{k: st[k] for k in ("c", "d1", "w1", "m1", "m3", "y1", "ytd", "off", "nh", "nhd", "e200", "e50", "al5", "al3", "vr", "x200", "turn", "a20", "nl")},
                      **{"f" + k: v for k, v in f.items()}}
     secs = sorted({x["s"] for x in items_.values() if x["s"]}, key=lambda s: -sum(1 for x in items_.values() if x["s"] == s))
-    save(os.path.join(OUT, "index.json"), {"updated": now.strftime("%Y-%m-%d %H:%M"), "asof": lastd, "n": len(items_), "sectors": secs, "items": items_})
+    save(os.path.join(OUT, "index.json"), {"updated": now.strftime("%Y-%m-%d %H:%M"), "asof": lastd, "amtd": aday, "n": len(items_), "sectors": secs, "items": items_})
 
     # 기업 창 — 판에 걸렸거나(신고가·근접·턴·200일선 돌파·+8%) 7일 넘은 것만 다시 씀
     kmap = {s: {x[0]: x[1] for x in BT.daily(s, 300)[1]} for s in ("KOSPI", "KOSDAQ")}

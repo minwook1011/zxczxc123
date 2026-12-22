@@ -6,13 +6,19 @@
   분기  qhist(단독 분기, 백만엔)의 가장 최근 분기. cq = 그 분기가 끝난 달의 달력 분기(7~9월 끝 = 3Q26).
         qhist 에 없으면 stage1(카부탄 결산 요약)의 매출·영업이익 YoY 만.
   주가  px/<코드>.json(5년 일봉)에서 최근 3년 · 10거래일 간격 종가 → 0~100 으로 눌러 작게(카드가 아닌 표 안 작은 차트용).
+  시총·PER  mc = scr.json 의 주식 수(sh) × 이 표의 마지막 종가, pe = 마지막 종가 ÷ scr.json 의 주당이익(eps) — 2026-12-22, 옛 고정값을 쓰지 않는다.
+  1년(c1)  정확히 1년 전(쉬는 날이면 직전 거래일) 종가 대비 — 스크리닝 표(scr.json 의 py)와 같은 셈. 상장 1년이 안 되면 없음.
   build_px.py 가 끝날 때 부른다(매일 10:00·15:30, px 폴더째 푸시). 따로: python tools/build_q3.py
 """
 import html
 import json
 import os
 import re
+import sys
 from datetime import date, datetime, timedelta, timezone
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from jp_val import mcap  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 J = os.path.join(ROOT, "docs", "data", "jp")
@@ -97,8 +103,6 @@ def spark(code):
     v = [r[4] for r in pick]
     lo, hi = min(v), max(v)
     k = (hi - lo) or 1
-    y1 = (last - timedelta(days=365)).isoformat()
-    base1 = next((r[4] for r in rows if r[0] >= y1), None)
     # 주가 수익률(2026-11-18 사용자): 1D·3D = 거래일, 1W·1M·3M = 달력, YTD = 작년 마지막 종가 대비
     cl = [r for r in px if r[4]]
     lc, ld = cl[-1][4], datetime.strptime(cl[-1][0], "%Y-%m-%d").date()
@@ -127,7 +131,17 @@ def spark(code):
           "tw": rr(back(ld - timedelta(days=7))), "tm": rr(back(mago(1))), "t3m": rr(back(mago(3))),
           "ty": rr(back(date(ld.year - 1, 12, 31)))}
     return {**rt, "sp": [round((x - lo) / k * 100) for x in v], "c3": round((v[-1] / v[0] - 1) * 100, 1),
-            "c1": round((v[-1] / base1 - 1) * 100, 1) if base1 else None, "px": v[-1], "pd": rows[-1][0], "p0": pick[0][0]}
+            "c1": rr(back(ld - timedelta(days=365))), "px": v[-1], "pd": rows[-1][0], "p0": pick[0][0]}
+
+
+def value(o, x, sp):
+    """시총(mc)·PER(pe)을 마지막 종가 기준으로 — x = scr.json 한 곳, sp = spark()"""
+    if not sp or not sp.get("px"):
+        return
+    if x.get("sh"):
+        o["mc"] = mcap(x["sh"], sp["px"])
+    if x.get("eps"):
+        o["pe"] = round(sp["px"] / x["eps"], 1)
 
 
 def shares(code):
@@ -189,6 +203,7 @@ def main():
         sp = spark(c)
         if sp:
             o.update(sp)
+        value(o, x, sp)
         if o.get("mc") is None and sp and sp.get("px"):
             sh = shares(c)
             if sh:

@@ -8,7 +8,7 @@
   var open = document.getElementById("ts-open");
   var cur = null;
 
-  function theme() { return document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark"; }
+  function theme() { return "dark"; }   // 사이트는 검은 화면 한 벌(skin.css)
   function load(d) {
     cur = d;
     frame.src = "theme-scan/" + d + ".html?embed=1&theme=" + theme();
@@ -16,11 +16,8 @@
     if (location.hash.slice(1) !== d) history.replaceState(null, "", "#" + d);
   }
 
-  document.getElementById("themeBtn").addEventListener("click", function () {
-    var t = theme() === "light" ? "dark" : "light";
-    document.documentElement.setAttribute("data-theme", t);
-    try { localStorage.setItem("ld-theme", t); } catch (e) {}
-    if (cur) load(cur);
+  frame.addEventListener("load", function () {   // 안쪽 페이지도 바깥과 같은 모양으로
+    try { var d = frame.contentDocument, l = d.createElement("link"); l.rel = "stylesheet"; l.href = new URL("theme-scan-in.css?v=1", location.href).href; d.head.appendChild(l); } catch (e) {}
   });
   sel.addEventListener("change", function () { load(sel.value); });
 

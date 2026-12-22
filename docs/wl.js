@@ -39,7 +39,7 @@
     var m = W.market || {}, tr = W.trend || {};
     var tk = function (k, nm) { var x = m[k]; return x ? '<span class="wl-tk" data-wk="' + k + '"><em>' + nm + "</em><b>" + num(x.c, 2) + '</b><i class="' + cls(x.pct) + '">' + arrow(x.pct) + " " + pct(x.pct) + "</i></span>" : ""; };
     return '<div class="wl-cmd"><span class="wl-fn">WATCH</span><span class="wl-ti">KRX 관심종목 <small>추천 테마 대장 · 10일선</small></span><span class="wl-go">&lt;GO&gt;</span>' +
-      '<span class="wl-stat ' + (W.live ? "live" : "") + '"><i></i>' + (W.live ? "장중 " : "종가 ") + esc(W.updated.slice(5).replace("-", "/")) + '</span><span class="wl-lv" data-lvb>' + (window.KRLIVE ? KRLIVE.badge() : "") + "</span></div>" +
+      '<span class="wl-stat ' + (W.live ? "live" : "") + '"><i></i>' + (W.live ? "장중 " : "종가 ") + esc(W.updated.slice(5).replace("-", "/")) + (W.live ? "" : " 받음") + '</span><span class="wl-lv" data-lvb>' + (window.KRLIVE ? KRLIVE.badge() : "") + "</span></div>" +
       '<div class="wl-tape">' + tk("KOSPI", "KOSPI") + tk("KOSDAQ", "KOSDAQ") +
       '<span class="wl-tk"><em>시장 추세</em><b class="' + (tr.score >= 55 ? "up" : tr.score < 35 ? "dn" : "") + '">' + (tr.score == null ? "—" : tr.score) + '</b><i>/100 ' + esc(tr.label || "") + "</i></span>" +
       '<span class="wl-tk"><em>테마 자료</em><b>' + esc((W.trade_upd || "").slice(5).replace("-", "/")) + "</b></span>" +

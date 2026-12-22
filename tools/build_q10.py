@@ -1,0 +1,807 @@
+# -*- coding: utf-8 -*-
+"""기업 창에 쓸 10년치(최대 40분기) 분기 재무 — 2026-12-22 사용자. 토큰 안 씀.
+
+  결과  docs/data/{jp,us}/q10/<코드>.json
+        {"c":코드,"u":단위,"src":원천,"at":만든 날,"q":[{"p":"17.3Q","e":"2016-12","s":매출,"g":매출총이익,"sg":판관비,"o":영업이익,"n":순이익(지배주주)}, …]}
+        오래된 것 → 최근. 없는 값은 null, 빠진 분기는 행이 없음(추정·보간 안 함). 분기 이름·단위는 각 나라 fs.json 과 같다.
+        일본 행의 "x":1 = 회계 기준·연결 범위가 바뀐 두 누계의 차라 그 분기 값이 어긋날 수 있음(화면 주석용, 없어도 됨).
+        미국에서 영업이익 항목이 없는 회사는 fs.json 처럼 세전이익을 넣고 맨 위에 "ob":1.
+
+  일본  결산단신 XBRL(TDnet → 거래소 보관소). 매출·영업이익·순이익 = 요약(サマリー) 누계, 매출총이익·판관비 = 첨부 손익계산서 누계.
+        분기 단독 = 누계 차. 누계 둘은 **같은 기준끼리만** 뺀다 —
+          ① 이듬해 결산단신에 다시 실린 값(소급 반영)끼리 → ② 그해 결산단신끼리 → ③ 둘 다 안 되면 섞어서("x":1).
+          중단사업·회계기준 변경으로 두 누계의 기준이 달라진 것이 전년 비교 칸에서 드러나면 다른 짝을 쓴다. 첨부에 3개월치가 실려 있으면 그 값.
+        정정 결산단신(XBRL 있는 것)은 처음 것을 덮는다. 연결이 있으면 연결만, 없으면 개별.
+        zip 은 메모리에서 읽고 버리고, 손익 숫자만 tools/xbrl_cache/_q10/<코드>.json.gz 에 남긴다(깃 제외) → 다시 돌리면 새 결산단신만 받음.
+  미국  SEC companyfacts(us-gaap) — build_us_sc.py 의 merge·snap 그대로, 분기 수만 40개로.
+  한국  아직 못 만듦 — 저장소가 쓰는 원천(네이버 모바일 재무·와이즈리포트 cF3002)은 최근 5개 분기만 준다.
+        분기는 build_kr_sc.py 가 data/kr/sc/fs.json 에 쌓는 중. DART 재무정보(열쇠 또는 일괄 파일)를 쓰기로 하면 여기 붙인다.
+
+  python -X utf8 tools/build_q10.py jp [코드 …]     없는 파일만 만듦(이어받기). 코드를 주면 그 회사는 다시. 대상 = fs.json → co → small/co
+  python -X utf8 tools/build_q10.py us [티커 …]     --all 이면 있는 것도 다시
+  python -X utf8 tools/build_q10.py --fresh         새 결산이 나온 회사만 갱신(일본·미국). 바뀐 게 없으면 파일을 안 건드림
+        묶음(30곳)마다 docs/data/{나라}/q10/index.json(코드 → 마지막 분기)도 다시 씀
+  python -X utf8 tools/build_q10.py check           fs.json 과 대조 + 통계
+  --rebuild  받지 않고 남겨 둔 숫자로 다시 계산만(일본)
+"""
+import gzip
+import http.client
+import io
+import json
+import os
+import re
+import sys
+import time
+import zipfile
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
+from datetime import date, datetime, timedelta, timezone
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DATA = os.path.join(ROOT, "docs", "data")
+KEEP = os.path.join(ROOT, "tools", "xbrl_cache", "_q10")
+LOG = os.path.join(ROOT, "tools", "q10_log.txt")
+KST = timezone(timedelta(hours=9))
+NQ = 40
+SINCE = "2016-11-01"          # 거래소 보관소가 약 10년치만 준다(2016-11 이전 zip 은 없음)
+
+
+def load(p, d=None):
+    try:
+        return json.load(open(p, encoding="utf-8"))
+    except (OSError, ValueError):
+        return d
+
+
+def log(*a):
+    s = datetime.now(KST).strftime("%m-%d %H:%M:%S ") + " ".join(str(x) for x in a)
+    print(s, flush=True)
+    with open(LOG, "a", encoding="utf-8") as f:
+        f.write(s + "\n")
+
+
+def path(mk, code):
+    return os.path.join(DATA, mk, "q10", code + ".json")
+
+
+def write(mk, code, unit, src, rows, **more):
+    """분기 내용이 그대로면 안 건드림 → 바뀌었으면 True"""
+    p = path(mk, code)
+    old = load(p, {}) or {}
+    if old.get("q") == rows and old.get("src") == src:
+        return False
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    o = {"c": code, "u": unit, "src": src, "at": datetime.now(KST).strftime("%Y-%m-%d"), **more, "q": rows}
+    with open(p + ".part", "w", encoding="utf-8") as f:
+        json.dump(o, f, ensure_ascii=False, separators=(",", ":"))
+    os.replace(p + ".part", p)
+    return True
+
+
+def index(mk, codes=None):
+    """q10/index.json — {"at":날짜, "items":{코드: 마지막 분기}} 화면이 이걸 보고 파일이 있는 회사만 부름. codes 를 주면 그 회사만 고침"""
+    d, p = os.path.join(DATA, mk, "q10"), path(mk, "index")
+    if not os.path.isdir(d):
+        return
+    old = load(p, {}) or {}
+    it = dict(old.get("items") or {}) if codes is not None else {}
+    for c in codes if codes is not None else [f[:-5] for f in os.listdir(d) if f.endswith(".json") and f != "index.json"]:
+        q = (load(path(mk, c), {}) or {}).get("q")
+        if q:
+            it[c] = q[-1]["p"]
+        else:
+            it.pop(c, None)
+    it = dict(sorted(it.items()))
+    if it == old.get("items"):
+        return
+    with open(p + ".part", "w", encoding="utf-8") as f:
+        json.dump({"at": datetime.now(KST).strftime("%Y-%m-%d"), "items": it}, f, ensure_ascii=False, separators=(",", ":"))
+    os.replace(p + ".part", p)
+
+
+# ==================== 일본 ====================
+LIST = "https://webapi.yanoshin.jp/webapi/tdnet/list/{code}.json?limit=3000"
+ZIPS = ["https://www2.jpx.co.jp/disc/{code}0/0812{rest}.zip", "https://www.release.tdnet.info/inbs/0812{rest}.zip"]
+
+
+CONN = {}        # 프로세스마다 서버별 연결 하나를 이어 씀
+
+
+class Down(Exception):
+    """서버가 답하지 않음 — 그 회사는 만들지 않고 다음에 다시"""
+
+
+def get(url, tries=5):
+    """받기 — 404·403 은 없는 것(None), 그 밖의 실패는 물러났다 다시, 끝내 안 되면 Down"""
+    host, p = url.split("/", 3)[2:]
+    for i in range(tries):
+        try:
+            c = CONN.get(host)
+            if c is None:
+                c = CONN[host] = http.client.HTTPSConnection(host, timeout=15)
+            c.request("GET", "/" + p, headers={"User-Agent": "Mozilla/5.0"})
+            r = c.getresponse()
+            b = r.read()
+            if r.status == 200:
+                return b
+            if r.status in (404, 403, 410):
+                return None
+        except Exception:
+            pass
+        c = CONN.pop(host, None)       # 끊긴 연결은 버리고 새로
+        if c:
+            c.close()
+        time.sleep(2 * 2 ** i if i else 0.3)
+    raise Down(url)
+
+
+def jp_filings(code, official=False):
+    """XBRL 이 붙은 결산단신 전부(정정 포함) [{doc, date, title}] 오래된 것부터"""
+    raw = get(LIST.format(code=code))
+    try:
+        items = json.loads(raw or b"{}").get("items", [])
+    except ValueError:
+        raise Down("목록 " + code)
+    out = {}
+    for it in items:
+        t = it.get("Tdnet", it) if isinstance(it, dict) else {}
+        m = re.search(r"(\d{18})\.pdf", t.get("document_url", ""))
+        if m and "決算短信" in t.get("title", "") and t.get("url_xbrl") and t.get("pubdate", "") >= SINCE:
+            out[m.group(1)] = {"doc": m.group(1), "date": t["pubdate"][:16], "title": t["title"]}
+    if official:                       # 발표 직후 1주 — 중계 목록이 늦어 공식 목록을 같이 봄(build_xlsx)
+        import build_xlsx as bx
+        for f in bx.official(code):
+            out.setdefault(f["doc"], dict(f, date=f["date"] + " 23:59"))
+    return sorted(out.values(), key=lambda f: (f["date"], f["doc"]))
+
+
+CTX = re.compile(r"<xbrli:context\b[^>]*?\bid=\"([^\"]+)\"[^>]*>(.*?)</xbrli:context>", re.S)
+FACT = re.compile(r"<ix:nonfraction\b([^>]*?)(?:/>|>(.*?)</ix:nonfraction>)", re.S | re.I)
+ATTR = re.compile(r"([\w:]+)\s*=\s*\"([^\"]*)\"")
+PLF = re.compile(r"/\d{7}-[a-z]([a-z])(pl|pc|ci)\d+-.*-ixbrl\.htm$")
+SUM = re.compile(r"Sales|Revenue|OperatingIncome|OperatingProfit|NetIncome|^Profit|OrdinaryIncome")
+
+
+def contexts(s):
+    out = {}
+    for i, b in CTX.findall(s):
+        a, e = re.search(r"startDate>\s*([\d-]{10})", b), re.search(r"endDate>\s*([\d-]{10})", b)
+        if a and e:
+            out[i] = (a.group(1), e.group(1), [m.split(":")[-1].strip() for m in re.findall(r"<xbrldi:explicitMember\b[^>]*>([^<]*)<", b)])
+    return out
+
+
+def facts(s):
+    for at, txt in FACT.findall(s):
+        a = {k.lower(): v for k, v in ATTR.findall(at)}
+        if a.get("xsi:nil") == "true":
+            continue
+        t = re.sub(r"<[^>]*>", "", txt or "").strip()
+        num = re.sub(r"[^\d.]", "", t)
+        if "zero" in a.get("format", "") or t in ("－", "-", "―", "—", "‐"):
+            v = 0.0
+        elif num and num != ".":
+            try:
+                v = float(num) * 10 ** int(a.get("scale") or 0)
+            except ValueError:
+                continue
+        else:
+            continue
+        yield a.get("name", "").split(":")[-1], a.get("contextref", ""), (-v if a.get("sign") == "-" else v), a.get("unitref", "")
+
+
+def read_zip(b):
+    """결산단신 zip → {"cur":[시작,끝], "pri":[시작,끝], "con":연결 1/개별 0, "S":{요약 항목:[이번 누계, 전년 누계]}, "A":{첨부 손익 항목:[…]}, "Q":{첨부에 3개월치를 따로 실은 항목:[…]}}"""
+    z = zipfile.ZipFile(io.BytesIO(b))
+    names = [n for n in z.namelist() if n.endswith("ixbrl.htm")]
+    text = lambda n: z.read(n).decode("utf-8", "ignore")
+    o = {"cur": None, "pri": None, "con": None, "S": {}, "A": {}, "Q": {}}
+    sm = next((n for n in names if "/Summary/" in n), None)
+    if sm:
+        s = text(sm)
+        cx = contexts(s)
+        got = {}
+        for nm, c, v, u in facts(s):
+            if c not in cx or nm.startswith("ChangeIn") or not SUM.search(nm) or "PerShare" in nm or u.upper() == "PURE" or "RatioOf" in nm or "ToNetSales" in nm:
+                continue
+            a, e, mem = cx[c]
+            if "ResultMember" not in mem or not c.startswith(("Current", "Prior")) or len(mem) > 2:
+                continue
+            con = 0 if "NonConsolidatedMember" in mem else 1
+            k = 0 if c.startswith("Current") else 1
+            got.setdefault(con, {}).setdefault(nm, [None, None])
+            if got[con][nm][k] is None:
+                got[con][nm][k] = v
+            got[con].setdefault("_p", [None, None])[k] = [a, e]
+        if got:
+            con = 1 if 1 in got and got[1]["_p"][0] else 0 if 0 in got else 1
+            o["con"] = con
+            o["cur"], o["pri"] = got[con].pop("_p")
+            o["S"] = got[con]
+    pls = [(PLF.search(n), n) for n in names]
+    pls = [(m.group(1), m.group(2), n) for m, n in pls if m]
+    if o["con"] is None and pls:
+        o["con"] = 1 if any(c == "c" for c, _, _ in pls) else 0
+    pls = [(k, n) for c, k, n in pls if (c == "c") == bool(o["con"])]
+    allc = None
+    for kind, n in sorted(pls, key=lambda x: (x[0] == "ci", x[1])):
+        s = text(n)
+        cx, fl = contexts(s), list(facts(s))
+        if any(c not in cx for _, c, _, _ in fl):
+            if allc is None:
+                allc = {}
+                for m in names:
+                    if "/Attachment/" in m:
+                        allc.update(contexts(text(m)))
+            cx = {**allc, **cx}
+        if o["cur"] is None:           # 요약이 없는 정정본 — 가장 긴 이번 기간
+            pp = sorted({cx[c][:2] for _, c, _, _ in fl if c in cx and not [x for x in cx[c][2] if x != "NonConsolidatedMember"]}, key=lambda x: (x[1], -int(x[0].replace("-", ""))), reverse=True)
+            if pp:
+                o["cur"] = list(pp[0])
+                o["pri"] = next((list(x) for x in pp if x[1][:4] == str(int(pp[0][1][:4]) - 1) and x[0][5:] == pp[0][0][5:]), None)
+        for nm, c, v, _ in fl:
+            if c not in cx or [x for x in cx[c][2] if x != "NonConsolidatedMember"]:
+                continue
+            k, D = next((i for i, w in enumerate((o["cur"], o["pri"])) if w and list(cx[c][:2]) == list(w)), None), o["A"]
+            if k is None:              # 누계와 같은 날 끝나는 3개월치(IFRS·미국 기준 회사가 자주 실음)
+                k, D = next((i for i, w in enumerate((o["cur"], o["pri"])) if w and cx[c][1] == w[1] and ym(w[1], True) - ym(cx[c][0]) == 2), None), o["Q"]
+            if k is not None:
+                x = D.setdefault(nm, [None, None])
+                if x[k] is None:
+                    x[k] = v
+    return o
+
+
+def jp_keep(code):
+    try:
+        return json.loads(gzip.open(os.path.join(KEEP, code + ".json.gz"), "rb").read())
+    except (OSError, ValueError, EOFError):
+        return {}
+
+
+def jp_facts(code, official=False):
+    """남겨 둔 숫자 + 새 결산단신 → [{date, title, cur, pri, con, S, A}] 오래된 것부터"""
+    K = jp_keep(code)
+    n = 0
+    fl = jp_filings(code, official)
+    for f in fl:
+        d = f["doc"]
+        if d in K:
+            continue
+        b, local = None, os.path.join(ROOT, "tools", "xbrl_cache", code, d + ".zip")
+        if os.path.exists(local):
+            b = open(local, "rb").read()
+        if not b or b[:2] != b"PK":
+            us = [u.format(code=code, rest=d[4:]) for u in ZIPS]
+            old = f["date"][:10] < (datetime.now(KST) - timedelta(days=28)).strftime("%Y-%m-%d")
+            for u in us[:1] if old else us[::-1]:
+                b = get(u)
+                if b and b[:2] == b"PK":
+                    break
+        x = {}
+        if b and b[:2] == b"PK":
+            try:
+                x = read_zip(b)
+            except zipfile.BadZipFile:
+                x = {}
+        elif f["date"][:10] >= (datetime.now(KST) - timedelta(days=28)).strftime("%Y-%m-%d"):
+            continue                   # 막 나온 것 — 아직 안 올라왔으면 다음에 다시(없음으로 적지 않음)
+        K[d] = dict(x, date=f["date"], title=f["title"])
+        n += 1
+    if n:
+        os.makedirs(KEEP, exist_ok=True)
+        with gzip.open(os.path.join(KEEP, code + ".json.gz"), "wb") as g:
+            g.write(json.dumps(K, ensure_ascii=False, separators=(",", ":")).encode("utf-8"))
+    return K
+
+
+OP = [r"^OperatingIncome(IFRS|US)?$", r"^OperatingProfit(IFRS|US)?$", r"^OperatingProfitLoss(IFRS|US)?$", r"^OperatingIncomeLoss(IFRS|US)?$"]
+NI = [r"^ProfitAttributableToOwnersOfParent(IFRS|US)?$", r"^ProfitLossAttributableToOwnersOfParent(IFRS|US)?$",
+      r"^NetIncomeAttributableTo.*US$", r"^NetIncome(US|IFRS)?$", r"^ProfitLoss$"]
+REV_A = ["NetSales", "RevenueIFRS", "NetSalesIFRS", "Revenue2IFRS", "SalesRevenueIFRS", "OperatingRevenueIFRS", "OperatingRevenue1", "OperatingRevenue2", "Revenue", "Revenues",
+         "OperatingRevenuesSE", "NetSalesOfCompletedConstructionContracts", "OrdinaryIncomeBNK", "OperatingIncomeINS"]
+GP = ["GrossProfit", "GrossProfitIFRS", "GrossProfitNetGP", "OperatingGrossProfit", "OperatingGrossProfitNetGP", "GrossProfitOnCompletedConstructionContracts"]
+SGA = ["SellingGeneralAndAdministrativeExpenses", "SellingGeneralAndAdministrativeExpensesIFRS", "TotalSellingGeneralAndAdministrativeExpenses"]
+
+
+def values(x):
+    """한 결산단신 → [이번 누계, 전년 누계], 각각 {s,g,sg,o,n, _q:{공시된 3개월치}, _a:매출이 요약에 없어 첨부에서 읽음}"""
+    S, A, Q = x.get("S") or {}, x.get("A") or {}, x.get("Q") or {}
+    rx = lambda D, ps, k: next((D[n][k] for p in ps for n in D if re.search(p, n) and D[n][k] is not None), None)
+    nm = lambda D, ns, k: next((D[n][k] for n in ns if n in D and D[n][k] is not None), None)
+    out = []
+    rev = [n for n in S if re.search(r"Sales|Revenue", n) and "Income" not in n]      # 요약의 첫 줄이 그 회사의 매출
+    for k in (0, 1):
+        o = {"s": next((S[n][k] for n in rev if S[n][k] is not None), None), "o": rx(S, OP, k), "n": rx(S, NI, k),
+             "g": nm(A, GP, k), "sg": nm(A, SGA, k)}
+        if o["s"] is None:
+            o["s"] = nm(A, REV_A, k)
+            o["_a"] = 1
+        if o["o"] is None:
+            o["o"] = rx(A, OP, k)
+        if o["n"] is None:
+            o["n"] = rx(A, NI[:2] if x.get("con") else NI, k)
+        # 3개월치 — 누계가 요약과 같은(백만엔 안) 첨부 줄을 찾아 그 줄의 3개월 값을 씀
+        o["_q"] = {"g": nm(Q, GP, k), "sg": nm(Q, SGA, k)}
+        for i, pat in (("s", r"Sales|Revenue"), ("o", r"^Operating(Income|Profit)"), ("n", r"Owners|^ProfitLoss|^NetIncome")):
+            o["_q"][i] = next((Q[n][k] for n in Q if o[i] is not None and Q[n][k] is not None and re.search(pat, n)
+                               and (A.get(n) or [None, None])[k] is not None and abs(A[n][k] - o[i]) <= 1.5e6), None)
+        for d in (o, o["_q"]):         # 판관비를 음수로 적는 IFRS 결산단신이 있음(미쓰비시상사 2Q)
+            d["sg"] = abs(d["sg"]) if d["sg"] is not None else None
+        o["_y"] = not re.search(r"四半期|中間", x.get("title", ""))
+        out.append(o)
+    return out
+
+
+def ym(s, end=False):
+    """날짜 → 달 번호. 21일 시작(2/21~)은 다음 달 시작, 월초·중순 끝(~2/20 은 그달)은 그달로"""
+    y, m, d = int(s[:4]), int(s[5:7]), int(s[8:10])
+    i = y * 12 + m - 1
+    if end:
+        return i - 1 if d < 10 else i
+    return i + 1 if d >= 15 else i
+
+
+def gaap(x):
+    """그 결산단신의 회계기준 — I(IFRS) · U(미국) · J(일본)"""
+    t = "".join(x.get("S") or {}) + " " + x.get("title", "")
+    return "I" if re.search(r"IFRS|ＩＦＲＳ|国際", t) else "U" if re.search(r"US\b|米国", " ".join(x.get("S") or {}) + " " + x.get("title", "")) else "J"
+
+
+def jp_rows(K, info=None):
+    info = info if info is not None else {}
+    V = {}                            # (연결, 시작달, 개월) → {"OJ": 그해 값, "RJ": 이듬해 다시 실린 값, …} 뒷글자 = 회계기준(다른 기준끼리는 안 뺌)
+    for x in sorted(K.values(), key=lambda x: x["date"]):
+        if not x.get("cur"):
+            continue
+        cp, ga = values(x), gaap(x)
+        for k, w in ((0, x["cur"]), (1, x.get("pri"))):
+            if not w or all(cp[k][i] is None for i in "son"):
+                continue
+            a, n = ym(w[0]), ym(w[1], True) - ym(w[0]) + 1
+            c = V.setdefault((x["con"], a, n), {})
+            old, new = c.get("OR"[k] + ga) or {}, cp[k]
+            m = {i: new[i] if new[i] is not None else old.get(i) for i in ("s", "g", "sg", "o", "n")}   # 정정본이 나중 → 덮음
+            if new.get("_a") and old.get("s") is not None:
+                m["s"] = old["s"]      # 요약 없는 정정본의 첨부 매출은 항목이 다를 수 있음(세븐&아이: 매출 vs 영업수익)
+            m["_q"] = {i: v if v is not None else (old.get("_q") or {}).get(i) for i, v in new["_q"].items()}
+            m["_y"] = new["_y"]
+            c["OR"[k] + ga] = m
+
+    def moved(con, a, n):
+        """a 해의 n개월·n-3개월 매출이 이듬해 비교 칸에서 다시 쓰였나 → (n 바뀜, n-3 바뀜, 비율 차)"""
+        p, q = V.get((con, a, n)) or {}, V.get((con, a, n - 3)) or {}
+        try:
+            g = lambda c, b: next(c[b + z]["s"] for z in "IUJ" if b + z in c)
+            x, y = g(p, "R") / g(p, "O"), g(q, "R") / g(q, "O")
+        except (KeyError, TypeError, ZeroDivisionError, StopIteration):
+            return False, False, 0.0
+        return abs(x - 1) > 0.003, abs(y - 1) > 0.003, abs(x - y)
+
+    rows = {}
+    for (con, a, n), c in V.items():
+        if n not in (3, 6, 9, 12):
+            continue
+        prv = V.get((con, a, n - 3)) or {} if n > 3 else {}
+        cand = []                      # (기준, 매출 어긋남 비율, 분기 단독 값)
+        def alone(x, y):
+            q = x["_q"]
+            return {i: x[i] if n == 3 else q[i] if q.get(i) is not None else x[i] - y[i] if y and x[i] is not None and y[i] is not None else None
+                    for i in ("s", "g", "sg", "o", "n")}
+        for b in ("RI", "RU", "RJ", "OI", "OU", "OJ"):
+            if b not in c or (n > 3 and b not in prv and c[b]["_q"].get("s") is None):
+                continue
+            v, err = alone(c[b], prv.get(b)), 0.0
+            if n > 3 and c[b]["_q"].get("s") is None:      # 3개월치가 실려 있으면 기준 걱정 없음
+                # 한쪽 누계만 다시 쓰였으면 그 사이에 기준이 바뀐 것: 뒤(n)만 바뀜 → R 짝이 어긋남, 앞(n-3)만 바뀜 → O 짝이 어긋남
+                m1, m0, j = moved(con, a, n)
+                if (b[0] == "R" and m1 and not m0) or (b[0] == "O" and m0 and not m1):
+                    err = j
+                if b[0] == "O":        # 이듬해 값이 아직 없으면 그해 결산단신의 전년 비교 칸으로 같은 것을 봄
+                    m1, m0, k = moved(con, a - 12, n)
+                    if m1 != m0:
+                        err = max(err, k)
+                err = abs(err * prv[b]["s"] / v["s"]) if v["s"] and prv[b]["s"] else err
+            cand.append((b, err, v))
+        if not cand and prv:           # 기준이 같은 짝이 없음(결산단신이 빠진 해) — 있는 것끼리
+            z = next(((b1 + g, b0 + g) for g in "IUJ" for b1, b0 in ("OR", "RO") if b1 + g in c and b0 + g in prv), None)
+            if z:
+                cand.append(("M", 9.0, alone(c[z[0]], prv[z[1]])))
+        if not cand:
+            continue
+        good = [x for x in cand if x[1] <= 0.05] or sorted(cand, key=lambda x: x[1])[:1]
+        r = {i: next((v[i] for _, _, v in good if v[i] is not None), None) for i in ("s", "g", "sg", "o", "n")}
+        r["_alt"] = [(v["g"], v["sg"]) for _, _, v in cand if v["g"] is not None]
+        r["_y3"] = n == 3 and any(x["_y"] for x in c.values())
+        if good[0][1] > 0.05:          # 기준이 바뀐 두 누계의 차 — 다른 짝이 없으면 쓰되 표시("x":1)
+            r["x"] = 1
+            info.setdefault("mix", []).append(f"{(a + n - 1) // 12}-{(a + n - 1) % 12 + 1:02d}")
+        if r["s"] is not None and r["s"] <= 0:      # 누계가 줄어듦 = 기준이 다른 두 누계
+            info.setdefault("neg", []).append(f"{(a + n - 1) // 12}-{(a + n - 1) % 12 + 1:02d}")
+            r["s"] = None
+        if all(r[i] is None for i in "son"):
+            continue
+        e = a + n - 1
+        fy = (a + 11) // 12
+        rows.setdefault(e, []).append((con, a, dict(p=f"{fy % 100:02d}.{n // 3}Q", e=f"{e // 12}-{e % 12 + 1:02d}", **r)))
+    out = []
+    for e in sorted(rows):
+        out.append(max(rows[e], key=lambda x: (x[0], x[1]))[2])   # 연결 우선, 결산기 바뀐 해는 새 결산기
+    # 통기 결산단신인데 기간이 3개월로 적힌 것 — 결산기 변경이면 맞지만, 12개월 값을 3개월로 잘못 적은 회사도 있음(3914)
+    for r in [r for r in out if r["_y3"] and r["s"]]:
+        i = out.index(r)
+        near = sorted(x["s"] for x in out[max(0, i - 4):i + 5] if x["s"] and x is not r)
+        if near and r["s"] > 2 * near[len(near) // 2]:
+            out.remove(r)
+    out = out[-NQ:]
+    # 매출총이익 − 판관비 = 영업이익이 늘 맞는 회사에서 안 맞는 분기 = 줄을 잘못 읽었거나 분류가 바뀐 것 → 다른 짝, 없으면 판관비 null
+    fit = lambda g, sg, o: abs(g - sg - o) <= max(5e6, abs(g) * 0.02)
+    full = [r for r in out if None not in (r["g"], r["sg"], r["o"])]
+    strict = full and sum(fit(r["g"], r["sg"], r["o"]) for r in full) >= 0.7 * len(full)
+    for r in out:
+        big = lambda g: r["s"] is not None and g is not None and g > r["s"] * 1.001
+        bad = big(r["g"]) or (strict and r in full and not fit(r["g"], r["sg"], r["o"]))
+        if bad:
+            a = next((a for a in r["_alt"] if not big(a[0]) and a[1] is not None and r["o"] is not None and fit(a[0], a[1], r["o"])), None)
+            r["g"], r["sg"] = a or (None if big(r["g"]) else r["g"], None)
+        elif r["sg"] is not None and r["sg"] < 0:
+            r["sg"] = None
+    # 10년 안에서 연결 ↔ 개별이 바뀐 회사는 그대로 둔다(그때 공시한 기준)
+    f = lambda v: None if v is None else (round(v / 1e8, 2) if abs(v) < 1e9 else round(v / 1e8, 1)) + 0.0
+    return [{"p": r["p"], "e": r["e"], **{i: f(r[i]) for i in ("s", "g", "sg", "o", "n")}, **({"x": 1} if r.get("x") else {})} for r in out]
+
+
+def jp_one(a):
+    code, mode = a
+    try:
+        K = jp_keep(code) if mode == "rebuild" else jp_facts(code, official=mode == "fresh")
+        info = {}
+        rows = jp_rows(K, info)
+        if not rows:
+            return code, 0, False, "분기 자료 없음(결산단신 %d건)" % len(K)
+        return code, len(rows), write("jp", code, "억엔", "결산단신 XBRL", rows), json.dumps(info) if info else ""
+    except Down as e:
+        return code, -1, False, "못 받음 " + str(e)[:80]
+    except Exception as e:
+        return code, -1, False, "오류 " + repr(e)[:160]
+
+
+def jp_targets():
+    fs = [c for c in load(os.path.join(DATA, "jp", "fs.json"), {}) if not c.startswith("_")]
+    ls = lambda *p: sorted(f[:-5] for f in os.listdir(os.path.join(DATA, *p)) if f.endswith(".json") and not f.startswith("_"))
+    out, seen = [], set()
+    for c in fs + ls("jp", "co") + ls("jp", "small", "co"):
+        if c not in seen and re.fullmatch(r"[0-9A-Z]{4}", c):
+            seen.add(c)
+            out.append(c)
+    return out
+
+
+def run(name, fn, jobs, pool):
+    """묶음으로 돌리며 진행을 q10_log.txt 에 남김"""
+    t0, ok, bad, chg, streak, now = time.time(), 0, [], 0, 0, []
+    with pool as ex:
+        for i, (code, n, ch, msg) in enumerate(ex.map(fn, jobs), 1):
+            now.append(code)
+            chg += bool(ch)
+            if n > 0:
+                ok += 1
+            else:
+                bad.append([code, msg])
+            streak = streak + 1 if n < 0 else 0
+            if i % 30 == 0 or i == len(jobs):
+                index(name, now)
+                log(f"{name} {i}/{len(jobs)} · 만듦 {ok} · 바뀜 {chg} · 못 함 {len(bad)} · {round((time.time() - t0) / 60, 1)}분", " ".join(x[0] for x in bad if x[0] in now))
+                now = []
+            if streak >= 40:           # 서버가 막음 — 여기서 멈추고 다음에 이어받기
+                log(name, "서버가 계속 답하지 않아 멈춤 — 다시 돌리면 이어감")
+                ex.shutdown(wait=False, cancel_futures=True)
+                break
+    index(name)
+    miss = load(os.path.join(KEEP, "_miss.json"), {}) or {}
+    m = miss.setdefault(name, {})
+    for j in jobs:
+        m.pop(j[0] if isinstance(j, (tuple, list)) else j, None)
+    m.update({c: s for c, s in bad})
+    os.makedirs(KEEP, exist_ok=True)
+    json.dump(miss, open(os.path.join(KEEP, "_miss.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=0)
+    return chg
+
+
+def jp(codes, mode=""):
+    if not codes:
+        miss = (load(os.path.join(KEEP, "_miss.json"), {}) or {}).get("jp", {})
+        codes = [c for c in jp_targets() if mode == "rebuild" or (not os.path.exists(path("jp", c)) and not miss.get(c, "").startswith("분기 자료 없음"))]
+    if mode == "rebuild":
+        codes = [c for c in codes if os.path.exists(os.path.join(KEEP, c + ".json.gz"))]
+    return run("jp", jp_one, [(c, mode) for c in codes], ProcessPoolExecutor(6 if mode == "rebuild" else 3))
+
+
+# ==================== 미국 ====================
+US_OLD = {"XOM": [34088]}      # 지주사 전환 등으로 SEC 등록번호가 바뀐 회사의 옛 번호
+BANK_REV = ["RevenuesNetOfInterestExpense"]
+MORE_REV = ["RegulatedAndUnregulatedOperatingRevenue", "RealEstateRevenueNet", "OperatingLeasesIncomeStatementLeaseRevenue", "OperatingLeaseLeaseIncome",
+            "ElectricUtilityRevenue", "HealthCareOrganizationRevenue", "OilAndGasRevenue", "RevenueMineralSales"]
+
+
+def us_quarters(facts):
+    """us_screen.quarters 와 같되 4분기 = 연간 − 9개월을 **같은 기준끼리** 뺀다.
+    (원래 것은 둘 다 가장 나중 공시값 → 몇 해 뒤 다시 쓴 연간 값에서 옛 9개월을 빼 델 2020년 판관비 같은 이상값이 나왔음)"""
+    D = lambda x: date.fromisoformat(x)
+    q, fy, nine, six = {}, {}, {}, {}
+    for s, e, v, fl in sorted(facts or [], key=lambda x: x[3]):
+        n = (D(e) - D(s)).days
+        if 80 <= n <= 100:
+            q[e] = v
+        elif 350 <= n <= 380:
+            fy.setdefault((s, e), []).append((fl, v))
+        elif 260 <= n <= 285:
+            nine.setdefault((s, e), []).append((fl, v))
+        elif 170 <= n <= 190:
+            six.setdefault((s, e), []).append((fl, v))
+    for (s, e), L in fy.items():       # 3개월 칸에 연간 값을 잘못 적은 것(TSCO·HSIC·VTRS)
+        if e in q and q[e] and any(abs(q[e] - v) <= abs(v) * 0.001 for _, v in L) and any(ss == s and abs(N[-1][1] - q[e]) > abs(q[e]) * 0.05 for (ss, _), N in nine.items()):
+            del q[e]
+    near = lambda a, b, n: abs((D(b) - D(a)).days - n) <= 8
+    for (s, e), L in six.items():      # 3개월 칸이 빠진 분기 — 같은 해 누계에서(6개월 − 1분기, 9개월 − 6개월)
+        q1 = next((x for x in q if near(s, x, 91)), None)
+        if e not in q and q1:
+            q[e] = L[0][1] - q[q1]
+    for (s, e), L in nine.items():
+        h = next((k for k in six if k[0] == s and near(k[1], e, 91)), None)
+        if e not in q and h:
+            q[e] = L[0][1] - six[h][0][1]
+        q1, q2 = next((x for x in q if near(s, x, 91)), None), next((x for x in q if near(s, x, 182)), None)
+        if q1 and not q2 and not h and e in q and near(q1, e, 182):          # 2분기 보고서가 SEC 자료에 없는 회사(다우)
+            q[(D(q1) + (D(e) - D(q1)) / 2).isoformat()] = L[0][1] - q[q1] - q[e]
+    late = lambda L, e: next((v for fl, v in reversed(L) if fl and 300 <= (D(fl) - D(e)).days <= 480), None)     # 이듬해 보고서에 다시 실린 값
+    for (s, e), L in sorted(fy.items()):
+        if e in q:
+            continue
+        m = next(((ee, N) for (ss, ee), N in nine.items() if ss == s and 80 <= (D(e) - D(ee)).days <= 100), None)
+        if m:
+            o1, o0, r1, r0 = L[0][1], m[1][0][1], late(L, e), late(m[1], m[0])
+            # 둘 다 다시 실렸으면 그 짝(9개월만 바뀌었으면 연간은 이미 새 기준). 연간만 바뀌었으면 그해 짝
+            chg = lambda r, o: abs(r - o) > abs(o) * 0.003
+            q[e] = r1 - r0 if r1 is not None and r0 is not None and not (chg(r1, o1) and not chg(r0, o0)) else o1 - o0
+            continue
+        three = [vv for ee, vv in q.items() if s < ee < e]
+        if len(three) == 3:
+            q[e] = L[0][1] - sum(three)
+    return q
+
+
+def us_outlier(rev, d, tags):
+    """이웃 분기와 자릿수가 다른 매출 — **같은 태그** 안의 다른 공시 조합(다른 보고서의 3개월치, 연간 − 9개월)이 이웃과 맞으면 그것으로.
+    맞는 조합이 없으면 실제 급변(코로나 등)으로 보고 그대로 두되, 3개월치로 공시된 적이 없는 값이면 뺀다. → {분기 끝: (연간 제출일, 9개월 제출일)}"""
+    import build_us_sc as US
+    D = date.fromisoformat
+    done, es = {}, sorted(rev)
+    for i, e in enumerate(es):
+        nb = [rev[x] for x in es[max(0, i - 2):i] + es[i + 1:i + 3] if rev.get(x) and x not in done and abs((D(x) - D(e)).days) < 230]
+        if len(nb) < 2:
+            continue
+        lo, hi, now = min(nb), max(nb), rev[e]
+        if lo <= 0 or lo * 0.45 <= now <= hi * 2.2 or hi > lo * 2.5:
+            continue
+        mid, alt, direct = sorted(nb)[len(nb) // 2], [], False
+        for t in tags:
+            c, F = [], US.facts_of(d, t)
+            for a, b, v, fl in F:
+                if abs((D(b) - D(e)).days) > 10:
+                    continue
+                n = (D(b) - D(a)).days
+                if 80 <= n <= 100:
+                    c.append((v, None))
+                    direct |= abs(v - now) <= abs(v) * 0.001
+                if 350 <= n <= 380 or (80 <= n <= 100 and v == now):      # 3개월 칸에 적힌 연간 값(LHX)도 9개월을 뺀다
+                    c += [(v - v2, (fl, f2)) for a2, b2, v2, f2 in F if v2 >= 0 and 260 <= (D(b2) - D(a2)).days <= 285 and 80 <= (D(b) - D(b2)).days <= 100]
+            if any(abs(v - now) <= abs(now) * 0.001 for v, _ in c):       # 지금 값이 나온 태그만
+                alt += [x for x in c if lo * 0.6 <= x[0] <= hi * 1.6]
+        if alt:
+            v, done[e] = min(alt, key=lambda x: abs(x[0] - mid))
+            log(f"us 매출 다른 조합: {e} {now / 1e6:.0f} → {v / 1e6:.0f}")
+            rev[e] = v
+        elif not direct and not lo * 0.35 <= now <= hi * 2.8:
+            log(f"us 매출 뺌: {e} {now / 1e6:.0f}")
+            del rev[e]
+    return done
+
+
+def us_ends(ends):
+    """분기 끝 날짜 → 그 분기 마지막 달. 52·53주 회계는 끝 날짜가 달을 넘나들어(애플 4/1, 델 2/3) 해마다 같은 달이 되게 맞춤"""
+    out = {}
+    for e in sorted(ends, reverse=True):
+        d = date.fromisoformat(e)
+        n = next((x for x in out if abs((date.fromisoformat(x) - d).days - 364) <= 12), None)
+        if n:
+            out[e] = f"{int(out[n][:4]) - 1}{out[n][4:]}"
+        else:
+            out[e] = ((d - timedelta(days=8)) if d.day <= 7 else d).strftime("%Y-%m")
+    return out
+
+
+def us_fund(t, cik):
+    """build_us_sc.fund 와 같은 규칙 — 분기 40개, 판관비 추가"""
+    import build_us_sc as US
+    US.quarters = us_quarters          # merge 도 같은 기준끼리 빼게(이 실행 안에서만)
+    d = US.sec_get(f"https://data.sec.gov/api/xbrl/companyfacts/CIK{int(cik):010d}.json")
+    if not d:
+        return None, 0
+    g = d.setdefault("facts", {}).setdefault("us-gaap", {})
+    for old in US_OLD.get(t, []):
+        x = US.sec_get(f"https://data.sec.gov/api/xbrl/companyfacts/CIK{old:010d}.json") or {}
+        for tag, v in ((x.get("facts") or {}).get("us-gaap") or {}).items():
+            for un, l in v.get("units", {}).items():
+                g.setdefault(tag, {"units": {}})["units"].setdefault(un, []).extend(l)
+    Q = lambda tag: us_quarters(US.facts_of(d, tag))
+    ni = US.merge(["NetIncomeLoss", "ProfitLoss", "NetIncomeLossAvailableToCommonStockholdersBasic"], d)
+    rev = US.merge(US.REV_TAGS, d)
+    late = lambda r: not r or (ni and (date.fromisoformat(max(ni)) - date.fromisoformat(max(r))).days > 60)
+    if late(rev):                      # 매출 태그가 끊긴 회사(은행·전력·리츠) — 은행은 순영업수익, 없으면 순이자이익 + 비이자이익
+        b = US.merge(BANK_REV, d)
+        if late(b):
+            x, y = Q("InterestIncomeExpenseNet"), Q("NoninterestIncome")
+            b = {e: x[e] + y[e] for e in x if e in y}
+        if late(b):
+            b = US.merge(US.REV_TAGS + MORE_REV, d)
+        if not late(b):
+            rev = b
+    b = Q("RegulatedAndUnregulatedOperatingRevenue")      # 전력·수도 — 영업수익 총액. 계약 매출 태그보다 분기가 더 차 있으면 이쪽
+    if b and rev and max(b) >= max(rev) and sum(e >= sorted(b)[-NQ:][0] for e in b) > sum(e >= sorted(b)[-NQ:][0] for e in rev):
+        rev = b
+    if not rev:
+        return [], 0
+    if (datetime.now(KST).date() - date.fromisoformat(max(rev))).days > 400:
+        return "매출 항목이 " + max(rev)[:7] + " 에서 끊김", 0
+    swap = {e: h for e, h in us_outlier(rev, d, US.REV_TAGS).items() if h} if rev else {}
+    ends = sorted(rev)
+    ends = [e for i, e in enumerate(ends) if i == len(ends) - 1 or (date.fromisoformat(ends[i + 1]) - date.fromisoformat(e)).days > 10][-NQ:]   # 같은 분기를 6/27·6/30 두 날짜로 적은 회사(ITT)
+    op, ob = US.snap(Q("OperatingIncomeLoss"), ends), 0
+    if ends[-1] not in op:             # 영업이익을 안 쓰는 회사 — 전 기간 세전이익(섞지 않음)
+        pre = US.snap(US.merge(US.PRE_TAGS, d), ends)
+        if ends[-1] in pre:
+            op, ob = pre, 1
+    ni = US.snap(ni, ends)
+    gp = US.snap(Q("GrossProfit"), ends)
+    if len(gp) < len(ends):            # 매출총이익 줄이 없는 분기 — 매출 − 매출원가(둘 다 공시값). 겹치는 분기가 맞을 때만 섞음
+        cost = US.snap(US.merge(US.COST_TAGS, d), ends)
+        both = [e for e in gp if e in cost]
+        if len(gp) < len(ends) // 2 or (both and all(abs(rev[e] - cost[e] - gp[e]) <= abs(rev[e]) * 0.005 for e in both)):
+            for e in ends:
+                if e not in gp and e in cost:
+                    gp[e] = rev[e] - cost[e]
+    sg = US.snap(Q("SellingGeneralAndAdministrativeExpense"), ends)
+    if len(sg) < len(ends) // 2:       # 판매비·일반관리비를 따로 내는 회사는 합
+        a, b = US.snap(US.merge(["SellingAndMarketingExpense"], d), ends), US.snap(US.merge(["GeneralAndAdministrativeExpense"], d), ends)
+        for e in ends:
+            if e not in sg and e in a and e in b:
+                sg[e] = a[e] + b[e]
+    near = lambda a, b, n: abs((date.fromisoformat(b) - date.fromisoformat(a)).days - n) <= 10
+    for e, (f1, f0) in swap.items():   # 매출을 다른 조합으로 고친 4분기 — 나머지 줄도 같은 두 보고서끼리
+        for out, tags in ((op, US.PRE_TAGS if ob else ["OperatingIncomeLoss"]), (gp, ["GrossProfit"]), (sg, ["SellingGeneralAndAdministrativeExpense"]), (ni, ["NetIncomeLoss", "ProfitLoss"])):
+            if e not in ends:
+                continue
+            for t in tags:
+                F = US.facts_of(d, t)
+                if any(near(a, b, 90) and near(b, e, 0) for a, b, _, _ in F):
+                    break              # 3개월치로 공시된 값이 있으면 그대로
+                y = [v for a, b, v, fl in F if fl == f1 and near(a, b, 364) and near(b, e, 0)]
+                m = [v for a, b, v, fl in F if fl == f0 and near(a, b, 273) and near(b, e, 91)]
+                if y and m:
+                    out[e] = y[0] - m[0]
+                    break
+    rows, last = [], us_ends(ends)
+    for e in ends:
+        if rev[e] is None or rev[e] <= 0:
+            continue
+        v = {k: US.amt(x) for k, x in (("s", rev[e]), ("g", gp.get(e)), ("sg", sg.get(e)), ("o", op.get(e)), ("n", ni.get(e)))}
+        if v["g"] is not None and v["g"] > v["s"] * 1.001:      # 매출과 다른 기준의 줄
+            v["g"] = None
+        if v["sg"] is not None and v["sg"] < 0:
+            v["sg"] = None
+        rows.append({"p": US.fs_p(e), "e": last[e], **{k: x + 0.0 if x is not None else None for k, x in v.items()}})
+    return rows, ob
+
+
+def us_one(a):
+    t, cik = a
+    try:
+        rows, ob = us_fund(t, cik)
+        if rows is None:
+            return t, -1, False, "못 받음"
+        if isinstance(rows, str):
+            return t, 0, False, rows
+        if not rows:
+            return t, 0, False, "분기 매출 없음"
+        u, more = "억달러", {"ob": 1} if ob else {}
+        return t, len(rows), write("us", t, u, "SEC companyfacts", rows, **more), ""
+    except Exception as e:
+        return t, -1, False, "오류 " + repr(e)[:160]
+
+
+def us(codes, mode=""):
+    import build_us_sc as US
+    tg = [c for c in load(os.path.join(DATA, "us", "sc", "fs.json"), {}) if not c.startswith("_")]
+    cik = {t: o["cik"] for t, o in ((load(os.path.join(DATA, "us", "scr.json"), {}) or {}).get("items", {})).items() if o.get("cik")}
+    if any(t not in cik for t in codes or tg):
+        m = {v["ticker"].upper(): v["cik_str"] for v in (US.fetch("https://www.sec.gov/files/company_tickers.json", US.SEC_UA) or {}).values()}
+        for t in codes or tg:
+            c = cik.get(t) or m.get(t.upper()) or m.get(t.upper().replace(".", "-"))
+            if c:
+                cik[t] = c
+    todo = codes or [t for t in tg if mode == "all" or not os.path.exists(path("us", t))]
+    return run("us", us_one, [(t, cik[t]) for t in todo if t in cik], ThreadPoolExecutor(3))
+
+
+# ==================== 새 결산만 ====================
+def fresh():
+    """일본 = TDnet 공식 목록에서 마지막 실행 뒤 결산단신을 낸 회사 · 미국 = fs.json 최근 분기가 q10 보다 새것인 회사"""
+    st = load(os.path.join(KEEP, "_fresh.json"), {}) or {}
+    today = datetime.now(KST).date()
+    days = min(28, (today - date.fromisoformat(st["jp"])).days + 2) if st.get("jp") else 10
+    import kd_q_sync
+    hit = sorted(kd_q_sync.recent_codes(set(jp_targets()), days))
+    n = jp(hit, "fresh") if hit else 0
+    U = load(os.path.join(DATA, "us", "sc", "fs.json"), {}) or {}
+    late = [t for t, q in U.items() if q and not t.startswith("_") and q[-1]["p"] > (((load(path("us", t), {}) or {}).get("q") or [{}])[-1].get("p") or "")]
+    m = us(late) if late else 0
+    st["jp"] = today.isoformat()
+    os.makedirs(KEEP, exist_ok=True)
+    json.dump(st, open(os.path.join(KEEP, "_fresh.json"), "w"))
+    log(f"fresh: 일본 {len(hit)}곳 확인·{n}곳 갱신 · 미국 {len(late)}곳 확인·{m}곳 갱신")
+
+
+# ==================== 대조 ====================
+def check(mk):
+    fs = load(os.path.join(DATA, mk, *(["fs.json"] if mk == "jp" else ["sc", "fs.json"])), {}) or {}
+    d = os.path.join(DATA, mk, "q10")
+    files = [f for f in os.listdir(d) if f.endswith(".json") and f != "index.json"] if os.path.isdir(d) else []
+    ln, size, bad, cmp_n, noq = [], 0, {}, 0, 0
+    for f in files:
+        size += os.path.getsize(os.path.join(d, f))
+        q = load(os.path.join(d, f))["q"]
+        ln.append(len(q))
+        c = f[:-5]
+        if c not in fs:
+            continue
+        cmp_n += 1
+        by = {r["p"]: r for r in q}
+        for r in fs[c]:
+            x = by.get(r["p"])
+            if not x:
+                bad.setdefault(c, []).append((r["p"], "없음", r["v"], None))
+                continue
+            for i, k in enumerate(("s", "o", "n")):
+                v = r["v"][i]
+                if v is None or x[k] is None:
+                    if v is not None and x[k] is None:
+                        bad.setdefault(c, []).append((r["p"], k, v, None))
+                    continue
+                if abs(v - x[k]) > max(0.15, abs(v) * 0.01, 0.002 * abs(r["v"][0] or 0)):
+                    bad.setdefault(c, []).append((r["p"], k, v, x[k]))
+    ln.sort()
+    print(f"{mk}: {len(files)}곳 · 중앙값 {ln[len(ln) // 2] if ln else 0}분기 · 40분기 {sum(x == NQ for x in ln)}곳 · 20분기 미만 {sum(x < 20 for x in ln)}곳 · {size / 1e6:.1f}MB · fs 대조 {cmp_n}곳 중 어긋남 {len(bad)}곳")
+    return bad
+
+
+if __name__ == "__main__":
+    A = sys.argv[1:]
+    mode = "rebuild" if "--rebuild" in A else ""
+    cs = [x for x in A[1:] if not x.startswith("--")]
+    if "--fresh" in A:
+        fresh()
+    elif A[:1] == ["jp"]:
+        jp(cs, mode)
+    elif A[:1] == ["us"]:
+        us(cs, "all" if "--all" in A else "")
+    elif A[:1] == ["check"]:
+        for mk in cs or ("jp", "us"):
+            b = check(mk)
+            for c, l in list(b.items())[:40]:
+                print(" ", c, len(l), l[:4])
+    else:
+        print(__doc__)

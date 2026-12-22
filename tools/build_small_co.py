@@ -166,8 +166,8 @@ def ko_all(texts):
 
 
 def cq(label):   # "26.06-08" → 3Q26(끝나는 달 기준 달력 분기, app.js smCq 와 같음)
-    yy, m = label[:2], int(label[6:8])
-    return f"{(m - 1) // 3 + 1}Q{yy}"
+    yy, m0, m = int(label[:2]), int(label[3:5]), int(label[6:8])
+    return f"{(m - 1) // 3 + 1}Q{(yy + (m0 > m)) % 100:02d}"   # 해를 넘기는 분기(25.11-01)는 끝나는 해로
 
 
 def pct(a, b):

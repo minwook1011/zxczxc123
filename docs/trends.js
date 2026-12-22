@@ -172,12 +172,3 @@
     draw();
   }).catch(function () { app.innerHTML = '<div class="tb-empty">검색 트렌드 자료를 불러오지 못했습니다.</div>'; });
 })();
-/* 200억 위쪽 메뉴의 밝게/어둡게 버튼(선행지표·테마 스캔과 같은 ld-theme 값) */
-(function () {
-  var b = document.getElementById("themeBtn");
-  if (b) b.addEventListener("click", function () {
-    var t = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
-    document.documentElement.setAttribute("data-theme", t);
-    try { localStorage.setItem("ld-theme", t); } catch (e) {}
-  });
-})();

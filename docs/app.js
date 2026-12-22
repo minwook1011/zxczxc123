@@ -99,7 +99,7 @@
   }
 
   /* ---------- 머리·레일 ---------- */
-  function counts() { var n = { 1: 0, 2: 0, 3: 0, 4: 0, m: S.res ? moDocs().length : 0, o: S.study ? S.study.items.length : "", n: S.newdx ? (S.newdx.items || []).length : "" }; S.list.forEach(function (o) { if (!o.pre) n[1]++; if (o.stage >= 2) n[2]++; if (stOf(o) >= 3) n[stOf(o)]++; }); if (S.res && S.res.items) n[2] = Object.keys(S.res.items).filter(function (c) { var r = S.res.items[c]["2"]; return r && r.status === "완료" && r.html; }).length; return n; }   /* 2단계 숫자 = 올라간 2단계 리포트 수(= 전체 리포트 수, 2026-11-17 사용자). 리포트 없는 회사는 세지 않음 */
+  function counts() { var n = { 1: 0, 2: 0, 3: 0, 4: 0, m: S.res ? moDocs().length : 0, o: S.study ? S.study.items.length : "", n: S.newdx ? (S.newdx.items || []).length : "" }; S.list.forEach(function (o) { if (!o.pre) n[1]++; if (o.stage >= 2 && inJrq(o)) n[2]++; if (stOf(o) >= 3) n[stOf(o)]++; }); if (S.res && S.res.items) n[2] = S.list.filter(function (o) { var r = (o.res || {})["2"]; return r && r.status === "완료" && r.html && inJrq(o); }).length; return n; }   /* 2단계 숫자 = 올라간 2단계 리포트 수(= 전체 리포트 수, 2026-11-17 사용자). 리포트 없는 회사는 세지 않음 */
   function head() {
     var n = counts();
     return '<header class="jhd"><div class="hd"><div class="jbrand">' +
@@ -308,7 +308,9 @@
             var j = JSON.parse(r.result), src = j.memo || j, cur = load("es-memo"), n = 0;
             Object.keys(src).forEach(function (c) { if (src[c] && !cur[c]) { cur[c] = src[c]; n++; } });   // 비어 있는 칸만 채움 — 지금 메모는 안 덮어씀
             localStorage.setItem("es-memo", JSON.stringify(cur)); MEMO = cur; memoHist();
-            alert("메모 " + n + "개를 불러왔습니다(이미 있는 메모는 그대로 둠)."); location.reload();
+            var g0 = load("es-grade"), gn = 0; if (j.memo && j.grade) Object.keys(j.grade).forEach(function (c) { var v = +j.grade[c]; if (v >= 1 && v <= 4 && !g0[c]) { g0[c] = v; gn++; } });
+            localStorage.setItem("es-grade", JSON.stringify(g0)); GRADE = g0;
+            alert("메모 " + n + "개와 분류 " + gn + "개를 불러왔습니다(이미 있는 것은 그대로 둠)."); location.reload();
           } catch (x) { alert("메모 파일을 읽지 못했습니다."); }
         }; r.readAsText(f.files[0]);
       };
@@ -465,11 +467,23 @@
   }
   function pdp(v) { return S.mode === "trd" || MK.m === "kr" ? 0 : MK.m === "us" ? 2 : v < 100 ? 1 : 0; }
   function cur(v) { return v == null ? "—" : S.mode === "trd" || MK.m === "kr" ? num(v, 0) + "원" : MK.m === "us" ? "$" + num(v, 2) : num(v, v < 100 ? 1 : 0) + "엔"; }
+  function favTg(c) {
+    var cur = load(MK.favk); Object.keys(FAV).forEach(function (k) { delete FAV[k]; }); Object.keys(cur).forEach(function (k) { FAV[k] = cur[k]; });
+    if (FAV[c]) delete FAV[c]; else FAV[c] = 1;
+    try { localStorage.setItem(MK.favk, JSON.stringify(FAV)); } catch (e) {}
+    return !!FAV[c];
+  }
   function syncFG() {   // ★ 와 맞춤: 새 ★ 는 첫 목록 끝에, ★ 뺀 종목은 지움
     var seen = {};
     FG.forEach(function (g) { g.c = g.c.filter(function (c) { if (!FAV[c] || seen[c]) return false; seen[c] = 1; return true; }); });
     Object.keys(FAV).forEach(function (c) { if (!seen[c] && S.cos[c]) FG[0].c.push(c); });
     saveFG();
+  }
+  function favOut() {   // 이 화면 목록 밖(스몰캡 등)에서 ★ 를 누른 종목
+    var cs = Object.keys(FAV).filter(function (c) { return !S.cos[c]; }); if (!cs.length) return "";
+    var SM = S.sm || S.smF, by = {}; ((SM && SM.items && (Array.isArray(SM.items) ? SM.items : Object.keys(SM.items).map(function (k) { return Object.assign({ c: k }, SM.items[k]); }))) || []).forEach(function (x) { by[x.c] = x; });
+    if (MK.m === "jp" && !SM && !S.smTry) { S.smTry = 1; getJSON("data/jp/small/index.json").then(function (d) { S.smF = d; if (S.board === "fav" && S.mode === "jps") rerender(); }).catch(function () {}); }
+    return '<div class="fav-out">' + cs.map(function (c) { var o = by[c]; return '<a class="ls-a" href="#' + (o ? "jpsm" : MK.hash) + "/c/" + esc(c) + '"><b>' + esc(o ? o.n : c) + '</b> <span class="mono na">' + esc(c) + (o ? " · 스몰캡" : "") + "</span></a>"; }).join("") + "</div>";
   }
   function favView() {
     syncFG();
@@ -479,7 +493,7 @@
       '<div class="fgwrap">' + FG.map(function (g, gi) {
         return '<section class="fg" data-g="' + esc(g.id) + '"><header><input class="fg-n" data-gn="' + esc(g.id) + '" value="' + esc(g.n) + '" aria-label="목록 이름"><span class="fg-k">' + g.c.length + "</span>" +
           (gi ? '<button type="button" class="fg-del" data-gdel="' + esc(g.id) + '" title="목록 지우기(종목은 첫 목록으로)">✕</button>' : "") + "</header>" +
-          '<div class="fg-list pgrid" data-drop="' + esc(g.id) + '">' + g.c.map(function (c) { return S.cos[c] ? pcard(S.cos[c]) : ""; }).join("") +
+          '<div class="fg-list pgrid" data-drop="' + esc(g.id) + '">' + g.c.map(function (c) { return S.cos[c] ? pcard(S.cos[c]) : ""; }).join("") + (gi === 0 ? favOut() : "") +
           '<div class="fg-end">여기로 끌어 놓기</div></div></section>';
       }).join("") + '<button type="button" class="fg-add" id="fgadd">+ 목록 추가</button></div>';
   }
@@ -740,7 +754,7 @@
       rows.map(function (o) {
         return "<tr" + (o.pa ? ' data-pa="' + esc(o.c) + '" class="hasch" tabindex="0"' : "") + '><td class="fv">' + astar(o.c) + "</td><td><b>" + esc(o.n || o.c) + '</b> <span class="mono na">' + esc(o.c) + "</span>" + (o.cat && o.cat !== o.s ? '<span class="jp">' + esc(o.cat) + "</span>" : "") + "</td>" +
           '<td class="sc">' + esc(o.s || "—") + '</td><td class="an">' + annTxt(o.ld, o.lp, today) + '</td><td class="an nx">' + annTxt(o.nd, o.nq, today) + '</td><td class="r mono">' + mcap(o.mc) + '</td><td class="r">' + (o.ytd == null ? "—" : pct(o.ytd)) + '</td><td class="r">' + (o.py == null ? "—" : pct(o.py)) + "</td>" +
-          '<td class="r">' + (o.revg == null ? "—" : pct(o.revg)) + '</td><td class="r mono">' + (o.opm == null ? "—" : (+o.opm).toFixed(1) + "%") + '</td><td class="r mono">' + (o.per == null ? "—" : o.per < 0 ? "적자" : (+o.per).toFixed(1)) + "</td>" +
+          '<td class="r">' + (o.revg == null ? "—" : pct(o.revg)) + '</td><td class="r mono">' + (o.opm == null ? "—" : Math.abs(o.opm) > 1000 ? "의미 없음" : (+o.opm).toFixed(1) + "%") + '</td><td class="r mono">' + (o.per == null ? "—" : o.per < 0 ? "적자" : (+o.per).toFixed(1)) + "</td>" +
           "<td>" + badges(o) + '</td><td><a class="kbl" href="https://kabutan.jp/stock/?code=' + encodeURIComponent(o.c) + '" target="_blank" rel="noopener noreferrer">카부탄↗</a></td></tr>';
       }).join("") + "</tbody></table></div>";
     app.innerHTML = '<div class="wrap" id="view">' + head + tabs + chips + ctl + note + body + "</div>";
@@ -759,7 +773,7 @@
       el.onclick = function (e) { if (e.target.closest("a,button")) return; go(); }; el.onkeydown = function (e) { if (e.key === "Enter") go(); };
     });
     app.querySelectorAll("[data-afav]").forEach(function (b) {
-      b.onclick = function (e) { e.stopPropagation(); var c = b.dataset.afav; if (FAV[c]) delete FAV[c]; else FAV[c] = 1; try { localStorage.setItem("es-fav", JSON.stringify(FAV)); } catch (er) {} var y = window.scrollY; renderAll(); window.scrollTo(0, y); };
+      b.onclick = function (e) { e.stopPropagation(); favTg(b.dataset.afav); var y = window.scrollY; renderAll(); window.scrollTo(0, y); };
     });
   }
   /* ---------- 일본 스몰캡 스크리닝(#jpsm) — 2026-12-04 사용자. 일본 상장사 전부 중 PER 15배 미만 · 시총 1,000억 엔 미만.
@@ -856,13 +870,11 @@
         .catch(function (e) { app.innerHTML = '<div class="empty">스몰캡 자료를 못 불러왔습니다(' + esc(e.message) + ")</div>"; });
       return;
     }
-    var n = Object.keys(S.sm.items || {}).length, tb = Object.keys(S.sm.items || {}).filter(function (c) { return S.sm.items[c].tb; }).length;
-    app.innerHTML = '<header class="jhd"><div class="hd"><div class="jbrand"><div class="eyebrow">Tokyo Stock Exchange · Small Cap Screening</div>' +
-      '<h1><span class="kanji">小</span>일본 스몰캡 스크리닝 <span class="qp-badge">' + esc(S.smq.cq) + "</span></h1>" +
-      '<div class="sub">PER ' + S.sm.rule.per_max + "배 미만 · 시총 " + num(S.sm.rule.mc_max) + '억 엔 미만 &nbsp;|&nbsp; 카부탄 · 야후 <span class="mono">' + esc(S.sm.updated) + "</span></div></div>" +
-      '<div class="stats"><div class="stat"><b>' + num(n) + '</b><span>종목</span></div><div class="stat"><b>' + tb + "</b><span>흑자 전환</span></div></div></div></header>" +
-      '<div class="wrap" id="view">' + q3View() + "</div>";
-    bindView();
+    // 화면은 jpsm.js + list.css (2026-12-22 사용자: 가독성 있게 다시)
+    window.JPSM.mount(app, S.sm, {
+      fav: function (c) { return !!FAV[c]; },
+      toggle: favTg
+    });
   }
   /* ---------- 일본 소비재 — 소형주까지 소비하는 모든 업종을 분류해 훑어보는 칸(2026-10-30 사용자). data/jp/consumer_all.json ---------- */
   S.ccat = ""; S.cq = "";
@@ -988,8 +1000,9 @@
     function hit(o) { return !q || [o.n, o.c, o.cat].join(" ").toLowerCase().indexOf(q) >= 0; }
     var weeks = {};
     Object.keys(days).forEach(function (d) { var n = days[d].filter(hit).length; if (n) { var w = monday(d); weeks[w] = (weeks[w] || 0) + n; } });
-    var keys = Object.keys(weeks).sort(), cur = monday(today);
-    if (!S.calweek || !weeks[S.calweek]) S.calweek = weeks[cur] ? cur : keys.filter(function (k) { return k >= cur; })[0] || keys[keys.length - 1];
+    var cur = monday(today); if (!q && Object.keys(weeks).length && !weeks[cur]) weeks[cur] = 0;
+    var keys = Object.keys(weeks).sort();
+    if (!S.calweek || !(S.calweek in weeks)) S.calweek = cur in weeks ? cur : keys.filter(function (k) { return k >= cur; })[0] || keys[keys.length - 1];
     var mon = S.calweek, wi = keys.indexOf(mon);
     if (!keys.length) { app.innerHTML = '<div class="wrap" id="view"><div class="empty">' + (q ? "검색과 맞는 종목이 없습니다." : "캘린더 자료가 없습니다.") + "</div></div>"; return; }
     var chips = keys.map(function (k) {
@@ -1022,7 +1035,7 @@
       '<div class="cal-grid">' + cols + "</div></div></div>";
     app.querySelectorAll("[data-cw]").forEach(function (b) { b.onclick = function () { S.calweek = b.dataset.cw; renderCal(); }; });
     app.querySelectorAll("[data-step]").forEach(function (b) {
-      b.onclick = function () { var st = +b.dataset.step; S.calweek = st ? keys[wi + st] : (weeks[cur] ? cur : S.calweek); renderCal(); };
+      b.onclick = function () { var st = +b.dataset.step; S.calweek = st ? keys[wi + st] : (cur in weeks ? cur : S.calweek); renderCal(); };
     });
     var wk = document.getElementById("weeks"), on = wk && wk.querySelector('[aria-pressed="true"]'); if (on) wk.scrollLeft = on.offsetLeft - wk.clientWidth / 2 + on.clientWidth / 2;
     app.querySelectorAll("[data-more]").forEach(function (b) { b.onclick = function () { S.calopen[b.dataset.more] = !S.calopen[b.dataset.more]; renderCal(); }; });
@@ -1050,7 +1063,6 @@
   /* 월차 탭 = 100억 「일본 소비재 월차」와 같은 화면(2026-12-11 사용자) — docs/jpm.js. 회사를 펼친 뒤 「그래프·재무제표」를 누르면 moPanel */
   function renderMo() {
     app.innerHTML = '<div class="wrap jpm-wrap" id="view"><div id="jpm-workspace"></div></div>';
-    window.JPMOpen = moPanel;
     if (window.JPM) window.JPM.mount();
   }
   /* 한 지표 24개월 차트(2026-12-11 사용자: 노란 선·점 그래프가 안 읽힘) —
@@ -1084,7 +1096,7 @@
     var lv = vs[lj], ly = Y(rat ? (lv >= 0 ? lv : lv) : lv) + (rat && lv < 0 ? 12 : -6);
     g += '<text class="lv ' + (rat ? (lv >= 0 ? "up" : "dn") : "") + '" x="' + Math.min(W - R, X(lj) + 2).toFixed(1) + '" y="' + Math.max(10, Math.min(H - B - 2, ly)).toFixed(1) + '" text-anchor="end">' + lab(lv) + "</text>";
     rows.forEach(function (r, j) { if ((n - 1 - j) % 3) return; g += '<text class="xl" x="' + X(j).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle">' + esc(r[0].slice(2).replace("-", ".")) + "</text>"; });
-    return '<figure class="mo-ch"><figcaption>' + esc(moShort(m.cols[i])) + "<small>" + (rat ? "전년 같은 달 대비 증감(%)" : esc(m.units && m.units[i] || "")) + "</small></figcaption>" +
+    return '<figure class="mo-ch"><figcaption>' + esc(moShort(m.cols[i])) + "<small>" + (rat ? "전년 같은 달 대비 증감(%)" : esc((m.units && m.units[i] || "").replace("店", "점").replace("百万円", "백만 엔").replace("億円", "억 엔").replace("人", "명"))) + "</small></figcaption>" +
       '<svg viewBox="0 0 ' + W + " " + H + '" class="' + (rat ? "rat" : "abs") + '" role="img" aria-label="' + esc(moShort(m.cols[i])) + '">' + g + "</svg></figure>";
   }
   /* 지역별 묶음(2026-11-26 사용자) — 해외 지역으로 시작하는 지표는 지역마다 접어 둔다. 펼치면 그 묶음 위에 '2025년 11월' 처럼 연·월 줄을 다시 */
@@ -1107,7 +1119,7 @@
       '<div class="chips">' + (h.sec ? '<span class="chip k">' + esc(h.sec) + "</span>" : "") + '<span class="chip">' + esc(moMon(h.m)) + "분" + (h.pub ? " · " + esc(dlab(h.pub)) + " 발표" : "") + (h.pre ? " · 속보" : "") + "</span>" +
       (h.src && /^https:\/\//.test(h.src) ? '<a class="chip" href="' + esc(h.src) + '" target="_blank" rel="noopener noreferrer">월차 원문 ↗</a>' : "") +
       '<a class="chip" href="' + kb(c) + '" target="_blank" rel="noopener noreferrer">카부탄 ↗</a></div></div><button class="x" id="px" aria-label="닫기">✕</button></div>' +
-      '<div class="dsec">월차 · 최근 24개월<span class="hint">전년 같은 달 = 100 · 오른쪽이 최근</span></div><div id="mo24"><p class="na">불러오는 중…</p></div>' +
+      '<div class="dsec">월차 · 최근 24개월<span class="hint">전년 같은 달 = 100 · 오른쪽이 최근</span>' + COFIN.btn() + '</div><div id="mo24"><p class="na">불러오는 중…</p></div>' +
       '<div class="dsec">그래프</div><div id="mo-ch"></div>' +
       '<div id="mo-kdw"><div class="dsec">실적에서 딴 사업 지표<span class="hint">결산단신·설명회 자료</span></div><div class="charts" id="kd-key"></div><div id="kd-main"><p class="na">불러오는 중…</p></div></div>';
     panel.classList.add("on"); scrim.classList.add("on"); document.body.style.overflow = "hidden"; panel.focus();
@@ -1117,7 +1129,7 @@
       var hd = '<tr><th class="l"></th>' + rows.map(function (r) { return "<th>" + esc(r[0].slice(2).replace("-", ".")) + "</th>"; }).join("") + "</tr>";
       var gs = moGroups(m.cols);
       function tr(i, key) {
-        return '<tr' + (key ? ' class="mo-gr" data-gk="' + esc(key) + '" hidden' : "") + '><th class="l">' + esc(moShort(key ? m.cols[i].slice(key.length) : m.cols[i])) + (m.ratio[i] ? "" : "<small>" + esc(m.units && m.units[i] || "") + "</small>") + "</th>" + rows.map(function (r) {
+        return '<tr' + (key ? ' class="mo-gr" data-gk="' + esc(key) + '" hidden' : "") + '><th class="l">' + esc(moShort(key ? m.cols[i].slice(key.length) : m.cols[i])) + (m.ratio[i] ? "" : "<small>" + esc((m.units && m.units[i] || "").replace("店", "점").replace("百万円", "백만 엔").replace("億円", "억 엔").replace("人", "명")) + "</small>") + "</th>" + rows.map(function (r) {
           var v = r[i + 1];
           return v == null ? '<td class="na">—</td>' : m.ratio[i] ? '<td class="mo-c ' + (v > 100 ? "up" : v < 100 ? "dn" : "") + (Math.abs(v - 100) >= 10 ? " big" : "") + '">' + v.toFixed(1) + "</td>" : "<td>" + moNum(v) + "</td>";   // 바탕색 없이 글자색만(2026-12-11 사용자)
         }).join("") + "</tr>";
@@ -1232,7 +1244,7 @@
       else if (v != null) { var a = Math.abs(v), l = 1; HX[k].forEach(function (y) { if (a >= y) l++; }); lv = (v > 0 ? "p" : v < 0 ? "n" : "z") + (v ? l : ""); }
       var tx = t || (v == null ? "·" : Math.abs(v) >= 1000 ? (v > 0 ? "+1k↑" : "−1k") : (Math.round(v) > 0 ? "+" : Math.round(v) < 0 ? "−" : "") + Math.round(Math.abs(v)));
       return '<i class="hx ' + lv + '" title="' + esc(x[0]) + (k === "r" ? " 매출 " : " 영업이익 ") + esc(t || pctTxt(v)) + '">' + esc(tx) + '</i>'; }
-    return '<span class="q3h"><span class="ql"><b class="lb"></b>' + h.map(function (x) { return "<em>" + esc(x[0]) + "</em>"; }).join("") + '</span><span><b class="lb">매출 YoY</b>' + h.map(function (x) { return cell(x, 1, "r"); }).join("") + '</span><span><b class="lb">영업이익 YoY</b>' + h.map(function (x) { return cell(x, 2, "o"); }).join("") + "</span></span>";
+    return '<span class="q3h"><span class="ql"><b class="lb"></b>' + h.map(function (x) { return "<em>" + esc(x[0]) + "</em>"; }).join("") + '</span><span><b class="lb">매출</b>' + h.map(function (x) { return cell(x, 1, "r"); }).join("") + '</span><span><b class="lb">이익</b>' + h.map(function (x) { return cell(x, 2, "o"); }).join("") + "</span></span>";
   }
   var Q3C = [["mc", "시총(억엔)"], ["t1", "1D"], ["t3", "3D"], ["tw", "1W"], ["tm", "1M"], ["t3m", "3M"], ["ty", "YTD"], ["opm", "OPM"], ["d", "발표"], ["c3", "3년 주가"]];
   S.q3s = "d"; S.q3d = -1; S.q3f = "all";
@@ -1266,17 +1278,17 @@
       '‘최근 12분기’는 분기 단독 매출·영업이익의 전년 같은 분기 대비 YoY(%)입니다. ' + (SM_ ? "머리칸을 누르면 정렬합니다." : "3년 주가는 10거래일 간격 종가. 머리칸을 누르면 정렬, 줄을 누르면 재무·리포트가 열립니다.") + '</p>' +
       '<div class="q3leg"><span>색</span><i class="hx n7"></i><i class="hx n5"></i><i class="hx n3"></i><i class="hx n1"></i><i class="hx p1"></i><i class="hx p3"></i><i class="hx p5"></i><i class="hx p7"></i><em>감소 ← → 증가</em><small>주가 ' + esc(Q3.updated || "") + " 기준</small></div>";
     if (!rows.length) return head + '<div class="empty">조건에 맞는 종목이 없습니다.</div>';
-    var th = '<tr><th class="l ns">#</th><th class="l ns">종목</th>' + Q3C.map(function (x) { return '<th data-q3="' + x[0] + '"' + (k === x[0] ? ' class="on"' : "") + ">" + x[1].replace("억엔", MK.big) + (k === x[0] ? '<span class="ar">' + (dir < 0 ? "▼" : "▲") + "</span>" : "") + "</th>"; }).join("").replace('<th data-q3="opm"', '<th class="ns c">최근 12분기</th><th data-q3="opm"') + '<th class="ns"></th></tr>';
+    var th = '<tr><th class="l ns">#</th><th class="l ns">종목</th>' + Q3C.map(function (x) { return '<th data-q3="' + x[0] + '"' + (k === x[0] ? ' class="on"' : "") + ">" + x[1].replace("억엔", MK.big) + (k === x[0] ? '<span class="ar">' + (dir < 0 ? "▼" : "▲") + "</span>" : "") + "</th>"; }).join("").replace('<th data-q3="opm"', '<th class="ns c">최근 12분기 전년 대비 %</th><th data-q3="opm"') + '<th class="ns"></th></tr>';
     var body = rows.map(function (o, i) {
       var r2 = ((S.res.items || {})[o.c] || {})["2"] || {}, other = o.cq && o.cq !== CQ, dpp = o.opm != null && o.opm0 != null ? o.opm - o.opm0 : null;
       var go = SM_ ? ' data-smc="' + esc(o.c) + '"' : S.cos[o.c] ? ' data-q3c="' + esc(o.c) + '"' : r2.html ? ' data-rep="' + esc(ver(r2.html, r2.written)) + '"' : "";
       return "<tr" + go + ' tabindex="0"><td class="l rk">' + (i + 1) + "</td>" +
         '<td class="l nmc"><div class="nmw"><button type="button" class="star' + (FAV[o.c] ? " on" : "") + '" data-fav="' + esc(o.c) + '" aria-pressed="' + !!FAV[o.c] + '" title="즐겨찾기">' + (FAV[o.c] ? "★" : "☆") + "</button>" +
-        '<span class="q3n"><b>' + esc(o.nm) + (o.sc ? ' <i class="jx-pvb" title="「전 종목 실적 스크리닝」 1단계 기준 통과 — ' + esc((o.sc.hit || []).map(function (h) { return JXH[h]; }).join(" · ")) + " · 매출 YoY " + pctTxt(o.sc.gs) + " · 영업이익 YoY " + pctTxt(o.sc.go) + '">◎ ' + esc(CQ) + "</i>" : "") + '</b><small><span class="tkc">' + esc(o.c) + "</span>" + (o.cat ? " · " + esc(o.cat) : "") + "</small></span></div></td>" +
+        '<span class="q3n"><b>' + esc(o.nm) + (o.sc && S.q3f !== "sc" ? ' <i class="jx-pvb" title="「전 종목 실적 스크리닝」 1단계 기준 통과 — ' + esc((o.sc.hit || []).map(function (h) { return JXH[h]; }).join(" · ")) + " · 매출 YoY " + pctTxt(o.sc.gs) + " · 영업이익 YoY " + pctTxt(o.sc.go) + '">◎ ' + esc(CQ) + "</i>" : "") + '</b><small><span class="tkc">' + esc(o.c) + "</span>" + (o.cat ? " · " + esc(o.cat) : "") + "</small></span></div></td>" +
         '<td class="v mc">' + mcap(o.mc) + "</td>" +
         ["t1", "t3", "tw", "tm", "t3m", "ty"].map(function (t) { return '<td class="rt" data-l="' + { t1: "1D", t3: "3D", tw: "1W", tm: "1M", t3m: "3M", ty: "YTD" }[t] + '">' + hx(o[t], null, t) + "</td>"; }).join("") +
         "<td>" + q3hist(o) + (o.m ? '<i class="mgh" title="' + esc(o.m) + '">인수</i>' : "") + "</td>" +
-        '<td class="v">' + (o.opm == null ? "—" : o.opm.toFixed(1) + "%") + (dpp == null ? "" : '<small class="' + (dpp > 0 ? "up" : dpp < 0 ? "dn" : "na") + '">' + (dpp > 0 ? "+" : dpp < 0 ? "−" : "") + Math.abs(dpp).toFixed(1) + "%p</small>") + "</td>" +
+        '<td class="v">' + (o.opm == null ? "—" : Math.abs(o.opm) > 1000 ? '<span class="na" title="매출이 거의 없어 이익률이 뜻이 없음">의미 없음</span>' : o.opm.toFixed(1) + "%") + (dpp == null || Math.abs(o.opm) > 1000 ? "" : '<small class="' + (dpp > 0 ? "up" : dpp < 0 ? "dn" : "na") + '">' + (dpp > 0 ? "+" : dpp < 0 ? "−" : "") + Math.abs(dpp).toFixed(1) + "%p</small>") + "</td>" +
         '<td class="dd"><b>' + (o.d ? esc(dlab(o.d)) : "—") + "</b>" + (o.cq ? '<small class="cq' + (other ? " ot" : "") + '">' + esc(o.cq) + (o.per ? " · " + esc(o.per) : "") + "</small>" : o.p ? '<small class="cq ot">' + esc(o.p) + (MK.m !== "jp" ? "" : " · 카부탄") + "</small>" : "") + "</td>" +
         "<td>" + q3spark(o) + "</td>" +
         "<td>" + (r2.html ? '<a class="q3r" href="' + esc(ver(r2.html, r2.written)) + '" target="_blank" rel="noopener noreferrer" title="' + esc(r2.verdict || "") + '">리포트</a>' : "") + "</td></tr>";
@@ -1470,6 +1482,7 @@
 
   /* 일본 실적 분기(2026-12-16 사용자: 4Q26 도 일본 실적 첫 탭에) — 리포트 분기("2q", tools/res_quarters.py)로 나눔.
      4Q26 = 4Q26 리포트가 있는 회사. 3Q26 = 그 밖(4Q26 리포트만 있는 회사는 뺌) */
+  function jd(o) { var x = ((o.res || {})["2q"] || {})[S.jrq || "3Q26"]; return x && x.ann ? x.ann : o.d; }   // 고른 분기의 발표일(두 분기 다 쓴 회사가 최신 분기 날짜로 섞이지 않게)
   function inJrq(o, q) {
     q = q || S.jrq || "3Q26";
     var q2 = (o.res || {})["2q"] || {};
@@ -1482,13 +1495,13 @@
     var rows = S.list.filter(function (o) { return (st === 2 ? o.stage >= 2 && inJrq(o) : stOf(o) === st) && (!q || [o.n, o.en, o.tn, o.c].join(" ").toLowerCase().indexOf(q) >= 0); });
     var day = st === 2 && S.view === "day" && !q, all = st === 2 && !day, nav = "";
     if (st === 2) {
-      var dates = {}; S.list.forEach(function (o) { if (o.stage >= 2 && inJrq(o)) dates[o.d || "-"] = (dates[o.d || "-"] || 0) + 1; });
+      var dates = {}; S.list.forEach(function (o) { if (o.stage >= 2 && inJrq(o)) { var d0 = jd(o) || "-"; dates[d0] = (dates[d0] || 0) + 1; } });
       var keys = Object.keys(dates).filter(function (k) { return k !== "-"; }).sort();
       if (!S.day) { try { S.day = sessionStorage.getItem("es-day"); } catch (e) {} }
       if (!S.day || !dates[S.day]) { var td = kstYmd(); S.day = keys.filter(function (k) { return k <= td; }).pop() || keys[keys.length - 1] || null; }
       var di = keys.indexOf(S.day);
       if (day) {
-        rows = byGrade(sorted(rows.filter(function (o) { return o.d === S.day; })));
+        rows = byGrade(sorted(rows.filter(function (o) { return jd(o) === S.day; })));
         nav = '<div class="cal">' + dayMonth(dates) + dayWeek(keys, dates) +
           '<div class="wnav"><button data-dstep="-1"' + (di <= 0 ? " disabled" : "") + ">‹ 이전 날</button><b>" + (S.day ? dlab(S.day) + " 발표" : "발표일 없음") + "</b><span>" + rows.length + '개</span><button data-dstep="1"' + (di >= keys.length - 1 ? " disabled" : "") + ">다음 날 ›</button></div></div>";
       } else {
@@ -1510,7 +1523,7 @@
     function row(o, i) {
       var w = Math.max(6, Math.round(60 * Math.sqrt((o.mc || 0) / maxmc)));
       return '<tr class="main" data-c="' + esc(o.c) + '">' +
-        '<td class="l rk">' + (i + 1) + '</td><td class="l tk"><span class="tkc">' + esc(o.c) + "</span>" + (o.d ? '<span class="ann">' + md(o.d) + "(" + "일월화수목금토"[new Date(o.d + "T00:00:00").getDay()] + ") 발표</span>" : "") + (st === 2 && o.stage >= 3 ? '<span class="stgtag s' + o.stage + '">' + o.stage + "단계</span>" : "") + mehBtn(o.c) + "</td>" +
+        '<td class="l rk">' + (i + 1) + '</td><td class="l tk"><span class="tkc">' + esc(o.c) + "</span>" + (jd(o) ? '<span class="ann">' + md(jd(o)) + "(" + "일월화수목금토"[new Date(jd(o) + "T00:00:00").getDay()] + ") 발표</span>" : "") + (st === 2 && o.stage >= 3 ? '<span class="stgtag s' + o.stage + '">' + o.stage + "단계</span>" : "") + mehBtn(o.c) + "</td>" +
         '<td class="l"><span class="nmrow"><span class="nm">' + esc(o.n) + (o.en && o.en !== o.n ? "<small>(" + esc(o.en.replace(/,? (Co\.,? )?(Ltd|Inc|Corporation|Holdings)\.?/g, "")) + ")</small>" : "") + "</span></span>" + '<span class="ind">' + esc(o.bm || o.cat || "") + "</span></td>" +
         '<td class="mc">' + cl("시총(억엔)") + mcap(o.mc) + "</td>" +
         "<td>" + cl("PER") + (o.per != null ? o.per.toFixed(1) : "—") + "</td>" +
@@ -1533,11 +1546,22 @@
   var CO = {};
   function openCo(c) {
     var o = S.cos[c];
-    if (!o) return closePanel();
+    if (!o && MK.m === "jp" && !S.q4) { loadQ4(function () { if (S.cos[c]) openCo(c); else openBare(c); }); return; }
+    if (!o) return openBare(c);
     pin.innerHTML = '<div class="loading">불러오는 중…</div>';
     panel.classList.add("on"); scrim.classList.add("on"); document.body.style.overflow = "hidden";
     var ck = MK.co + c;
     (CO[ck] ? Promise.resolve(CO[ck]) : getJSON(ck + ".json").catch(function () { return {}; })).then(function (d) { CO[ck] = d; drawPanel(o, d); panel.focus(); });
+  }
+  function openBare(c) {   // 스크리닝 목록에 없는 회사 — 주가와 10년 분기표만이라도 보여 준다
+    var m = MK.m, sc = (S.scr.items || {})[c] || {}, sm = S.sm && S.sm.items ? (Array.isArray(S.sm.items) ? S.sm.items.filter(function (x) { return x.c === c; })[0] : S.sm.items[c]) || {} : {}, n = sc.n || sm.n || c;
+    panel.classList.add("on"); scrim.classList.add("on"); document.body.style.overflow = "hidden";
+    pin.innerHTML = '<div class="ptop"><div><div class="mono na">' + MK.ex + " : " + esc(c) + "</div><h2>" + esc(n) + '</h2></div><button type="button" class="x" aria-label="닫기">✕</button></div>' +
+      '<p class="stage-note">이 분기 목록에 없는 회사라 리포트와 채점은 없습니다.</p><div id="cf-px"></div><div id="cf-fs"></div>';
+    pin.querySelector(".x").onclick = function () { closePanel(); };
+    if (n === c && m === "jp") fetch("data/jp/lead/" + encodeURIComponent(c) + ".json").then(function (x) { return x.ok ? x.json() : null; }).then(function (d) { var h = pin.querySelector("h2"); if (d && d.n && h && h.textContent === c) h.textContent = d.n; }).catch(function () {});
+    COFIN.px(document.getElementById("cf-px"), { m: m, c: c }); COFIN.fs(document.getElementById("cf-fs"), { m: m, c: c, rows: [], unit: MK.big });
+    panel.focus();
   }
   /* 카드 맨 위 링크 줄(2026-11-13 사용자): 트레이딩뷰 · 카부탄 · (M/D) 실적설명회 PDF · 한글 번역 — PDF 목록은 data/jp/pdf.json(tools/pdf_index.py) */
   function docChips(c) {
@@ -1604,15 +1628,12 @@
     if (rec && rec.next_guide && rec.next_guide.op_g != null) kv.push(["다음 해 영업이익 예상", pct(rec.next_guide.op_g)]);
     if (o.vr) kv.push(["거래량(평소 대비)", o.vr.toFixed(1) + "배"]);
     var bm = S.bm[o.c], sum = (bm && bm.sum) || (d.note && d.note.about) || (US ? [o.about, o.bm].filter(Boolean).join(" · ") : o.bm) || "";
-    var fr = fsRows(o, d);
     var moDone = o.res.m && o.res.m.status === "완료" && o.res.m.html ? o.res.m : null;
     pin.innerHTML = head0 +
       (sum ? '<div class="dsec">기업 개요</div><div class="box"><p>' + esc(sum) + "</p></div>" : "") +
       (o.res["2"] || (!US && o.stage >= 2 && !o.study && !o.res.m) || moDone ? '<div class="dsec">2단계 리서치</div><div id="r2"></div>' +
         (moDone ? '<div class="box"><p><b>월차 리포트</b> · <a href="' + esc(ver(moDone.html, moDone.written)) + '" target="_blank" rel="noopener">리포트 전문 열기 ↗</a></p></div>' : "") : "") +   // 월차 리포트도 2단계 리서치 아래(2026-11-17 사용자)
-      '<div class="dsec">주가 · 1년<span class="hint">점선 = 실적 발표일</span></div>' + chart(d.px, o.pre ? null : o.d) +   // 순서: 주가 → 재무제표 → 데이터(2026-11-13 사용자)
-      '<div class="dsec"><span>분기 재무제표' + (S.xl[o.c] ? ' <a class="xl" href="' + MK.xl + esc(o.c) + '.xlsx?v=' + encodeURIComponent(S.xl[o.c]) + '" download>xlsx 다운로드</a>' : '') + '</span><span class="hint">' + MK.big + ' · 오른쪽이 최근</span></div>' + fsGrid(o, d) +
-      (fr.length > 1 ? '<div class="charts" id="fsc">' + barLine(fr, 0, "매출액") + barLine(fr, 1, "영업이익") + "</div>" : "") +
+      '<div class="cf-sec" id="cf-px"></div><div class="cf-sec" id="cf-fs"></div>' +   // 2년 캔들 → 10년 분기 재무제표 하나(2026-12-22 사용자) — cofin.js
       '<div class="charts" id="kd-key"></div><div id="kd-main"></div>' +   // 기업 데이터 차트(kd.js · data/jp/kd/<코드>.json) — 자료 있는 회사만 채워짐
       (S.mo[o.c] ? '<details class="mo" id="mo"><summary><b>월차</b><span id="mo-sum">' + esc(S.mo[o.c]) + ' 까지 · 눌러서 펼치기</span></summary><div id="mo-body" class="mo-body"><p class="na">불러오는 중…</p></div></details>' : "") +
       '<div class="dsec">기본 정보</div><div class="kmini">' + kv.map(function (k) { return "<div><span>" + k[0] + "</span><b>" + k[1] + "</b></div>"; }).join("") + "</div>" +
@@ -1630,7 +1651,8 @@
       b.onclick = function () { togglePick(b.dataset.pc, b.dataset.pick); drawPanel(o, d); if (app.querySelector("#view")) render(); };
     });
     pin.querySelectorAll(".bm-bar i[data-w]").forEach(function (i) { i.style.width = i.dataset.w + "%"; });
-    bindChart(pin);
+    COFIN.px(document.getElementById("cf-px"), { m: MK.m, c: o.c, ann: o.pre ? null : o.d, line: d.px, big: bigPx(o.c, o.n, d.px) });
+    COFIN.fs(document.getElementById("cf-fs"), { m: MK.m, c: o.c, rows: fsBase(o, d), unit: MK.big, note: FSNOTE[MK.m], xl: S.xl[o.c] ? MK.xl + o.c + ".xlsx?v=" + encodeURIComponent(S.xl[o.c]) : null });
     if (window.KD && !US) KD.mount(o.c, document.getElementById("kd-key"), document.getElementById("kd-main"));
     var fw = pin.querySelector(".fswrap"); if (fw) fw.scrollLeft = fw.scrollWidth;
     /* 2단계 요청이 없는 회사(오프라인 스터디로만 들어왔거나 월차만 있는 곳)는 「2단계 리서치 대기」를 띄우지 않음(2026-11-17 사용자) */
@@ -1667,36 +1689,6 @@
         return '<div class="bm-r"><div class="bm-h"><b>' + esc(s.n) + '</b><span class="bm-p">' + (s.p != null ? s.p.toFixed(1) + "%" : "—") +
           '</span></div><div class="bm-bar"><i data-w="' + (s.p != null ? (s.p / mx * 100).toFixed(1) : 0) + '"></i></div><p>' + esc(s.d || "") + "</p></div>";
       }).join("") + "</div>";
-  }
-  /* 막대(금액) + 꺾은선(YoY) — 최근 10개 분기 */
-  function barLine(rows, k, title) {
-    var r = rows.slice(-10), W = 440, H = 190, L = 34, R = 38, T = 22, B = 26, n = r.length;
-    var vals = r.map(function (x) { return x.v[k]; }), ys = r.map(function (x) { return x.yoy[k]; });
-    var vmax = Math.max.apply(null, vals.map(function (v) { return Math.max(0, v || 0); })), vmin = Math.min(0, Math.min.apply(null, vals.map(function (v) { return v || 0; })));
-    if (vmax === vmin) vmax = vmin + 1;
-    var yv = ys.filter(function (v) { return v != null; }), ymax = Math.max.apply(null, yv.concat([10])), ymin = Math.min.apply(null, yv.concat([0]));
-    var pad = (ymax - ymin) * 0.12; ymax += pad; ymin -= pad;
-    var bw = (W - L - R) / n, x = function (i) { return L + bw * i + bw / 2; };
-    var yb = function (v) { return T + (H - T - B) * (1 - (v - vmin) / (vmax - vmin)); };
-    var yl = function (v) { return T + (H - T - B) * (1 - (v - ymin) / (ymax - ymin)); };
-    var bars = r.map(function (xq, i) {
-      var v = vals[i] || 0, y0 = yb(0), y1 = yb(v);
-      return '<rect class="b' + (xq.m ? " m" : "") + (v < 0 ? " neg" : "") + '" x="' + (x(i) - bw * 0.32).toFixed(1) + '" y="' + Math.min(y0, y1).toFixed(1) + '" width="' + (bw * 0.64).toFixed(1) + '" height="' + Math.max(1, Math.abs(y1 - y0)).toFixed(1) + '"><title>' + esc(xq.p + " " + num(v, Math.abs(v) < 100 ? 1 : 0) + "억엔" + (xq.m ? " · 인수" : "")) + "</title></rect>" +
-        '<text class="bl" x="' + x(i).toFixed(1) + '" y="' + (H - 9) + '">' + esc(xq.p) + "</text>";
-    }).join("");
-    var pts = [], dots = "";
-    ys.forEach(function (v, i) {
-      if (v == null) return;
-      pts.push(x(i).toFixed(1) + "," + yl(v).toFixed(1));
-      dots += '<circle class="yd" cx="' + x(i).toFixed(1) + '" cy="' + yl(v).toFixed(1) + '" r="3.6"><title>' + esc(r[i].p + " YoY " + pctTxt(v)) + "</title></circle>" +
-        '<text class="yt ' + (v >= 0 ? "u" : "d") + '" x="' + x(i).toFixed(1) + '" y="' + (yl(v) - 7).toFixed(1) + '">' + (v > 0 ? "+" : v < 0 ? "−" : "") + (Math.abs(v) >= 1000 ? Math.round(Math.abs(v) / 100) / 10 + "k" : Math.round(Math.abs(v))) + "%</text>";
-    });
-    var z = ymin < 0 && ymax > 0 ? '<line class="z" x1="' + L + '" x2="' + (W - R) + '" y1="' + yl(0).toFixed(1) + '" y2="' + yl(0).toFixed(1) + '"/>' : "";
-    return '<figure class="bl-chart"><figcaption><b>' + title + '</b><span><i class="kb"></i>금액(' + MK.big + ') <i class="kl"></i>YoY(%)</span></figcaption>' +
-      '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + title + ' 10개 분기">' +
-      '<text class="ax" x="' + (L - 4) + '" y="' + (T - 8) + '" text-anchor="end">' + num(vmax, vmax < 100 ? 1 : 0) + "</text>" +
-      '<text class="ax" x="' + (W - R + 4) + '" y="' + (T - 8) + '">' + Math.round(ymax) + "%</text>" + z + bars +
-      (pts.length > 1 ? '<polyline class="yl" points="' + pts.join(" ") + '"/>' : "") + dots + "</svg></figure>";
   }
   /* 2단계 리서치 분기 탭(2026-12-16 사용자): 2026 3Q·4Q … 내년까지 줄 세우고, 리포트가 있는 분기만 누를 수 있게. 자료 research/index.json "2q"(tools/res_quarters.py) */
   function qOrd(k) { return +k.slice(2) * 10 + +k.charAt(0); }
@@ -1811,16 +1803,12 @@
       '</div><button class="x" id="px" aria-label="닫기">✕</button></div>';
     var about = (d.about || []).map(function (x) { return "<p>" + esc(x.replace(/^동사는\s*/, "")) + "</p>"; }).join("");
     // 분기 표 — 네이버 재무 요약(억원). 마지막 열이 컨센서스면 「컨센서스」
-    var fq = d.fq || { cols: [], rows: {} }, R = fq.rows || {}, cols = [], rows = [];
-    var last = -1; fq.cols.forEach(function (k, i) { if (!k.e) last = i; });
+    var fq = d.fq || { cols: [], rows: {} }, R = fq.rows || {}, cols = [];
     fq.cols.forEach(function (k, i) {
       var s0 = (R["매출액"] || [])[i], op = (R["영업이익"] || [])[i], ni = (R["당기순이익"] || [])[i];
       if (s0 == null && op == null) return;
-      var j = i - 4, sy = j >= 0 && (R["매출액"] || [])[j] > 0 && s0 != null ? (s0 / R["매출액"][j] - 1) * 100 : null, oy = j >= 0 && (R["영업이익"] || [])[j] > 0 && op != null ? (op / R["영업이익"][j] - 1) * 100 : null;
-      var q = i > 0 ? i - 1 : -1, sq = q >= 0 && (R["매출액"] || [])[q] > 0 && s0 != null ? (s0 / R["매출액"][q] - 1) * 100 : null, oq = q >= 0 && (R["영업이익"] || [])[q] > 0 && op != null ? (op / R["영업이익"][q] - 1) * 100 : null;
       var p = k.t.slice(2, 4) + "." + Math.ceil(+k.t.slice(5, 7) / 3) + "Q";
-      cols.push({ p: p, now: i === last, plan: k.e, s: s0, op: op, ni: ni, sy: sy, oy: oy });
-      rows.push({ p: p + (k.e ? "E" : ""), v: [s0, op, ni], yoy: [sq, oq, null] });
+      cols.push({ p: p, plan: k.e, s: s0, o: op, n: ni });
     });
     var fa = d.fa || { cols: [], rows: {} }, A = fa.rows || {};
     var arow = function (lab, key, f, b) { if (!A[key]) return ""; return '<tr class="' + (b ? "b" : "") + '"><td>' + lab + "</td>" + fa.cols.map(function (k, i) { var v = A[key][i], pv = i ? A[key][i - 1] : null, y = b && v != null && pv > 0 ? (v / pv - 1) * 100 : null;
@@ -1850,11 +1838,9 @@
     pin.innerHTML = head +
       (about ? '<div class="dsec">기업 개요' + (d.wics ? '<span class="hint">업종 ' + esc(d.wics) + "</span>" : "") + '</div><div class="box">' + about + "</div>" : "") +
       '<div class="dsec" id="kr-rs">상대강도<span class="hint">최근 60거래일 · 하루하루 등락 비교</span></div><div class="box kr-rsbox">' + rsHead + rsTabs + rsBody + "</div>" +
-      '<div class="dsec">주가 · 1년</div>' + chart(d.px, null) +
+      '<div class="cf-sec" id="cf-px"></div>' +
       (d.fl ? '<div class="dsec"><span>외국인 · 기관 순매수 60일</span><span class="hint">억원 · 하루씩</span></div><div class="box" id="kr-fl"></div>' : "") +
-      (cols.length ? '<div class="dsec"><span>분기 재무제표</span><span class="hint">억원 · 오른쪽 끝 = 다음 분기 컨센서스</span></div>' + ftable(cols, { unit: "억원", planLab: "컨센서스" }) +
-        '<p class="note">네이버 증권 재무 요약(연결 우선). YoY 는 1년 전 분기가 표 안에 있을 때만.</p>' +
-        (rows.length > 1 ? '<div class="charts">' + barLine(rows, 0, "매출액") + barLine(rows, 1, "영업이익") + "</div><p class=\"note\">막대 위 선 = 전 분기 대비(%)</p>" : "") : "") +
+      '<div class="cf-sec" id="cf-fs"></div>' +
       '<div id="kr-f10"></div>' +
       (at ? '<div class="dsec"><span>연간 실적 · 컨센서스</span><span class="hint">억원 · 작은 글씨 = 전년 대비</span></div>' + at : "") +
       '<div class="dsec">기본 정보</div><div class="kmini">' + kv.map(function (k) { return "<div><span>" + k[0] + "</span><b>" + k[1] + "</b></div>"; }).join("") + "</div>" +
@@ -1862,7 +1848,8 @@
       (nw ? '<div class="dsec">최근 뉴스</div><div class="box kr-list">' + nw + "</div>" : "") +
       '<p class="note">갱신 ' + esc(d.upd || "") + " · 개요 = 와이즈리포트 기업 개요 · 재무·리포트 = 네이버 증권</p>";
     document.getElementById("px").onclick = closePanel;
-    bindChart(pin);
+    COFIN.px(document.getElementById("cf-px"), { m: "kr", c: c, line: d.px });
+    COFIN.fs(document.getElementById("cf-fs"), { m: "kr", c: c, rows: cols, unit: "억원", note: "분기는 달력 기준. 네이버 증권 재무 요약(연결 우선), 오른쪽 끝 흐린 열은 다음 분기 컨센서스." });
     pin.querySelectorAll("[data-w]").forEach(function (i) { i.style.width = i.dataset.w + "%"; });
     var fl = document.getElementById("kr-fl"); if (fl && window.TRD && TRD.flowBars) { fl.innerHTML = TRD.flowBars(d.fl || [], { h: 130 }); TRD.bind(fl); }
     pin.querySelectorAll("[data-rt]").forEach(function (b) {
@@ -1890,14 +1877,12 @@
       var t = '<div class="fswrap"><table class="ft sm-ann"><thead><tr><th>결산기</th>' + ix.map(function (i) { return "<th>" + esc(f.p[i]) + "</th>"; }).join("") + "</tr></thead><tbody>" +
         R.map(function (r) { if (r[0] !== "영업이익률" && r[0] !== "부채비율" && r[0] !== "ROE(지배)" && r[0] !== "잉여현금흐름(FCF)" && ix.every(function (i) { return r[2](i) === "—"; })) return "";
           return '<tr class="' + r[1] + '"><td>' + r[0] + "</td>" + ix.map(function (i) { var y = r[3] ? r[3](i) : null; return "<td>" + r[2](i) + (y != null ? '<small class="' + (y > 0 ? "up" : y < 0 ? "dn" : "") + '">' + pctTxt(y) + "</small>" : "") + "</td>"; }).join("") + "</tr>"; }).join("") + "</tbody></table></div>";
-      var rows = ix.map(function (i) { return { p: f.p[i].slice(2), v: [g("rev", i), g("op", i), g("ni", i)], yoy: [yo("rev", i), yo("op", i), null] }; });
-      box.innerHTML = '<div class="dsec"><span>연간 실적 10년</span><span class="hint">억원 · DART 사업보고서(' + (f.basis === "OFS" ? "별도" : "연결") + ") · 작은 글씨 = 전년 대비</span></div>" + t +
-        (rows.length > 1 ? '<div class="charts">' + barLine(rows, 0, "매출액") + barLine(rows, 1, "영업이익") + "</div>" : "");
+      box.innerHTML = '<div class="dsec"><span>연간 실적 10년</span><span class="hint">억원 · DART 사업보고서(' + (f.basis === "OFS" ? "별도" : "연결") + ") · 작은 글씨 = 전년 대비</span></div>" + t;
       box.querySelectorAll(".fswrap").forEach(function (fw) { fw.scrollLeft = fw.scrollWidth; });
     });
   }
   function drawSmall(c, it, d) {
-    var qs = d.qs || [], lq = qs[qs.length - 1] || {}, last = d.px && d.px.length ? d.px[d.px.length - 1][1] : it.px;
+    var qs = (d.qs || []).map(function (q) { var k = smCq(q.label); return /^\dQ\d\d$/.test(k) ? Object.assign({}, q, { cq: k.slice(2) + "." + k.slice(0, 2) }) : q; }), lq = qs[qs.length - 1] || {}, last = d.px && d.px.length ? d.px[d.px.length - 1][1] : it.px;
     var o = { c: c, n: it.n || d.n, rev: (lq.yoy || {}).rev, op: (lq.yoy || {}).op };
     var rx = [["1일 " + pctTxt(it.t1), it.t1], ["1주 " + pctTxt(it.tw), it.tw], ["1개월 " + pctTxt(it.tm), it.tm], ["3개월 " + pctTxt(it.t3m), it.t3m], ["연초 대비 " + pctTxt(it.ytd), it.ytd]].filter(function (r) { return r[1] != null; });
     var st = lq.yoy && lq.yoy.op == null && lq.op != null && qs.length > 4 ? (qs[qs.length - 5].op <= 0 && lq.op > 0 ? "흑자 전환" : "") : "";
@@ -1916,21 +1901,19 @@
       "<tr><td>영업이익률</td>" + ann.map(function (a) { return "<td" + (a.f ? ' class="fc"' : "") + ">" + (a.rev && a.op != null ? (a.op / a.rev * 100).toFixed(1) + "%" : "—") + "</td>"; }).join("") + "</tr>" +
       "<tr><td>EPS(엔)</td>" + ann.map(function (a) { return "<td" + (a.f ? ' class="fc"' : "") + ">" + (a.eps == null ? "—" : num(a.eps, 1)) + "</td>"; }).join("") + "</tr>" +
       "<tr><td>배당(엔)</td>" + ann.map(function (a) { return "<td" + (a.f ? ' class="fc"' : "") + ">" + (a.dps == null ? "—" : num(a.dps, a.dps % 1 ? 1 : 0)) + "</td>"; }).join("") + "</tr></tbody></table></div>" : "";
-    var fr = fsRows(o, d);
     var kv = [["종가", num(last, last < 100 ? 1 : 0) + "엔"], ["시가총액", mcap(it.mc || d.mc) + "억엔"], ["PER(회사 예상)", (it.per || d.per) != null ? (+(it.per || d.per)).toFixed(1) + "배" : "—"],
       ["최근 분기 매출 YoY", pct(o.rev)], ["최근 분기 영업이익 YoY", pct(o.op)], ["최근 분기 OPM", lq.opm != null ? lq.opm.toFixed(1) + "%" : "—"]];
     if (ann.length && ann[ann.length - 1].f && ann.length > 1) { var fa = ann[ann.length - 1], pa = ann[ann.length - 2]; kv.push(["올해 영업이익 회사 예상", pct(fa.op != null && pa.op > 0 ? (fa.op / pa.op - 1) * 100 : null)]); }
     pin.innerHTML = head +
       (about ? '<div class="dsec">기업 개요</div><div class="box">' + about + "</div>" : "") +
-      '<div class="dsec">주가 · 1년<span class="hint">점선 = 최근 실적 발표일</span></div>' + chart(d.px, lq.d || null) +
-      '<div class="dsec"><span>분기 재무제표</span><span class="hint">억엔 · 달력 분기 · 오른쪽이 최근</span></div>' + fsGrid(o, d).replace(/<p class="note">[\s\S]*?<\/p>/, '<p class="note">분기는 끝나는 달 기준 달력 분기(26.06-08 = 3Q26). 원천: 카부탄 3개월 결산(8개 분기) — 영업이익·순이익 YoY 는 8개 분기 안에서만, 매출 YoY 는 성장성 표의 옛 분기 매출로 계산.</p>') +
-      (fr.length > 1 ? '<div class="charts" id="fsc">' + barLine(fr, 0, "매출액") + barLine(fr, 1, "영업이익") + "</div>" : "") +
+      '<div class="cf-sec" id="cf-px"></div><div class="cf-sec" id="cf-fs"></div>' +
       (at ? '<div class="dsec"><span>연간 실적 · 회사 예상</span><span class="hint">억엔 · 작은 글씨 = 전년 대비</span></div>' + at : "") +
       '<div class="charts" id="kd-key"></div><div id="kd-main"></div>' +
       '<div class="dsec">기본 정보</div><div class="kmini">' + kv.map(function (k) { return "<div><span>" + k[0] + "</span><b>" + k[1] + "</b></div>"; }).join("") + "</div>" +
       '<p class="note">갱신 ' + esc(d.upd || "") + " · 개요·테마는 카부탄 일본어를 자동 번역</p>";
     document.getElementById("px").onclick = function () { location.hash = back(); };
-    bindChart(pin);
+    COFIN.px(document.getElementById("cf-px"), { m: "jp", c: c, ann: lq.d || null, line: d.px, big: bigPx(c, o.n, d.px) });
+    COFIN.fs(document.getElementById("cf-fs"), { m: "jp", c: c, rows: fsBase(o, Object.assign({}, d, { qs: qs })), unit: "억엔", note: "분기는 달력 기준(26.3Q = 2026년 3분기 안에 끝난 분기)." });
     if (window.KD) KD.mount(c, document.getElementById("kd-key"), document.getElementById("kd-main"));
     pin.querySelectorAll(".fswrap").forEach(function (fw) { fw.scrollLeft = fw.scrollWidth; });
   }
@@ -1997,80 +1980,39 @@
     var tr = e.target.closest && e.target.closest("table.ft tr.tg");
     if (tr) tr.closest("table").classList.toggle("o-" + tr.getAttribute("data-g"));
   });
-  function fsGrid(o, d) {
-    var rows = fsRows(o, d);
-    if (!rows.length) return '<div class="box"><p class="na">' + (MK.m === "kr" ? "분기 실적 자료가 없습니다(네이버 증권 재무 요약에 매출 항목 없음 — 금융·지주 등)." : MK.m === "us" ? "SEC 분기 실적 자료가 없습니다(외국 기업 · 펀드이거나 XBRL 매출 항목 없음)." : "분기 실적 자료가 아직 없습니다. 2단계로 올라가면 채워집니다.") + "</p></div>";
-    var cols = rows.map(function (x, i) {
-      return { p: x.p, m: x.m, now: i === rows.length - 1, s: x.v[0], op: x.v[1], ni: x.v[2], g: x.g,
-        sg: x.sg != null ? x.sg : x.g != null && x.v[1] != null ? +(x.g - x.v[1]).toFixed(2) : null, sy: x.yoy[0], oy: x.yoy[1] };
-    });
-    var mg = rows.filter(function (x) { return x.m; }).map(function (x) { return x.m; }).filter(function (v, i, a) { return a.indexOf(v) === i; });
-    var xs = rows.filter(function (x) { return x.x; }).map(function (x) { return x.p; });
-    if (MK.m === "kr") return ftable(cols, { unit: MK.big }) +
-      '<p class="note">분기는 달력 기준(26.3Q = 2026년 7~9월). 원천: 네이버 증권 재무 요약(분기 단독, 연결 우선) · 매출총이익은 와이즈리포트 손익계산서. 네이버는 최근 5개 분기만 주므로 이 표는 갱신 때마다 분기가 쌓입니다.</p>';
-    if (MK.m === "us") return ftable(cols, { unit: MK.big }) +
-      '<p class="note">분기는 달력 기준(끝난 날짜에서 한 달 전이 속한 분기 — 26.3Q = 2026년 7~9월 무렵에 끝난 분기, 10월 말 결산도 3Q). 원천: SEC 10-Q·10-K XBRL, 4분기 = 연간 − 9개월 누계.' + (rows[rows.length - 1].ob ? " 최근 분기 영업이익 = 세전이익(영업이익 항목 없음)." : "") + "</p>";
-    return ftable(cols, { unit: "억엔" }) +
-      '<p class="note">분기는 결산기 기준(27.2Q = 2027년 결산기 2분기). 원천: 결산단신' + (xs.length ? "(" + esc(xs[0]) + "~" + esc(xs[xs.length - 1]) + "는 결산설명자료 분기 추이)" : "") + "." + (mg.length ? " 인수 = " + esc(mg.join(" · ")) + " — 그 분기부터 인수한 회사가 실적에 더해짐." : "") + "</p>";
+  /* 화면이 가진 분기 값 → 공용 분기표(cofin.js) 모양. 10년치는 data/<시장>/q10 에서 합쳐진다 */
+  function fsBase(o, d) {
+    return fsRows(o, d).map(function (x) { return { p: x.p, s: x.v[0], o: x.v[1], n: x.v[2], g: x.g, sg: x.sg, sy: x.yoy[0], oy: x.yoy[1], ny: x.yoy[2], m: x.m }; });
   }
-  function closePanel() { panel.classList.remove("on"); scrim.classList.remove("on"); document.body.style.overflow = ""; }
-  function back() { return S.mode === "jps" ? "jps/" + (S.jq || "3Q26") : S.mode === "usa" ? "usa" : S.mode === "krs" ? "krs" : S.mode === "jpsm" ? "jpsm" : "jp/" + S.stage; }
-  function shut() { if (/^#(jps?|jpsm|usa|krs)\/c\//.test(location.hash)) location.hash = back(); else closePanel(); }   // 일본 회사(#jp/c/…)만 주소로 열림 — 캘린더·미국 전체 종목 패널은 주소 없이 열려 그냥 닫는다(2026-11-24 사용자: 미국에서 esc → 일본으로 넘어감)
+  var FSNOTE = {
+    jp: "분기는 결산기 기준(27.2Q = 2027년에 끝나는 결산기의 2분기).",
+    us: "분기는 달력 기준(26.3Q = 2026년 7~9월 무렵에 끝난 분기). 4분기 = 연간 − 9개월 누계.",
+    kr: "분기는 달력 기준(26.3Q = 2026년 7~9월), 연결 우선."
+  };
+  function bigPx(c, n, line) {   // 선 긋기가 되는 큰 차트 — 일봉 파일이 있는 회사만
+    var dir = MK.m !== "jp" ? MK.pxd : (S.px && S.px.items || {})[c] ? "data/jp/px/" : null;
+    return dir && window.PXC ? function () { PXC.open(c, n || c, null, dir); } : null;
+  }
+  function dstr(day) { var t = new Date(day * 86400000); return t.getUTCFullYear() + "-" + ("0" + (t.getUTCMonth() + 1)).slice(-2) + "-" + ("0" + t.getUTCDate()).slice(-2); }
+  // 창을 열기 직전에 누른 곳 — 닫으면 그 자리로 초점을 돌려준다(2026-12-22)
+  var opener = null;
+  document.addEventListener("click", function (e) { if (!panel.contains(e.target)) opener = e.target.closest("a,button,[tabindex]"); }, true);
+  function closePanel() {
+    var was = panel.classList.contains("on");
+    panel.classList.remove("on"); scrim.classList.remove("on"); document.body.style.overflow = "";
+    if (was && opener && document.contains(opener)) opener.focus({ preventScroll: true });
+  }
+  panel.addEventListener("keydown", function (e) {   // Tab 이 창 밖으로 나가지 않게
+    if (e.key !== "Tab") return;
+    var f = [].filter.call(panel.querySelectorAll("a[href],button,input,select,textarea,[tabindex='0']"), function (x) { return x.offsetParent && !x.disabled; }), a = f[0], z = f[f.length - 1];
+    if (!f.length) return;
+    if (e.shiftKey && (document.activeElement === a || document.activeElement === panel)) { e.preventDefault(); z.focus(); }
+    else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
+  });
+  function back() { return S.mode === "jps" ? "jps/" + (S.jq || "3Q26") : S.mode === "usa" ? "usa" : S.mode === "krs" ? "krs" : S.mode === "jpsm" ? "jpsm" : S.mode === "jpm" ? "jpm" : "jp/" + S.stage; }
+  function shut() { if (/^#(jps?|jpsm|jpm|usa|krs)\/c\//.test(location.hash)) location.hash = back(); else closePanel(); }   // 일본 회사(#jp/c/…)만 주소로 열림 — 캘린더·미국 전체 종목 패널은 주소 없이 열려 그냥 닫는다(2026-11-24 사용자: 미국에서 esc → 일본으로 넘어감)
   scrim.onclick = shut;
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && panel.classList.contains("on")) shut(); });
-
-  /* ---------- 주가 차트(SVG) ---------- */
-  function dstr(day) { var t = new Date(day * 86400000); return t.getUTCFullYear() + "-" + ("0" + (t.getUTCMonth() + 1)).slice(-2) + "-" + ("0" + t.getUTCDate()).slice(-2); }
-  var PXG = { W: 900, H: 230, L: 10, R: 62, T: 26, B: 24 };   // 주가 차트 틀(그리기·마우스 같이 씀)
-  function chart(px, ann) {
-    var trimmed = false;
-    if (px) {   // 상장 전 구간 빼기 — 값이 없거나, 같은 값이 10거래일 넘게 그대로인 앞부분(거래 없던 시장의 묵은 가격)
-      var k0 = 0; while (k0 < px.length && !(px[k0][1] > 0)) k0++;
-      var k1 = k0; while (k1 + 1 < px.length && px[k1 + 1][1] === px[k0][1]) k1++;
-      if (k1 - k0 >= 10) k0 = k1 + 1;
-      if (k0) { px = px.slice(k0); trimmed = true; }
-    }
-    if (!px || px.length < 5) return '<div class="chartbox"><p class="note">주가 자료가 없습니다.</p></div>';
-    var W = PXG.W, H = PXG.H, L = PXG.L, R = PXG.R, T = PXG.T, B = PXG.B;
-    var lo = Infinity, hi = -Infinity, hiI = 0; px.forEach(function (p, i) { lo = Math.min(lo, p[1]); if (p[1] > hi) { hi = p[1]; hiI = i; } });
-    var vhi = hi, pad = (hi - lo) * 0.08 || 1; lo = Math.max(0, lo - pad); hi += pad;
-    var x = function (i) { return L + (W - L - R) * i / (px.length - 1); }, y = function (v) { return T + (H - T - B) * (1 - (v - lo) / (hi - lo)); };
-    var pts = px.map(function (p, i) { return x(i).toFixed(1) + "," + y(p[1]).toFixed(1); }).join(" ");
-    var grid = "", lab = "";
-    for (var g = 0; g <= 3; g++) { var v = lo + (hi - lo) * g / 3, yy = y(v).toFixed(1); grid += '<line class="gl' + (g ? "" : " z") + '" x1="' + L + '" x2="' + (W - R) + '" y1="' + yy + '" y2="' + yy + '"/>'; lab += '<text class="ax" x="' + (W - R + 6) + '" y="' + (+yy + 3) + '">' + num(v, MK.m === "us" && hi < 100 ? 1 : 0) + "</text>"; }
-    var lastM = "";
-    px.forEach(function (p, i) { var m = dstr(p[0]).slice(0, 7); if (m !== lastM && i > 3 && i < px.length - 4) { lab += '<text class="ax xm" x="' + x(i).toFixed(1) + '" y="' + (H - 6) + '">' + (+m.slice(5)) + "월</text>"; } lastM = m; });
-    var ev = "";
-    if (ann) { var ai = px.findIndex(function (p) { return dstr(p[0]) >= ann; }); if (ai > 0) ev = '<line class="ev" x1="' + x(ai).toFixed(1) + '" x2="' + x(ai).toFixed(1) + '" y1="' + (T - 6) + '" y2="' + (H - B) + '"/><text class="evt" x="' + (x(ai) - 4).toFixed(1) + '" y="' + (T - 9) + '" text-anchor="end">' + md(ann) + " 발표</text>"; }
-    var first = px[0][1], n1 = px.length - 1, lastv = px[n1][1], chg = (lastv / first - 1) * 100;
-    var dp = pdp(lastv);
-    var marks = '<circle class="pd" cx="' + x(n1).toFixed(1) + '" cy="' + y(lastv).toFixed(1) + '" r="3.6"/>' +
-      '<text class="pv" x="' + (x(n1) - 6).toFixed(1) + '" y="' + (y(lastv) - 8).toFixed(1) + '" text-anchor="end">' + num(lastv, dp) + "</text>" +
-      (hiI < n1 - 8 ? '<text class="ph" x="' + x(hiI).toFixed(1) + '" y="' + (y(vhi) - 7).toFixed(1) + '" text-anchor="middle">고점 ' + num(vhi, dp) + "</text>" : "");
-    return '<div class="chartbox kdpx" data-px="' + esc(JSON.stringify(px.map(function (p) { return p[1]; }))) + '" data-d0="' + px[0][0] + '" data-days="' + esc(JSON.stringify(px.map(function (p) { return p[0]; }))) + '">' +
-      '<div class="pxcap"><b>주가</b><span><i class="kd-sw ln c0"></i>종가(' + (MK.m === "us" ? "$" : MK.m === "kr" ? "원" : "엔") + ')' + (ev ? '<i class="evk"></i>실적 발표일' : "") + "</span></div>" +
-      '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="주가">' + grid +
-      '<polygon class="ar" points="' + x(0) + "," + (H - B) + " " + pts + " " + x(n1) + "," + (H - B) + '"/>' +
-      '<polyline class="ln" points="' + pts + '"/>' + ev + lab + marks +
-      '<line class="cross" x1="0" x2="0" y1="' + T + '" y2="' + (H - B) + '" visibility="hidden"/><circle class="dot" r="4" cx="0" cy="0" visibility="hidden"/></svg>' +
-      '<div class="tip"></div><div class="chart-note">' + (trimmed ? "상장 후 " : "1년 ") + pct(chg) + " · " + dstr(px[0][0]) + " ~ " + dstr(px[n1][0]) + " · 출처: 일별 종가</div></div>";
-  }
-  function bindChart(root) {
-    var box = root.querySelector(".chartbox[data-px]"); if (!box) return;
-    var vals = JSON.parse(box.dataset.px), days = JSON.parse(box.dataset.days), svg = box.querySelector("svg");
-    var cross = svg.querySelector(".cross"), dot = svg.querySelector(".dot"), tip = box.querySelector(".tip");
-    var W = PXG.W, H = PXG.H, L = PXG.L, R = PXG.R, T = PXG.T, B = PXG.B, lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals), pad = (hi - lo) * 0.08 || 1; lo = Math.max(0, lo - pad); hi += pad;
-    svg.addEventListener("mousemove", function (e) {
-      var r = svg.getBoundingClientRect(), fx = (e.clientX - r.left) / r.width * W;
-      var i = Math.round((fx - L) / (W - L - R) * (vals.length - 1)); i = Math.max(0, Math.min(vals.length - 1, i));
-      var cx = L + (W - L - R) * i / (vals.length - 1), cy = T + (H - T - B) * (1 - (vals[i] - lo) / (hi - lo));
-      cross.setAttribute("x1", cx); cross.setAttribute("x2", cx); cross.setAttribute("visibility", "visible");
-      dot.setAttribute("cx", cx); dot.setAttribute("cy", cy); dot.setAttribute("visibility", "visible");
-      tip.textContent = dstr(days[i]) + "  " + cur(vals[i]);
-      var px = cx / W * r.width; tip.style.left = Math.min(r.width - 150, Math.max(4, px + 10)) + "px"; tip.classList.add("on");
-    });
-    svg.addEventListener("mouseleave", function () { cross.setAttribute("visibility", "hidden"); dot.setAttribute("visibility", "hidden"); tip.classList.remove("on"); });
-  }
 
   /* ---------- 아주 작은 마크다운 ---------- */
   function inline(s) {
@@ -2109,6 +2051,7 @@
   /* 월차 탭 — 월차 리포트 쓴 회사(또는 월차 기업 전체)의 최근 12개월 월차를 빨강·파랑 그라데이션으로(2026-11-03 사용자) */
   var MOD = {};
   function moLoad(cs) {
+    cs.forEach(function (c) { if (!MOD[c] && S.mo && Object.keys(S.mo).length && !S.mo[c]) MOD[c] = { rows: [] }; });
     var need = cs.filter(function (c) { return !MOD[c]; });
     if (!need.length) return;
     need.forEach(function (c) { MOD[c] = { loading: 1 }; });
@@ -2574,7 +2517,7 @@
     app.querySelectorAll("#minmc button").forEach(function (b) { b.onclick = function () { S.minmc = +b.dataset.v; rerender(); }; });
     app.querySelectorAll("#favflt button").forEach(function (b) { b.onclick = function () { S.favonly = b.dataset.v === "1"; rerender(); }; });
     app.querySelectorAll("[data-fav]").forEach(function (b) {
-      b.onclick = function (e) { e.stopPropagation(); var c = b.dataset.fav; if (FAV[c]) delete FAV[c]; else FAV[c] = 1; try { localStorage.setItem(MK.favk, JSON.stringify(FAV)); } catch (er) {} rerender(); };
+      b.onclick = function (e) { e.stopPropagation(); favTg(b.dataset.fav); rerender(); };
     });
     var sq = document.getElementById("sq");
     function goSmart() { S.sq = sq.value; S.smart = parseSmart(sq.value); rerender(); }
@@ -2827,9 +2770,10 @@
     function hit(o) { return !q || [o.t, o.n, o.en, o.sec].join(" ").toLowerCase().indexOf(q) >= 0; }
     var weeks = {};
     Object.keys(days).forEach(function (d) { var n = days[d].filter(hit).length; if (n) { var w = monday(d); weeks[w] = (weeks[w] || 0) + n; } });
-    var keys = Object.keys(weeks).sort(), cur = monday(today);
+    var cur = monday(today); if (!q && Object.keys(weeks).length && !weeks[cur]) weeks[cur] = 0;
+    var keys = Object.keys(weeks).sort();
     if (!keys.length) { app.innerHTML = '<div class="wrap" id="view"><div class="empty">' + (q ? "검색과 맞는 종목이 없습니다." : "캘린더 자료가 없습니다.") + "</div></div>"; return; }
-    if (!S.ucweek || !weeks[S.ucweek]) S.ucweek = weeks[cur] ? cur : keys.filter(function (k) { return k >= cur; })[0] || keys[keys.length - 1];
+    if (!S.ucweek || !(S.ucweek in weeks)) S.ucweek = cur in weeks ? cur : keys.filter(function (k) { return k >= cur; })[0] || keys[keys.length - 1];
     var mon = S.ucweek, wi = keys.indexOf(mon);
     var chips = keys.map(function (k) { return '<button data-ucw="' + k + '" aria-pressed="' + (k === mon) + '"' + (k === cur ? ' class="now"' : "") + "><b>" + weekName(k) + "</b><span>" + dot(k) + "~" + dot(addDays(k, 4)) + " · " + weeks[k] + "</span></button>"; }).join("");
     var cols = [0, 1, 2, 3, 4].map(function (i) {
@@ -2849,7 +2793,7 @@
       '<button data-ucs="0"' + (mon === cur ? " disabled" : "") + '>이번 주</button><button data-ucs="1"' + (wi >= keys.length - 1 ? " disabled" : "") + ">다음 주 ›</button></div>" +
       '<div class="cal-grid">' + cols + "</div></div></div>";
     app.querySelectorAll("[data-ucw]").forEach(function (b) { b.onclick = function () { S.ucweek = b.dataset.ucw; renderUSCal(); }; });
-    app.querySelectorAll("[data-ucs]").forEach(function (b) { b.onclick = function () { var st = +b.dataset.ucs; S.ucweek = st ? keys[wi + st] : (weeks[cur] ? cur : S.ucweek); renderUSCal(); }; });
+    app.querySelectorAll("[data-ucs]").forEach(function (b) { b.onclick = function () { var st = +b.dataset.ucs; S.ucweek = st ? keys[wi + st] : (cur in weeks ? cur : S.ucweek); renderUSCal(); }; });
     var wk = document.getElementById("ucweeks"), on = wk && wk.querySelector('[aria-pressed="true"]'); if (on) wk.scrollLeft = on.offsetLeft - wk.clientWidth / 2 + on.clientWidth / 2;
     app.querySelectorAll("[data-ucm]").forEach(function (b) { b.onclick = function () { S.ucopen[b.dataset.ucm] = !S.ucopen[b.dataset.ucm]; renderUSCal(); }; });
     app.querySelectorAll("[data-uct]").forEach(function (el) { el.onclick = function () { usFin(el.dataset.uct, el.dataset.ucd); }; });
@@ -2883,20 +2827,8 @@
     panel.classList.add("on"); scrim.classList.add("on"); document.body.style.overflow = "hidden"; panel.focus();
     document.getElementById("px").onclick = closePanel;
   }
-  /* 일본 스크리닝 쪽 화면 = 선행지표 모양(어두운 바탕 기본, 2026-11-17 사용자). 다른 탭은 원래대로 */
-  var LK = { jps: 1, jpa: 1, jpc: 1, jpcal: 1, jpx: 1, jpsm: 1, usa: 1, uscal: 1, trd: 1, kra: 1, idx: 1 }, THEME0 = document.documentElement.getAttribute("data-theme");
-  if (document.documentElement.classList.contains("lk")) THEME0 = null;
-  function lkTheme() { var t = "dark"; try { t = localStorage.getItem("ld-theme") || "dark"; } catch (e) {} return t === "light" ? "light" : "dark"; }
-  function lkApply(m) {
-    var de = document.documentElement, on = !!LK[m];
-    de.classList.toggle("lk", on);
-    if (on) de.setAttribute("data-theme", lkTheme()); else if (THEME0 == null) de.removeAttribute("data-theme"); else de.setAttribute("data-theme", THEME0);
-  }
-  var tbtn = document.getElementById("themeBtn");
-  if (tbtn) tbtn.onclick = function () { var t = lkTheme() === "dark" ? "light" : "dark"; try { localStorage.setItem("ld-theme", t); } catch (e) {} document.documentElement.setAttribute("data-theme", t); };
   function route() {
     var h = (location.hash || "#jp").slice(1).split("/"), m = h[0] || "jp";
-    lkApply(m);
     document.querySelectorAll(".market a").forEach(function (a) { a.classList.toggle("on", a.dataset.m === (m === "uscal" ? "usa" : m)); });
     if (m === "us" || m === "kr" || m === "room") S.mode = m;   // 늦게 온 전 종목·소비재·캘린더 자료가 이 화면을 덮어쓰지 않게
     if (m === "us") { closePanel(); renderUS(); return; }
@@ -2933,7 +2865,12 @@
       closePanel(); return;
     }
     if (m === "jpcal") { closePanel(); S.mode = "jpcal"; renderCal(); return; }
-    if (m === "jpm") { closePanel(); S.mode = "jpm"; renderMo(); return; }
+    if (m === "jpm") {
+      var swp = S.mode !== "jpm" || !document.getElementById("jpm-workspace"); S.mode = "jpm";
+      if (swp) renderMo();
+      if (h[1] === "c" && h[2]) moPanel(decodeURIComponent(h[2])); else closePanel();
+      return;
+    }
     // 분기 고르기(2026-12-11 사용자: 들어가면 바로 리포트가 아니라 3Q26·4Q26 을 고르게)
     if ((m === "jp" || m === "jps") && !h[1]) { closePanel(); S.mode = m + "q"; app.innerHTML = qPick(m); return; }
     var md0 = m === "jps" ? "jps" : "jp", sw = S.mode !== md0;

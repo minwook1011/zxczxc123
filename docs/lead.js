@@ -117,7 +117,8 @@
   function qsOf(co, k) { return co.series[k] ? co.series[k].pts.map(function (p) { return p[0]; }) : []; }
 
   /* ---------- 선행지표 계산 ---------- */
-  function U(it) { return it && it.unit ? it.unit : "명"; }
+  var UK = [["百万", "백만 "], ["十億", "십억 "], ["千", "천 "], ["億", "억 "], ["兆", "조 "], ["万", "만 "], ["円", "엔"], ["トン", "톤"], ["台", "대"], ["人", "명"], ["件", "건"], ["店", "곳"], ["個", "개"], ["戸", "호"], ["枚", "장"], ["USD", "달러"]];
+  function U(it) { var u = it && it.unit ? it.unit : "명"; if (!it) return u; if (it._u) return it._u; UK.forEach(function (x) { u = u.split(x[0]).join(x[1]); }); return (it._u = u.replace(/ +/g, " ")); }
   function NM(it) { return !it ? "지표" : it.kind === "trends" ? "검색 관심도" : it.kind === "pension" || !it.kind ? "가입자" : (it.nm || it.short || "지표"); }
   function DG(it) { return it && it.kind !== "pension" && it.kind && !/^(곳|명|건|개|대|척)$/.test(it.unit || "") ? 1 : 0; }
   function bestIt(co) {   // 키 데이터 = 순위(rank)가 가장 높은 지표 중 데이터가 6개월 이상 쌓인 것
@@ -142,11 +143,13 @@
       var avgR = ratios.reduce(function (a, b) { return a + b; }, 0) / ratios.length, mid = pr.avg * avgR * np / 1e4, ly = sv(co, sk, qs(qi(pq) - 4));
       est = { q: pq, n: pr.n, avg: pr.avg, mid: mid, lo: pr.avg * Math.min.apply(null, ratios) * np / 1e4, hi: pr.avg * Math.max.apply(null, ratios) * np / 1e4, ratio: avgR, yoy: ly ? (mid / ly - 1) * 100 : null };
     }
+    var estBad = !!(est && (est.mid <= 0 || (est.yoy != null && Math.abs(est.yoy) > 100) || est.hi > est.lo * 4));   // 지표와 매출의 비율이 들쭉날쭉하면 추정하지 않는다(+3,093% 같은 값)
+    if (estBad) est = null;
     if ((co.lead && co.lead.noest) || it.noest) est = null;   // it.noest = 원가 지표(대두값 등) — 매출 추정에 안 씀   // 지표가 매출 일부(해외 등)만 설명하는 회사 — 매출 추정은 내지 않는다
     if (!it.pts.length) { it._st = { rows: rows, full: full, r: null, n: 0, est: null, last: ["—", null], mom: null, yoy: null, g3: null }; return it._st; }
     var L = it.pts[it.pts.length - 1], P = it.pts[it.pts.length - 2], Y = mm(it)[ymAdd(L[0], -12)], Y3 = mm(it)[ymAdd(L[0], -3)];
     var pc = it.unit === "%";
-    it._st = { rows: rows, full: full, r: r, n: full.length, est: pc ? null : est, last: L, mom: P ? L[1] - P[1] : null, yoy: Y && !pc ? (L[1] / Y[1] - 1) * 100 : null, g3: Y3 && !pc ? (Math.pow(L[1] / Y3[1], 4) - 1) * 100 : null };
+    it._st = { rows: rows, full: full, r: r, n: full.length, est: pc ? null : est, last: L, mom: P ? L[1] - P[1] : null, yoy: Y && !pc ? (L[1] / Y[1] - 1) * 100 : null, g3: Y3 && !pc ? (Math.pow(L[1] / Y3[1], 4) - 1) * 100 : null, estBad: estBad && !pc && !it.noest && !(co.lead && co.lead.noest) };
     return it._st;
   }
   function rLv(co, it) {   // R 정도 — |R| 0.5↑ 1단, 0.65↑ 2단, 0.8↑ 3단(분기 6개 이상일 때만)
@@ -304,17 +307,17 @@
         '<div class="cal-leg">' + Object.keys(CAT).map(function (k) { return '<span><i class="' + CAT[k] + '"></i>' + k + "</span>"; }).join("") + '<a class="chip acc" href="#all">기업별 지표 한눈에 ›</a><a class="chip gold" href="#spike">튄 지표 ›</a></div>' +
         '<div class="cal" id="cal"></div><div class="cal-day" id="calDay"></div></section>' +
         '<button type="button" class="hm-tab" id="hmTab" aria-label="기업 카드 열기">기업 ›</button>' +   // 오른쪽 끝 탭 → 옆 창(2026-11-25 사용자)
-        '<div class="cpanel" id="cpanel" hidden><div class="dp-back" id="cpBack"></div><aside class="cp-box hm-cards"><div class="hc-h"><div class="cp-t"><h2>기업 <small id="hcN"></small></h2><button type="button" class="dp-x cp-cal" id="cpX" aria-label="선행지표 달력 보기">📅 달력</button></div><input id="hcQ" type="search" placeholder="기업 · 코드 · 지표 검색" value="' + esc(S.hm.q) + '">' +
+        '<div class="cpanel" id="cpanel" hidden><div class="dp-back" id="cpBack"></div><aside class="cp-box hm-cards"><div class="hc-h"><div class="cp-t"><h2>기업 <small id="hcN"></small></h2><button type="button" class="dp-x cp-cal" id="cpX" aria-label="선행지표 달력 보기">달력</button></div><input id="hcQ" type="search" placeholder="기업 · 코드 · 지표 검색" value="' + esc(S.hm.q) + '">' +
         '<div class="hc-f"><div class="seg" id="hcView" role="group" aria-label="보기">' + [["card", "카드"], ["map", "섹터 지도"]].map(function (o) { return '<button type="button" data-v="' + o[0] + '" aria-pressed="' + ((S.hm.view || "card") === o[0]) + '">' + o[1] + "</button>"; }).join("") + "</div>" +
         '<div class="seg" id="hcMode" role="group" aria-label="카드 차트">' + [["sales", "매출액 × 지표"], ["px", "주가 × 지표"]].map(function (o) { return '<button type="button" data-v="' + o[0] + '" aria-pressed="' + ((S.hm.cm || "sales") === o[0]) + '">' + o[1] + "</button>"; }).join("") + "</div>" +
         '<select id="hcSort">' + [["mc", "시가총액 큰 순"], ["r1m", "1개월 수익률"], ["r3m", "3개월 수익률"], ["r1y", "1년 수익률"], ["nd", "실적 발표 가까운 순"], ["bt", "백테스트 등급 순"], ["n", "이름 순"]].map(function (o) { return '<option value="' + o[0] + '"' + (S.hm.sort === o[0] ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select></div></div>" +
         '<div class="cp-body"><nav class="sx" id="hcSx" aria-label="섹터 고르기"></nav><div class="hc-main"><div class="hc-chips" id="hcChips"></div><div class="hc-list" id="hcList"></div></div></div></aside></div></div>';
       calDraw(byD);
-      var cp = document.getElementById("cpanel"), cpOpen = function () { cp.hidden = false; S.hm.showCal = false; document.body.classList.add("dp-on"); if (!cp._drawn) { cp._drawn = 1; cardsDraw(); } }, cpClose = function () { cp.hidden = true; S.hm.showCal = true; document.body.classList.remove("dp-on"); };
+      var cp = document.getElementById("cpanel"), cpOpen = function () { cp.hidden = false; S.hm.showCal = false; document.body.classList.add("dp-on"); if (!cp._drawn) { cp._drawn = 1; cardsDraw(); } }, cpClose = function () { location.hash = "#cal"; };
       document.getElementById("hmTab").onclick = document.getElementById("hmOpen").onclick = cpOpen;
       document.getElementById("cpBack").onclick = document.getElementById("cpX").onclick = cpClose;
       document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !cp.hidden) cpClose(); });
-      cp.addEventListener("click", function (e) { if (e.target.closest("a[href^='#c/']")) { var hl = document.getElementById("hcList"), bx = cp.querySelector(".cp-box"); S.hm.cpRet = [hl ? hl.scrollTop : 0, bx ? bx.scrollTop : 0]; document.body.classList.remove("dp-on"); } });
+      cp.addEventListener("click", function (e) { var ac = e.target.closest(".hcard"); if (ac && !e.target.closest("a,button")) { var a0 = ac.querySelector("a[href^='#c/']"); if (a0) a0.click(); return; } if (e.target.closest("a[href^='#c/']")) { var hl = document.getElementById("hcList"), bx = cp.querySelector(".cp-box"); S.hm.cpRet = [hl ? hl.scrollTop : 0, bx ? bx.scrollTop : 0]; document.body.classList.remove("dp-on"); } });
       if (S.hm.cpRet || !S.hm.showCal) {   // 첫 화면 = 기업 카드(2026-11-26 사용자). 닫으면(✕·Esc) 달력, 달력에서 연 기업은 뒤로 오면 달력   // 기업 카드에서 기업을 눌렀다가 뒤로가기·Esc로 오면 카드 창을 그 자리 그대로 다시 엶(2026-11-26 사용자)
         var rt = S.hm.cpRet || [0, 0]; S.hm.cpRet = null; cpOpen();
         [0, 80, 250, 600].forEach(function (ms) { setTimeout(function () { var hl = document.getElementById("hcList"), bx = cp.querySelector(".cp-box"); if (hl && hl.scrollTop < rt[0]) hl.scrollTop = rt[0]; if (bx && bx.scrollTop < rt[1]) bx.scrollTop = rt[1]; }, ms); });
@@ -495,8 +498,8 @@
     box.innerHTML = L.slice(0, S.hm.n).map(function (x) {
       var d = x.nd ? dday(x.nd) : null;
       return '<article class="hcard" data-c="' + x.c + '"><header><div class="hn"><a href="#c/' + x.c + '"><b>' + esc(x.n) + '</b></a><small class="mono">' + x.c + "</small><span>" + esc(x.s) + "</span></div>" + (d != null && d >= 0 ? '<span class="hd">실적 ' + (d === 0 ? "오늘" : "D-" + d) + "</span>" : "") + "</header>" +
-        '<dl class="hm4"><div><dt>시총</dt><dd class="mono">' + (x.mc != null ? nf(x.mc) + "<small>억엔</small>" : "—") + "</dd></div><div><dt>PER</dt><dd class=\"mono\">" + (x.per != null ? nf(x.per, 1) + "<small>배</small>" : "—") + "</dd></div><div><dt>1개월</dt><dd>" + r(x.r1m) + "</dd></div><div><dt>3개월</dt><dd>" + r(x.r3m) + "</dd></div><div><dt>1년</dt><dd>" + r(x.r1y) + "</dd></div></dl>" +
-        '<div class="hk"><span>키 데이터</span><b>' + esc(x.key || "—") + "</b>" + (x.bt ? '<em class="btg ' + (x.bt === "확정" ? "b1" : "b2") + '">' + x.bt + " " + x.bter + "%</em>" : x.weak ? '<em class="vol">외부지표 약함</em>' : "") + '</div><div class="hch"></div></article>';
+        '<dl class="hm4"><div><dt>시총</dt><dd class="mono">' + (x.mc != null ? (x.mc >= 10000 ? nf(x.mc / 10000, 1) + "<small>조엔</small>" : nf(x.mc) + "<small>억엔</small>") : "—") + "</dd></div><div><dt>PER</dt><dd class=\"mono\">" + (x.per != null ? nf(x.per, 1) + "<small>배</small>" : "—") + "</dd></div><div><dt>1개월</dt><dd>" + r(x.r1m) + "</dd></div><div><dt>3개월</dt><dd>" + r(x.r3m) + "</dd></div><div><dt>1년</dt><dd>" + r(x.r1y) + "</dd></div></dl>" +
+        '<div class="hk"><i class="kl"></i><b>' + esc(x.key || "지표 없음") + '</b><span class="hky"></span>' + (x.bt ? '<em class="btg ' + (x.bt === "확정" ? "b1" : "b2") + '">' + x.bt + " " + x.bter + "%</em>" : x.weak ? '<em class="vol">외부지표 약함</em>' : "") + '</div><div class="hch"></div></article>';
     }).join("") + (L.length > S.hm.n ? '<button type="button" class="hmore" id="hcMore">더 보기 (' + (L.length - S.hm.n) + "곳 남음)</button>" : "");
     var mb = document.getElementById("hcMore"); if (mb) mb.onclick = function () { S.hm.n += 120; cardsDraw(); };
     // 작은 차트는 늘 펼쳐 둠 — 화면에 들어온 카드부터 그림(668곳 주가를 한꺼번에 받지 않게, 2026-11-25 사용자)
@@ -513,23 +516,29 @@
       var co = S.co[c], px = weekly(S.px[c] || []), it = co && co.lead ? bestIt(co) : null;
       if (!px.length) { host.innerHTML = '<p class="hint">주가 없음</p>'; return; }
       var t1 = px[px.length - 1].t, t0 = t1 - 730 * DAY; px = px.filter(function (r) { return r.t >= t0; });
-      var W = Math.max(260, host.clientWidth || 300), H = 96, pL = 4, pR = 4, top = 6, bot = 14, X = function (t) { return pL + (t - t0) / (t1 - t0) * (W - pL - pR); };
+      var W = Math.max(260, host.clientWidth || 300), H = 132, pL = 4, pR = 4, top = 6, bot = 14, X = function (t) { return pL + (t - t0) / (t1 - t0) * (W - pL - pR); };
       var svg = el("svg", { viewBox: "0 0 " + W + " " + H, width: W, height: H });
       var cs = px.map(function (r) { return r.c; }), lo = Math.min.apply(null, cs), hi = Math.max.apply(null, cs), Y = function (v) { return top + (1 - (v - lo) / ((hi - lo) || 1)) * (H - top - bot); };
-      el("path", { d: px.map(function (r, i) { return (i ? "L" : "M") + X(r.t).toFixed(1) + "," + Y(r.c).toFixed(1); }).join(""), fill: "none", stroke: "var(--gold)", "stroke-width": 1.8 }, svg);
+      el("path", { d: px.map(function (r, i) { return (i ? "L" : "M") + X(r.t).toFixed(1) + "," + Y(r.c).toFixed(1); }).join(""), fill: "none", stroke: "#FFFFFF", "stroke-width": 1.8 }, svg);
       if (it && it.pts && it.pts.length) {
         var ip = it.pts.filter(function (p) { return ymT(p[0]) >= t0 && ymT(p[0]) <= t1 + 40 * DAY && p[1] != null; });
         if (ip.length > 1) {
           var iv = ip.map(function (p) { return p[1]; }), ilo = Math.min.apply(null, iv), ihi = Math.max.apply(null, iv), YI = function (v) { return top + (1 - (v - ilo) / ((ihi - ilo) || 1)) * (H - top - bot); };
-          el("path", { d: ip.map(function (p, i) { return (i ? "L" : "M") + X(ymT(p[0])).toFixed(1) + "," + YI(p[1]).toFixed(1); }).join(""), fill: "none", stroke: "var(--b1)", "stroke-width": 1.8, "stroke-dasharray": "4 2" }, svg);
+          el("path", { d: ip.map(function (p, i) { return (i ? "L" : "M") + X(ymT(p[0])).toFixed(1) + "," + YI(p[1]).toFixed(1); }).join(""), fill: "none", stroke: "var(--b1)", "stroke-width": 2 }, svg);
         }
       }
       txt(svg, pL, H - 4, ymLab(new Date(t0).toISOString().slice(0, 7)), "ibar-lab", "start"); txt(svg, W - pR, H - 4, ymLab(new Date(t1).toISOString().slice(0, 7)), "ibar-lab", "end");
       host.innerHTML = ""; host.appendChild(svg);
-      var lg = document.createElement("div"); lg.className = "hlg"; lg.innerHTML = '<span><i class="g"></i>주가(주봉 2년)</span>' + (it ? '<span><i class="b"></i>' + esc(it.short || it.t || "") + (it.unit ? " (" + esc(it.unit) + ")" : "") + "</span>" : "") + '<a href="#c/' + c + '">자세히 ›</a>'; host.appendChild(lg);
+      var lg = document.createElement("div"); lg.className = "hlg"; lg.innerHTML = '<span><i class="g"></i>주가(주봉 2년)</span>'; host.appendChild(lg); cardKey(card, co, it);
     }).catch(function () { host.innerHTML = '<p class="hint">불러오지 못함</p>'; });
   }
 
+  function cardKey(card, co, it) {   // 카드 지표 줄 — 이름은 차트에 그린 지표로 맞추고, 최근 달과 전년비를 붙인다
+    var b = card.querySelector(".hk b"), y = card.querySelector(".hky"); if (!it || !it.pts || !it.pts.length || !y) return;
+    if (it.short) { b.textContent = it.short; b.title = it.short; }
+    var L = it.pts[it.pts.length - 1], P = mm(it)[ymAdd(L[0], -12)], pc = it.unit === "%", v = pc ? L[1] : P && P[1] > 0 ? (L[1] / P[1] - 1) * 100 : null;
+    y.innerHTML = ymLab(L[0]) + ' <em class="' + ud(v) + '">' + (v == null ? "—" : Math.abs(v) >= 1000 ? "크게 변동" : pct(v, 0)) + "</em>"; y.title = pc ? "최근 달 값(전년비 지표)" : "최근 달의 전년 같은 달 대비";
+  }
   function cardSales(card, host, c) {   // 카드 작은 차트 — 분기 매출 막대(5년) + 키 데이터(월) 겹치기(2026-11-25 사용자: 매출이 더 잘 맞음)
     ensureCo([c], false).then(function () { return attachMacro(S.co[c]); }).then(function () { return loadFin(c); }).then(function () {
       host._done = 1;
@@ -538,10 +547,10 @@
       if (!sq.length) { host.innerHTML = '<p class="hint">매출 없음</p>'; return; }
       var months = []; sq.forEach(function (q) { months = months.concat(qMonthsList(co, q)); });
       var mIdx = {}; months.forEach(function (m, i) { mIdx[m] = i; });
-      var W = Math.max(260, host.clientWidth || 300), H = 96, pL = 4, pR = 4, top = 6, bot = 14, n = months.length, bw = (W - pL - pR) / n, base = H - bot;
+      var W = Math.max(260, host.clientWidth || 300), H = 132, pL = 4, pR = 4, top = 6, bot = 14, n = months.length, bw = (W - pL - pR) / n, base = H - bot;
       var svg = el("svg", { viewBox: "0 0 " + W + " " + H, width: W, height: H });
       var vs = sq.map(function (q) { return sv(co, "sales", q); }), mx = Math.max.apply(null, vs) * 1.08;
-      sq.forEach(function (q, j) { var v = sv(co, "sales", q), x = pL + bw * j * 3, w = bw * 3; el("rect", { x: x + w * 0.12, y: base - v / mx * (base - top), width: w * 0.76, height: v / mx * (base - top), rx: 1.5, fill: "var(--b2)", opacity: ".55" }, svg); });
+      sq.forEach(function (q, j) { var v = sv(co, "sales", q), x = pL + bw * j * 3, w = bw * 3; el("rect", { x: x + w * 0.12, y: base - v / mx * (base - top), width: w * 0.76, height: v / mx * (base - top), rx: 1.5, fill: "#5C5C5C" }, svg); });
       if (it && it.pts && it.pts.length) {
         var ip = it.pts.filter(function (p) { return mIdx[p[0]] != null && p[1] != null; });
         if (ip.length > 1) {
@@ -551,7 +560,7 @@
       }
       txt(svg, pL, H - 3, sq[0], "ibar-lab", "start"); txt(svg, W - pR, H - 3, sq[sq.length - 1], "ibar-lab", "end");
       host.innerHTML = ""; host.appendChild(svg);
-      var lg = document.createElement("div"); lg.className = "hlg"; lg.innerHTML = '<span><i class="s"></i>분기 매출(' + sq.length + "분기)</span>" + (it ? '<span><i class="b2"></i>' + esc(it.short || it.t || "") + "</span>" : "") + '<a href="#c/' + c + '">자세히 ›</a>'; host.appendChild(lg);
+      var lg = document.createElement("div"); lg.className = "hlg"; lg.innerHTML = '<span><i class="s"></i>분기 매출(' + sq.length + "분기)</span>"; host.appendChild(lg); cardKey(card, co, it);
     }).catch(function () { host.innerHTML = '<p class="hint">불러오지 못함</p>'; });
   }
 
@@ -571,11 +580,11 @@
       '<div class="hstats"><div class="hstat"><b class="mono" data-count="' + Object.keys(S.idx.cos).length + '">0</b><span>추적 기업</span></div><div class="hstat"><b class="mono" data-count="' + nPts + '">0</b><span>세부 섹터</span></div>' +
       (nextLead ? '<div class="hstat"><b class="mono">' + esc(dlab(nextLead.d)) + "</b><span>다음 지표 발표 " + esc(md(tOf(nextLead.d))) + "</span></div>" : "") + "</div>" +
       '<div class="flow"><b>외부 월간 데이터</b><i>→</i><b>분기로 묶어 매출과 R</b><i>→</i><b>이번 분기 매출 추정</b><i>→</i><b>주가와 겹쳐 보기</b><i>→</i><b>실적 전 판단</b></div><p><a class="chip acc" href="#all">기업별 선행지표 한눈에 보기 →</a> <a class="chip gold" href="#spike">튄 지표 모아 보기 →</a></p></section>' +
-      '<div class="sec-t rv"><span class="n">01</span><h2>다가오는 일정</h2><p>지표 갱신일과 45일 안 실적 발표(최대 30곳)</p></div>' +
+      '<div class="sec-t rv"><h2>다가오는 일정</h2><p>지표 갱신일과 45일 안 실적 발표(최대 30곳)</p></div>' +
       '<div class="timeline">' + ev.map(function (e) {
         return '<a class="tl rv" href="' + (e.co.c ? "#c/" + e.co.c : "#") + '"><div class="d"><b>' + dlab(e.d) + "</b><span>" + md(tOf(e.d)) + '</span></div><div><h4>' + esc(e.co.n) + ' <small class="mono">' + e.co.c + "</small></h4><p>" + esc(e.t) + '</p></div><div><span class="chip ' + (e.k === "지표" ? "ind" : "gold") + '">' + e.k + "</span></div></a>";
       }).join("") + "</div>" +
-      '<div class="sec-t rv"><span class="n">02</span><h2>섹터</h2><p>사업모델이 같은 회사끼리 잘게 묶습니다</p></div>' +
+      '<div class="sec-t rv"><h2>섹터</h2><p>사업모델이 같은 회사끼리 잘게 묶습니다</p></div>' +
       '<div class="secgrid">' + S.idx.tree.map(function (g) {
         return '<div class="sbox rv"><span class="en">' + esc(g.en) + "</span><h3>" + esc(g.n) + "</h3><ul>" + g.kids.map(function (k) {
           return "<li>" + (k.cos.length ? '<a href="#s/' + g.id + "/" + k.id + '"><span>' + esc(k.n) + '</span><b class="mono">' + k.cos.length + "</b></a>" : "<span>" + esc(k.n) + "<em>준비 중</em></span>") + "</li>";
@@ -654,7 +663,7 @@
           '<div class="pc-key"><span class="kd">키 데이터</span><b>' + esc(it.short) + '</b><small><i class="kb"></i>막대 = 키 데이터(월) <i class="kl"></i>선 = 주가</small></div>' + '<div class="pc-mini" data-lazy="mini:' + co.c + '"></div>' +
           '<div class="pc-kv"><div><span>' + esc(it.short) + " " + ymLab(s.last[0]) + "</span><b>" + nf(s.last[1]) + '</b></div><div><span>전년 대비</span><b class="' + ud(s.yoy) + '">' + pct(s.yoy) + "</b></div><div><span>다음 지표 발표</span><b>" + nxD(LN(co, it)) + "</b></div></div></a>";
       }).join("") + "</div>" +
-      '<div class="sec-t rv"><span class="n">PEER</span><h2>선행지표 나란히</h2><p>같은 원천 · 같은 계산</p></div>' +
+      '<div class="sec-t rv"><h2>선행지표 나란히</h2><p>같은 원천 · 같은 계산</p></div>' +
       '<div class="card rv"><div class="card-b"><div class="tw"><table class="cmp"><thead><tr><th>기업</th><th>선행지표</th><th>전월 대비</th><th>전년 대비</th><th>최근 3개월 연율</th><th>R(분기 평균 vs 매출)</th><th>이번 분기 매출 추정</th><th>다음 지표 · 실적</th></tr></thead><tbody>' +
       cos.map(function (co) {
         var s = stat(co, bestIt(co));
@@ -696,8 +705,8 @@
     var q = quote(c), d = dday(co.next.date), it0 = co.lead.items[0];
     var best = bestIt(co) || it0;
     var pick = null; try { var pk = (sessionStorage.getItem("leadPick") || "").split(":"); if (pk[0] === c) pick = pk[1]; sessionStorage.removeItem("leadPick"); } catch (e) {}
-    if (pick && co.lead.items.some(function (x) { return x.id === pick; })) { S.st[c] = S.st[c] || { mode: "candle", range: "3Y", rel: true }; S.st[c].li = S.st[c].ov = pick; }
-    var st = S.st[c] = S.st[c] || { li: best.id, ov: best.id, mode: "candle", range: "1Y", rel: true };
+    if (pick && co.lead.items.some(function (x) { return x.id === pick; })) { S.st[c] = S.st[c] || { mode: "candle", range: "2Y", rel: true }; S.st[c].li = S.st[c].ov = pick; }
+    var st = S.st[c] = S.st[c] || { li: best.id, ov: best.id, mode: "candle", range: "2Y", rel: true };
     var ringC = 2 * Math.PI * 19, ringP = Math.max(0, Math.min(1, 1 - d / 92)), hL = LN(co), nd = hL.date ? dday(hL.date) : -1;
 
     var hero = '<div class="crumb rv"><a href="#">선행지표</a><i>›</i><span>' + esc(G.n) + '</span><i>›</i><a href="#s/' + co.sec + '">' + esc(K.n) + "</a><i>›</i><b>" + esc(co.n) + "</b></div>" +
@@ -714,7 +723,7 @@
       '<div class="qv ind-next"><span>다음 선행지표 발표</span><b>' + nxD(hL) + "</b><small>" + (hL.nm ? esc(hL.nm) + " · " : "") + nxS(hL) + "</small></div>" +
       "</div></section>";
 
-    var lead = '<div class="sec-t rv"><span class="n">01</span><h2>선행지표</h2><p>회사 발표가 아닌 외부 월간 데이터 — 실적보다 먼저 나옴</p></div>' +
+    var lead = '<div class="sec-t rv"><h2>선행지표</h2><p>회사 발표가 아닌 외부 월간 데이터 — 실적보다 먼저 나옴</p></div>' +
       '<section class="card rv" id="lc"><div class="card-h"><div class="ichips" id="lchips">' + chipGroups(co, st, function (it) {
         return '<button type="button" class="ichip' + rCls(co, it) + '" data-li="' + it.id + '" aria-pressed="' + (st.li === it.id) + '"><i class="dot"></i>' + (it === bestIt(co) ? '<em class="kd">키 데이터</em>' : "") + esc(it.short) + (it.volatile ? '<em class="vol" title="IP·인물 등 지금 잘 나가서 고른 지표 — 바뀔 수 있음">변동</em>' : "") + btChip(it) + rChip(co, it) + "<small>" + it.pts.length + "개월</small>" + (it.term_ko && it.kind !== "trends" ? '<span class="tko">' + esc(it.term_ko) + "</span>" : "") + "</button>";
       }) + '</div><span class="sp"></span><span class="chip ind" id="lnext"></span></div>' +
@@ -722,7 +731,7 @@
       '<div class="lwhy"><p id="lnote"></p></div>' + whyList(co) + '</div></section>';
     var whyBlk = '<div class="card-b lwhy"><p><b>주의</b> ' + esc(co.lead.caveat || "") + '</p></div>';
 
-    var price = '<div class="sec-t rv"><span class="n">02</span><h2>주가 × 선행지표</h2><p>월간 선행지표를 주가 아래 띠에 겹쳐 보기 · 금색 점선 = 실적 발표일과 다음 날 주가 반응</p></div>' +
+    var price = '<div class="sec-t rv"><h2>주가 × 선행지표</h2><p>월간 선행지표를 주가 아래 띠에 겹쳐 보기 · 노란 점선 = 실적 발표일과 다음 날 주가 반응</p></div>' +
       '<section class="card rv" id="mc"><div class="card-h"><div class="ctl">' +
       '<span class="lab">겹칠 지표</span><div class="seg" id="ovsel">' + chipGroups(co, st, function (it) { return '<button data-v="' + it.id + '" aria-pressed="' + (st.ov === it.id) + '">' + (it === bestIt(co) ? '<em class="kd">키 데이터</em>' : "") + esc(it.short.replace("연금 가입자 · ", "")) + "</button>"; }, "ov") + '<button data-v="" aria-pressed="' + (!st.ov) + '">끄기</button></div></div><span class="sp"></span>' +
       '<div class="ctl">' +
@@ -731,21 +740,27 @@
       '<div class="seg"><button data-v="rel" id="prel" aria-pressed="' + st.rel + '">발표일</button></div></div></div>' +
       '<div class="card-b"><div class="chart-wrap pan" id="cw"></div><div class="nav-wrap" id="nw"></div>' +
       '<div class="legend"><span><i class="lg-up"></i>상승</span><span><i class="lg-dn"></i>하락</span><span><i class="lg-ind"></i><b id="lgname"></b> (월, 띠 안 막대)</span><span><i class="lg-ghost"></i>다음 지표 발표 자리</span><span><i class="lg-rel"></i>실적 발표일</span><span class="lg-fs">╌● 매출 YoY</span><span class="lg-fo">╌● 영업이익 YoY</span><span class="lg-fpe">╌● Forward PER(회사 예상 EPS, 자체 눈금)</span><span class="hint">(6개월 넘는 기간에서 표시)</span></div>' +
-      '<p class="hint">차트 위에서 <b>마우스 휠</b> = 확대·축소, <b>끌기</b> = 앞뒤 이동, <b>두 번 클릭</b> = 1년으로. 아래 작은 차트는 아무 데나 누르면 그 자리로, 보라 상자는 끌어서 이동, 양 끝을 잡으면 넓히기·좁히기. 1년 넘는 기간은 주봉.</p></div></section>';
+      '<p class="hint">차트 위에서 <b>마우스 휠</b> = 확대·축소, <b>끌기</b> = 앞뒤 이동, <b>두 번 클릭</b> = 1년으로. 아래 작은 차트는 아무 데나 누르면 그 자리로, 밝은 상자는 끌어서 이동, 양 끝을 잡으면 넓히기·좁히기. 2년 넘는 기간은 주봉.</p></div></section>';
 
-    var band = '<div class="sec-t rv"><span class="n">PER</span><h2>Forward PER 밴드</h2><p>주가(주봉)와 「회사 예상 EPS × 배수」 선 · 회사가 예상을 바꿀 때마다 계단처럼 움직임</p></div><div class="card rv"><div class="card-b"><div id="fpb" class="fpb"></div><div class="legend" id="fpbl"></div></div></div>';
-    var ref = band + '<div class="sec-t rv"><span class="n">04</span><h2>참고 — 회사 발표 숫자</h2><p>결과 확인용 · 선행지표 아님</p></div>' + refTable(co);
-    var rep = '<div class="sec-t rv"><span class="n">05</span><h2>2단계 리포트</h2><p>기업 분석 원본</p></div>' + (co.report ?
+    var band = '<div class="sec-t rv"><h2>Forward PER 밴드</h2><p>주가(주봉)와 「회사 예상 EPS × 배수」 선 · 회사가 예상을 바꿀 때마다 계단처럼 움직임</p></div><div class="card rv"><div class="card-b"><div id="fpb" class="fpb"></div><div class="legend" id="fpbl"></div></div></div>';
+    var ref = band + '<div class="sec-t rv"><h2>참고 — 회사 발표 숫자</h2><p>결과 확인용 · 선행지표 아님</p></div>' + refTable(co);
+    var rep = '<div class="sec-t rv"><h2>2단계 리포트</h2><p>기업 분석 원본</p></div>' + (co.report ?
       '<a class="card rep rv" href="' + esc(co.report.html) + '" target="_blank" rel="noopener"><span class="ic">2단계</span><div><h3>' + esc(co.report.title) + ' <small class="mono">' + esc(co.report.written) + "</small></h3><p>" + esc(co.report.verdict) + '</p></div><span class="go">리포트 열기 ↗</span></a>' :
       '<div class="card rep rv none"><span class="ic">2단계</span><div><h3>아직 없음</h3><p>2단계 리포트를 쓰면 여기에 연결됩니다.</p></div></div>');
-    var ir = '<div class="sec-t rv"><span class="n">06</span><h2>IR 자료</h2><p>모아 둔 결산 설명자료·단신</p></div>' + irBlock(co);
-    var map = '<details class="fold rv"><summary><span class="n">07</span><b>데이터 출처 매핑</b><small>자동 업데이트할 때 어디서 무엇을 읽는지 · 눌러서 펼치기</small><i>▾</i></summary>' + whyBlk + mapBlock(co) + '</details>' +
-      '<div class="sec-t rv"><span class="n">08</span><h2>수정 이력</h2><p>나중에 텔레그램으로 말한 수정이 여기에 쌓입니다</p></div><div class="card rv"><div class="card-b log">' +
+    var ir = '<div class="sec-t rv"><h2>IR 자료</h2><p>모아 둔 결산 설명자료·단신</p></div>' + irBlock(co);
+    var map = '<details class="fold rv"><summary><b>데이터 출처 매핑</b><small>자동 업데이트할 때 어디서 무엇을 읽는지 · 눌러서 펼치기</small><i>▾</i></summary>' + whyBlk + mapBlock(co) + '</details>' +
+      '<div class="sec-t rv"><h2>수정 이력</h2><p>나중에 텔레그램으로 말한 수정이 여기에 쌓입니다</p></div><div class="card rv"><div class="card-b log">' +
       co.log.map(function (l) { return '<div><span class="d">' + esc(l.d) + '</span><span class="by">' + esc(l.by) + "</span><span>" + esc(l.t) + "</span></div>"; }).join("") + "</div></div>";
 
     price += '<div id="cyc-sec"></div>';   // 사이클: 업황 현황 — 사이클 업종만(data/jp/lead/cycle/<코드>.json 있을 때)
-    var fin = '<div class="sec-t rv"><span class="n">03</span><h2>재무제표 · 최근 20분기</h2><p>결산단신 분기 단독 · 억 엔 · 오른쪽이 최신 · 빨간 칸 = 가장 최근 발표</p></div><section class="card rv" id="fin"><div class="card-b"><div class="empty">불러오는 중…</div></div></section>';
-    main.innerHTML = hero + lead + trendCards(co) + price + fin + ref + rep + ir + map + artistSec(co);
+    var fin = '<div class="sec-t rv"><h2>분기 재무제표</h2><p>최대 10년 · 분기 단독 · 억 엔 · 오른쪽이 최신</p></div><section class="card rv" id="fin"><div class="card-b"><div class="empty">불러오는 중…</div></div></section>';
+    var jump = '<nav class="ld-jump" id="ldjump" aria-label="이 화면 안에서 이동">' + ["선행지표", "주가 × 선행지표", "분기 재무제표", "Forward PER 밴드", "2단계 리포트", "IR 자료"].map(function (t) { return '<button type="button" data-j="' + t + '">' + t.replace(" × 선행지표", "").replace("Forward ", "") + "</button>"; }).join("") + "</nav>";
+    main.innerHTML = hero + jump + lead + trendCards(co) + price + fin + ref + rep + ir + map + artistSec(co);
+    document.getElementById("ldjump").onclick = function (e) {
+      var b = e.target.closest("[data-j]"); if (!b) return;
+      var h = [].filter.call(main.querySelectorAll(".sec-t h2"), function (x) { return x.textContent === b.dataset.j; })[0];
+      if (h) window.scrollTo({ top: h.getBoundingClientRect().top + window.scrollY - 158, behavior: "smooth" });
+    };
     finSection(co);
     drawFpeBand(co);
     if (q) setTimeout(function () { var r = document.getElementById("r52"); if (r) r.style.left = ((q.last - q.lo) / (q.hi - q.lo || 1) * 100).toFixed(1) + "%"; }, 120);
@@ -769,11 +784,14 @@
   function trendsOf(co) { return co.lead.items.filter(function (x) { return x.kind === "trends" && x.pts && x.pts.length; }); }
   function chipGroups(co, st, fn, mode) {   // 트렌드가 2개 이상이면 「구글트렌드 N」 토글 안으로(키 데이터는 밖에 그대로)
     var T = trendsOf(co), key = bestIt(co);
-    if (T.length < 2) return co.lead.items.map(fn).join("");
+    var cu = mode === "ov" ? st.ov : st.li, em = co.lead.items.filter(function (x) { return !x.pts.length && x.id !== "none" && x.id !== cu && x !== key; }), has = co.lead.items.filter(function (x) { return em.indexOf(x) < 0; });
+    var wait = em.length && mode !== "ov" ? '<span class="iwait" title="' + esc(em.map(function (x) { return x.short; }).join(" · ")) + '">아직 값이 없는 지표 ' + em.length + "개</span>" : "";
+    T = T.filter(function (x) { return em.indexOf(x) < 0; });
+    if (T.length < 2) return has.map(fn).join("") + wait;
     var cur = mode === "ov" ? st.ov : st.li, open = st.tOpen || T.some(function (x) { return x.id === cur && x !== key; });
-    var out = co.lead.items.filter(function (x) { return T.indexOf(x) < 0 || x === key; }).map(fn).join("");
+    var out = has.filter(function (x) { return T.indexOf(x) < 0 || x === key; }).map(fn).join("");
     return out + '<button type="button" class="ichip tg-btn" data-tg="' + (mode || "li") + '" aria-expanded="' + !!open + '"><i class="dot"></i>구글트렌드 ' + T.length + "개 <b>" + (open ? "▴" : "▾") + "</b></button>" +
-      '<span class="tg-box" data-tgb="' + (mode || "li") + '"' + (open ? "" : " hidden") + ">" + T.filter(function (x) { return x !== key; }).map(fn).join("") + "</span>";
+      '<span class="tg-box" data-tgb="' + (mode || "li") + '"' + (open ? "" : " hidden") + ">" + T.filter(function (x) { return x !== key; }).map(fn).join("") + "</span>" + wait;
   }
   function spark(pts, w, h, col) {
     if (!pts.length) return "";
@@ -784,7 +802,7 @@
   function sum3(it, m) { var a = 0, n = 0; for (var k = 0; k < 3; k++) { var p = mm(it)[ymAdd(m, -k)]; if (p && p[1] != null) { a += p[1]; n++; } } return n === 3 ? a : null; }
   function trendCards(co) {
     var T = trendsOf(co); if (!T.length) return "";
-    return '<div class="sec-t rv"><span class="n">01-T</span><h2>구글 트렌드 모아 보기</h2><p>이 회사 검색 지표 전부 · 0~100(각자 5년 중 최고 = 100) · 매일 다시 받음 · 누르면 위 차트로</p></div>' +
+    return '<div class="sec-t rv"><h2>구글 트렌드 모아 보기</h2><p>이 회사 검색 지표 전부 · 0~100(각자 5년 중 최고 = 100) · 매일 다시 받음 · 누르면 위 차트로</p></div>' +
       '<div class="tcards rv">' + T.map(function (it) {
         var L = it.pts[it.pts.length - 1], s3 = sum3(it, L[0]), s3y = sum3(it, ymAdd(L[0], -12)), yy = mm(it)[ymAdd(L[0], -12)], wk = it.wk && it.wk.length ? it.wk[it.wk.length - 1] : null;
         var g3 = s3 != null && s3y ? (s3 / s3y - 1) * 100 : null, gy = yy && yy[1] ? (L[1] / yy[1] - 1) * 100 : null;
@@ -799,7 +817,7 @@
   function risingCards(co, T) {
     var R = T.filter(function (it) { return it.rq && ((it.rq.rise || []).length || (it.rq.top || []).length); });
     if (!R.length) return "";
-    return '<div class="sec-t rv"><span class="n">01-R</span><h2>지금 뜨는 검색어</h2><p>최근 1개월 구글에서 함께 검색된 말 · 급상승 = 그 전 기간보다 많이 는 것 · 3일마다 갱신</p></div>' +
+    return '<div class="sec-t rv"><h2>지금 뜨는 검색어</h2><p>최근 1개월 구글에서 함께 검색된 말 · 급상승 = 그 전 기간보다 많이 는 것 · 3일마다 갱신</p></div>' +
       '<div class="tcards rq rv">' + R.map(function (it) {
         var q = it.rq, nm = (it.term_ko || it.term_nm || it.nm || it.short).replace(/^검색:\s*/, "");
         return '<div class="tcard st"><div class="tc-h"><b>' + esc(nm) + "</b><small>「" + esc(q.kw) + "」 · " + esc(it.region === "JP" ? "일본" : it.region === "US" ? "미국" : "전 세계") + " · " + esc(String(q.asof).slice(5).replace("-", "/")) + " 기준</small></div>" +
@@ -817,7 +835,7 @@
   function artistsOf(co) { return co.lead.items.filter(function (x) { return x.grp === "artist" && x.pts && x.pts.length; }); }
   function artistSec(co) {
     var A = artistsOf(co), lv = co.live, fc = co.fc; if (!A.length && !lv && !fc) return "";
-    var h = '<div class="sec-t rv"><span class="n">09</span><h2>주요 아티스트 한눈에</h2><p>' + esc((co.artist_note || "팬이 많은 팀만 묶음 — 나머지 수십 팀은 하나하나가 작아 지표를 거의 움직이지 않음")) + "</p></div>";
+    var h = '<div class="sec-t rv"><h2>주요 아티스트 한눈에</h2><p>' + esc((co.artist_note || "팬이 많은 팀만 묶음 — 나머지 수십 팀은 하나하나가 작아 지표를 거의 움직이지 않음")) + "</p></div>";
     if (A.length) h += '<section class="card rv"><div class="card-h"><b class="ttl">검색 추이(구글트렌드 · 일본)</b><span class="sp"></span><div class="seg" id="arng">' + [["3Y", "3년"], ["5Y", "5년"]].map(function (r, i) { return '<button data-v="' + r[0] + '" aria-pressed="' + !i + '">' + r[1] + "</button>"; }).join("") + '</div></div><div class="card-b"><div id="artw" class="artw"></div><div class="legend" id="artl"></div><p class="hint">팀마다 자기 5년 최고 = 100이라 팀끼리 높이 비교는 안 됨 — 같은 팀의 오르내림을 봄. 굵은 흰 선 = 팀 평균.</p></div></section>';
     if (lv) h += '<section class="card rv"><div class="card-h"><b class="ttl">공연 일정 × 공연장 최대 관객(월별)</b><span class="sp"></span><span class="chip">' + esc(lv.asof ? "조사 " + lv.asof : "") + '</span></div><div class="card-b"><div id="livew" class="artw"></div><div class="legend" id="livel"></div><p class="hint">공연 하루 = 그 공연장 최대 관객 수 1회 · 막대 위 숫자 = 그달 합계(만 명) · 연한 막대 = 아직 안 한 공연 · 마우스를 올리면 공연 목록. ' + esc(lv.note || "") + "</p></div></section>";
     if (fc) h += '<section class="card rv"><div class="card-h"><b class="ttl">팬클럽</b><span class="sp"></span></div><div class="card-b"><div class="tcards">' + (fc.cards || []).map(function (c) {
@@ -953,9 +971,9 @@
     });
     // 매출 YoY — 점선 꺾은선 + 점
     var gy = el("g", {}, svg);
-    if (sy.length > 1) el("path", { d: sy.map(function (d, i) { return (i ? "L" : "M") + d.x.toFixed(1) + "," + Yy(d.v).toFixed(1); }).join(""), fill: "none", stroke: "var(--gold)", "stroke-width": 1.8, "stroke-dasharray": "5 4", "class": "draw" }, gy);
+    if (sy.length > 1) el("path", { d: sy.map(function (d, i) { return (i ? "L" : "M") + d.x.toFixed(1) + "," + Yy(d.v).toFixed(1); }).join(""), fill: "none", stroke: "#FFFFFF", "stroke-width": 1.6, "stroke-dasharray": "5 4", "class": "draw" }, gy);
     var sk = Math.ceil(sy.length / 12);
-    sy.forEach(function (d, j) { el("circle", { cx: d.x, cy: Yy(d.v), r: 3.6, fill: "var(--gold)", stroke: "var(--panel)", "stroke-width": 1.5, "class": "fade" }, gy); if ((sy.length - 1 - j) % sk === 0) txt(gy, d.x, Yy(d.v) - 8, pct(d.v, 0), "ibar-lab cs fade", "middle"); });
+    sy.forEach(function (d, j) { el("circle", { cx: d.x, cy: Yy(d.v), r: 3, fill: "#FFFFFF", stroke: "var(--panel)", "stroke-width": 1.5, "class": "fade" }, gy); if ((sy.length - 1 - j) % sk === 0) txt(gy, d.x, Yy(d.v) - 8, pct(d.v, 0), "ibar-lab yo fade", "middle"); });
     // 주 단위로 나오는 지표(it.wk = [[YYYY-MM-DD, 값]…])는 주 점으로 — 마우스를 올리면 그 주 값(2026-12-02 사용자: 월별은 월별, 주별은 주별로)
     var wks = [];
     if (it.wk && it.wk.length && !ymode) it.wk.forEach(function (p) { var ym = String(p[0]).slice(0, 7), mi = mIdx[ym]; if (mi == null || p[1] == null) return; var d = +String(p[0]).slice(8, 10) || 1, dim = new Date(Date.UTC(+ym.slice(0, 4), +ym.slice(5, 7), 0)).getUTCDate(); wks.push({ x: pL + bw * (mi + (d - 0.5) / dim), v: p[1], d: String(p[0]) }); });
@@ -1198,6 +1216,7 @@
       h += '<div class="ls-box r ' + rCls + '"><span>R · ' + (HF(co) ? "반기" : "분기") + " 평균 " + esc(NM(it)) + " vs " + (HF(co) ? "반기" : "분기") + ' 매출</span><b class="mono">' + (s.r == null ? "—" : nf(s.r, 2)) + '</b><div class="ls-sub"><span>n=' + s.n + (HF(co) ? "개 반기" : "개 분기") + "</span><span>" + (s.n < 6 ? "데이터 쌓이는 중 — 참고용" : "") + '</span></div><div class="rbar"><i data-w="' + Math.max(0, (s.r || 0) * 100).toFixed(0) + '"></i></div></div>';
       if (s.est) h += '<div class="ls-box est"><span>' + QL(co, s.est.q) + " 매출 추정 · " + NM(it) + " " + s.est.n + "/" + NP(co) + '개월 반영</span><b class="mono">' + nf(s.est.mid, 1) + "<small>" + CU(co) + "</small>" + '</b><div class="ls-sub"><span>범위 ' + nf(s.est.lo, 1) + "~" + nf(s.est.hi, 1) + "</span>" + (s.est.yoy != null ? '<span class="' + ud(s.est.yoy) + '">YoY ' + pct(s.est.yoy) + "</span>" : "") + "</div>" +
         (co.consensus && co.consensus.q === s.est.q ? '<div class="ls-cs">컨센서스 ' + nf(co.consensus.sales) + '억엔 대비 <b class="' + ud(s.est.mid - co.consensus.sales) + '">' + pct((s.est.mid / co.consensus.sales - 1) * 100) + "</b></div>" : "") + "</div>";
+      else if (s.estBad && main1) h += '<div class="ls-box"><span>' + QL(co, co.next.q) + ' 매출 추정</span><b class="na">추정 불가</b><div class="ls-sub"><span>지표와 매출의 비율이 분기마다 크게 달라 숫자를 내지 않습니다</span></div></div>';
     } else h += '<div class="ls-box"><span>기록</span><b class="mono">' + it.pts.length + '<small>개월</small></b><div class="ls-sub"><span>' + esc(it.note) + "</span></div></div>";
     var box = document.getElementById("ls"); box.innerHTML = h;
     setTimeout(function () { box.querySelectorAll(".rbar i").forEach(function (i) { i.style.width = i.getAttribute("data-w") + "%"; }); }, 150);
@@ -1266,8 +1285,9 @@
     });
     ov.addEventListener("mouseleave", function () { vl.setAttribute("opacity", 0); dot.setAttribute("opacity", 0); hideTip(); });
     host.innerHTML = ""; host.appendChild(svg);
-    if (lgd) lgd.innerHTML = '<span style="color:var(--ink)">━ 주가(주봉 종가, 왼쪽 눈금 엔)</span>' + mults.map(function (m, j) { return '<span style="color:' + cols[j % cols.length] + '">╌ ' + nf(m, m % 1 ? 1 : 0) + "배</span>"; }).join("") +
+    if (lgd) lgd.innerHTML = '<span data-col="var(--ink)">━ 주가(주봉 종가, 왼쪽 눈금 엔)</span>' + mults.map(function (m, j) { return '<span data-col="' + cols[j % cols.length] + '">╌ ' + nf(m, m % 1 ? 1 : 0) + "배</span>"; }).join("") +
       '<span class="hint">배수 = 이 기간 Forward PER 의 하위 3%~상위 97% 구간 · 세로줄 = 회사 예상 EPS 변경(▲빨강 상향 · ▼파랑 하향 = 같은 결산기 안 수정, 회색 = 새 결산기 예상) · ' + E.length + "번 공시(" + E[0].d.slice(2).replace(/-/g, ".") + "~)</span>";
+    if (lgd) lgd.querySelectorAll("[data-col]").forEach(function (e) { e.style.color = e.dataset.col; });
   }
   function refTable(co) {
     var qq = qsOf(co, "sales").slice(-8), hasSga = !!co.series.sga;
@@ -1314,7 +1334,7 @@
         if (location.hash !== "#c/" + co.c) return;
         var ph = d.phase || {}, st = S.st[co.c], cr = st.cr || "ALL";
         var box = function (lab, val, sub, cls) { return '<div class="ls-box ' + (cls || "") + '"><span>' + lab + '</span><b class="mono">' + val + '</b><div class="ls-sub"><span>' + (sub || "") + "</span></div></div>"; };
-        host.innerHTML = '<div class="sec-t rv in"><span class="n">02+</span><h2>사이클: 업황 현황</h2><p>선행지표 아님 — 산업 전체가 올라오는지 · ' + esc(d.type_ko) + (d.cust_ko.length ? " · 고객 산업 " + esc(d.cust_ko.join("·")) : "") + "</p></div>" +
+        host.innerHTML = '<div class="sec-t rv in"><h2>사이클: 업황 현황</h2><p>선행지표 아님 — 산업 전체가 올라오는지 · ' + esc(d.type_ko) + (d.cust_ko.length ? " · 고객 산업 " + esc(d.cust_ko.join("·")) : "") + "</p></div>" +
           '<section class="card rv in" id="cyc"><div class="card-h"><div class="ctl"><span class="lab">밸류체인</span><div class="cyc-peers">' + d.peers.map(function (p) { return '<a href="#c/' + p[0] + '">' + esc(p[1]) + '<small class="mono">' + p[0] + "</small></a>"; }).join("") + '</div></div><span class="sp"></span><div class="seg" id="cyrange">' + ["3Y", "5Y", "ALL"].map(function (r) { return '<button data-v="' + r + '" aria-pressed="' + (cr === r) + '">' + (r === "ALL" ? "전체" : r) + "</button>"; }).join("") + "</div></div>" +
           '<div class="card-b"><div class="lead-grid"><div class="lead-chart"><div class="chart-wrap" id="cyw"></div><div class="legend"><span><i class="cy-l a"></i>밸류체인 매출 YoY</span><span><i class="cy-l b"></i>밸류체인 영업이익 YoY</span><span><i class="cy-l c"></i>이 회사 매출 YoY</span><span><i class="cy-l d"></i>업계 바닥</span><span><i class="cy-l e"></i>주가: 밸류체인 지수</span><span><i class="cy-l f"></i>주가: 이 회사</span><span><i class="cy-l g"></i>TOPIX</span>' + (d.cust.length ? '<span><i class="cy-l h"></i>고객 산업 출하−재고 갭</span>' : "") + "</div></div>" +
           '<div class="lstats">' + box("밸류체인 매출 YoY · " + esc((ph.q || "").slice(0, 7)), ph.peer_yoy != null ? pct(ph.peer_yoy) : "—", (ph.dir ? "반년 전보다 " + ph.dir : "") + " · " + d.peers.length + "곳 합산", ph.dir === "상승" ? "est" : "") +
@@ -1466,20 +1486,9 @@
     var host = document.querySelector("#fin .card-b"); if (!host) return;
     var q = (S.fin && S.fin[co.c]) || [];
     if (!q.length) { host.innerHTML = '<div class="empty">분기 실적 자료를 아직 받지 못했습니다.</div>'; return; }
-    q = q.slice(-20);
-    var f1 = function (v) { return v == null ? "—" : Math.abs(v) >= 100 ? nf(v) : nf(v, 1); };
-    var fy = function (v) { return v == null ? "—" : (v > 0 ? "+" : "") + (Math.abs(v) >= 1000 ? nf(v) : nf(v, 1)) + "%"; };
-    var cy = function (v) { return v == null ? "" : v > 0 ? " up" : v < 0 ? " dn" : ""; };
-    var last = q.length - 1;
-    var th = q.map(function (r, i) { return '<th class="' + (i === last ? "cur" : "") + '"><b>' + esc(r.p) + "</b><small>" + (r.pub ? (i === last ? "✓ " : "") + r.pub.slice(2).replace(/-/g, ".") + " 발표" : "") + "</small></th>"; }).join("");
-    var row = function (lab, k, fmt, cls) { return "<tr class=\"" + (cls || "") + "\"><th>" + lab + "</th>" + q.map(function (r, i) { var v = r[k]; return '<td class="' + (i === last ? "cur" : "") + (fmt === fy ? cy(v) : "") + '">' + fmt(v) + "</td>"; }).join("") + "</tr>"; };
-    host.innerHTML = '<div class="fin-tw"><table class="fin-t"><thead><tr><th>억 엔</th>' + th + "</tr></thead><tbody>" +
-      row("매출액", "s", f1, "k") + row("YoY", "sy", fy, "s yy") + row("영업이익", "o", f1, "k") + row("OPM", "om", function (v) { return v == null ? "—" : nf(v, 1) + "%"; }, "s") + row("YoY", "oy", fy, "s yy") + row("순이익", "n", f1, "k") +
-      "</tbody></table></div>" + '<div class="fin-g"><div id="fg1"></div><div id="fg2"></div></div>' +
-      '<p class="hint">분기는 결산기 기준(27.2Q = 2027년에 끝나는 결산기의 2분기). 칸 아래 날짜 = 그 분기 결산단신 발표일. 원천: 결산단신.</p>';
-    var tw = host.querySelector(".fin-tw"); if (tw) tw.scrollLeft = tw.scrollWidth;
-    finChart(document.getElementById("fg1"), q, "s", "sy", "매출액");
-    finChart(document.getElementById("fg2"), q, "o", "oy", "영업이익");
+    var kq = function (r) { var m = /^(\d{4})-(\d\d)/.exec(r.end || ""); return m ? m[1].slice(2) + "." + Math.ceil(+m[2] / 3) + "Q" : r.p; };   // 다른 기업 화면과 같은 달력 분기
+    host.innerHTML = '<div id="cf-fs"></div>';
+    COFIN.fs(document.getElementById("cf-fs"), { m: "jp", c: co.c, unit: co.cur ? CU(co) : "억엔", note: "분기는 달력 기준(26.3Q = 2026년 3분기 안에 끝난 분기). 원천은 결산단신.", rows: q.map(function (r) { return { p: kq(r), s: r.s, sy: r.sy, o: r.o, oy: r.oy, n: r.n }; }) });
   }
   function finChart(host, q, k, ky, name) {   // 막대 = 금액(b1), 꺾은선 = YoY(l1, 오른쪽 축)
     if (!host) return;
@@ -1560,7 +1569,7 @@
     document.getElementById("lgname").textContent = it ? it.short : "겹치기 꺼짐";
     var from = st.from, to = st.to, lastT = px[px.length - 1].t;
     var sub = px.filter(function (r) { return r.t >= from && r.t <= to; });
-    var wk = (to - from) / DAY > 400, bars = wk ? weekly(sub) : sub;
+    var wk = (to - from) / DAY > 760, bars = wk ? weekly(sub) : sub;
     if (!bars.length) return;
     var xEnd = to, nrel = tOf(co.next.date), nlead = tOf(LN(co).date || co.next.date);
     if (to >= lastT - 3 * DAY) { xEnd = to + (to - from) * 0.035; [nrel, nlead].forEach(function (t) { if (t > to && t - to < 75 * DAY) xEnd = Math.max(xEnd, t + (to - from) * 0.03); }); }
@@ -1783,16 +1792,11 @@
     document.getElementById("zout").onclick = function () { zoomAt(co, st.to, 1.4); };
   }
 
-  /* ---------- 라이트박스 · 테마 ---------- */
+  /* ---------- 라이트박스 ---------- */
   var lb = document.getElementById("lb");
   function openLb(src, cap) { document.getElementById("lbimg").src = src; document.getElementById("lbcap").textContent = cap || ""; lb.hidden = false; }
   lb.addEventListener("click", function (e) { if (e.target === lb || e.target.id === "lbx") lb.hidden = true; });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") lb.hidden = true; });
-  document.getElementById("themeBtn").onclick = function () {
-    var t = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
-    document.documentElement.setAttribute("data-theme", t);
-    try { localStorage.setItem("ld-theme", t); } catch (e) {}
-  };
 
   /* ---------- 공용 시장 통계(data/jp/lead/macro) — 기업 원장의 lead.macro id(별칭)를 찾아 지표로 붙임 ---------- */
   function attachMacro(co) {
@@ -1898,7 +1902,7 @@
       var groups = []; d.rows.forEach(function (r) { if (groups.indexOf(r[2]) < 0) groups.push(r[2]); });
       var cnt = { "고유": 0, "공통": 0 }; d.rows.forEach(function (r) { var u = r[4].some(function (x) { return x[1] === "고유"; }); cnt[u ? "고유" : "공통"]++; });
       main.innerHTML = '<div class="crumb rv"><a href="#">선행지표</a><i>›</i><b>기업별 지표 한눈에</b></div>' +
-        '<div class="sec-t rv"><span class="n">ALL</span><h2>기업별 선행지표 한눈에</h2><p>' + d.rows.length + '곳 · 회사 고유 데이터 있는 곳 ' + cnt["고유"] + '곳 · 공통 지표만 ' + cnt["공통"] + '곳</p></div>' +
+        '<div class="sec-t rv"><h2>기업별 선행지표 한눈에</h2><p>' + d.rows.length + '곳 · 회사 고유 데이터 있는 곳 ' + cnt["고유"] + '곳 · 공통 지표만 ' + cnt["공통"] + '곳</p></div>' +
         '<div class="card rv"><div class="card-h ovf"><input id="ovq" type="search" placeholder="기업·코드·지표 이름 검색" autocomplete="off"><div class="seg" id="ovg"><button data-v="" aria-pressed="true">전체</button>' + groups.map(function (g) { return '<button data-v="' + esc(g) + '" aria-pressed="false">' + esc(g) + "</button>"; }).join("") + '</div>' +
         '<label class="ovchk"><input type="checkbox" id="ovw"> 고유 데이터 없는 곳만</label>' +
         (bt ? '<div class="seg" id="ovbt"><button data-v="" aria-pressed="true">판정 전체</button><button data-v="weak" aria-pressed="false">교체 후보 있는 곳</button><button data-v="strong" aria-pressed="false">선행 유력 있는 곳</button></div>' : "") + '</div>' +
@@ -2010,7 +2014,7 @@
   document.addEventListener("click", function (e) { if (e.target && e.target.id === "btHow") { var m = btModal(); document.getElementById("btmb").innerHTML = btHowHtml(S.bt); m.hidden = false; } });
 
   /* ---------- 튄 지표(2026-11-18 사용자) ---------- */
-  var LANE = { fast: ["⚡", "빠른 신호", "원값이 평소의 3배 넘게 튐"], conf: ["✅", "확인 신호", "3개월선 기울기가 평소의 2배 넘게 꺾임"], cross: ["🔄", "추세 전환", "3개월선이 12개월선을 뚫음"] };
+  var LANE = { fast: ["", "빠른 신호", "원값이 평소의 3배 넘게 튐"], conf: ["", "확인 신호", "3개월선 기울기가 평소의 2배 넘게 꺾임"], cross: ["", "추세 전환", "3개월선이 12개월선을 뚫음"] };
   function spkSvg(sp, up) {
     var w = 150, h = 40, v = []; sp.forEach(function (p) { v.push(p[1], p[2]); });
     var lo = Math.min.apply(null, v), hi = Math.max.apply(null, v), rg = (hi - lo) || 1;
@@ -2025,35 +2029,36 @@
       if (location.hash !== "#spike") return;
       var st = { side: "up", lane: "", r3: false, fav: false, q: "" };
       try { var sv = JSON.parse(localStorage.getItem("leadSpikeF") || "null"); if (sv) { st.lane = sv.lane || ""; st.r3 = !!sv.r3; } } catch (e) {}
+      var old = Math.round((Date.now() - Date.parse(String(d.updated).slice(0, 10))) / 864e5);
       var COND = { fast: "원값 기울기 z ≥ 3 · 전월비 + · YoY ≥ 0", conf: "3개월선 기울기 z ≥ 1.5(원가 경고는 2.5) · 3개월선 상승 · YoY(3개월선) ≥ 0(원가 경고는 +5%)", cross: "3개월선이 12개월선을 아래→위로 뚫음 · YoY ≥ 0" };
       var MEAN = { fast: "이번 달 원값이 확 튐 — 백테스트에서 오히려 주가가 빠져 「과열 주의」로 따로 모음", conf: "오름세가 자리 잡음 — 가격·단가처럼 들쭉날쭉한 지표의 기본", cross: "바닥 찍고 돌아섬(주가 골든크로스와 같은 개념)" };
       var APPLY = { fast: "월차 · 구글트렌드만 → 과열 주의", conf: "개선 · 원가 경고", cross: "개선 · 원가 경고" };
-      var SIDE = { up: ["개선 신호", "R ≥ +0.6 지표가 ✅·🔄로 오름"], cost: ["원가 급등 경고", "원가 지표가 z ≥ 2.5 · YoY ≥ +5%로 오름 — 백테스트에서 가장 확실"], hot: ["⚡ 과열 주의", "원값이 평소의 3배 넘게 튐 — 이미 주가에 반영된 경우가 많았음"], dem: ["수요 하락(참고)", "수요·판가 지표가 꺾임 — 백테스트 효과 없음, 참고만"] };
-      var BT = [["개선 신호(지금 기준)", "+1.4% · t 1.6", "+0.7% · t 0.4", "중앙 +2.1%p · 승률 +5.3%p"], ["원가 급등 경고", "−2.2% · t −2.8", "−2.6% · t −2.5", "평균 −7.8% · 승률 −7.0%p"], ["⚡ 과열 주의", "−0.3% · t 0.0", "−5.1% · t −1.8", "평균 −10.0% · 승률 −7.3%p"], ["수요 하락(참고)", "−0.5% · t −0.1", "−0.5% · t −0.7", "평균 −1.8%"], ["처음 기준(R 조건 없음·⚡ 포함)", "+0.1% · t 0.4", "+0.5% · t 0.1", "평균 0.0%"]];
+      var SIDE = { up: ["개선 신호", "R ≥ +0.6 지표가 확인·전환 신호로 오름"], cost: ["원가 급등 경고", "원가 지표가 z ≥ 2.5 · YoY ≥ +5%로 오름 — 백테스트에서 가장 확실"], hot: ["과열 주의", "원값이 평소의 3배 넘게 튐 — 이미 주가에 반영된 경우가 많았음"], dem: ["수요 하락(참고)", "수요·판가 지표가 꺾임 — 백테스트 효과 없음, 참고만"] };
+      var BT = [["개선 신호(지금 기준)", "+1.4% · t 1.6", "+0.7% · t 0.4", "중앙 +2.1%p · 승률 +5.3%p"], ["원가 급등 경고", "−2.2% · t −2.8", "−2.6% · t −2.5", "평균 −7.8% · 승률 −7.0%p"], ["과열 주의", "−0.3% · t 0.0", "−5.1% · t −1.8", "평균 −10.0% · 승률 −7.3%p"], ["수요 하락(참고)", "−0.5% · t −0.1", "−0.5% · t −0.7", "평균 −1.8%"], ["처음 기준(R 조건 없음·빠른 신호 포함)", "+0.1% · t 0.4", "+0.5% · t 0.1", "평균 0.0%"]];
       var lanesTbl = Object.keys(LANE).map(function (k) { return "<tr><td>" + LANE[k][0] + " <b>" + LANE[k][1] + "</b></td><td>" + COND[k] + "</td><td>" + MEAN[k] + "</td><td>" + APPLY[k] + "</td></tr>"; }).join("");
       main.innerHTML = '<div class="crumb rv"><a href="#">선행지표</a><i>›</i><b>튄 지표</b></div>' +
-        '<div class="sec-t rv"><span class="n">SPIKE</span><h2>튄 지표</h2><p>' + esc(d.updated) + " 기준 · 선행지표가 회사에 좋은 쪽으로 의미 있게 꺾여 오른 것(개선)과 나빠진 것(경고)</p></div>" +
-        '<details class="card rv spk-rule" open><summary class="card-h"><b>기준</b><span class="hint">눌러서 접기·펴기</span></summary><div class="card-b">' +
+        '<div class="sec-t rv"><h2>튄 지표</h2><p>' + esc(d.updated) + " 계산" + (old > 7 ? ' <b class="ld-old">' + old + "일 전 자료</b>" : "") + " · 선행지표가 회사에 좋은 쪽으로 의미 있게 꺾여 오른 것(개선)과 나빠진 것(경고)</p></div>" +
+        '<div class="card rv"><div class="card-h ovf"><div class="seg" id="spside">' + Object.keys(SIDE).map(function (k) { return '<button data-v="' + k + '" title="' + esc(SIDE[k][1]) + '">' + SIDE[k][0] + " <small>" + ((d[k] || []).length) + "</small></button>"; }).join("") + "</div>" +
+        '<div class="seg" id="splane"><button data-v="">전체</button>' + Object.keys(LANE).map(function (k) { return '<button data-v="' + k + '">' + LANE[k][0] + " " + LANE[k][1] + "</button>"; }).join("") + "</div>" +
+        '<label class="ovchk"><input type="checkbox" id="spr3"> R 0.3 이상만</label><label class="ovchk"><input type="checkbox" id="spfav"> 즐겨찾기만</label><input id="spq" type="search" placeholder="지표·기업 검색" autocomplete="off"></div>' +
+        '<div class="card-b" id="splist"></div></div>' +
+        '<details class="card rv spk-rule"><summary class="card-h"><b>신호를 고르는 기준과 백테스트</b><span class="hint">펼치기</span></summary><div class="card-b">' +
         "<ol>" +
         "<li><b>기울기</b> = 전월 대비 변화율. 이미 %·전년비인 지표(월차 기존점 YoY 등)는 %p 차이.</li>" +
         "<li><b>계절 제거</b> — 같은 달의 과거 전월비 중앙값을 뺍니다. 12월 외식처럼 원래 오르는 달은 그만큼 빼고 봅니다(전년비 지표는 이미 계절이 빠져 있어 안 뺌).</li>" +
         "<li><b>z = 평소의 몇 배</b> — (이번 달 기울기 − 평소 기울기) ÷ 평소 흔들림 폭. 그 지표 자신의 지난 36개월 기울기로 잽니다(중앙값·MAD). 강판 물가처럼 평소 ±0.5% 움직이는 지표가 +5% 오르면 z≈10, 구글트렌드처럼 평소 ±20% 움직이는 지표가 +20% 오르면 z≈1. 같은 %라도 지표마다 뜻이 달라 「자기 평소 대비」로 잽니다.</li>" +
         '<li><b>세 갈래</b><table class="spk-lane"><thead><tr><th>갈래</th><th>조건</th><th>뜻</th><th>적용</th></tr></thead><tbody>' + lanesTbl + "</tbody></table>" +
-        "3개월선 = 최근 3개월 평균. 가격·단가는 계단식으로 움직이고 수출입 단가는 금액÷물량이라 품목 구성만 바뀌어도 튀어서 3개월선으로 봅니다. 월차·트렌드는 빨리 아는 게 가치라 원값도 봅니다(⚡).</li>" +
+        "3개월선 = 최근 3개월 평균. 가격·단가는 계단식으로 움직이고 수출입 단가는 금액÷물량이라 품목 구성만 바뀌어도 튀어서 3개월선으로 봅니다. 월차·트렌드는 빨리 아는 게 가치라 원값도 봅니다(빠른 신호).</li>" +
         "<li><b>최소 크기</b> — 기울기가 이보다 작으면 z가 커도 무시: 구글트렌드 15% · 수출입 금액·물량 20% · 그 밖 지표 3% · %·전년비 지표 2%p (3개월선은 그 절반).</li>" +
         "<li><b>거름</b> — 자료 25개월 미만 · 마지막 값이 4개월보다 오래됨 · 최근 13개월에 0 이하 값(기저가 0 근처라 +600% 같은 착시) · 대수·척·건 단위인데 12개월 평균 20 미만.</li>" +
         "<li><b>원가 지표는 개선에서 뺌</b> — 같은 지표라도 회사마다 역할이 다릅니다(냉연 강판 물가는 제철사엔 판가, 자동차엔 원가). 기업×지표마다 ① 직접 지정한 역할 ② 지표 YoY와 매출 YoY 상관 ≤ −0.3 ③ 단가·물가류인데 영업이익 YoY 상관 ≤ −0.3(전력·가스처럼 원가를 판가에 넘겨 매출과는 같이 오르는 경우) ④ 이름 단서(수입 단가·원료·연료·운임·임금) 순서로 판정. 원가 지표가 튀어 오르면 경고로 갑니다.</li>" +
-        "<li><b>네 묶음</b> — " + Object.keys(SIDE).map(function (k) { return "<b>" + SIDE[k][0] + "</b>: " + SIDE[k][1]; }).join(" · ") + ". 수요 하락은 위 규칙을 뒤집은 것(z ≤ −2, ⚡는 −3, YoY < 0, 3개월선이 12개월선 아래로 뚫림).</li>" +
+        "<li><b>네 묶음</b> — " + Object.keys(SIDE).map(function (k) { return "<b>" + SIDE[k][0] + "</b>: " + SIDE[k][1]; }).join(" · ") + ". 수요 하락은 위 규칙을 뒤집은 것(z ≤ −2, 빠른 신호는 −3, YoY < 0, 3개월선이 12개월선 아래로 뚫림).</li>" +
         '<li><b>백테스트</b>(2026-11-18, 3번 수정) — 매달 그때까지 나온 지표·실적만으로 신호를 다시 내고(R·원가 판정도 그 시점 실적으로), 데이터 달 다음 달 25일에 샀다고 보고 668곳 평균 대비 초과수익을 쟀습니다. 기준은 2023-08~2025-06(조정용)에서만 고치고 2025-07~2026-07(검증용)로 확인. t = 달별 평균으로 낸 값, 대략 2 넘어야 우연이 아님.<table class="spk-lane"><thead><tr><th>묶음</th><th>조정용 60일</th><th>검증용 60일</th><th>검증용 120일</th></tr></thead><tbody>' + BT.map(function (r) { return "<tr><td>" + r.join("</td><td>") + "</td></tr>"; }).join("") + "</tbody></table>" +
         "읽는 법: 원가 급등 경고는 두 기간 모두 뚜렷하게 맞았고(빠짐), 개선 신호는 플러스지만 아직 통계적으로 확실하지는 않습니다. 신호 전 주가가 이미 오른 종목 거르기·같은 회사 지표 여러 개 동시 조건은 검증용에서 나아지지 않아 넣지 않았습니다. 한계: 지표 고르기 자체는 지금 리포트 기준(미래 정보 일부) · 발표일 일괄 25일 가정 · 거래비용 없음.</li>" +
-        "<li><b>점수(정렬)</b> = min(z, 10) × 갈래 가중(🔄 1.2 · ✅ 1.0 · ⚡ 0.8) × R 가중(|R| ≥ 0.6 1.5 · ≥ 0.3 1.0 · 그 밖 0.5) × 키 데이터 1.3.</li>" +
+        "<li><b>점수(정렬)</b> = min(z, 10) × 갈래 가중(추세 전환 1.2 · 확인 1.0 · 빠른 신호 0.8) × R 가중(|R| ≥ 0.6 1.5 · ≥ 0.3 1.0 · 그 밖 0.5) × 키 데이터 1.3.</li>" +
         '<li><b>R</b> = 분기 평균 지표와 분기 매출의 상관(기업 화면 칩과 같은 값). <em class="rc r1">0.5↑</em> <em class="rc r2">0.65↑</em> <em class="rc r3">0.8↑</em> 분기 6개 미만은 참고만.</li>' +
         "<li><b>갱신</b> — 지표가 새로 들어오면 다시 계산합니다. 같은 지표·같은 달은 한 번만 알림(텔레그램 연결 예정).</li>" +
-        "</ol></div></details>" +
-        '<div class="card rv"><div class="card-h ovf"><div class="seg" id="spside">' + Object.keys(SIDE).map(function (k) { return '<button data-v="' + k + '" title="' + esc(SIDE[k][1]) + '">' + SIDE[k][0] + " <small>" + ((d[k] || []).length) + "</small></button>"; }).join("") + "</div>" +
-        '<div class="seg" id="splane"><button data-v="">전체</button>' + Object.keys(LANE).map(function (k) { return '<button data-v="' + k + '">' + LANE[k][0] + " " + LANE[k][1] + "</button>"; }).join("") + "</div>" +
-        '<label class="ovchk"><input type="checkbox" id="spr3"> R 0.3 이상만</label><label class="ovchk"><input type="checkbox" id="spfav"> 즐겨찾기만</label><input id="spq" type="search" placeholder="지표·기업 검색" autocomplete="off"></div>' +
-        '<div class="card-b" id="splist"></div></div>';
+        "</ol></div></details>";
       function fmt(g, v) { return g.kind === "level" ? (v == null ? "—" : (v > 0 ? "+" : v < 0 ? "−" : "") + nf(Math.abs(v), 1) + "%p") : pct(v, 1); }
       function dd(g, k, v) { return "<div><dt>" + k + '</dt><dd class="' + ((v || 0) >= 0 ? "u" : "d") + '">' + fmt(g, v) + "</dd></div>"; }
       function draw() {
@@ -2091,6 +2096,9 @@
 
   /* ---------- 라우팅 ---------- */
   function cur() { var m = /^#c\/(\w+)/.exec(location.hash); return m ? m[1] : null; }
+  function subTabs(k) {   // 선행지표 네 화면 — 메뉴 바로 아래 밑줄 탭
+    document.querySelectorAll("#ldtabs a").forEach(function (a) { var on = a.dataset.k === (k === "all" || k === "spike" || k === "cal" ? k : k ? "x" : ""); a.classList.toggle("on", on); if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+  }
   function route() {
     hideTip(); renderFav();
     var h = location.hash.replace(/^#\/?/, ""), p = h.split("/");
@@ -2110,7 +2118,8 @@
       renderTree(null); viewHome();
     }
     else if (p[0] === "s" && p[2]) { renderTree({ sec: p[1] + "/" + p[2] }); viewSector(p[1], p[2]); }
-    else { renderTree(null); viewHome(); }
+    else { if (S.hm) S.hm.showCal = false; renderTree(null); viewHome(); }
+    subTabs(p[0]);
     window.scrollTo(0, 0);
   }
   /* 기업 화면에서 Esc = 뒤로(열린 창·확대 이미지가 있으면 그것부터 닫힘) — 2026-11-26 사용자 */

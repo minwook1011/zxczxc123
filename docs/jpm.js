@@ -32,85 +32,96 @@
   function num(v) { if (v == null) return "—"; return typeof v === "number" ? (Math.abs(v) >= 1000 ? Math.round(v).toLocaleString() : String(v)) : esc(v); }
   function mLabel(m) { return m ? m.slice(2, 4) + "." + m.slice(5, 7) : "—"; }
 
-  // 최근 12개월 한 줄(2026-10-13 사용자: 대표 지표 대신 12개월을 쭉, 작은 주가 차트와 함께)
-  function strip(x) {
-    var h = x.h12 || [];
-    if (!h.length) return "—";
-    var cells = h.map(function (p) {
-      var v = p[1] == null ? null : p[1] - 100;
-      var bg = v == null ? ' class="na"' : ' class="' + (v > 0 ? "up" : v < 0 ? "dn" : "") + (Math.abs(v) >= 10 ? " big" : "") + '"';   // 바탕색 없이 글자색만(2026-12-11 사용자)
-      return '<i' + bg + ' title="' + esc(mLabel(p[0]) + " " + (v == null ? "없음" : (v > 0 ? "+" : "") + v.toFixed(1) + "%")) + '">' + (v == null ? "·" : (v > 0 ? "+" : "") + v.toFixed(0)) + "</i>";
-    }).join("");
-    return '<span class="m12">' + cells + '</span><small class="m12n">' + esc(ko(x.hk || "").replace(" 전년비", "")) + " · " + mLabel(h[0][0]) + "~" + mLabel(h[h.length - 1][0]) + "</small>";
-  }
+  /* 목록(2026-12-22 사용자: 가독성) — 달을 열로 고정하고 최신 달·전달보다를 앞에 크게. 모양은 list.css */
+  function sg(v, d) { return (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(d == null ? 0 : d); }
+  function col(v, d, cls, u) { if (v == null) return '<span class="z">·</span>'; return '<span class="' + (v > 0 ? "up" : v < 0 ? "dn" : "") + (cls ? " " + cls : "") + '">' + sg(v, d) + (u || "") + "</span>"; }
+  function addM(m, k) { var y = +m.slice(0, 4), n = +m.slice(5) - 1 + k; y += Math.floor(n / 12); n = (n % 12 + 12) % 12; return y + "-" + ("0" + (n + 1)).slice(-2); }
+  function basis(k) { return /既存/.test(k) ? "기존점" : /全店|全社/.test(k) ? "전점·전사" : "기타"; }
   function px6(px) {
-    if (!px || px.length < 2) return '<span class="na">—</span>';
-    var n = px.length, W = 90, H = 24, lo = Math.min.apply(null, px), hi = Math.max.apply(null, px), sp = (hi - lo) || 1, r = (px[n - 1] / px[0] - 1) * 100;
-    var d = px.map(function (v, i) { return (i ? "L" : "M") + (i / (n - 1) * W).toFixed(1) + " " + (H - 2 - (v - lo) / sp * (H - 4)).toFixed(1); }).join("");
-    return '<span class="px6"><svg viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="none"><path d="' + d + '" class="' + (r >= 0 ? "up" : "dn") + '"/></svg><b class="' + (r >= 0 ? "up" : "dn") + '">' + (r >= 0 ? "+" : "") + r.toFixed(0) + "%</b></span>";
+    if (!px || px.length < 2) return '<span class="z">—</span>';
+    var n = px.length, lo = Math.min.apply(null, px), hi = Math.max.apply(null, px), sp = (hi - lo) || 1, r = (px[n - 1] / px[0] - 1) * 100;
+    return '<span class="jpm-px"><svg class="sp" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><path d="' + px.map(function (v, i) { return (i ? "L" : "M") + (i / (n - 1) * 100).toFixed(1) + " " + (28 - (v - lo) / sp * 26).toFixed(1); }).join("") + '"/></svg>' + col(r, 0, "", "%") + "</span>";
   }
-  var IX = null, st = { q: "", cat: "", sort: "pub", open: null };
-  try { var sv = JSON.parse(localStorage.getItem("jpm-view") || "null"); if (sv) { st.cat = sv.cat || ""; st.sort = sv.sort || "pub"; } } catch (e) {}
-  var CACHE = {};
-  /* 즐겨찾기(2026-12-17 사용자) — 이 브라우저에 저장(jpm-fav). ★ 누르면 추가·해제, 「★ 즐겨찾기」 버튼으로 모아 보기 */
+  function median(a) { a = a.filter(function (v) { return v != null; }).sort(function (x, y) { return x - y; }); var n = a.length; return n ? (n % 2 ? a[(n - 1) / 2] : (a[n / 2 - 1] + a[n / 2]) / 2) : null; }
+  var IX = null, LAST = "", MS = [], NEW = {}, st = { q: "", cat: "", f: "all", k: "pub", d: -1, open: null }, CACHE = {};
+  try { var sv = JSON.parse(localStorage.getItem("jpm-view2") || "null"); if (sv) { st.cat = sv.cat || ""; st.k = sv.k || "pub"; st.d = sv.d || -1; st.f = sv.f || "all"; } } catch (e) {}
+  /* 즐겨찾기(2026-12-17 사용자) — 이 브라우저에 저장(jpm-fav) */
   var FAV = []; try { FAV = JSON.parse(localStorage.getItem("jpm-fav") || "[]") || []; } catch (e) {}
-  st.fav = false; try { st.fav = !!(JSON.parse(localStorage.getItem("jpm-view") || "{}") || {}).fav; } catch (e) {}
   function isFav(c) { return FAV.indexOf(c) >= 0; }
-  function togFav(c) { var i = FAV.indexOf(c); if (i >= 0) FAV.splice(i, 1); else FAV.push(c); try { localStorage.setItem("jpm-fav", JSON.stringify(FAV)); } catch (e) {} }
+  function togFav(c) { try { FAV = JSON.parse(localStorage.getItem("jpm-fav") || "[]") || []; } catch (e) {} var i = FAV.indexOf(c); if (i >= 0) FAV.splice(i, 1); else FAV.push(c); try { localStorage.setItem("jpm-fav", JSON.stringify(FAV)); } catch (e) {} }
 
   function load() {
     if (IX) return;
-    host.innerHTML = '<div class="jpm-empty">월차 자료를 불러오는 중…</div>';
-    getJSON(BASE + "index.json").then(function (d) { IX = d; draw(); }).catch(function () { host.innerHTML = '<div class="jpm-empty">월차 자료를 불러오지 못했습니다.</div>'; });
+    host.innerHTML = '<div class="ls"><p class="ls-e">월차 자료를 불러오는 중…</p></div>';
+    getJSON(BASE + "index.json").then(function (d) { IX = d; prep(); draw(); }).catch(function () { host.innerHTML = '<div class="ls"><p class="ls-e">월차 자료를 불러오지 못했습니다.</p></div>'; });
   }
-  function draw() {
-    try { localStorage.setItem("jpm-view", JSON.stringify({ cat: st.cat, sort: st.sort, fav: st.fav })); } catch (e) {}
-    var items = IX.items || [], q = st.q.toLowerCase();
-    var cats = items.map(function (x) { return x.cat; }).filter(function (x, i, a) { return x && a.indexOf(x) === i; }).sort();
-    var L = items.filter(function (x) {
-      if (st.fav && !isFav(x.c)) return false;
-      if (st.cat && x.cat !== st.cat) return false;
-      return !q || [x.c, x.n, x.en, x.ko].some(function (s) { return String(s || "").toLowerCase().indexOf(q) >= 0; });
+  function prep() {
+    var n = {}; IX.items.forEach(function (x) { if (x.m) n[x.m] = (n[x.m] || 0) + 1; });
+    // 최신 달 = 다섯 곳 이상 낸 달 가운데 가장 뒤. 한두 곳만 먼저 낸 달에 표 전체가 끌려가지 않게
+    var ks = Object.keys(n).sort(); LAST = ks.filter(function (m) { return n[m] >= 5; }).pop() || ks[ks.length - 1];
+    MS = []; for (var i = 11; i >= 1; i--) MS.push(addM(LAST, -i));
+    IX.items.forEach(function (x) {
+      var h = {}; (x.h12 || []).forEach(function (p) { h[p[0]] = p[1] == null ? null : p[1] - 100; });
+      if (h[x.m] == null && x.hv != null && x.m) h[x.m] = x.hv - 100;
+      function at(m) { return h[m] == null ? null : h[m]; }
+      x.h = h; x.v = at(LAST); var p = at(addM(LAST, -1)), q = at(addM(LAST, -2));
+      x.dv = x.v != null && p != null ? x.v - p : null; x.a3 = x.v != null && p != null && q != null ? (x.v + p + q) / 3 : null;
+      x.nm = x.ko || x.en || x.n; x.hkk = ko(x.hk || "").replace(/ ?전년비$/, ""); x.bs = x.hk ? basis(x.hk) : "";
     });
-    L.sort(st.sort === "hv" ? function (a, b) { return (b.hv || 0) - (a.hv || 0); }
-      : st.sort === "mc" ? function (a, b) { return (b.mc || 0) - (a.mc || 0); }
-      : function (a, b) { return String(b.pub || "").localeCompare(String(a.pub || "")) || String(b.m || "").localeCompare(String(a.m || "")); });
     var wk = new Date(Date.now() + 9 * 3600e3 - 7 * 864e5).toISOString().slice(0, 10);
-    var ev = (IX.events || []).filter(function (e) { return (e.found || "") >= wk; }).slice().reverse();
-    var seg = function (v, l) { return '<button data-sort="' + v + '"' + (st.sort === v ? ' aria-pressed="true"' : "") + ">" + l + "</button>"; };
-    var h = '<div class="jpm-head"><div><div class="kicker">원본 데이터</div><h2>일본 소비재 월차</h2>' +
-      '<p class="jpm-sub">회사가 매달 내는 기존점·전점 매출, 객수, 객단가 원본 ' + items.length + "곳 · 갱신 " + esc(IX.updated || "") + "</p></div></div>" +
-      (ev.length ? '<div class="jpm-new"><b>최근 7일 새로 나온 월차 ' + ev.length + "건</b>" + ev.slice(0, 40).map(function (e) {
-        return '<button class="jpm-chip" data-open="' + esc(e.c) + '">' + esc(e.ko || e.c) + " <small>" + mLabel(e.m) + "</small> " + (e.hv != null ? yoyTxt(e.hv) : "") + "</button>";
-      }).join("") + "</div>" : "") +
-      '<div class="jpm-ctl"><input type="search" id="jpm-q" placeholder="회사 이름 · 코드" value="' + esc(st.q) + '">' +
-      '<select id="jpm-cat"><option value="">전체 업종</option>' + cats.map(function (c) { return "<option" + (c === st.cat ? " selected" : "") + ">" + esc(c) + "</option>"; }).join("") + "</select>" +
-      '<div class="jpm-seg">' + seg("pub", "최근 공시 순") + seg("hv", "최근 달 높은 순") + seg("mc", "시총 순") + "</div>" +
-      '<button class="jpm-favbtn" data-favonly' + (st.fav ? ' aria-pressed="true"' : "") + ">★ 즐겨찾기 " + FAV.filter(function (c) { return items.some(function (x) { return x.c === c; }); }).length + "</button>" +
-      "<span class=\"jpm-n\">" + L.length + "곳</span></div>" +
-      (st.fav && !L.length ? '<div class="jpm-empty">즐겨찾기한 회사가 없습니다. 회사 이름 왼쪽 ☆을 누르면 여기 모입니다.</div>' : "") +
-      '<div class="jpm-tbl"><div class="jpm-row head"><span>회사</span><span class="hm">업종</span><span>최신 달</span><span class="hm">공시일</span><span>최근 12개월 전년 대비 <small>(왼쪽 → 오른쪽 최신)</small></span><span class="hm">주가 6개월</span></div>' +
-      L.map(function (x) {
-        var open = st.open === x.c;
-        return '<div class="jpm-row' + (open ? " on" : "") + '" data-c="' + esc(x.c) + '"><span class="nm"><b><button class="jpm-star' + (isFav(x.c) ? " on" : "") + '" data-fav="' + esc(x.c) + '" title="즐겨찾기" aria-pressed="' + isFav(x.c) + '">' + (isFav(x.c) ? "★" : "☆") + "</button>" + esc(x.ko || x.en || x.n) + '</b><small>' + esc(x.c) + (x.en ? " · " + esc(x.en) : "") + "</small></span>" +
-          '<span class="hm cat">' + esc(x.cat || "") + "</span><span>" + mLabel(x.m) + (x.pre ? ' <i class="pre" title="속보치 — 나중에 확정치로 바뀔 수 있음">속보</i>' : "") + '</span><span class="hm mono">' + esc((x.pub || "").slice(5).replace("-", ".")) + "</span>" +
-          "<span>" + strip(x) + '</span><span class="hm">' + px6(x.px) + "</span></div>" +
-          (open ? '<div class="jpm-det" id="jpm-det">불러오는 중…</div>' : "");
-      }).join("") + "</div>" +
-      ((IX.blocked || []).length ? '<details class="jpm-blk"><summary>자동으로 못 모으는 회사 ' + IX.blocked.length + "곳 — 회사 IR 사이트에서 직접 확인</summary><ul>" +
-        IX.blocked.map(function (b) { return "<li><b>" + esc(b.ko || b.n) + "</b> <small>" + esc(b.c) + "</small> · " + esc(b.why || "") + (b.url ? ' · <a href="' + esc(b.url) + '" target="_blank" rel="noopener">회사 IR ›</a>' : "") + "</li>"; }).join("") + "</ul></details>" : "") +
-      '<div class="jpm-note">전년比(전년 같은 달 = 100)는 ±%로 풀어 보여 줍니다(104.7 → +4.7%). 열 이름은 회사 원문을 한국어로 풀었고, 마우스를 올리면 원문이 보입니다. ' +
-      "<i class=\"pre\">속보</i>는 나중에 확정치로 바뀔 수 있는 값입니다. 출처: TDnet 공시 · 회사 IR 사이트. 새 월차가 나오면 텔레그램으로도 알려 드립니다.</div>";
-    host.innerHTML = h;
-    var qi = host.querySelector("#jpm-q"), tm;
-    qi.oninput = function () { clearTimeout(tm); tm = setTimeout(function () { st.q = qi.value.trim(); draw(); var q2 = host.querySelector("#jpm-q"); q2.focus(); q2.setSelectionRange(q2.value.length, q2.value.length); }, 200); };
-    host.querySelector("#jpm-cat").onchange = function (e) { st.cat = e.target.value; draw(); };
-    host.querySelectorAll("[data-fav]").forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); togFav(b.dataset.fav); draw(); }; });
-    var fb = host.querySelector("[data-favonly]"); if (fb) fb.onclick = function () { st.fav = !st.fav; draw(); };
-    host.querySelectorAll("[data-sort]").forEach(function (b) { b.onclick = function () { st.sort = b.dataset.sort; draw(); }; });
-    host.querySelectorAll(".jpm-row[data-c]").forEach(function (r) { r.onclick = function () { st.open = st.open === r.dataset.c ? null : r.dataset.c; draw(); }; });
-    host.querySelectorAll("[data-open]").forEach(function (b) { b.onclick = function () { st.open = b.dataset.open; st.q = ""; st.cat = ""; draw(); var r = host.querySelector('.jpm-row[data-c="' + b.dataset.open + '"]'); if (r) r.scrollIntoView({ block: "center" }); }; });
-    if (st.open) detail(st.open);
+    NEW = {}; (IX.events || []).forEach(function (e) { if ((e.found || "") >= wk) NEW[e.c] = 1; });
+  }
+  var FL = [["all", "전체", function () { return true; }], ["new", "최근 7일 발표", function (x) { return NEW[x.c]; }], ["up", "전달보다 빨라짐", function (x) { return x.dv > 0; }], ["dn", "전달보다 느려짐", function (x) { return x.dv < 0; }], ["fav", "★", function (x) { return isFav(x.c); }]];
+  var KEY = { nm: function (x) { return x.nm; }, v: function (x) { return x.v; }, dv: function (x) { return x.dv; }, a3: function (x) { return x.a3; }, mc: function (x) { return x.mc; }, pub: function (x) { return x.pub; }, bs: function (x) { return x.bs; } };
+  function pick(f) {
+    var q = st.q.trim().toLowerCase(), fn = FL.filter(function (z) { return z[0] === (f || st.f); })[0][2];
+    return IX.items.filter(function (x) { return fn(x) && (!st.cat || x.cat === st.cat) && (!q || [x.c, x.n, x.en, x.ko].some(function (s) { return String(s || "").toLowerCase().indexOf(q) >= 0; })); });
+  }
+  function mm(m) { return +m.slice(5) + "월"; }
+  function draw() {
+    var cats = {}; IX.items.forEach(function (x) { if (x.cat) (cats[x.cat] = cats[x.cat] || []).push(x); });
+    var cl = Object.keys(cats).sort(function (a, b) { return cats[b].length - cats[a].length; }), done = IX.items.filter(function (x) { return x.v != null; });
+    host.innerHTML = '<div class="ls"><header class="ls-h"><div><h1>일본 월차</h1><p>회사가 매달 내는 매출의 전년 같은 달 대비 증감률. 갱신 ' + esc((IX.updated || "").replace(" KST", "")) + '</p></div><div class="ls-k"><div><b>' + done.length + "<small> / " + IX.items.length + "</small></b><span>" + mm(LAST) + "분 발표</span></div><div><b>" + Object.keys(NEW).length + "</b><span>최근 7일 발표</span></div><div><b>" + col(median(done.map(function (x) { return x.v; })), 1, "", "%") + "</b><span>" + mm(LAST) + " 중앙값</span></div></div></header>" +
+      '<div class="jpm-cat" role="group" aria-label="업종별 중앙값"><button type="button" data-cat="">전체<b>' + col(median(done.map(function (x) { return x.v; })), 1, "", "%") + "</b><small>" + done.length + "곳</small></button>" +
+      cl.map(function (c) { var vs = cats[c].map(function (x) { return x.v; }).filter(function (v) { return v != null; }); return '<button type="button" data-cat="' + esc(c) + '">' + esc(c) + "<b>" + col(median(vs), 1, "", "%") + "</b><small>" + vs.length + "곳</small></button>"; }).join("") + "</div>" +
+      '<div class="ls-f"><div class="ls-seg">' + FL.map(function (f) { return '<button type="button" data-f="' + f[0] + '">' + f[1] + "<i></i></button>"; }).join("") + '</div><input type="search" id="jpm-q" placeholder="회사 이름 · 코드" aria-label="검색" value="' + esc(st.q) + '"><span class="ls-n"></span></div><div class="ls-x"></div>' +
+      ((IX.blocked || []).length ? '<details class="jpm-blk"><summary>자동으로 못 모으는 회사 ' + IX.blocked.length + "곳</summary><ul>" + IX.blocked.map(function (b) { return "<li><b>" + esc(b.ko || b.n) + "</b> " + esc(b.c) + " · " + esc(b.why || "") + (b.url ? ' · <a href="' + esc(b.url) + '" target="_blank" rel="noopener">회사 IR ›</a>' : "") + "</li>"; }).join("") + "</ul></details>" : "") +
+      '<p class="ls-note">「전달보다」는 이번 달 증감률에서 지난달 증감률을 뺀 값(%p)입니다. 점(·)은 회사가 그 달 값을 내지 않았거나 아직 발표 전입니다. 속보는 나중에 확정치로 바뀔 수 있습니다. 회사마다 매출 기준이 다르니 「기준」 열을 함께 보세요. 원천: TDnet 공시, 회사 IR 사이트.</p></div>';
+    host.querySelector("#jpm-q").oninput = function () { st.q = this.value; table(); };   // 표만 다시 그려 한글 입력이 끊기지 않게
+    table();
+  }
+  function table() {
+    try { localStorage.setItem("jpm-view2", JSON.stringify({ cat: st.cat, k: st.k, d: st.d, f: st.f })); } catch (e) {}
+    var g = KEY[st.k] || KEY.pub, L = pick().sort(function (a, b) { var u = g(a), v = g(b); if (u == null || v == null) return (u == null) - (v == null); return (typeof u === "string" ? u.localeCompare(v) : u - v) * st.d || (b.mc || 0) - (a.mc || 0); });
+    host.querySelector(".ls-n").innerHTML = "<b>" + L.length + "</b>곳";
+    host.querySelectorAll("[data-f]").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.f === st.f); b.querySelector("i").textContent = pick(b.dataset.f).length; });
+    host.querySelectorAll("[data-cat]").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.cat === st.cat); });
+    var h = function (k, t, c) { return '<th class="' + (c || "") + '"' + (st.k === k ? ' aria-sort="' + (st.d < 0 ? "descending" : "ascending") + '"' : "") + '><button type="button" data-k="' + k + '">' + t + "</button></th>"; };
+    var head = '<tr><th class="st"></th>' + h("nm", "회사", "l") + h("bs", "기준", "l") + h("v", mm(LAST) + "<br>%", "v") + h("dv", "전달보다<br>%p") + h("a3", "3개월 평균<br>%") + MS.map(function (m, i) { return '<th class="mo' + (i ? "" : " v") + '">' + (i === 0 || m.slice(5) === "01" ? m.slice(2, 4) + "년<br>" : "") + mm(m) + "</th>"; }).join("") + '<th class="v">주가 6개월</th>' + h("mc", "시총<br>억엔") + h("pub", "발표일") + "</tr>";
+    var body = L.map(function (x) {
+      var on = isFav(x.c), op = st.open === x.c;
+      return '<tr data-c="' + esc(x.c) + '"' + (op ? ' class="on"' : "") + '><td class="st"><button type="button" class="ls-star' + (on ? " on" : "") + '" data-s="' + esc(x.c) + '" aria-pressed="' + on + '" aria-label="즐겨찾기">' + (on ? "★" : "☆") + "</button></td>" +
+        '<td class="l nm"><b><button type="button" class="ls-a" data-o="' + esc(x.c) + '" aria-expanded="' + op + '">' + esc(x.nm) + "</button></b><small>" + esc(x.c) + " · " + esc(x.cat || "") + '</small></td><td class="l bs" title="' + esc(x.hkk) + '">' + (x.bs || "—") + "<small>" + esc(x.hkk.replace(/^기존점\s*/, "")) + "</small></td>" +
+        '<td class="v last big">' + (x.v == null ? '<span class="z">·</span>' + (x.m && x.m < LAST ? "<small>" + mm(x.m) + "까지</small>" : "") : col(x.v, 1) + (x.pre && x.m === LAST ? "<small>속보</small>" : "")) + "</td><td>" + col(x.dv, 1) + "</td><td>" + col(x.a3, 1) + "</td>" +
+        MS.map(function (m, i) { return '<td class="mo' + (i ? "" : " v") + '">' + col(x.h[m]) + "</td>"; }).join("") + '<td class="v">' + px6(x.px) + "</td><td>" + (x.mc == null ? "—" : Math.round(x.mc).toLocaleString("ko-KR")) + "</td><td>" + (x.pub ? +x.pub.slice(5, 7) + "/" + +x.pub.slice(8) : "—") + "</td></tr>" +
+        (op ? '<tr class="jpm-dr"><td colspan="' + (MS.length + 9) + '"><div class="jpm-det" id="jpm-det">불러오는 중…</div></td></tr>' : "");
+    }).join("");
+    host.querySelector(".ls-x").innerHTML = L.length ? '<table class="ls-t jpm-l"><thead>' + head + "</thead><tbody>" + body + "</tbody></table>" : '<p class="ls-e">' + (st.f === "fav" ? "즐겨찾기한 회사가 없습니다. 회사 이름 왼쪽 ☆을 누르면 여기 모입니다." : "조건에 맞는 회사가 없습니다.") + "</p>";
+    top(); if (st.open) detail(st.open);
+  }
+  function top() { var f = host && host.querySelector(".ls-f"); if (f) host.querySelector(".ls-x").style.setProperty("--ls-top", 52 + f.offsetHeight + "px"); }
+  window.addEventListener("resize", top);
+  function click(e) {
+    var b = e.target.closest("button,a"), t = e.target;
+    if (b) {
+      var d = b.dataset;
+      if (d.f) { st.f = d.f; table(); } else if (d.cat != null) { st.cat = st.cat === d.cat ? "" : d.cat; table(); }
+      else if (d.k) { if (st.k === d.k) st.d = -st.d; else { st.k = d.k; st.d = d.k === "nm" || d.k === "bs" ? 1 : -1; } table(); }
+      else if (d.s) { togFav(d.s); var on = isFav(d.s); b.classList.toggle("on", on); b.textContent = on ? "★" : "☆"; b.setAttribute("aria-pressed", on); host.querySelector('[data-f="fav"] i').textContent = pick("fav").length; }
+      else if (d.o) { st.open = st.open === d.o ? null : d.o; table(); var r = host.querySelector('[data-o="' + d.o + '"]'); if (r) r.focus({ preventScroll: true }); }
+      return;
+    }
+    var tr = t.closest("tr[data-c]"); if (tr) { st.open = st.open === tr.dataset.c ? null : tr.dataset.c; table(); }
   }
   /* 지역별 묶음(2026-11-26 사용자) — 열 이름이 해외 지역으로 시작하면 그 지역(첫 낱말)끼리 묶어 접어 둔다. 나머지(국내·전사)는 늘 펼침 */
   var REGION = /^(東南アジア|東アジア|アジア|中国|台湾|韓国|香港|欧米|欧州|北米|米国|海外|全世界|グローバル|Global|North America|Asia|Europe)/;
@@ -133,8 +144,8 @@
       var months = Object.keys(d.data || {}).sort().reverse(), cols = d.cols || [], lt = d.latest || {};
       var src = lt.pdf ? '<a href="' + esc(lt.pdf) + '" target="_blank" rel="noopener">원문(TDnet 공시) ›</a>' : lt.url ? '<a href="' + esc(lt.url) + '" target="_blank" rel="noopener">원문(회사 IR) ›</a>' : "";
       var it0 = (IX.items || []).filter(function (x) { return x.c === c; })[0] || {};
-      var t = '<div class="jpm-dh"><span>' + esc(it0.ko || d.name_en || d.name || "") + (d.name_en ? " · " + esc(d.name_en) : "") + (d.fy_end_month ? " · " + d.fy_end_month + "월 결산" : "") + "</span>" + src +
-        ' <button type="button" class="jpm-go" data-jpmgo="' + esc(c) + '">그래프·재무제표 ›</button></div>' +
+      var t = '<div class="jpm-dh"><b>' + esc(it0.nm || d.name_en || d.name || "") + " 월차 원본</b><span>" + (d.name_en ? esc(d.name_en) : "") + (d.fy_end_month ? " · " + d.fy_end_month + "월 결산" : "") + "</span>" + src +
+        '<span class="cf-b"><button type="button" class="cf-btn line" data-jpmgo="' + esc(c) + '">그래프 · 재무제표</button><button type="button" class="cf-btn" data-jpmcp>표 복사</button></span></div>' +
         // 달은 가로(왼쪽 → 오른쪽 최신), 지표는 세로(2026-10-30 사용자)
         '<div class="jpm-scroll"><table class="jpm-t tr"><thead><tr><th></th>' + months.slice().reverse().map(function (m) { return '<th class="mh">' + mLabel(m) + "</th>"; }).join("") + "</tr></thead><tbody>" +
         groups(cols).map(function (g) {
@@ -148,7 +159,8 @@
             '<tr class="jpm-gm" data-gk="' + esc(g.key) + '"' + (on ? "" : " hidden") + '><td class="m"></td>' + months.slice().reverse().map(function (m) { return '<td class="mh">' + mLabel2(m) + "</td>"; }).join("") + "</tr>" + rows;
         }).join("") + "</tbody></table></div>";
       box.innerHTML = t;
-      var gb = box.querySelector("[data-jpmgo]"); if (gb) gb.onclick = function (e) { e.stopPropagation(); if (window.JPMOpen) window.JPMOpen(c); };
+      box.querySelector("[data-jpmgo]").onclick = function (e) { e.stopPropagation(); location.hash = "jpm/c/" + c; };
+      box.querySelector("[data-jpmcp]").onclick = function (e) { e.stopPropagation(); var cb = this; window.COFIN.copyTable(box.querySelector("table")).then(function () { cb.textContent = "복사됨"; cb.classList.add("done"); }, function () { cb.textContent = "복사 실패"; }).then(function () { setTimeout(function () { cb.textContent = "표 복사"; cb.classList.remove("done"); }, 1600); }); };
       box.querySelectorAll(".jpm-gh button").forEach(function (b) {
         b.onclick = function (e) {
           e.stopPropagation();
@@ -161,5 +173,5 @@
     }).catch(function () { box.innerHTML = "표를 불러오지 못했습니다."; });
   }
   // 200억: app.js renderMo 가 #jpm-workspace 를 만든 뒤 부른다. 다시 들어오면 받은 자료로 바로 그림
-  window.JPM = { mount: function () { host = document.getElementById("jpm-workspace"); if (!host) return; if (IX) draw(); else load(); } };
+  window.JPM = { mount: function () { host = document.getElementById("jpm-workspace"); if (!host) return; host.onclick = click; if (IX) draw(); else load(); } };
 })();

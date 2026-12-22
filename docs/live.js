@@ -51,7 +51,7 @@
   /* 화면 맨 위 표시 */
   function badge() {
     if (hol) return '<span class="lv-b"><i></i>오늘 휴장 · 마지막 거래일 KRX 종가</span>';
-    if (on() && open()) return '<span class="lv-b on"><i></i>20분 지연 시세 · ' + kst(at).hm + " 받음 · 1분마다 <small>지수는 실시간</small></span>";
+    if (on() && open()) return '<span class="lv-b on"><i></i>20분 지연 시세 · ' + kst(at).hm + " 받음 · 1분마다 <small>코스피·코스닥은 실시간</small></span>";
     if (on()) return '<span class="lv-b"><i></i>20분 지연 시세 · ' + kst(at).hm + " 받음(장 마감 무렵)</span>";
     return '<span class="lv-b"><i></i>장 시간 밖 · KRX 종가 <small>평일 9:00~15:50엔 20분 지연 시세</small></span>';
   }

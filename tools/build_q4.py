@@ -173,6 +173,7 @@ def main():
         sp = b3.spark(c)
         if sp:
             o.update(sp)
+        b3.value(o, s, sp)
         lead = b3.load(os.path.join(J, "lead", c + ".json"), {}) or {}
         try:
             fill_co(c, rows, lead.get("about", ""))

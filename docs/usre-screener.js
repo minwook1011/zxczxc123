@@ -363,7 +363,7 @@ function renderMatrix(){
     const has=!!BY[r[F.CODE]];
     const cells=months.map(m=>{ const v=tsVal(r[F.CODE],metric,m); if(v==null) return `<td class="mtna">·</td>`;
       const d=v-100; return `<td class="hcell" style="background:${kheat(d,12)}" title="${m} ${v}%">${(d>=0?"+":"")+d.toFixed(1)}</td>`; }).join("");
-    return `<tr data-c="${r[F.CODE]}" tabindex="0"><td class="l rk"><button class="star${FAVS.has(r[F.CODE])?" on":""}"${favSty(r[F.CODE])} onclick="toggleFav('${r[F.CODE]}',event)">★</button>${i+1}</td><td class="l tk"><span class="${has?"hasc":"noc"}"></span>${r[F.CODE]}</td><td class="l"><span class="nm jp">${koEn(r)}</span><span class="ind">${r[F.CAT]} · ${esc(r[F.IND])}</span></td>${cells}</tr>`;
+    return `<tr data-c="${r[F.CODE]}" tabindex="0"><td class="l rk"><button class="star${FAVS.has(r[F.CODE])?" on":""}"${favSty(r[F.CODE])} data-ufav="${r[F.CODE]}">★</button>${i+1}</td><td class="l tk"><span class="${has?"hasc":"noc"}"></span>${r[F.CODE]}</td><td class="l"><span class="nm jp">${koEn(r)}</span><span class="ind">${r[F.CAT]} · ${esc(r[F.IND])}</span></td>${cells}</tr>`;
   }).join("");
 }
 let view  = {code:null, tf:"D", range:null, ma:{5:true,10:true,20:true,120:true}, spike:null, fin:"q"};
@@ -617,7 +617,7 @@ function earnRows(){
 }
 function euCo([r,e,x]){
   const tip = esc(r[F.NAME]) + (e.est?" (예상일)":"") + (x?"\n"+esc(resTip(x)):"");
-  return `<button class="eu-co${FAVS.has(r[F.CODE])?" fav":""}${e.est?" est":""}${x?" done":""}" data-c="${r[F.CODE]}"${favSty(r[F.CODE])} title="${tip}"><span class="eu-star${FAVS.has(r[F.CODE])?" on":""}" role="button" tabindex="0" title="즐겨찾기 그룹에 넣기·빼기" onclick="toggleFav('${r[F.CODE]}',event)">${FAVS.has(r[F.CODE])?"★":"☆"}</span><b class="mono">${r[F.CODE]}</b><span>${calName(r)}</span>${e.est&&!x?'<i>예상</i>':''}${resBadges(x, r[F.CODE])}</button>${repLink(x)}`;
+  return `<button class="eu-co${FAVS.has(r[F.CODE])?" fav":""}${e.est?" est":""}${x?" done":""}" data-c="${r[F.CODE]}"${favSty(r[F.CODE])} title="${tip}"><span class="eu-star${FAVS.has(r[F.CODE])?" on":""}" role="button" tabindex="0" title="즐겨찾기 그룹에 넣기·빼기" data-ufav="${r[F.CODE]}">${FAVS.has(r[F.CODE])?"★":"☆"}</span><b class="mono">${r[F.CODE]}</b><span>${calName(r)}</span>${e.est&&!x?'<i>예상</i>':''}${resBadges(x, r[F.CODE])}</button>${repLink(x)}`;
 }
 let euFold=false; try{ euFold=localStorage.getItem("usre_screener_eu_fold")==="1"; }catch(e){}
 function renderEarnUp(){
@@ -717,7 +717,7 @@ function appendRows(n){
     const mc=r[F.MCAP]||0, has=!!(BY[r[F.CODE]]&&!BY[r[F.CODE]].iv);
     const dyn = state.cols.map(k=>colCell(r,k)).join("");
     return `<tr data-c="${r[F.CODE]}" tabindex="0">
-      <td class="l rk"><button class="star${FAVS.has(r[F.CODE])?" on":""}"${favSty(r[F.CODE])} onclick="toggleFav('${r[F.CODE]}',event)">★</button>${i+1}</td>
+      <td class="l rk"><button class="star${FAVS.has(r[F.CODE])?" on":""}"${favSty(r[F.CODE])} data-ufav="${r[F.CODE]}">★</button>${i+1}</td>
       <td class="l tk"><span class="${has?"hasc":"noc"}"></span>${r[F.CODE]}</td>
       <td class="l"><span class="nm jp">${koEn(r)}</span><span class="ind">${r[F.CAT]} · ${esc(r[F.IND])}</span></td>
       <td class="mc">${int(mc)}<i style="width:${(mc/maxmc*46).toFixed(1)}px"></i></td>
@@ -755,7 +755,7 @@ function renderFoodCompare(){
   let items = RAW.filter(r=>cats.has(r[F.CAT]) && KPI[r[F.CODE]])
     .map(r=>({code:r[F.CODE], name:koEnTxt(r[F.CODE], r[F.NAME]), d:fcmpValue(r[F.CODE], metric)}))
     .filter(x=>x.d!=null);
-  const seg = FCMP_METRICS.map(m=>`<button aria-pressed="${m===metric}" onclick="setFcmpMetric('${m}')">${m}</button>`).join("");
+  const seg = FCMP_METRICS.map(m=>`<button aria-pressed="${m===metric}" data-ufm="${m}">${m}</button>`).join("");
   if(!items.length){
     el.innerHTML = `<div class="fcmp"><div class="fcmp-h"><h3>외식·라멘 기존점 비교</h3></div>
       <div class="fcmp-seg">${seg}</div>
@@ -840,7 +840,7 @@ function hiCard(r,s){
   const code=r[F.CODE];
   const tag=s.brk>=0?`<b class="hb brk">${s.brk===0?"오늘 돌파":s.brk+"일 전 돌파"}</b>`:`<b class="hb near">고가까지 ${pctS(s.gap)}</b>`;
   return `<article class="hc" data-c="${code}" tabindex="0">
-    <button class="star${FAVS.has(code)?" on":""}"${favSty(code)} onclick="toggleFav('${code}',event)" title="즐겨찾기">★</button>
+    <button class="star${FAVS.has(code)?" on":""}"${favSty(code)} data-ufav="${code}" title="즐겨찾기">★</button>
     <div class="hc-n">${hiName(r)}</div>
     <div class="hc-m"><span class="mono">${code}</span><span>${esc(r[F.CAT])}</span>${tag}</div>
     <div class="hc-r"><span>1개월 <b class="${pcls(s.m1)}">${pctS(s.m1)}</b></span><span>1년 <b class="${pcls(s.y1)}">${pctS(s.y1)}</b></span><span>시총 ${int(r[F.MCAP])}억달러</span></div>
@@ -1245,7 +1245,7 @@ function kpiHTML(code){
   const hasTs = kpi.ts && kpi.ts.m && kpi.ts.m.length;
   const mode = hasTs ? (view.kpiMode||"line") : "heat";
   const toggle = hasTs
-    ? `<div class="kseg" id="kpitoggle"><button data-m="line" aria-pressed="${mode==="line"}" onclick="setKpiMode('line')">추이</button><button data-m="heat" aria-pressed="${mode==="heat"}" onclick="setKpiMode('heat')">히트맵</button></div>`
+    ? `<div class="kseg" id="kpitoggle"><button data-m="line" aria-pressed="${mode==="line"}" data-ukm="line">추이</button><button data-m="heat" aria-pressed="${mode==="heat"}" data-ukm="heat">히트맵</button></div>`
     : "";
   const hint = hasTs ? `기존점(같은 점포)·전점 · ${kpi.ts.m[0]}~${kpi.ts.m[kpi.ts.m.length-1]}` : "";
   const src = `<div class="ksrc">출처 · <a href="https://www.ryutsuu.biz/sales/" target="_blank" rel="noopener">류츠뉴스(월차)</a> · <a href="https://kabutan.jp/stock/finance?code=${code}" target="_blank" rel="noopener">카부탄 ${code}</a> · 회사 월차 매출속보 · 유가증권보고서</div>`;
@@ -1524,11 +1524,11 @@ function closeDetail(){
   view.code=null;
 }
 
-function showEvent(i){
+function showEvent(i,first){
   const b=BY[view.code]; if(!b) return;
   const s=(b.sp||[]).find(x=>x.i===i); if(!s) return;
   view.spike=i;
-  if(TVD.g&&TVD.g.alive()){ const k=CH.spikes.find(x=>x.i===i); if(k){ const ts=TVD.g.panes[0].chart.timeScale(), r=ts.getVisibleLogicalRange(), w=r?Math.max(40,r.to-r.from):120; ts.setVisibleLogicalRange({from:k.x-w/2,to:k.x+w/2}); } }
+  if(!first&&TVD.g&&TVD.g.alive()){ const k=CH.spikes.find(x=>x.i===i); if(k){ const ts=TVD.g.panes[0].chart.timeScale(), r=ts.getVisibleLogicalRange(), w=r?Math.max(40,r.to-r.from):120; ts.setVisibleLogicalRange({from:k.x-w/2,to:k.x+w/2}); } }
   document.querySelectorAll(".spk").forEach(el=>el.setAttribute("aria-pressed", el.dataset.sp===String(i)));
   const key=`${view.code}:${s.i}`, note=NEWS[key];
   const day=dstr(s.dy);
@@ -1563,12 +1563,17 @@ function wireDetail(b){
   });
   document.querySelectorAll(".spk").forEach(x=>x.onclick=()=>showEvent(+x.dataset.sp));
   prepChart(); drawChart(); wireCanvas();
-  if((b.sp||[]).length) showEvent(b.sp[0].i);
+  if((b.sp||[]).length) showEvent(b.sp[b.sp.length-1].i,true);
 }
 
 function wireCanvas(){ /* 검정 차트(lightweight-charts)가 휠·끌기를 직접 처리 */ }
 
 /* ================= 이벤트 ================= */
+/* 보안 정책(CSP)이 HTML 안 onclick 을 막아, 별·지표 전환 단추를 여기서 한 번에 받는다 */
+document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-ufav],[data-ufm],[data-ukm]"); if(!t) return;
+  e.stopPropagation(); e.preventDefault();
+  if(t.dataset.ufav) toggleFav(t.dataset.ufav,e); else if(t.dataset.ufm) setFcmpMetric(t.dataset.ufm); else setKpiMode(t.dataset.ukm);},true);
+document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches&&e.target.matches("[data-ufav]")){e.stopPropagation();e.preventDefault();toggleFav(e.target.dataset.ufav,e);}},true);
 document.getElementById("tb").addEventListener("click",e=>{const tr=e.target.closest("tr"); if(tr) openDetail(tr.dataset.c);});
 document.getElementById("tb").addEventListener("keydown",e=>{
   if(e.key==="Enter"||e.key===" "){const tr=e.target.closest("tr"); if(tr){e.preventDefault();openDetail(tr.dataset.c);}}});

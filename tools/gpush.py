@@ -29,7 +29,7 @@ if hasattr(sys.stdout, "reconfigure"):   # cp949 창에서 '멈춤' 메시지 �
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 IDX = "docs/data/jp/research/index.json"
 PDFJ = "docs/data/jp/pdf.json"
-TAIL = "\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
+TAIL = "\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"
 
 
 def git(*a, ok=False):

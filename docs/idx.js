@@ -44,10 +44,13 @@
       '<div class="x-cons-d">' + keys.map(function (k) { var A = AN[k], t = A.dir > 0 ? "up" : A.dir < 0 ? "dn" : "neu"; return '<a class="' + t + '" href="#trd/idx/' + k + '" title="' + esc(X.items[k].n + " · " + A.dirT + " · " + A.skT) + '"><i>' + ARW[A.dir] + "</i>" + esc(X.items[k].n) + "</a>"; }).join("") + "</div></div>" +
       '<div class="x-cons-r">' + bar("방향", up, dn, "위", "아래") + bar("고점·저점", su, sd, "높아짐", "낮아짐") + bar("200일선", a2, n - a2, "위", "아래") + "</div></section>";
   }
+  /* 코스피·코스닥은 장중이면 trd.js liveApply 가 실시간 값으로 바꾼다(관심종목과 같은 값) */
+  function lk(k, a) { var n = (X.items[k] || {}).n, id = n === "코스피" ? "KOSPI" : n === "코스닥" ? "KOSDAQ" : ""; return id ? " data-" + a + '="' + id + '"' : ""; }
+  function nm(it) { return it.n === "TOPIX" && it.u === "엔" || it.n === "TOPIX" && /1306|ETF/.test(it.sub || "") ? "TOPIX ETF(1306)" : it.n; }
   /* 대표 지수 작은 카드 */
   function tile(k) {
     var it = X.items[k], A = AN[k]; if (!A) return "";
-    return '<a class="x-tile ' + cls(A.d1) + '" href="#trd/idx/' + k + '" data-io><div class="x-tile-h"><b>' + esc(it.n) + "</b><small>" + esc(it.g) + '</small></div><div class="x-tile-p"><strong>' + px(k, A.c) + '</strong><span class="x-chg ' + cls(A.d1) + '">' + pct(A.d1, 2) + "</span></div>" +
+    return '<a class="x-tile ' + cls(A.d1) + '" href="#trd/idx/' + k + '" data-io><div class="x-tile-h"><b>' + esc(nm(it)) + "</b><small>" + esc(it.g) + '</small></div><div class="x-tile-p"><strong' + lk(k, "lic") + ">" + px(k, A.c) + '</strong><span class="x-chg ' + cls(A.d1) + '"' + lk(k, "li") + ">" + pct(A.d1, 2) + "</span></div>" +
       TA.spark(A.C.slice(-60)) + '<div class="x-tile-f">' + dirB(A) + skB(A) + "</div></a>";
   }
   function tiles(keys) { return '<div class="x-tiles">' + (keys || X.main).map(tile).join("") + "</div>"; }
@@ -60,7 +63,7 @@
     var tlv = function (lab, l) { return l ? "<li><em>" + lab + "</em><b>" + px(k, l.now) + "</b><span>" + (l.s > 0 ? "오르는 선" : "내리는 선") + " · " + pct((l.now / A.c - 1) * 100) + "</span></li>" : ""; };
     var seg = [[65, "3개월"], [130, "6개월"], [180, "9개월"], [260, "1년"]].filter(function (x) { return x[0] <= A.n + 50; }).map(function (x) { return '<button data-ixn="' + x[0] + '" data-k="' + k + '"' + ((V.n[k] || 180) === x[0] ? ' class="on"' : "") + ">" + x[1] + "</button>"; }).join("");
     return '<section class="x-card x-row" id="ix-' + k + '" data-io><div class="x-row-s">' +
-      '<div class="x-row-n"><b>' + esc(it.n) + "</b><small>" + esc(it.sub) + '</small></div><div class="x-row-p"><strong>' + px(k, A.c) + '</strong><span class="x-chg ' + cls(A.d1) + '">' + pct(A.d1, 2) + "</span></div>" +
+      '<div class="x-row-n"><b>' + esc(nm(it)) + "</b><small>" + esc(it.sub) + '</small></div><div class="x-row-p"><strong>' + px(k, A.c) + '</strong><span class="x-chg ' + cls(A.d1) + '">' + pct(A.d1, 2) + "</span></div>" +
       '<div class="x-row-r"><span>1주 ' + Pc(A.w1) + "</span><span>1개월 " + Pc(A.m1) + "</span><span>3개월 " + Pc(A.m3) + "</span></div>" +
       '<dl class="x-read"><div><dt><i>1</i>방향</dt><dd>' + dirB(A) + "<p>20일선 " + a(A.c, A.e20[A.n - 1]) + " · 50일선 " + a(A.c, A.e50[A.n - 1]) + (A.e200d != null ? " · 200일선 대비 " + Pc(A.e200d) : "") + "</p></dd></div>" +
       "<div><dt><i>2</i>고점·저점</dt><dd>" + skB(A) + "<p>" + A.skT + "</p></dd></div>" +
@@ -80,7 +83,7 @@
   /* 전체 표 */
   function matrix(keys) {
     return '<section class="x-card" data-io><div class="x-ch"><h2>한눈에 <small>줄을 누르면 그 지수 차트로</small></h2></div><div class="x-tw"><table class="x-tb"><thead><tr><th>지수</th><th class="r">현재</th><th class="r">오늘</th><th class="r">1주</th><th class="r">1개월</th><th class="r">3개월</th><th>방향</th><th>고점·저점</th><th class="r">200일선 대비</th><th>지금</th><th>60일</th></tr></thead><tbody>' +
-      keys.map(function (k) { var it = X.items[k], A = AN[k]; if (!A) return ""; return '<tr data-go="' + k + '"><td class="l"><b>' + esc(it.n) + "</b><small>" + esc(it.g) + '</small></td><td class="r"><b>' + px(k, A.c) + '</b></td><td class="r">' + Pc(A.d1, 2) + '</td><td class="r">' + Pc(A.w1) + '</td><td class="r">' + Pc(A.m1) + '</td><td class="r">' + Pc(A.m3) + '</td><td class="l">' + dirB(A) + '</td><td class="l">' + skB(A) + '</td><td class="r">' + Pc(A.e200d) + '</td><td class="l">' + sigB(A) + '</td><td class="sp">' + TA.spark(A.C.slice(-60)) + "</td></tr>"; }).join("") + "</tbody></table></div></section>";
+      keys.map(function (k) { var it = X.items[k], A = AN[k]; if (!A) return ""; return '<tr data-go="' + k + '"><td class="l"><b>' + esc(nm(it)) + "</b><small>" + esc(it.g) + '</small></td><td class="r"><b>' + px(k, A.c) + '</b></td><td class="r">' + Pc(A.d1, 2) + '</td><td class="r">' + Pc(A.w1) + '</td><td class="r">' + Pc(A.m1) + '</td><td class="r">' + Pc(A.m3) + '</td><td class="l">' + dirB(A) + '</td><td class="l">' + skB(A) + '</td><td class="r">' + Pc(A.e200d) + '</td><td class="l">' + sigB(A) + '</td><td class="sp">' + TA.spark(A.C.slice(-60)) + "</td></tr>"; }).join("") + "</tbody></table></div></section>";
   }
   function go(k) { var e = document.getElementById("ix-" + k); if (e) { var y = e.getBoundingClientRect().top + window.scrollY - 70; window.scrollTo({ top: y, behavior: "smooth" }); e.classList.add("flash"); setTimeout(function () { e.classList.remove("flash"); }, 1400); } }
   function render(target) {
