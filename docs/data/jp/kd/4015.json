@@ -1496,6 +1496,19 @@
     "mrr_c": 103.0,
     "id": 245,
     "id_n": 98.0
+   },
+   {
+    "x": "26.10",
+    "vol": 1276.0,
+    "vol_y": null,
+    "st": 137408,
+    "st_n": null,
+    "sg": null,
+    "sg_n": null,
+    "mrr": 97.0,
+    "mrr_c": null,
+    "id": 246,
+    "id_n": null
    }
   ],
   "bq": [
