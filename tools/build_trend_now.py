@@ -24,24 +24,42 @@ SEED = "https://minwook1011.github.io/vantage-0910/data/trends/rank.json"
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
 HT = "{https://trends.google.com/trending/rss}"
 UTC = dt.timezone.utc
-NTR = [0]
 
 
 def get(url, t=15):
     return urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": UA}), timeout=t).read()
 
 
-def ko(s):
-    if not s or re.search(r"[가-힣]", s) or not re.search(r"[A-Za-z\u3040-\u30ff\u4e00-\u9fff]", s) or NTR[0] >= 90:
-        return None
-    NTR[0] += 1
-    try:
-        j = json.loads(get("https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=ko&dt=t&q=" + urllib.parse.quote(s), 8))
-        t = "".join(x[0] for x in j[0] if x and x[0]).strip()
-        time.sleep(0.15)
-        return t if t and t != s else None
-    except Exception:
-        return None
+def need(s):
+    return bool(s) and not re.search(r"[가-힣]", s) and bool(re.search(r"[A-Za-z\u3040-\u30ff\u4e00-\u9fff]", s))
+
+
+def ko_all(rows):
+    """[(담을 곳, 원문)] — 여러 줄을 한 번에 번역해 ko 칸을 채운다. 번역해도 그대로인 말(고유명사 등)은 빈 글자로 남겨 다시 묻지 않는다."""
+    todo = [(d, s) for d, s in rows if not d.get("ko") and d.get("ko") != "" and need(s)]
+    ok = 0
+    while todo:
+        part, n = [], 0
+        while todo and len(part) < 25 and n + len(todo[0][1]) < 1500:
+            part.append(todo.pop(0))
+            n += len(part[-1][1]) + 1
+        if not part:
+            todo.pop(0)
+            continue
+        try:
+            txt = "\n".join(re.sub(r"\s+", " ", s) for _, s in part)
+            j = json.loads(get("https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=ko&dt=t&q=" + urllib.parse.quote(txt), 15))
+            out = "".join(x[0] for x in j[0] if x and x[0]).split("\n")
+            if len(out) != len(part):
+                raise ValueError(f"줄 수 다름 {len(part)}→{len(out)}")
+            for (d, s), k in zip(part, out):
+                k = k.strip()
+                d["ko"] = k if k and k != s else ""
+                ok += bool(d["ko"])
+        except Exception as e:
+            print("  번역 실패:", str(e)[:80])       # 이번 묶음은 다음 시간에 다시
+        time.sleep(0.4)
+    return ok
 
 
 def traffic(s):
@@ -78,12 +96,6 @@ def merge(geo, old, now):
     for x in out:
         x.pop("pic", None)
         x["news"] = (x.get("news") or [])[:1]      # 화면은 첫 기사만 쓴다
-        if geo != "KR":
-            if not x.get("ko"):
-                x["ko"] = ko(x["q"])
-            for e in x["news"]:
-                if e.get("ti") and not e.get("ko"):
-                    e["ko"] = ko(e["ti"])
     return out, n
 
 
@@ -103,6 +115,9 @@ def main():
         except Exception as e:
             tn[g] = prev
             print(g, "실패:", str(e)[:80])
+    for g in ("JP", "US"):
+        rows = [(x, x["q"]) for x in tn[g]] + [(e, e.get("ti")) for x in tn[g] for e in x["news"]]
+        print(g, "번역", ko_all(rows))
     if not got:
         sys.exit(3)          # 하나도 못 받음 — 올리지 않는다
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
