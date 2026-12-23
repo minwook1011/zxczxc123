@@ -39,6 +39,7 @@
       co.lead.items.forEach(function (x) { var l = LN(co, x); if (l.date && !l.late && dday(l.date) >= 0 && (!best || l.date < best.date)) best = l; });
       return best || { date: base.date, basis: base.basis, note: base.note };
     }
+    if (it.nx) return it.nx.daily ? { daily: 1, dl: it.nx.note, note: it.nx.note } : { date: it.nx.date, note: it.nx.note, nm: it.short, late: dday(it.nx.date) < 0, want: ymAdd(it.pts[it.pts.length - 1][0], 1) };   // 발표일을 원장이 직접 들고 있는 지표(한국 — tools/lead_kr.py, 2026-12-23)
     if (it.kind === "trends") return { daily: 1, note: "구글 트렌드 — 매일 다시 받음(주별 값은 그 주가 끝나야 확정)" };
     if (it.daily) return { daily: 1, sise: 1, note: "일별 시세 — 매일 갱신, 달이 끝나면 그 달 평균 확정" };
     if (it.annual) return { txt: it.next ? String(it.next).replace(/^(\d{4})-(\d{2}).*$/, "$1년 $2월") : "연 1회", note: "연 1회 공표" };
@@ -48,7 +49,7 @@
     return { date: null, txt: "미정", note: "공표일 규칙을 아직 못 찾은 지표" };
   }
   function nxD(L) { if (L.daily) return "매일"; if (!L.date) return L.txt || "—"; var nd = dday(L.date); return L.late ? "갱신 대기" : nd > 0 ? "D-" + nd : nd === 0 ? "오늘" : "갱신 대기"; }
-  function nxS(L) { if (L.daily) return L.sise ? "일별 시세 · 매일 갱신" : "구글 트렌드 · 매일 다시 받음"; if (!L.date) return L.note || ""; return md(tOf(L.date)) + (L.at ? " " + L.at : "") + " · " + (L.late ? ymLab(L.want) + "분 공표일 지남" : L.basis ? L.basis.slice(5).replace("-", "/") + " 무렵 기준" : L.want ? ymLab(L.want) + "분" : "공표 예정"); }
+  function nxS(L) { if (L.daily) return L.dl ? L.dl : L.sise ? "일별 시세 · 매일 갱신" : "구글 트렌드 · 매일 다시 받음"; if (!L.date) return L.note || ""; return md(tOf(L.date)) + (L.at ? " " + L.at : "") + " · " + (L.late ? ymLab(L.want) + "분 공표일 지남" : L.basis ? L.basis.slice(5).replace("-", "/") + " 무렵 기준" : L.want ? ymLab(L.want) + "분" : "공표 예정"); }
   function el(tag, attrs, parent) { var e = document.createElementNS(NS, tag); for (var k in attrs) if (attrs[k] != null) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
   /* 글자 겹침 정리(2026-12-10 사용자: 「글자 겹치는 거 전부 깔끔하게」) — 그린 뒤 SVG 안 숫자·이름표가 겹치면 위·아래로 비켜 놓고, 자리가 없으면 덜 중요한 쪽을 숨긴다.
      축 눈금·축 제목(fix)은 움직이지 않는다. 먼저 그린(=중요한) 글자부터 자리를 잡는다. */
@@ -714,9 +715,9 @@
       "<h1>" + esc(co.n) + '<span class="jp">' + esc(co.jp) + "</span>" + starBtn(co.c, true) + "</h1>" +
       '<div class="codes"><span class="chip">' + esc(co.fy.label) + '</span><span class="chip acc">' + esc(K.n) + "</span>" + co.tags.map(function (t) { return '<span class="chip">' + esc(t) + "</span>"; }).join("") + "</div>" +
       '<p class="about">' + esc(co.about) + '</p><div class="thesis">' + esc(co.thesis) + "</div></div>" +
-      '<div class="qbox">' + (q ? '<div class="price"><b data-count="' + q.last + '">' + nf(q.last) + '</b><span class="chg ' + ud(q.chg) + '">' + pct(q.chg, 2) + "</span><small>엔 · " + md(q.t) + " 종가 · 1년 " + pct(q.y1) + "</small></div>" +
+      '<div class="qbox">' + (q ? '<div class="price"><b data-count="' + q.last + '">' + nf(q.last) + '</b><span class="chg ' + ud(q.chg) + '">' + pct(q.chg, 2) + "</span><small>" + esc(co.pxu || "엔") + " · " + md(q.t) + " 종가 · 1년 " + pct(q.y1) + "</small></div>" +
         '<div class="range52"><div class="bar"><i id="r52"></i></div><div class="lab"><span>52주 저가 ' + nf(q.lo) + "</span><span>고가 " + nf(q.hi) + "</span></div></div>" +
-        '<div class="qv"><span>시가총액</span><b>' + nf(q.mc) + "</b><small>" + (co.cur ? "억엔 환산 없음" : "억엔") + "</small></div>" +
+        '<div class="qv"><span>시가총액</span><b>' + nf(q.mc) + "</b><small>" + (co.pxu ? CU(co) : co.cur ? "억엔 환산 없음" : "억엔") + "</small></div>" +
         '<div class="qv"><span>PER(회사 예상)</span><b>' + nf(q.per, 1) + "</b><small>배</small></div>" : "") +
       '<div class="qv next"><svg class="ring" viewBox="0 0 46 46"><circle class="bgc" cx="23" cy="23" r="19"/><circle class="fgc" id="ringfg" cx="23" cy="23" r="19" transform="rotate(-90 23 23)" stroke-dasharray="' + ringC.toFixed(1) + '" stroke-dashoffset="' + ringC.toFixed(1) + '"/></svg>' +
       "<div><span>다음 실적 · " + esc(QL(co, co.next.q)) + " (" + esc(co.next.period) + ")</span><b>D-" + d + "</b><small>" + md(tOf(co.next.date)) + (co.next.fixed ? " 확정" : " 예상") + "</small></div></div>" +
@@ -753,9 +754,9 @@
       co.log.map(function (l) { return '<div><span class="d">' + esc(l.d) + '</span><span class="by">' + esc(l.by) + "</span><span>" + esc(l.t) + "</span></div>"; }).join("") + "</div></div>";
 
     price += '<div id="cyc-sec"></div>';   // 사이클: 업황 현황 — 사이클 업종만(data/jp/lead/cycle/<코드>.json 있을 때)
-    var fin = '<div class="sec-t rv"><h2>분기 재무제표</h2><p>최대 10년 · 분기 단독 · 억 엔 · 오른쪽이 최신</p></div><section class="card rv" id="fin"><div class="card-b"><div class="empty">불러오는 중…</div></div></section>';
+    var fin = '<div class="sec-t rv"><h2>분기 재무제표</h2><p>최대 10년 · 분기 단독 · ' + (co.pxu ? CU(co) : "억 엔") + ' · 오른쪽이 최신</p></div><section class="card rv" id="fin"><div class="card-b"><div class="empty">불러오는 중…</div></div></section>';
     var jump = '<nav class="ld-jump" id="ldjump" aria-label="이 화면 안에서 이동">' + ["선행지표", "주가 × 선행지표", "분기 재무제표", "Forward PER 밴드", "2단계 리포트", "IR 자료"].map(function (t) { return '<button type="button" data-j="' + t + '">' + t.replace(" × 선행지표", "").replace("Forward ", "") + "</button>"; }).join("") + "</nav>";
-    main.innerHTML = hero + jump + lead + trendCards(co) + price + fin + ref + rep + ir + map + artistSec(co);
+    main.innerHTML = hero + jump + lead + revSec(co) + trendCards(co) + price + fin + ref + rep + ir + map + artistSec(co);
     if (window.COBAR) COBAR.mount({ host: main, m: "jp", k: "lead", c: c, n: co.n, memoAfter: main.querySelector(".hero"), root: main, go: function (c2) { S.step = 1; location.replace("#c/" + c2); },
       seq: function () { var L = (S.seq || []).indexOf(c) >= 0 ? S.seq : K.cos; return L.map(function (x) { return { c: x }; }); },
       on: function () { return cur() === c && !["lb", "btm", "dpanel"].some(function (id) { var x = document.getElementById(id); return x && !x.hidden; }); } });
@@ -771,7 +772,7 @@
     countUp(main);
     drawLead(co, true);
     bindTrendUi(co, st);
-    drawArtist(co); drawLive(co);
+    drawArtist(co); drawLive(co); drawRev(co);
     document.querySelectorAll("#lchips .ichip[data-li]").forEach(function (b) { b.onclick = function () { st.li = st.ov = b.dataset.li; syncSel(); drawLead(co, true); drawMain(co, true); }; });
     [["lrange", "lr"], ["lmode", "lm"], ["lsk", "sk"], ["lso", "so"]].forEach(function (g) { document.querySelectorAll("#" + g[0] + " button").forEach(function (b) { b.onclick = function () { st[g[1]] = b.dataset.v; document.querySelectorAll("#" + g[0] + " button").forEach(function (x) { x.setAttribute("aria-pressed", x === b); }); drawLead(co, true); }; }); });
     if (st.from == null) setRange(co, st.range);
@@ -782,6 +783,46 @@
     reveal(main);
   }
 
+
+  /* ---------- 유료화 불만 리뷰(2026-12-23 사용자: 딜리셔스 「한번 트래킹해보자 보기 좋게」) — co.rev, tools/lead_kr.py ---------- */
+  function revSec(co) {
+    var R = co.rev; if (!R || !R.q) return "";
+    var Q = R.q.slice(innerWidth < 700 ? -4 : -12), sub = {}; (R.sub || []).forEach(function (s, i, a) { if (i) sub[s[0]] = s[1] - a[i - 1][1]; });
+    var tr = function (n, f, c) { return "<tr" + (c ? ' class="' + c + '"' : "") + "><td>" + n + "</td>" + Q.map(function (q) { return '<td class="mono">' + f(q) + "</td>"; }).join("") + "</tr>"; }, z = function (v) { return v ? nf(v) : "—"; };
+    return '<div class="sec-t rv"><h2>유료화 불만 리뷰</h2><p>앱스토어 · 무료 기능이 유료로 바뀐 분기에 몰림 · ' + esc(R.checked || "") + " 확인</p></div>" +
+      '<section class="card rv"><div class="card-b"><div class="chart-wrap" id="revw"></div>' +
+      '<div class="legend"><span><i class="lg-ind"></i>유료화 불만 리뷰(건, 왼쪽 축)</span>' + (R.sub ? '<span><i class="lg-syoy"></i>소매 구독자 순증(명, 오른쪽 축 · 회사 발표)</span>' : "") + "</div>" +
+      '<div class="tw"><table class="kt"><thead><tr><th>분기</th>' + Q.map(function (q) { return "<th>" + q[0] + "</th>"; }).join("") + "</tr></thead><tbody>" +
+      tr("불만 리뷰(건)", function (q) { return "<b>" + nf(q[1]) + "</b>"; }) + tr("전체 리뷰(건)", function (q) { return nf(q[2]); }) +
+      (R.sub ? tr("구독자 순증(명)", function (q) { return sub[q[0]] == null ? "—" : nf(sub[q[0]]); }) : "") +
+      (R.tags || []).map(function (t) { return tr("└ " + esc(t), function (q) { return z(q[3][t]); }); }).join("") + "</tbody></table></div>" +
+      '<p class="hint">별점 3개 이하이면서 유료·구독·멤버십 같은 낱말이 있는 리뷰를 셈. 「└」는 불만이 가리킨 기능이고, 한 리뷰가 여러 기능을 말하면 겹쳐 셈. 건수가 적어 방향만 봄. 낱말은 지난 결과를 알고 정한 것이라, 앞으로 맞는지는 지금부터 확인.</p>' +
+      '<div class="tw"><table class="kt"><thead><tr><th>최근 불만 리뷰</th><th>별점</th><th>가리킨 기능</th></tr></thead><tbody>' + (R.last || []).map(function (r) { return '<tr><td class="mono">' + esc(r[0]) + '</td><td class="mono">' + r[1] + "</td><td>" + (r[2].length ? esc(r[2].join(" · ")) : "유료화 전반") + "</td></tr>"; }).join("") + "</tbody></table></div></div></section>";
+  }
+  function drawRev(co) {   // 분기 막대(불만 건수) + 흰 꺾은선(구독자 순증)
+    var host = document.getElementById("revw"), R = co.rev; if (!host || !R || !R.q) return;
+    var Q = R.q.slice(innerWidth < 700 ? -6 : -12), sub = {}; (R.sub || []).forEach(function (s, i, a) { if (i) sub[s[0]] = s[1] - a[i - 1][1]; });
+    var W = Math.max(320, host.clientWidth), H = W < 600 ? 250 : 300, pL = 40, pR = 52, top = 30, base = H - 28, h = base - top, bw = (W - pL - pR) / Q.length;
+    var mx = Math.max.apply(null, Q.map(function (q) { return q[1]; }).concat([4])) * 1.2, sv0 = Q.map(function (q) { return sub[q[0]]; }).filter(function (v) { return v != null; }), sm = Math.max.apply(null, sv0.concat([1])) * 1.2;
+    var Y = function (v) { return base - v / mx * h; }, Z = function (v) { return base - v / sm * h; }, X = function (i) { return pL + bw * (i + 0.5); };
+    var svg = el("svg", { viewBox: "0 0 " + W + " " + H, width: W, height: H }), gg = el("g", { "class": "g-grid" }, svg), ga = el("g", { "class": "g-ax" }, svg);
+    nice(0, mx, 4).forEach(function (v) { if (v > mx) return; el("line", { x1: pL, x2: W - pR, y1: Y(v), y2: Y(v) }, gg); txt(ga, pL - 6, Y(v) + 3.5, nf(v), null, "end"); });
+    if (sv0.length) { nice(0, sm, 4).forEach(function (v) { if (v <= sm) txt(ga, W - pR + 6, Z(v) + 3.5, nf(v), "yax", "start"); }); txt(ga, W - pR + 6, top - 14, "명", "sub-ax", "start"); }
+    txt(ga, pL - 6, top - 14, "건", "sub-ax", "end");
+    Q.forEach(function (q, i) {
+      el("rect", { x: X(i) - bw * 0.36, y: Y(q[1]), width: bw * 0.72, height: base - Y(q[1]), rx: 2, fill: "var(--b1)", "class": "grow" }, svg);
+      txt(ga, X(i), base + 17, q[0], "q-lab" + (i === Q.length - 1 ? " cur" : ""), "middle");
+    });
+    var L = Q.map(function (q, i) { return sub[q[0]] == null ? null : { x: X(i), v: sub[q[0]] }; }).filter(Boolean);
+    if (L.length > 1) el("path", { d: L.map(function (d, i) { return (i ? "L" : "M") + d.x.toFixed(1) + "," + Z(d.v).toFixed(1); }).join(""), fill: "none", stroke: "#FFFFFF", "stroke-width": 2, "class": "draw" }, svg);
+    L.forEach(function (d) { el("circle", { cx: d.x, cy: Z(d.v), r: 3.5, fill: "#FFFFFF", stroke: "var(--panel)", "stroke-width": 1.5 }, svg); });
+    Q.forEach(function (q, i) {
+      var r = el("rect", { x: X(i) - bw / 2, y: top, width: bw, height: h, fill: "transparent" }, svg);
+      r.addEventListener("mousemove", function (ev) { showTip("<h5>" + q[0] + (i === Q.length - 1 ? "<span>진행 중</span>" : "") + "</h5>" + row("불만 리뷰", nf(q[1]) + "건", "ind") + row("전체 리뷰", nf(q[2]) + "건") + (sub[q[0]] != null ? row("구독자 순증", nf(sub[q[0]]) + "명") : "") + Object.keys(q[3]).map(function (t) { return row("└ " + t, nf(q[3][t]) + "건"); }).join(""), ev); });
+      r.addEventListener("mouseleave", hideTip);
+    });
+    host.innerHTML = ""; host.appendChild(svg);
+  }
 
   /* ---------- 구글트렌드 묶음(2026-12-07 사용자: 「트렌드 전체를 카드로 선행지표 바로 밑」 「겹쳐 볼 지표는 트렌드 토글로 선택」) ---------- */
   function trendsOf(co) { return co.lead.items.filter(function (x) { return x.kind === "trends" && x.pts && x.pts.length; }); }
@@ -1309,7 +1350,7 @@
       "<tr><td>매출 YoY</td>" + qq.map(function (q) { var v = yoy(co, "sales", q); return '<td class="mono ' + ud(v) + '">' + pct(v) + "</td>"; }).join("") + "</tr>" +
       (co.series.cons ? "<tr><td>컨설턴트 수(분기말)</td>" + qq.map(function (q) { return '<td class="mono">' + nf(sv(co, "cons", q)) + "</td>"; }).join("") + "</tr>" +
       "<tr><td>인당 월매출(만엔)</td>" + qq.map(function (q) { return '<td class="mono">' + nf(ph(co, q), 1) + "</td>"; }).join("") + "</tr>" : "") +
-      (function () { var it = co.lead.items[0]; return "<tr><td>" + esc(NM(it)) + " 1" + U(it) + "당 월매출(만엔)</td>" + qq.map(function (q) { var r = stat(co, it).rows.filter(function (x) { return x.q === q && x.n === 3; })[0]; return '<td class="mono">' + (r && r.ratio ? nf(r.ratio, 1) : "—") + "</td>"; }).join("") + "</tr>"; })() +
+      (function () { var it = co.lead.items[0]; return "<tr><td>" + esc(NM(it)) + " 1" + U(it) + "당 월매출(" + (co.pxu ? "만" + co.pxu : "만엔") + ")</td>" + qq.map(function (q) { var r = stat(co, it).rows.filter(function (x) { return x.q === q && x.n === 3; })[0]; return '<td class="mono">' + (r && r.ratio ? nf(r.ratio, 1) : "—") + "</td>"; }).join("") + "</tr>"; })() +
       (hasSga ? "<tr><td>판관비 YoY</td>" + qq.map(function (q) { return '<td class="mono">' + pct(yoy(co, "sga", q)) + "</td>"; }).join("") + "</tr>" : "") +
       "</tbody></table></div>" +
       '<p class="hint">결산단신·설명자료 숫자. 인당 월매출 = 분기 매출 ÷ (전 분기말 + 이번 분기말 컨설턴트)/2 ÷ 3. 회사 전망·가이던스는 선행지표로 쓰지 않습니다.</p></div></div>';
