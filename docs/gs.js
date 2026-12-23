@@ -115,9 +115,9 @@
     var x = ctx(S.key), small = !S.big, ph = W < 560, narrow = ph && !small, n0 = S.cats.length, from = 0;
     if (small) { var mx = { q: W < 370 ? 12 : 20, m: W < 370 ? 12 : 24 }[S.kind]; if (mx) from = Math.max(0, n0 - Math.max(mx + (n0 - 1 - S.last), 1)); }
     var cut = function (s) { return Object.assign({}, s, { v: s.v.slice(from) }); }, cats = S.cats.slice(from), bars = S.bars.map(cut), lines = S.lines.map(cut), top = S.top.map(cut), n = cats.length, last = S.last - from;
-    if (small && bars.length) top = [];   // 작은 그래프는 막대만 — 전년 대비·이익률은 머리글에
+    if (small && bars.length) top = top.filter(function (t) { return /이익률$/.test(t.n) && t.v.filter(ok).length > 1; });   // 작은 그래프는 막대만(전년 대비는 머리글에) — 이익률만은 막대 위에 선으로 늘 같이(2026-12-24 사용자)
     var sub = cats[last] ? endOf(cats[last], x) : null, date = sub == null ? "" : S.kind === "m" ? (x.me === sub ? pmd(x.md) : "") : x.e != null && Math.abs(x.e - sub) <= x.w ? pmd(x.d) : ""; if (S.date) date = pmd(S.date);
-    var F = 13, H = S.h ? S.h : small ? 240 : ph ? 380 : 520, u0 = (bars[0] || lines[0] || {}).u || "", endN = lines.length > 1, hasE = last < n - 1;
+    var F = 13, H = S.h ? S.h : small ? (top.length && bars.length || S.tall ? 292 : 240) : ph ? 380 : 520, u0 = (bars[0] || lines[0] || {}).u || "", endN = lines.length > 1, hasE = last < n - 1;
     /* 이슈 */
     var q = on() && x.is && /^[qmh]$/.test(S.kind) ? issue(cats, x) : null, bz = small || ph ? 13 : 15, bh = small ? 26 : 32, band = q ? bh + 14 : small ? 6 : 10;
     /* 세로 눈금 */
@@ -136,7 +136,7 @@
     var names = endN && !small && !ph, nmT = function (s, v) { return names ? cutT(s.n, Math.max(90, W * .16)) + " " + short(v, s.u) : short(v, s.u); };
     var mr = !lines.length ? (small || ph ? 8 : 16) : 0; lines.forEach(function (s) { var v = s.v[last]; if (ok(v)) mr = Math.max(mr, tw(nmT(s, v), F) + 18); }); mr = Math.ceil(mr || 16);
     var cw = (W - ml - mr) / n, X = function (i) { return ml + cw * (i + .5); };
-    var topH = top.length ? Math.round((H - band - 48) * (bars.length ? .28 : .42)) : 0, gap = topH ? 28 : 0, y0 = band + topH + gap + (topH ? 0 : 20), yb = H - (date ? (small ? 38 : 42) : 28);
+    var topH = top.length ? Math.round((H - band - 48) * (bars.length ? (small ? .32 : .28) : .42)) : 0, gap = topH ? 28 : 0, y0 = band + topH + gap + (topH ? 0 : 20), yb = H - (date ? (small ? 38 : 42) : 28);
     var Y = function (v) { return yb - (v - lo) / (hi - lo) * (yb - y0); };
     var o = "", T = function (tx, y, s, a) { a = a || {}; o += '<text x="' + tx.toFixed(1) + '" y="' + y.toFixed(1) + '" fill="' + (a.c || C.ax) + '" font-size="' + (a.z || 12) + '" font-weight="' + (a.w || 500) + '" text-anchor="' + (a.a || "start") + '"' + (a.h ? ' paint-order="stroke" stroke="' + C.bg + '" stroke-width="4" stroke-linejoin="round"' : "") + ">" + esc(s) + "</text>"; };
     var Ln = function (x1, y1, x2, y2, c, w, e) { o += '<line x1="' + x1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y1="' + y1.toFixed(1) + '" y2="' + y2.toFixed(1) + '" stroke="' + c + '" stroke-width="' + w + '" ' + (e || "") + "/>"; };

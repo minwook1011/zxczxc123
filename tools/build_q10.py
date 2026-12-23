@@ -841,6 +841,39 @@ def kr(codes, mode=""):
 
 
 # ==================== 새 결산만 ====================
+def jp_tail(codes=None):
+    """결산단신 XBRL 로 새 분기 단독 값을 못 만드는 회사(연간 도중 비연결→연결로 바뀜 · 발표 직후 XBRL 목록이 늦음)는
+    카부탄 3개월 결산표(kq.json — build_ann.py)의 매출·영업이익·순이익으로 끝을 잇는다. 나중에 XBRL 로 다시 만들어지면 그 값이 덮는다(2026-12-24)."""
+    kq, done = load(os.path.join(DATA, "jp", "kq.json"), {}) or {}, []
+    ix = (load(path("jp", "index"), {}) or {}).get("items") or {}
+    for c in codes if codes is not None else ix:
+        rows = kq.get(c)
+        d = load(path("jp", c), {}) if rows and c in ix else None
+        if not d or not d.get("q"):
+            continue
+        n0 = len(d["q"])
+        for lp, a, o, n, _d in rows:
+            m, z = re.match(r"(\d\d)\.(\d\d)-(\d\d)$", lp), d["q"][-1]
+            if not m or (int(m[3]) - int(m[2])) % 12 != 2 or a is None:
+                continue
+            e, b = (2000 + int(m[1]) + (m[3] < m[2])) * 12 + int(m[3]), int(z["e"][:4]) * 12 + int(z["e"][5:7])
+            y, q = int(z["p"][:2]), int(z["p"][3])
+            if e != b + 3:                     # 바로 다음 분기만 이어 붙임
+                continue
+            y, q = (y + 1, 1) if q == 4 else (y, q + 1)
+            d["q"].append({"p": f"{y:02d}.{q}Q", "e": f"{(e - 1) // 12}-{(e - 1) % 12 + 1:02d}", "s": a, "g": None, "sg": None, "o": o, "n": n, "x": 1})
+        if len(d["q"]) > n0:
+            d["q"], d["src"] = d["q"][-NQ:], "결산단신 XBRL · 최근 분기는 카부탄 3개월 결산표"
+            with open(path("jp", c) + ".part", "w", encoding="utf-8") as f:
+                json.dump(d, f, ensure_ascii=False, separators=(",", ":"))
+            os.replace(path("jp", c) + ".part", path("jp", c))
+            done.append(c)
+    if done:
+        index("jp", done)
+        log("끝 분기 이음 " + " ".join(done))
+    return done
+
+
 def fresh():
     """일본 = TDnet 공식 목록에서 마지막 실행 뒤 결산단신을 낸 회사 · 미국 = fs.json 최근 분기가 q10 보다 새것인 회사"""
     st = load(os.path.join(KEEP, "_fresh.json"), {}) or {}
@@ -849,6 +882,7 @@ def fresh():
     import kd_q_sync
     hit = sorted(kd_q_sync.recent_codes(set(jp_targets()), days))
     n = jp(hit, "fresh") if hit else 0
+    jp_tail()
     U = load(os.path.join(DATA, "us", "sc", "fs.json"), {}) or {}
     late = [t for t, q in U.items() if q and not t.startswith("_") and q[-1]["p"] > (((load(path("us", t), {}) or {}).get("q") or [{}])[-1].get("p") or "")]
     m = us(late) if late else 0
@@ -897,6 +931,8 @@ if __name__ == "__main__":
     cs = [x for x in A[1:] if not x.startswith("--")]
     if "--fresh" in A:
         fresh()
+    elif A[:1] == ["tail"]:
+        print(jp_tail(cs or None))
     elif A[:1] == ["jp"]:
         jp(cs, mode)
     elif A[:1] == ["us"]:

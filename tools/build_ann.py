@@ -54,6 +54,8 @@ def main(a):
         U |= stage2_codes()
     except Exception as e:
         print(f"2단계 회사 못 더함: {e}")
+    Q = load(os.path.join(JP, "q10", "index.json")).get("items", {})      # 기업 창이 있는 회사 전부(2026-12-24 사용자 — 최근 분기 밑 발표일이 603곳 비어 있었음)
+    U |= {c for c in Q if re.fullmatch(r"[0-9][0-9A-Z]{3}", c)} | {f[:-5] for f in os.listdir(os.path.join(JP, "kd")) if re.fullmatch(r"[0-9][0-9A-Z]{3}\.json", f)}
     ann, kq, cal = load(ANN) or {"items": {}}, load(KQ), load(CAL).get("days", {})
     it = ann.setdefault("items", {})
     today = datetime.now(KST).date()
@@ -63,12 +65,28 @@ def main(a):
         if d <= t:
             for o in rows:
                 last_cal[o["c"]] = max(last_cal.get(o["c"], ""), d)
+    try:   # 며칠 사이 결산단신을 낸 회사(캘린더에 없어도) — 그날 바로
+        from kd_q_sync import recent_codes
+        filed = set(recent_codes(U, 4))
+    except Exception as e:
+        filed = set()
+        print(f"최근 결산단신 목록 못 봄: {e}")
+    week = (today - timedelta(days=5)).isoformat()
+    def newer(c, lp):   # 10년 분기 표가 발표일 기록보다 새 분기면 그날 바로 다시(캘린더에 없는 회사)
+        m = re.match(r"(\d\d)\.(\d\d)-(\d\d)$", lp or "")
+        try:
+            e = json.load(open(os.path.join(JP, "q10", c + ".json"), encoding="utf-8"))["q"][-1]["e"]
+        except (OSError, ValueError, LookupError):
+            return False
+        return not m or e[:7] > f"{2000 + int(m[1]) + (m[3] < m[2])}-{m[3]}"
     def due(c):
         x = it.get(c)
         if "--all" in a or not x:
             return True
         lc = last_cal.get(c)
         if lc and (x.get("ld") or "") < lc and x.get("at") != t and lc >= (today - timedelta(days=10)).isoformat():
+            return True
+        if x.get("at") != t and x.get("ld") and (newer(c, x.get("lp")) or (c in filed and x["ld"] < week)):
             return True
         return (x.get("at") or "") < old
     todo = [c for c in sorted(U) if due(c)] if "--codes" not in a else a[a.index("--codes") + 1:]
@@ -80,7 +98,7 @@ def main(a):
         q = parse(h) if h else []
         if q:
             kq[c] = q
-            it[c] = {"ld": max(r[4] for r in q), "lp": max(q, key=lambda r: r[4])[0], "at": t}
+            it[c] = {"ld": max(r[4] for r in q), "lp": max(enumerate(q), key=lambda r: (r[1][4], r[0]))[1][0], "at": t}
             ok += 1
         else:
             it.setdefault(c, {})["at"] = t
@@ -90,6 +108,11 @@ def main(a):
             save(ann, kq, U)
         time.sleep(0.4)
     save(ann, kq, U)
+    try:
+        from build_q10 import jp_tail
+        jp_tail(todo)
+    except Exception as e:
+        print(f"10년 분기 끝 잇기 못 함: {e}")
     print(f"카부탄 결산 {len(todo)}곳 확인 · 받음 {ok} · 표 없음 {bad} · 최근 발표일 있는 종목 {sum(1 for x in it.values() if x.get('ld'))}/{len(U)}")
     return 0
 

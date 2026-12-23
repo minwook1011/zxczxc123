@@ -111,7 +111,7 @@
     if (!bars.length && !left.length) { left = top.filter(function (l) { return l.u === top[0].u; }); top = top.filter(function (l) { return left.indexOf(l) < 0; }); }
     var u0 = (bars[0] || left[0]).u, off = left.filter(function (l) { return l.u !== u0; }); left = left.filter(function (l) { return l.u === u0; }); top = off.concat(top);   // 단위가 다른 선은 위 칸으로
     var ser = function (s, ln) { return { n: s.l, u: s.u || "", yoy: s.yoy, au: s.amt, v: rows.map(function (r) { return ln && r.plan && !s.plan ? null : n(r[s.k]); }), amt: s.amt ? rows.map(function (r) { return n(r[s.k + "$"]); }) : null }; };   // 계획 칸에는 선을 잇지 않는다
-    return GS.fig({ key: ch.key, t: ch.t, def: ch.def, src: ch.src, big: big, stack: ch.stack, min: ch.min, max: ch.max, base: u0 === "전년=100" ? 100 : null,
+    return GS.fig({ key: ch.key, tall: ch.tall, t: ch.t, def: ch.def, src: ch.src, big: big, stack: ch.stack, min: ch.min, max: ch.max, base: u0 === "전년=100" ? 100 : null,
       cats: rows.map(function (r) { var x = String(r[xk]) + (ch.xs || ""); return { x: x, e: r.e, est: r.plan ? (/목표|예상|예측|추정/.exec(x) || [ch.mutedL || "계획"])[0] : ch.muted && r[ch.muted] ? ch.mutedL || "중간" : null }; }),
       bars: bars.map(function (s) { return ser(s); }), lines: left.map(function (s) { return ser(s, 1); }), top: top.map(function (s) { return ser(s, 1); }) });
   }
@@ -180,6 +180,21 @@
   function annual(c, rows, src) { if (PERF[c] && rows.length > 1) { PERF[c].a = yoyA(rows); PERF[c].as = src; perf(null, c); } }   // 연간 자료가 따로 있는 회사(한국 DART 10년)
   var PERF = {}, DOC = {};
   var PT = /^(연간 |분기 )?(매출액|매출수익|매출|영업이익)$/;
+  /* 영업이익 그래프에는 늘 영업이익률을 같이(2026-12-24 사용자) — 부문 이익은 이름이 짝이 되는 부문 매출이 자료에 있을 때만. 새 회사도 자동 */
+  function margins(doc) {
+    var PF = /(영업이익|사업이익|부문 ?이익|세그먼트 ?이익|이익)$/, cut = function (t) { return String(t || "").replace(/\([^)]*\)$/, "").trim(); };
+    var base = function (t) { return t.replace(/\s|분기|연간|사업|부문|세그먼트/g, ""); }, S = {}, T = doc.tables || {};
+    (doc.charts || []).forEach(function (c) { var b = c.bars || [], t = cut(c.t); if (b.length === 1 && /매출액?$/.test(t)) S[c.d + "|" + base(t.replace(/매출액?$/, ""))] = b[0]; });
+    (doc.charts || []).forEach(function (c) {
+      var b = c.bars || [], t = cut(c.t), L = c.lines || [], P, s;
+      if (c.table || c.map || L.some(function (l) { return /률/.test(l.l || ""); }) || /총이익|순이익|경상|투자이익|공헌|1인당|1명당|세전|증감|률/.test(t)) return;
+      if (b.length === 1 && PF.test(t)) { P = b[0]; var B = base(t.replace(PF, "")); s = /^(코어|조정|Non-GAAP)?$/.test(B) && T[c.d] ? { k: "sales", u: P.u } : S[c.d + "|" + B]; }
+      else if (b.length === 2 && !L.length && /매출/.test(b[0].l || "") && /이익/.test(b[1].l || "") && !/매출/.test(b[1].l)) { s = b[0]; P = b[1]; }
+      if (!P || !s || s.u !== P.u || s.k === P.k) return;
+      var m = "_m_" + P.k, N = 0; (T[c.d] || []).forEach(function (r) { if (r[m] == null && r[s.k] > 0 && n(r[P.k]) != null) r[m] = Math.round(r[P.k] / r[s.k] * 1000) / 10; if (r[m] != null) N++; });
+      if (N > 1) c.lines = L.filter(function (l) { return !/_yoy$|YoY|전년/.test(l.k + l.l); }).concat([{ k: m, l: /영업|사업/.test(t) ? "영업이익률" : "이익률", u: "%", yoy: 0, r: 1 }]);
+    });
+  }
   function isPerf(c) { return (c.d === "q" || c.d === "a") && PT.test(c.t || "") && !c.table && !c.map; }
   /* 매출액·영업이익 그래프(분기·연간) — 분기 재무제표(cofin.js)가 그려질 때마다 같이. 자료 파일이 없는 회사·한국·미국도 똑같이 나온다 */
   function perf(el, c, rows, opt) {
@@ -187,9 +202,9 @@
     var P = PERF[c]; if (!P || !P.el.isConnected) return;
     if (P.opt.m === "jp" && !Y10) y10().then(function () { perf(null, c); });
     var o = P.opt, u = o.unit || "억엔", op = "영업이익", src = o.src || "분기 재무제표와 같음", d = DOC[c], act = P.rows.filter(function (r) { return !r.plan; });
-    var q = act.map(function (r) { return { x: r.p, e: r.e, sales: r.s, op: r.o, sales_yoy: r.ys, op_yoy: r.yo, net: r.n, net_yoy: r.yn }; }), a = P.a || (d && (d.tables.a || []).length ? d.tables.a : o.m === "jp" && Y10 ? front(years(act), Y10[c]) : years(act)), cut = a.some(function (r) { return r.plan; });
-    var mk = function (t, k, yk, yl, tb, yoy) { var y = tb === a; return { t: t, key: (o.m || "jp") + ":" + c, d: y ? "a" : "q", bars: [{ k: k, l: k === "op" ? op : k === "net" ? "순이익" : "매출액", u: u }], lines: [{ k: yk, l: yl, u: "%", yoy: yoy, r: 1 }], muted: y && cut ? "plan" : null, src: y && P.as ? P.as : src + (y && !d ? " · 분기 넷을 더한 값" : ""), _r: tb }; };
-    var L = [mk("분기 매출액", "sales", "sales_yoy", "전년 대비", q, 1), mk("분기 " + op, "op", "op_yoy", "전년 대비", q, 1)];
+    var q = act.map(function (r) { return { x: r.p, e: r.e, sales: r.s, op: r.o, sales_yoy: r.ys, op_yoy: r.yo, net: r.n, net_yoy: r.yn, opm: r.s > 0 && r.o != null ? Math.round(r.o / r.s * 1000) / 10 : null }; }), a = P.a || (d && (d.tables.a || []).length ? d.tables.a : o.m === "jp" && Y10 ? front(years(act), Y10[c]) : years(act)), cut = a.some(function (r) { return r.plan; });
+    var mk = function (t, k, yk, yl, tb, yoy) { var y = tb === a; return { t: t, tall: !o.ob, key: (o.m || "jp") + ":" + c, d: y ? "a" : "q", bars: [{ k: k, l: k === "op" ? op : k === "net" ? "순이익" : "매출액", u: u }], lines: [{ k: yk, l: yl, u: "%", yoy: yoy, r: 1 }], muted: y && cut ? "plan" : null, src: y && P.as ? P.as : src + (y && !d ? " · 분기 넷을 더한 값" : ""), _r: tb }; };
+    var L = [mk("분기 매출액", "sales", "sales_yoy", "전년 대비", q, 1), mk("분기 " + op, "op", "opm", op + "률", q, 0)];   // 영업이익 그래프에는 늘 영업이익률(2026-12-24 사용자) — 전년 대비는 머리글에 자동으로
     if (a.length > 1) L.push(mk("연간 매출액", "sales", "sales_yoy", "전년 대비", a, 1), mk("연간 " + op, "op", "opm", op + "률", a, 0));
     if (o.ob) L = L.map(function (c2) { return c2.bars[0].k !== "op" ? c2 : c2.d === "a" ? mk("연간 순이익", "net", "net_yoy", "전년 대비", a, 1) : mk("분기 순이익", "net", "net_yoy", "전년 대비", q, 1); });   // 영업이익을 공시하지 않는 미국 회사 — 세전이익 대신 순이익
     P.el.innerHTML = '<div class="kd-grid two">' + L.map(function (c2) { return card(c2, c2._r, o.name); }).join("") + "</div>";
@@ -290,7 +305,7 @@
         if (m !== "jp") return Object.assign({ m: m }, doc);
         // 10년 분기 파일이 있으면 앞을 늘린다 — 새로 넣는 회사도 자동
         return (window.COFIN && COFIN.q10 ? COFIN.q10("jp", c) : Promise.resolve(null)).then(function (d) { return y10().then(function (y) { return k10(c).then(function (x) { return (d && d.q && d.q.length) || x ? extend(doc, (d && d.q) || [], y[c], x) : doc; }); }); });
-      }).then(function (doc) { DOC[c] = doc; perf(null, c); draw(doc, keyEl, mainEl, Object.assign({ c: c }, opt));
+      }).then(function (doc) { DOC[c] = doc; margins(doc); perf(null, c); draw(doc, keyEl, mainEl, Object.assign({ c: c }, opt));
         if (opt && opt.nomo && keyEl && (doc.tables.q || []).length) {   // 월차 창에는 분기 재무제표가 없어 여기서 그린다
           var g = document.createElement("div"); g.className = "cf-g"; keyEl.parentNode.insertBefore(g, keyEl);
           perf(g, c, doc.tables.q.filter(function (r) { return !r.plan; }).map(function (r) { return { p: r.x, s: r.sales, o: r.op, ys: r.sales_yoy, yo: r.op_yoy }; }), { name: doc.n, src: "결산단신" });
