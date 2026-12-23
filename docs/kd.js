@@ -10,7 +10,7 @@
   function fmt(v, u) {
     if (v == null) return "—";
     var a = Math.abs(v), d = u === "%" || u === "개월" || (a < 100 && v % 1) ? (a < 10 && u !== "%" ? 2 : 1) : 0;
-    if ((u === "억엔" || u === "억달러") && a < 100) d = 2;
+    if (/^억/.test(u) && a < 100) d = 2;
     return v.toLocaleString("ko-KR", { minimumFractionDigits: d, maximumFractionDigits: d });
   }
   function mtable(ch, rows, big) {   // 표 차트(table:1, 2026-11-16 사용자 — 월차 24개월 표) — 행 = 달(최신 위), 열 = cols[{k,l,u}]
@@ -236,7 +236,7 @@
         sg: n(r.sga) != null ? n(r.sga) : gp != null && op != null ? gp - op : null,
         sy: n(r.sales_yoy), oy: n(r.op_yoy) != null ? n(r.op_yoy) : op != null && pop > 0 ? (op / pop - 1) * 100 : null };
     });
-    return '<div class="dsec"><span>연간 재무제표</span><span class="hint">' + (doc.m === "us" ? "억달러 · 회계연도" : "억엔 · 옅은 열 = 회사 계획") + '</span>' + (window.COFIN ? COFIN.btn() : "") + "</div>" + window.FTABLE(cols, { unit: doc.m === "us" ? "억달러" : "억엔", det: doc.annual_detail }) +
+    return '<div class="dsec"><span>연간 재무제표</span><span class="hint">' + (doc.m === "us" ? (doc.unit || "금액 억달러").replace("금액 ", "") + " · 회계연도" : "억엔 · 옅은 열 = 회사 계획") + '</span>' + (window.COFIN ? COFIN.btn() : "") + "</div>" + window.FTABLE(cols, { unit: doc.m === "us" ? (doc.unit || "금액 억달러").replace("금액 ", "") : "억엔", det: doc.annual_detail }) +
       '<p class="kd-src">출처: ' + esc(doc.annual_src || "") + "</p>";
   }
 

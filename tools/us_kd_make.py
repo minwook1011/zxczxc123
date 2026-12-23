@@ -55,13 +55,16 @@ def col(c):
     return (m[1], m[2], int(m[3])) if m else None
 
 
-def tables(tk):
+CUR = {"USD": "억달러", "EUR": "억유로", "TWD": "억대만달러", "CAD": "억캐나다달러", "DKK": "억덴마크크로네", "CNY": "억위안", "RUB": "억루블"}
+
+
+def tables(tk, cur="USD"):
     """{축: {"rev": {줄: {(시작, 끝, 개월): 값}}, "op": …, "tot": {…}, "opt": {…}}} — 최신 공시가 먼저, 빈 칸만 옛 응답으로"""
     out = {}
     fs = sorted(glob.glob(os.path.join(WIKI, tk.replace(".", "-") + "__*.json")), key=lambda f: ("annual" not in f, f), reverse=True)
     for f in fs:
         d = load(f, {})
-        if d.get("unit") not in ("USD", None):
+        if d.get("unit") not in (cur, None):
             continue
         for ax, _, _ in AX:
             t = d.get(ax)
@@ -81,11 +84,11 @@ def tables(tk):
                 for c, v in zip(cols, s.get("total") or []):
                     if c and v is not None:
                         o[tt].setdefault(c, v)
-    crossed(tk, fs, out)
+    crossed(tk, fs, out, cur)
     return out
 
 
-def crossed(tk, fs, out):
+def crossed(tk, fs, out, cur):
     """한 축 표에 없는 기간을 두 축 교차표(부문×제품…)의 합으로 메운다 — 줄마다 겹치는 기간 2개 이상이 모두 맞고, 전체 합이 전사 매출과 1% 안일 때만"""
     sal = {}
     for r in (load(os.path.join(DUS, "q10", tk + ".json"), {}) or {}).get("q", []):
@@ -93,7 +96,7 @@ def crossed(tk, fs, out):
             sal[r["e"]] = r["s"] * 1e8
     for f in fs:
         d = load(f, {})
-        if d.get("unit") not in ("USD", None):
+        if d.get("unit") not in (cur, None):
             continue
         for key, t in (d.get("cross") or {}).items():
             ab = key.split("×")
@@ -497,10 +500,22 @@ def recent(rows, k, n):
     return any(r.get(k) not in (None, 0) for r in rows[-n:])
 
 
+OTHER = {"ASM"}      # 사이트는 ASM인터내셔널(네덜란드 상장), SEC 의 ASM 은 아비노(광산) — 다른 회사라 넣지 않는다
+START = {"NBIS": "2023"}      # 2022년까지는 분할 전 얀덱스 숫자
+
+
 def one(tk, meta, dic):
+    if tk in OTHER:
+        return None
     f = load(os.path.join(KEEP, tk + ".json.gz"))
+    if f and tk in START:
+        f["a"] = [r for r in f["a"] if r["end"] >= START[tk]]
     q10 = load(os.path.join(DUS, "q10", tk + ".json"), {}) or {}
-    tb = tables(tk)
+    cur = (f or {}).get("cur") or "USD"
+    cur0 = not q10.get("q")      # 스크리닝 분기 표가 없는 외국 회사
+    if not q10.get("q") and any(r.get("sales") for r in (f or {}).get("q", [])):
+        q10 = {"q": [{"p": r["x"], "e": r["e"], **{a: amt(r.get(b)) for a, b in (("s", "sales"), ("g", "gp"), ("sg", "sga"), ("o", "op"), ("n", "net"))}} for r in f["q"]]}
+    tb = tables(tk, cur)
     if not f and not tb:
         return None
     ends = {r["end"]: r for r in (f or {}).get("q", [])}
@@ -563,11 +578,13 @@ def one(tk, meta, dic):
         r["opm"] = pc(r.get("op"), r["sales"])
         if p:
             r["sales_yoy"], r["op_yoy"], r["net_yoy"] = rate(r["sales"], p["sales"]), rate(r.get("op"), p.get("op")), rate(r.get("net"), p.get("net"))
+    if len(q) < 4 and len(a) > 1:      # 분기 숫자가 어쩌다 한둘만 있는 연간 공시 회사
+        q = []
     if q:
         T["q"] = q
     if len(y) > 1:
         T["y"] = y
-    if len(a) > 1 and good >= 1 and bad <= 1:
+    if len(a) > 1 and (good >= 1 and bad <= 1 or not q or (not good and not bad and cur0)):
         T["a"] = [{k: v for k, v in r.items() if v is not None} for r in a]
     S = "분기 보고서(SEC)"
     SY = "연간 보고서(SEC) · 회계연도"
@@ -587,6 +604,13 @@ def one(tk, meta, dic):
         if df:
             c["def"] = df
         C.append(c)
+    if not q and len(a) > 1:      # 1년에 한 번만 숫자를 내는 외국 회사 — 연간 그림을 대신 넣는다
+        n0 = len(C)
+        for sec, t, k, ls, d in (("실적 추이", "연간 이익률", "opm", [B("opm", "영업이익률", "%")], "a"),):
+            if cnt(a, k) >= 2:
+                C.append({"sec": sec, "t": t, "d": d, "lines": ls, "src": SY})
+        for sec, t, k, lab in (("현금흐름", "연간 영업현금흐름", "ocf", "영업현금흐름"), ("재무", "현금(연말)", "cash", "현금·단기투자"), ("재무", "재고자산(연말)", "inventory", "재고"), ("재무", "자기자본(연말)", "equity", "자기자본"), ("투자", "연간 감가상각비", "da", "감가상각비")):
+            add(sec, t, k, [B(k, lab)], d="y")
     fin = cnt(q, "nii") >= 8 and recent(q, "nii", 6) and cnt(q, "deps") >= 8
     if fin:
         add("은행", "순이자이익", "nii", [B("nii", "순이자이익")], [Y("nii")])
@@ -628,8 +652,11 @@ def one(tk, meta, dic):
         return None
     lq = (q or [{}])[-1].get("x") or max((r["x"] for t in T.values() for r in t if "Q" in r["x"]), default="")
     fm = int(fye[-1][5:7]) if fye else None
-    return {"c": tk, "m": "us", "n": meta.get("name") or tk, "asof": datetime.now(KST).strftime("%Y-%m-%d"), "latest": lq or "연간", "unit": "금액 억달러",
+    doc = {"c": tk, "m": "us", "n": meta.get("name") or tk, "asof": datetime.now(KST).strftime("%Y-%m-%d"), "latest": lq or "연간", "unit": "금액 억달러",
             "annual_src": "연간 보고서(SEC)" + (f" · {int(xq(fye[-1])[2][5:7])}월 결산" if fye else ""), "tables": T, "charts": C}
+    if cur != "USD":
+        doc = json.loads(json.dumps(doc, ensure_ascii=False).replace("억달러", CUR.get(cur, "억" + cur)))
+    return doc
 
 
 def work(a):

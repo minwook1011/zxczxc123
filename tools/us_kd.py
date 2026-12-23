@@ -85,7 +85,7 @@ def ciks():
 
 
 # scr.json 에 등록번호가 없는 외국 회사(위키 us_financials 응답의 cik 로 확인한 것만 넣는다)
-EXTRA_CIK = {"CAMT": "0001109138"}
+EXTRA_CIK = {"CAMT": "0001109138", "BN": "0001001085"}      # BN 은 새 법인 번호에 숫자가 아직 없어 옛 번호
 PRED = {"XOM": "0000034088"}      # 새 법인으로 바뀐 회사 — 옛 법인 공시를 앞에 이어 붙인다
 
 
@@ -137,6 +137,46 @@ def annual(d, tags):
 REV_A = ["Revenues", "RevenueFromContractWithCustomerExcludingAssessedTax", "RevenueFromContractWithCustomerIncludingAssessedTax", "SalesRevenueNet", "SalesRevenueGoodsNet"]
 
 
+# 국제회계기준(IFRS) 태그 → 같은 뜻의 미국 태그. 앞이 본
+IFRS = {
+    "Revenues": ["Revenue", "RevenueFromContractsWithCustomers"], "NetIncomeLoss": ["ProfitLossAttributableToOwnersOfParent", "ProfitLoss"], "ProfitLoss": ["ProfitLoss"],
+    "GrossProfit": ["GrossProfit"], "OperatingIncomeLoss": ["ProfitLossFromOperatingActivities"], "SellingGeneralAndAdministrativeExpense": ["SellingGeneralAndAdministrativeExpense"],
+    "NetCashProvidedByUsedInOperatingActivities": ["CashFlowsFromUsedInOperatingActivities"],
+    "PaymentsToAcquirePropertyPlantAndEquipment": ["PurchaseOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities"],
+    "ResearchAndDevelopmentExpense": ["ResearchAndDevelopmentExpense"], "DepreciationDepletionAndAmortization": ["AdjustmentsForDepreciationAndAmortisationExpense", "DepreciationAndAmortisationExpense"],
+    "ShareBasedCompensation": ["AdjustmentsForSharebasedPayments", "ExpenseFromSharebasedPaymentTransactionsWithEmployees"],
+    "PaymentsForRepurchaseOfCommonStock": ["PaymentsToAcquireOrRedeemEntitysShares", "PurchaseOfTreasuryShares"],
+    "PaymentsOfDividends": ["DividendsPaidToEquityHoldersOfParentClassifiedAsFinancingActivities", "DividendsPaidClassifiedAsFinancingActivities"],
+    "CashAndCashEquivalentsAtCarryingValue": ["CashAndCashEquivalents"], "InventoryNet": ["Inventories"], "AccountsReceivableNetCurrent": ["CurrentTradeReceivables", "TradeAndOtherCurrentReceivables"],
+    "StockholdersEquity": ["EquityAttributableToOwnersOfParent", "Equity"], "Assets": ["Assets"], "LongTermDebtNoncurrent": ["NoncurrentPortionOfNoncurrentBorrowings", "LongtermBorrowings", "NoncurrentPortionOfNoncurrentBondsIssued"],
+    "ContractWithCustomerLiability": ["ContractLiabilities"], "ContractWithCustomerLiabilityCurrent": ["CurrentContractLiabilities"],
+}
+
+
+def own(d):
+    """달러가 아닌 통화·IFRS 로 내는 회사 → 같은 틀로 바꾸고 통화를 돌려준다(환산 없음, 회사가 적은 통화 그대로)"""
+    fs = d.get("facts") or {}
+    g = fs.get("us-gaap") or {}
+
+    def cur(x):
+        u = ((x or {}).get("Assets") or {}).get("units") or {}
+        return max(u, key=lambda k: (max(z["end"] for z in u[k]), len(u[k])), default=None)
+    c, ci = cur(g), cur(fs.get("ifrs-full"))
+    late = lambda x, k: max(z["end"] for z in x["Assets"]["units"][k])
+    if ci and (not c or late(fs["ifrs-full"], ci) > late(g, c)):
+        f, c = fs["ifrs-full"], ci
+        g = {}
+        for k, tags in IFRS.items():
+            got = [f[t]["units"][c] for t in tags if c in (f.get(t) or {}).get("units", {})]
+            if got:
+                g[k] = {"units": {c: max(got, key=lambda v: (max(z["end"] for z in v), len(v)))}}
+        fs["us-gaap"] = g
+    if c and c != "USD":
+        for x in g.values():
+            x["units"] = {"USD": x["units"][c]} if c in x["units"] else {}
+    return c or "USD"
+
+
 def one_facts(t, cik):
     q10 = load(os.path.join(DUS, "q10", t + ".json"), {}) or {}
     d = US.sec_get(f"https://data.sec.gov/api/xbrl/companyfacts/CIK{int(cik):010d}.json")
@@ -149,6 +189,7 @@ def one_facts(t, cik):
             u = g.setdefault(tag, {**x, "units": {}})["units"]
             for k, v in x["units"].items():
                 u[k] = v + u.get(k, [])
+    cur = own(d)
     if not ((d.get("facts") or {}).get("us-gaap")):
         return "us-gaap 없음"
     # 분기 끝 날짜: 순이익·매출·영업현금흐름의 분기 끝
@@ -158,15 +199,18 @@ def one_facts(t, cik):
             if not any(abs((D(e) - D(x)).days) <= 10 for x in base):
                 base[e] = 1
     ends = sorted(base)[-44:]
-    if not ends:
+    if not ends and not annual(d, ["NetIncomeLoss", "ProfitLoss"]):
         return "분기 없음"
-    mon, lab = Q10.us_ends(ends), US.labels(ends)
+    mon, lab = (Q10.us_ends(ends), US.labels(ends)) if ends else ({}, {})
     byp = {r["e"]: r["p"] for r in q10.get("q", [])}
     rows = {}
     for e in ends:
         p = byp.get(mon[e]) or US.fs_p(lab[e])
         rows[e] = {"x": p, "e": mon[e], "end": e}
     F = {}
+    if ends and not q10.get("q"):      # 스크리닝 분기 표가 없는 회사는 매출·이익도 여기서
+        for k, tags in (("sales", REV_A), ("op", ["OperatingIncomeLoss"]), ("gp", ["GrossProfit"]), ("sga", ["SellingGeneralAndAdministrativeExpense"]), ("net", ["NetIncomeLoss", "ProfitLoss"])):
+            F[k] = US.snap(US.merge(tags, d), ends)
     for k, tags in FLOW.items():
         F[k] = US.snap(US.merge(tags, d), ends)
     for k, tags in STOCK.items():
@@ -199,7 +243,7 @@ def one_facts(t, cik):
                 r[k] = v
         ya.append(r)
     os.makedirs(KEEP, exist_ok=True)
-    o = {"t": t, "cik": cik, "at": datetime.now(KST).strftime("%Y-%m-%d"), "q": [rows[e] for e in ends], "a": ya}
+    o = {"t": t, "cik": cik, "cur": cur, "at": datetime.now(KST).strftime("%Y-%m-%d"), "q": [rows[e] for e in ends], "a": ya}
     with gzip.open(os.path.join(KEEP, t + ".json.gz"), "wb") as f:
         f.write(json.dumps(o, ensure_ascii=False).encode())
     return ""
