@@ -793,6 +793,7 @@
       fav: function (c) { return !!FAV[c]; },
       toggle: favTg
     });
+    lvKick();
   }
   /* ---------- 일본 소비재 — 소형주까지 소비하는 모든 업종을 분류해 훑어보는 칸(2026-10-30 사용자). data/jp/consumer_all.json ---------- */
   S.ccat = ""; S.cq = "";
@@ -897,7 +898,7 @@
     app.querySelectorAll("#ccats button").forEach(function (b) { b.onclick = function () { S.ccat = b.dataset.cc; renderCon(); }; });
     var cq = document.getElementById("cq");
     function cgo() { S.cq = cq.value; renderCon(); var n = document.getElementById("cq"); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }
-    typing(cq, cgo);
+    typing(cq, cgo); lvKick();
     app.querySelectorAll("[data-cp]").forEach(function (tr) { tr.onclick = function () { var c = tr.dataset.cp; window.PXC && PXC.open(c, (it[c] || {}).n || c, S.cos[c] ? function () { location.hash = "jp/c/" + c; } : null, "data/jp/pxall/"); }; });
   }
   /* ---------- 일본 주요 전 종목 실적 발표 캘린더 — JPX 決算発表予定日(2026-10-30 사용자). 한 번에 한 주(월~금), 주 단위로 넘김 ----------
@@ -1586,6 +1587,7 @@
       b.onclick = function () { togglePick(b.dataset.pc, b.dataset.pick); drawPanel(o, d); if (app.querySelector("#view")) render(); };
     });
     pin.querySelectorAll(".bm-bar i[data-w]").forEach(function (i) { i.style.width = i.dataset.w + "%"; });
+    lvKick();
     COFIN.px(document.getElementById("cf-px"), { m: MK.m, c: o.c, ann: o.pre ? null : o.d, line: d.px, big: bigPx(o.c, o.n, d.px) });
     COFIN.fs(document.getElementById("cf-fs"), { m: MK.m, c: o.c, n: o.n, rows: fsBase(o, d), unit: MK.big, note: FSNOTE[MK.m], xl: S.xl[o.c] ? MK.xl + o.c + ".xlsx?v=" + encodeURIComponent(S.xl[o.c]) : null });
     if (window.KD && !US) KD.mount(o.c, document.getElementById("kd-key"), document.getElementById("kd-main"));
@@ -1851,6 +1853,7 @@
       '<div class="dsec">기본 정보</div><div class="kmini">' + kv.map(function (k) { return "<div><span>" + k[0] + "</span><b>" + k[1] + "</b></div>"; }).join("") + "</div>" +
       '<p class="note">갱신 ' + esc(d.upd || "") + " · 개요·테마는 카부탄 일본어를 자동 번역</p>";
     document.getElementById("px").onclick = function () { location.hash = back(); };
+    lvKick();
     COFIN.px(document.getElementById("cf-px"), { m: "jp", c: c, ann: lq.d || null, line: d.px, big: bigPx(c, o.n, d.px) });
     COFIN.fs(document.getElementById("cf-fs"), { m: "jp", c: c, n: o.n, rows: fsBase(o, Object.assign({}, d, { qs: qs })), unit: "억엔", note: "분기는 달력 기준(26.3Q = 2026년 3분기 안에 끝난 분기)." });
     if (window.KD) KD.mount(c, document.getElementById("kd-key"), document.getElementById("kd-main"));
@@ -2359,8 +2362,61 @@
     bindView();
   }
   function rerender() { document.getElementById("view").innerHTML = body(); bindView(); }
+  /* ---------- 일본·미국 현재가(2026-12-23 사용자) — quote.js 로 받아 화면 자료를 고쳐 쓰고 다시 그린다. 장중 1분마다 ---------- */
+  var LV = { t: null, m: { jps: "jp", jp: "jp", jpsm: "jp", jpc: "jp", usa: "us" } };
+  function lvSets() {   // 지금 화면이 쓰는 자료 묶음과 칸 이름
+    var L = [], it = function (d) { return (d && d.items) || {}; };
+    if (S.mode === "jpsm") return [[it(S.sm), { px: "px", pd: "pd", mul: ["mc", "per"], ret: ["tm", "t3m", "ty", "ytd", "py", "c3"], day: "t1" }]];
+    if (S.mode === "jpc") return [[it(S.con), { px: "px", pd: "pd", mul: ["mc"], ret: ["ytd", "py"] }]];
+    var asof = S.mode === "usa" ? String((S.ua || {}).as_of || "") : null;
+    L.push([it(S.scr), { px: "px", pd: "pd", date: asof, mul: ["mc", "per"], ret: ["py", "ytd"] }]);
+    var qf = { px: "px", pd: "pd", mul: ["mc", "pe"], ret: ["tm", "t3m", "ty", "c1", "c3"], day: "t1" };
+    L.push([it(S.q3), qf]); if (S.mode !== "usa") L.push([it(S.q4), qf]);
+    L.push([it(S.px), { px: "px", pd: "d", mul: ["mc"], off: "off" }]);
+    if (S.mode === "usa") L.push([S.uidx || {}, { px: "price", pd: "date", mul: ["mcap", "per"], ret: ["chg1m", "r3", "r6", "r12"], day: "chg1d", off: "from_hi" }]);
+    return L;
+  }
+  function lvPaint(m) {
+    var v = app.querySelector("#view, .ls"), b = QUOTE.badge(m); if (!v || !b) return;
+    var e = v.querySelector(":scope > .lv-x"); if (!e) { e = document.createElement("p"); e.className = "lv-x"; v.insertBefore(e, v.firstChild); }
+    if (e.innerHTML !== b) e.innerHTML = b;
+    var sm = v.querySelector(".q3leg small"); if (sm) sm.textContent = sm.textContent.replace(/^주가 /, "3년 주가 그래프 ");
+  }
+  function lvDraw() {   // 가로로 민 자리를 지키며 다시 그림
+    var sc = [].map.call(app.querySelectorAll(".tblwrap, .tbl-wrap, .ls-x"), function (e) { return e.scrollLeft; }), y = window.scrollY;
+    if (S.mode === "jpsm") { S.sm = Object.assign({}, S.sm); renderSmall(); } else if (S.mode === "jpc") renderCon(); else rerender();
+    [].forEach.call(app.querySelectorAll(".tblwrap, .tbl-wrap, .ls-x"), function (e, i) { if (sc[i]) e.scrollLeft = sc[i]; });
+    if (window.scrollY !== y) window.scrollTo(0, y);
+  }
+  function lvPanel() {   // 열려 있는 기업 창의 종가·시총·PER 칸
+    var c = CUR && CUR.c, m = LV.m[S.mode], x = c && m && QUOTE.q(m, c), box = pin.querySelector(".kmini"); if (!x || !box || !panel.classList.contains("on")) return;
+    var r = (S.mode === "jpsm" ? (S.sm && S.sm.items || {}) : (S.scr && S.scr.items || {}))[c] || {}, live = r._p === x.p, big = m === "us" ? ucap : function (v) { return v >= 10000 ? num(v / 10000, 2) + "조엔" : num(v, v < 100 ? 1 : 0) + "억엔"; };
+    [].forEach.call(box.children, function (d) {
+      var s = d.firstChild, b = d.lastChild, k = s.dataset.k || (s.dataset.k = s.textContent);
+      if (k === "종가" || k === "현재가") { s.textContent = QUOTE.open(m) ? "현재가" : "종가"; b.innerHTML = (m === "us" ? "$" + num(x.p, 2) : num(x.p, x.p < 100 ? 1 : 0) + "엔") + " <small>" + pct(Math.round(x.ch * 10) / 10) + "</small>"; }
+      else if (k === "1일") b.innerHTML = pct(Math.round(x.ch * 10) / 10);
+      else if (live && k === "시가총액" && r.mc != null) b.textContent = big(r.mc);
+      else if (live && /^PER/.test(k) && r.per != null) b.textContent = r.per < 0 ? "적자" : r.per.toFixed(1) + "배";
+    });
+  }
+  function lvRun() {
+    var m = LV.m[S.mode], md = S.mode; if (!window.QUOTE || !m || document.hidden || (m === "jp" ? !S.ready : !S.usReady)) return;
+    var L = lvSets(), set = {}; L.forEach(function (x) { Object.keys(x[0]).forEach(function (c) { set[c] = 1; }); }); if (CUR && CUR.c) set[CUR.c] = 1;
+    var codes = Object.keys(set); if (!codes.length) return;
+    QUOTE.load(m, codes).then(function (ok) {
+      if (!ok || S.mode !== md) return;
+      var a = document.activeElement, busy = (a && app.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) || app.querySelector(".dragging"), n = 0;
+      if (!busy) lvSets().forEach(function (x) { Object.keys(x[0]).forEach(function (c) { if (QUOTE.adj(m, c, x[0][c], x[1])) n++; }); });   // 입력 중이면 다음 번에
+      if (n) lvDraw();
+      lvPaint(m); lvPanel();
+    });
+  }
+  function lvKick() { clearTimeout(LV.t); LV.t = setTimeout(lvRun, 40); }
+  setInterval(function () { var m = LV.m[S.mode]; if (m && window.QUOTE && QUOTE.open(m)) lvRun(); }, 60e3);
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) lvKick(); });
   function dots(root) { (root || app).querySelectorAll(".plast-d[data-y]").forEach(function (i) { i.style.top = i.dataset.y + "%"; }); (root || app).querySelectorAll(".ovd[data-x]").forEach(function (i) { i.style.left = i.dataset.x + "%"; i.style.top = i.dataset.y + "%"; }); }
   function bindView() {
+    lvKick();
     if (document.getElementById("jxv")) renderJpx();
     app.querySelectorAll("[data-u10m]").forEach(function (b) { b.onclick = function () { S.u10m = b.dataset.u10m; if (b.dataset.u10hs != null) S.u10s = b.dataset.u10hs; rerender(); }; });
     app.querySelectorAll("[data-u10s]").forEach(function (b) { b.onclick = function () { S.u10s = S.u10s === b.dataset.u10s ? "" : b.dataset.u10s; rerender(); var t = document.querySelector(".u10a-flt") || document.querySelector(".u10-day"); if (S.u10s && t) t.scrollIntoView({ behavior: "smooth", block: "start" }); }; });

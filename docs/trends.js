@@ -50,19 +50,26 @@
   function rise(v) { return v >= 5000 ? '<b class="rk-bo">급증</b>' : '<b class="up">+' + v.toLocaleString() + "%</b>"; }
   function qx(q, k2) { return k2 ? esc(k2) + ' <small>' + esc(q) + "</small>" : esc(q); }
   function gq(q, geo, tf) { return "https://trends.google.com/trends/explore?date=" + encodeURIComponent(tf || "today 3-m") + (geo ? "&geo=" + geo : "") + "&q=" + encodeURIComponent(q); }
+  /* 지금 뜨는 검색어 — PC 가 매시간 받아 올리는 now.json(tools/build_trend_now.py, 2026-12-23 사용자). 사이트 게시를 안 기다리게 저장소에서 바로 읽고, 안 되면 사이트 파일. 100억 자료보다 새 것일 때만 씀 */
+  function loadNow() {
+    var g = function (u) { return fetch(u, { cache: "no-cache" }).then(function (r) { if (!r.ok) throw 0; return r.json(); }); };
+    return g("https://raw.githubusercontent.com/minwook1011/zxczxc123/main/docs/data/trends/now.json").catch(function () { return g("data/trends/now.json"); })
+      .then(function (N) { var nw = N.trending && String(N.updated) > String(RK.tnu || RK.updated || ""); if (nw) { RK.trending = N.trending; RK.tnu = N.updated; } return nw; }).catch(function () { return false; });
+  }
+  setInterval(function () { if (RK && location.hash === "#rank" && rs.tab === "tn" && !document.hidden) loadNow().then(function (n) { if (n && document.activeElement !== document.getElementById("tb-q")) drawRank(); }); }, 6e5);
   function drawRank() {
     if (!RK) {
       app.innerHTML = '<div class="tb-empty">구글 선정 순위를 불러오는 중…</div>';
       fetch(V + "data/trends/rank.json?t=" + Date.now(), { cache: "no-cache" }).then(function (r) { if (!r.ok) throw 0; return r.json(); })
-        .then(function (R) { RK = R; drawRank(); })
-        .catch(function () { RK = { trending: {}, rising: [], cards: [] }; drawRank(); });
+        .catch(function () { return { trending: {}, rising: [], cards: [] }; })
+        .then(function (R) { RK = R; return loadNow(); }).then(function () { drawRank(); });
       return;
     }
     try { localStorage.setItem("trends-rank", JSON.stringify(rs)); } catch (e) {}
     var seg = function (k, arr) { return '<div class="tb-seg">' + arr.map(function (o) { return '<button data-r' + k + '="' + o[0] + '"' + (rs[k] === o[0] ? ' aria-pressed="true"' : "") + ">" + o[1] + "</button>"; }).join("") + "</div>"; };
     var TN = RK.trending || {}, q = rs.q.toLowerCase();
     var h = '<div class="tb-head"><div><a class="tb-back" href="#">‹ 키워드 보드</a><div class="kicker">검색 트렌드 · 구글 선정 순위</div><h1>구글 선정 순위</h1>' +
-      '<div class="tb-sub">구글 트렌드가 직접 뽑은 순위 · 갱신 ' + esc(RK.updated || "—") + "</div></div></div>" +
+      '<div class="tb-sub">구글 트렌드가 직접 뽑은 순위 · 갱신 ' + esc((rs.tab === "tn" && RK.tnu) || RK.updated || "—") + (rs.tab === "tn" ? " · 매시간" : "") + "</div></div></div>" +
       '<div class="tb-bar">' + seg("tab", [["tn", "지금 뜨는 검색어"], ["ri", "급상승 관련 검색어"]]);
     if (rs.tab === "tn") {
       h += seg("geo", GEOS) + '<input type="search" id="tb-q" placeholder="검색어 찾기" value="' + esc(rs.q) + '"></div>';
@@ -79,7 +86,7 @@
       h += '<h2 class="rk-h">최근 24시간 <small>' + day.length + "개 · 검색량 순</small></h2>" +
         '<div class="rk-list">' + (day.length ? day.map(row).join("") : '<div class="tb-empty">최근 24시간 자료가 아직 없습니다.</div>') + "</div>" +
         (wk.length ? '<h2 class="rk-h">지난 7일 <small>' + wk.length + "개</small></h2><div class=\"rk-list\">" + wk.map(row).join("") + "</div>" : "");
-      h += '<div class="tb-note"><b>지금 뜨는 검색어</b> = 구글 트렌드 「Trending now」(나라별로 갑자기 검색이 몰린 검색어). 구글이 한 번에 10개씩만 주므로 하루 여러 번 받아 최근 7일치를 쌓습니다. ' +
+      h += '<div class="tb-note"><b>지금 뜨는 검색어</b> = 구글 트렌드 「Trending now」(나라별로 갑자기 검색이 몰린 검색어). 구글이 한 번에 10개씩만 주므로 매시간 받아 최근 7일치를 쌓습니다. ' +
         "검색량은 구글이 보여 주는 대략값(이상), 시각은 급등이 시작된 때. 일본어·영어는 한국어 번역(기계 번역)을 붙이고 원문은 작게. 누르면 구글 검색이 새 탭으로 열립니다.</div>";
     } else {
       h += seg("mk", MKS) + seg("cat", CATS) + '<input type="search" id="tb-q" placeholder="검색어 · 키워드 · 기업" value="' + esc(rs.q) + '"></div>';
