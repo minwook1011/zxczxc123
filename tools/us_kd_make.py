@@ -698,8 +698,12 @@ def main(codes):
         if not codes:
             return print("새로 받은 회사 없음")
     codes = codes or list(st)
-    with ProcessPoolExecutor(3) as ex:
-        res = list(ex.map(work, [(tk, st.get(tk, {}), dic) for tk in codes], chunksize=8))
+    jobs = [(tk, st.get(tk, {}), dic) for tk in codes]
+    if len(jobs) < 300:      # 메모리가 모자란 컴퓨터라 적을 땐 한 줄로
+        res = [work(j) for j in jobs]
+    else:
+        with ProcessPoolExecutor(2) as ex:
+            res = list(ex.map(work, jobs, chunksize=8))
     for tk, (d, miss) in zip(codes, res):
         for k, v in miss.items():
             MISS[k] = MISS.get(k, 0) + v

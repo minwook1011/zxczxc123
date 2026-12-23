@@ -386,7 +386,7 @@ def cand(codes):
         return f and (not os.path.exists(p) or os.path.getmtime(p) < max(map(os.path.getmtime, f)))
     al = sorted(os.listdir(REL))
     todo = al if codes == ["ALL"] else codes or [t for t in al if old(t)]
-    with ProcessPoolExecutor(3) as ex:
+    with ProcessPoolExecutor(2) as ex:
         for tk, q, c in ex.map(_cand, todo, chunksize=2):
             print(tk, q, "분기", c, "줄", flush=True)
 
