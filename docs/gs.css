@@ -12,9 +12,12 @@ gs-plot text { font-family: "Noto Sans KR", sans-serif; font-variant-numeric: ta
 .gs-sub { margin: 0; font: 400 13.5px/1.55 "Noto Sans KR", sans-serif; color: #C3CAD6; }
 .gs-sub span, .gs-read span { display: inline-block; }
 .big > .gs-bar .gs-sub { font-size: 16px; }
-.gs-ck { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 24px; font: 700 13px/1 "Noto Sans KR", sans-serif; color: #5FE0D0; cursor: pointer; white-space: nowrap; }
+.gs-ck { flex: none; display: inline-flex; align-items: center; gap: 4px; min-height: 24px; font: 500 11px/1 "Noto Sans KR", sans-serif; color: #66717F; cursor: pointer; white-space: nowrap; }   /* 2026-12-23 사용자: 작게, 회색으로 잘 안 보이게 */
+.gs-ck:hover { color: #8A95A3; }
 .gs-ck[hidden], .gs-one[hidden] { display: none; }
-.gs-ck input { width: 16px; height: 16px; margin: 0; accent-color: #1FC2AE; cursor: pointer; }
+.gs-ck.gs-ck.gs-ck input { appearance: none; -webkit-appearance: none; position: relative; width: 11px; height: 11px; margin: 0; border: 1px solid #4A5461; border-radius: 2px !important; background: none; cursor: pointer; }
+.gs-ck input:checked::after { content: ""; position: absolute; left: 3px; top: 0; width: 2px; height: 5px; border: solid #8A95A3; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+.gs-ck input:focus-visible { outline: 1px solid #8A95A3; outline-offset: 2px; }
 .gs-key { display: flex; flex-wrap: wrap; gap: 3px 16px; margin: 6px 4px 0; padding: 0; list-style: none; font: 400 13px/1.5 "Noto Sans KR", sans-serif; color: #C3CAD6; }
 .gs-key i { display: inline-block; width: 18px; height: 0; margin-right: 6px; border-top: 3px solid; vertical-align: middle; }
 .gs-key i.b { width: 11px; height: 11px; border: 0; border-radius: 2px; }
@@ -27,5 +30,5 @@ gs-plot text { font-family: "Noto Sans KR", sans-serif; font-variant-numeric: ta
 .gs-fig figcaption b { font-size: 15px; } .gs-fig figcaption { padding-right: 74px; }
 @media (max-width: 760px) {
   .gs-fig.big { width: calc(100vw - 24px); } .gs-read { display: block; } .big > .gs-bar .gs-sub { font-size: 14px; }
-  .gs-ck { min-height: 34px; } .gs-ck input { width: 20px; height: 20px; }
+  .gs-ck { min-height: 34px; }
 }
