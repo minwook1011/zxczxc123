@@ -94,15 +94,20 @@ def docs(args):
     print("새 원문", n, "· 회사", len(os.listdir(REL)))
 
 
-def plan(start, per=36):
+def plan(start, per=36, skip=()):
     """아직 안 받은 자료 주소를 4개씩 한 줄로, 시총 큰 순서로 묶음 파일에 — 받기는 위키 read_url"""
     L = load(LINK, {}) or {}
     st = sorted(json.load(open(os.path.join(ROOT, "docs", "data", "us", "all.json"), encoding="utf-8"))["stocks"], key=lambda s: -(s.get("mcap") or 0))
     ls = []
     for s in st:
         tk = s["tk"]
-        u = [us[0] for d, us in sorted(L.get(tk, {}).items(), reverse=True)[:12] if not os.path.exists(os.path.join(REL, tk, f"{d}_0.txt.gz"))]
-        ls += [",".join(u[i:i + 4]) for i in range(0, len(u), 4)]
+        rs = sorted(L.get(tk, {}).items(), reverse=True)[:12]
+        u = [us[0] for d, us in rs if not os.path.exists(os.path.join(REL, tk, f"{d}_0.txt.gz"))]
+        u = [x for x in u if x not in skip]
+        ls += [",".join(u[i:i + 3]) for i in range(0, len(u), 3)]
+        u = [x for d, us in rs for i, x in enumerate(us[1:3], 1) if not re.search(r"presentation|slides|deck|transcript", x, re.I) and not os.path.exists(os.path.join(REL, tk, f"{d}_{i}.txt.gz"))]
+        u = [x for x in u if x not in skip]
+        ls += [",".join(u[i:i + 2]) for i in range(0, len(u), 2)]
     k = 0
     for i in range(0, len(ls), per):
         open(os.path.join(CA, "_us_todo", f"doc_{start + k}.txt"), "w").write("\n".join(ls[i:i + per]))
@@ -137,10 +142,19 @@ QTR = re.compile(r"\b(three|3) months|quarters? ended|(first|second|third|fourth
 CUM = re.compile(r"\b(six|nine|twelve|6|9) months|(two|three|four) quarters ended|years? ended|year[- ]to[- ]date|\b(24|26|28|36|39|40|52|53|twenty|thirty|fifty)[- ]?(four|six|eight|nine|two|three)? weeks|full[- ]year", re.I)
 
 
+GLUE = re.compile(r"([A-Z][A-Za-z](?:[^\d\n]|\d(?![\d,.]*%?(?:\s|$))){1,80}?(?:\(\d\))?)((?:\s+(?:\(?\$?-?\d[\d,.]*%?\)?|[-–—])){3,})(?=\s|$)")
+
+
 def lines(t):
     """[(이름, [숫자…], %줄, $줄, 윗제목)]"""
     out, head, cum = [], [], False
+    L = []
     for ln in t.split("\n"):
+        if len(ln) > 260 and "\t" not in ln and len(re.findall(r"\d", ln)) > 40:
+            L += [m[1].strip() + "\t" + "\t".join(m[2].split()) for m in GLUE.finditer(ln)]
+        else:
+            L.append(ln)
+    for ln in L:
         ln = ln.replace("\u200b", "").replace("\xa0", " ").strip()
         m = re.match(r"^([A-Za-z][^\t]{2,110}?)[\s\t]*(?:\((?:\d|[a-z])\)\s*)*\t(.+)$", ln)
         if not m and len(ln) < 260:      # 탭 없이 칸이 벌어진 줄(주주서한 등) — 숫자 둘 이상으로 끝나야
@@ -240,6 +254,46 @@ def series(R):
                         s[x] = c[0][a]
                         s.setdefault(back(x), c[0][b])
         return n, s
+    def nx(x, n):
+        q = nq(x) - 1 + n
+        return f"{q // 4:02d}.{q % 4 + 1}Q"
+
+    def roll(m, L):
+        """최근 5개 분기를 나란히 적는 표 — 이웃한 두 발표에서 겹치는 4개 분기가 똑같아야"""
+        pr = [(x, nx(x, 1)) for x in m if nx(x, 1) in m]
+        bst = (0, {}, None)
+        if L < 5 or len(pr) < 3:
+            return bst
+        for a in range(L - 4):
+            for rv in (0, 1):
+                g = lambda x: m[x][0][a:a + 5][::-1] if rv else m[x][0][a:a + 5]
+                ok = [(x, y) for x, y in pr if len(set(g(x))) > 2 and sum(abs(p - q) <= abs(q) * 0.002 for p, q in zip(g(x)[1:], g(y)[:4])) >= 3]
+                if len(ok) >= max(3, len(pr) * 0.75) and len(ok) > bst[0]:
+                    s = {}
+                    for x in sorted({z for w in ok for z in w}):
+                        for j, v in enumerate(g(x)):
+                            s[nx(x, j - 4)] = v      # 나중 발표가 고친 값 우선
+                    bst = (len(ok), s, (a, "5R" if rv else "5"))
+        return bst
+
+    def grow(m, L):
+        """전년 값 대신 증감률만 적는 표 — 1년 전 자료 값으로 계산한 증감률이 적힌 증감률과 맞는 칸"""
+        pr = [(x, back(x)) for x in m if back(x) in m]
+        bst = (0, {}, None)
+        if len(pr) < 4:
+            return bst
+        for a in range(min(L, 6)):
+            for b in range(L):
+                if a == b:
+                    continue
+                s = {}
+                for x, y in pr:
+                    v, w, g = m[y][0][a], m[x][0][a], m[x][0][b]
+                    if v > 0 and w > 0 and abs(g) < 300 and v != w and abs((w / v - 1) * 100 - g) <= (0.12 if g % 1 else 0.6):
+                        s[x], s[y] = w, v
+                if len(s) > len(bst[1]):
+                    bst = (len(pr), s, (a, "%", b))
+        return bst
     for (k, i), m in P.items():
         c = m[max(m)]
         lab = c[4]
@@ -253,6 +307,13 @@ def series(R):
             got.append(best)
         if L >= 4:
             got.append(fit(m, -2, -1) + ((-2, -1),))      # 맨 오른쪽 두 칸 = 기말 잔량(점포 수 등)
+        z = roll(m, L)
+        if z[2]:
+            got.insert(0, z)
+        elif (not best or len(best[1]) < 5) and L >= 2:
+            z = grow(m, L)
+            if z[2] and len(z[1]) >= z[0] * 0.75:
+                got.append(z)
         for n, s, ab in got:
             if len(s) < 5 or n < 3 or len(s) < n * 0.6:
                 continue
@@ -265,17 +326,118 @@ def series(R):
     return out
 
 
+def _cand(tk):
+    R = read(tk)
+    c = [r for r in series(R) if max(r["s"]) >= max(R)] if R else []      # 최근 발표에도 있는 줄만
+    json.dump(c, open(os.path.join(KPI, "cand", tk + ".json"), "w", encoding="utf-8"), ensure_ascii=False)
+    return tk, len(R), len(c)
+
+
 def cand(codes):
-    """걸러 낸 후보 줄 → _us_kpi/cand/<티커>.json"""
+    """걸러 낸 후보 줄 → _us_kpi/cand/<티커>.json. 원문이 새로 들어온 회사만(티커를 주거나 ALL 이면 다시)"""
+    from concurrent.futures import ProcessPoolExecutor
     od = os.path.join(KPI, "cand")
     os.makedirs(od, exist_ok=True)
-    n = 0
-    for tk in codes or sorted(os.listdir(REL)):
-        R = read(tk)
-        c = [r for r in series(R) if max(r["s"]) >= max(R)] if R else []      # 최근 발표에도 있는 줄만
-        json.dump(c, open(os.path.join(od, tk + ".json"), "w", encoding="utf-8"), ensure_ascii=False)
-        n += bool(c)
-        print(tk, len(R), "분기", len(c), "줄", flush=True)
+
+    def old(tk):
+        p = os.path.join(od, tk + ".json")
+        f = glob.glob(os.path.join(REL, tk, "*.gz"))
+        return f and (not os.path.exists(p) or os.path.getmtime(p) < max(map(os.path.getmtime, f)))
+    al = sorted(os.listdir(REL))
+    todo = al if codes == ["ALL"] else codes or [t for t in al if old(t)]
+    with ProcessPoolExecutor(3) as ex:
+        for tk, q, c in ex.map(_cand, todo, chunksize=2):
+            print(tk, q, "분기", c, "줄", flush=True)
+
+
+def ask(per, start, every=False):
+    """고르기 묶음 — 후보 줄을 번호로 보여 준다. 고른 결과(번호·한국어 이름·단위·배수)만 받고 숫자는 여기서 넣는다"""
+    od = os.path.join(CA, "_us_todo")
+    st = sorted(json.load(open(os.path.join(ROOT, "docs", "data", "us", "all.json"), encoding="utf-8"))["stocks"], key=lambda s: -(s.get("mcap") or 0))
+    k, buf, n = start, [], 0
+    L = load(LINK, {}) or {}
+    wait = []
+    for s in st:
+        tk = s["tk"]
+        w = [f"{d}_{i}" for d, us in sorted(L.get(tk, {}).items(), reverse=True)[:12] for i, x in enumerate(us[:3]) if not i or not re.search(r"presentation|slides|deck|transcript", x, re.I)]
+        if sum(not os.path.exists(os.path.join(REL, tk, x + ".txt.gz")) for x in w) > max(1, len(w) * 0.15) and not every:
+            wait.append(tk)      # 아직 받는 중 — 다 모이면 고른다
+            continue
+        c = load(os.path.join(KPI, "cand", tk + ".json"), []) or []
+        if not c or os.path.exists(os.path.join(KPI, "pick", tk + ".json")):
+            continue
+        q = (load(os.path.join(ROOT, "docs", "data", "us", "q10", tk + ".json"), {}) or {}).get("q") or [{}]
+        buf.append(f"\n## {tk} {s.get('en') or s['name']} | latest quarter sales = {q[-1].get('s')} (x100 million USD)")
+        for i, r in enumerate(c[:70]):
+            buf.append(f"{i} | {r['l'][:80]} | {'%' if r['pct'] else '$' if r['usd'] else ''} | {r['h'][-110:]} | {len(r['s'])}q | {', '.join(f'{v:g}' for v in list(r['s'].values())[-5:])}")
+        n += 1
+        if n % per == 0:
+            open(os.path.join(od, f"pick_{k}.txt"), "w", encoding="utf-8").write("\n".join(buf))
+            k, buf = k + 1, []
+    if buf:
+        open(os.path.join(od, f"pick_{k}.txt"), "w", encoding="utf-8").write("\n".join(buf))
+        k += 1
+    print("회사", n, "· 묶음", start, "~", k - 1, "· 자료 기다림", len(wait))
+
+
+def build(codes):
+    """고른 줄 → _us_kpi/<티커>.json (표 kpi + 그래프). 고른 파일은 _us_todo/picked_*.json = {티커: [{i, l, ko, u, x}]}"""
+    pk = os.path.join(KPI, "pick")
+    os.makedirs(pk, exist_ok=True)
+    for f in glob.glob(os.path.join(CA, "_us_todo", "picked_*.json")):
+        for tk, v in (load(f, {}) or {}).items():
+            c = load(os.path.join(KPI, "cand", tk + ".json"), []) or []
+            ok = []
+            for z in v:
+                if isinstance(z.get("i"), int) and 0 <= z["i"] < len(c) and c[z["i"]]["l"][:20] == str(z.get("l", ""))[:20]:
+                    ok.append({**z, "h": c[z["i"]]["h"], "l": c[z["i"]]["l"], "at": c[z["i"]]["at"], "s": c[z["i"]]["s"]})
+            if ok:
+                json.dump(ok, open(os.path.join(pk, tk + ".json"), "w", encoding="utf-8"), ensure_ascii=False)
+    n = m = 0
+    drop = []
+    for p in sorted(glob.glob(os.path.join(pk, "*.json"))):
+        tk = os.path.basename(p)[:-5]
+        if codes and tk not in codes:
+            continue
+        sales = {r["p"]: r.get("s") for r in (load(os.path.join(ROOT, "docs", "data", "us", "q10", tk + ".json"), {}) or {}).get("q", [])}
+        rows, ch, seen = {}, [], set()
+        for j, z in enumerate(load(p, [])[:10]):
+            u, x = str(z.get("u") or ""), float(z.get("x") or 1)
+            name = str(z.get("ko") or "").strip()
+            sr = {q: round(v * x, 4) for q, v in z["s"].items()}
+            if not name or name in seen or re.search(r"[\u3040-\u30ff\u4e00-\u9fff<>]", name):
+                drop.append((tk, name, "이름"))
+                continue
+            if u == "억달러":      # 배수를 잘못 잡으면 여기서 걸린다
+                r = [abs(v) / sales[q] for q, v in sr.items() if sales.get(q)]
+                if not r or not 1e-4 < sorted(r)[len(r) // 2] < 400:
+                    drop.append((tk, name, "금액 배수"))
+                    continue
+            seen.add(name)
+            k = f"k{j}"
+            for q, v in sr.items():
+                rows.setdefault(q, {"x": q})[k] = v if abs(v) < 1000 else round(v, 1)
+            c = {"sec": "사업 지표", "t": name, "d": "kpi", "src": "분기 실적발표 자료(8-K)"}
+            if u in ("%", "%p"):
+                c["lines"] = [{"k": k, "l": name, "u": u, "c": 0}]
+            else:
+                c["bars"] = [{"k": k, "l": name, "u": u, "c": 0}]
+                for q in list(sr):
+                    a, b = sr[q], sr.get(back(q))
+                    if b and b > 0 and a > 0 and abs(a / b - 1) < 9.99:
+                        rows[q][k + "_yoy"] = round((a / b - 1) * 100, 1)
+                if any(k + "_yoy" in r for r in rows.values()):
+                    c["lines"] = [{"k": k + "_yoy", "l": "YoY", "u": "%", "c": 0, "yoy": 1, "r": 1}]
+            ch.append(c)
+        out = os.path.join(KPI, tk + ".json")
+        if ch:
+            f = load(os.path.join(KEEP, tk + ".json.gz"), {}) or {}
+            e = {r["x"]: r["e"] for r in f.get("q", [])}
+            t = [dict(r, e=e[q]) if q in e else r for q, r in sorted(rows.items())]
+            json.dump({"tables": {"kpi": t}, "charts": ch}, open(out, "w", encoding="utf-8"), ensure_ascii=False)
+            n += 1
+            m += len(ch)
+    print("사업 지표", n, "곳", m, "개 · 뺀 것", len(drop), drop[:12])
 
 
 if __name__ == "__main__":
@@ -287,7 +449,12 @@ if __name__ == "__main__":
     elif c == "cand":
         cand(a)
     elif c == "plan":
-        plan(int(a[0]), int(a[1]))
+        sk = {u for f in a[2:] for u in re.split(r"[,\s]+", open(f).read())}      # 지금 받는 중인 묶음 파일
+        plan(int(a[0]), int(a[1]), sk)
+    elif c == "ask":
+        ask(int(a[0]), int(a[1]))
+    elif c == "build":
+        build(a)
     elif c == "look":
         for r in load(os.path.join(KPI, "cand", a[0] + ".json"), []):
             print("  ", r["l"][:60], "|", r["h"][-80:], r["at"], len(r["s"]), "%" if r["pct"] else "$" if r["usd"] else "", list(r["s"].values())[-5:])
