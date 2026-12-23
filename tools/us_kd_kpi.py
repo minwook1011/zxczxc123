@@ -432,6 +432,11 @@ def clean(s, u, x):
     if u in ("%", "%p"):
         return s
     k = sorted(s)
+    for a, b in zip(k, k[1:]):      # 자료의 단위가 백만 ↔ 천으로 바뀐 자리 — 앞 구간을 최근 단위로 맞춘다
+        r = s[b] / s[a] if s[a] else 0
+        f = 1000 if 350 < r < 2800 else 0.001 if 1 / 2800 < r < 1 / 350 else 0
+        if f and k.index(b) >= 2 and len(k) - k.index(b) >= 2:
+            s = {q: v * f if q < b else v for q, v in s.items()}
     out = dict(s)
     for a, b, c in zip(k, k[1:], k[2:]):
         r = [s[b] / s[z] for z in (a, c) if s[z] > 0]
