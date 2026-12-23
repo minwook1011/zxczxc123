@@ -10,7 +10,7 @@
   function fmt(v, u) {
     if (v == null) return "—";
     var a = Math.abs(v), d = u === "%" || u === "개월" || (a < 100 && v % 1) ? (a < 10 && u !== "%" ? 2 : 1) : 0;
-    if (u === "억엔" && a < 100) d = 2;
+    if ((u === "억엔" || u === "억달러") && a < 100) d = 2;
     return v.toLocaleString("ko-KR", { minimumFractionDigits: d, maximumFractionDigits: d });
   }
   function mtable(ch, rows, big) {   // 표 차트(table:1, 2026-11-16 사용자 — 월차 24개월 표) — 행 = 달(최신 위), 열 = cols[{k,l,u}]
@@ -236,7 +236,7 @@
         sg: n(r.sga) != null ? n(r.sga) : gp != null && op != null ? gp - op : null,
         sy: n(r.sales_yoy), oy: n(r.op_yoy) != null ? n(r.op_yoy) : op != null && pop > 0 ? (op / pop - 1) * 100 : null };
     });
-    return '<div class="dsec"><span>연간 재무제표</span><span class="hint">억엔 · 옅은 열 = 회사 계획</span>' + (window.COFIN ? COFIN.btn() : "") + "</div>" + window.FTABLE(cols, { unit: "억엔", det: doc.annual_detail }) +
+    return '<div class="dsec"><span>연간 재무제표</span><span class="hint">' + (doc.m === "us" ? "억달러 · 회계연도" : "억엔 · 옅은 열 = 회사 계획") + '</span>' + (window.COFIN ? COFIN.btn() : "") + "</div>" + window.FTABLE(cols, { unit: doc.m === "us" ? "억달러" : "억엔", det: doc.annual_detail }) +
       '<p class="kd-src">출처: ' + esc(doc.annual_src || "") + "</p>";
   }
 
@@ -256,7 +256,7 @@
     });
   }
   function draw(doc, keyEl, mainEl, opt) {
-    var T = doc.tables || {}, charts = (doc.charts || []).filter(function (c) { return !(opt && opt.nomo && c.table && /월차|24개월/.test(c.t || "")); }).map(function (c) { return Object.assign({ key: "jp:" + opt.c }, c); });   // 월차 탭 창: 위에 이미 24개월 표가 있어 KD 월차 표는 뺌(2026-12-11 사용자: 왜 두 개)
+    var T = doc.tables || {}, charts = (doc.charts || []).filter(function (c) { return !(opt && opt.nomo && c.table && /월차|24개월/.test(c.t || "")); }).map(function (c) { return Object.assign({ key: (opt.m || "jp") + ":" + opt.c }, c); });   // 월차 탭 창: 위에 이미 24개월 표가 있어 KD 월차 표는 뺌(2026-12-11 사용자: 왜 두 개)
     var rows = function (ch) { return T[ch.d] || []; };
     if (keyEl) keyEl.innerHTML = charts.filter(function (c) { return c.sec === "key" && !isPerf(c); }).map(function (c) { return card(c, rows(c), doc.n); }).join("");
     if (!mainEl) return;
@@ -279,12 +279,15 @@
     perf: perf, annual: annual, chart: chart, extend: extend, fig: own,
     mount: function (c, keyEl, mainEl, opt) {
       if (!keyEl && !mainEl) return;
-      var idx = CACHE._idx || (CACHE._idx = fetch("data/jp/kd/index.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }));
+      var m = (opt && opt.m) || "jp", dir = "data/" + m + "/kd/";   // 미국(2026-12-23) = data/us/kd — tools/us_kd.py, 10년치가 파일에 다 들어 있음
+      var idx = CACHE["_" + m] || (CACHE["_" + m] = fetch(dir + "index.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }));
       var p = CACHE[c] || (CACHE[c] = idx.then(function (ix) {   // 자료 있는 회사만 부름(없는 회사는 404 없이 조용히 빠짐)
         if (!ix[c]) throw new Error("none");
-        return fetch("data/jp/kd/" + encodeURIComponent(c) + ".json?v=" + encodeURIComponent(ix[c]), { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
+        return fetch(dir + encodeURIComponent(c) + ".json?v=" + encodeURIComponent(ix[c]), { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
       }));
-      p.then(function (doc) {   // 10년 분기 파일이 있으면 앞을 늘린다 — 새로 넣는 회사도 자동
+      p.then(function (doc) {
+        if (m !== "jp") return Object.assign({ m: m }, doc);
+        // 10년 분기 파일이 있으면 앞을 늘린다 — 새로 넣는 회사도 자동
         return (window.COFIN && COFIN.q10 ? COFIN.q10("jp", c) : Promise.resolve(null)).then(function (d) { return y10().then(function (y) { return k10(c).then(function (x) { return (d && d.q && d.q.length) || x ? extend(doc, (d && d.q) || [], y[c], x) : doc; }); }); });
       }).then(function (doc) { DOC[c] = doc; perf(null, c); draw(doc, keyEl, mainEl, Object.assign({ c: c }, opt));
         if (opt && opt.nomo && keyEl && (doc.tables.q || []).length) {   // 월차 창에는 분기 재무제표가 없어 여기서 그린다

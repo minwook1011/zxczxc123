@@ -1,0 +1,678 @@
+# -*- coding: utf-8 -*-
+"""us_kd.py make — 전사 숫자(_us_kd)와 부문·제품·지역 표(_us_wiki)를 묶어 docs/data/us/kd/<티커>.json 을 만든다.
+  규칙
+  · 분기 단독 = 3개월치 공시값. 4분기 = 연간 − 9개월 누계(같은 표·같은 줄) — 연결 합계도 같이 빼서 맞는 때만.
+  · 부문 합이 연결 매출과 맞는 줄 묶음만 「부문별 매출」로 같이 그린다(위아래 단계가 섞인 표를 걸러 냄).
+  · 이름만 바뀐 줄은 겹치는 기간 값이 모두 같을 때만 잇는다. 추정·보간 없음.
+  · 한국어 이름은 tools/us_kd_ko.json. 없으면 원문 그대로.
+"""
+import glob
+import gzip
+import itertools
+import json
+import os
+import re
+from datetime import date, datetime, timedelta, timezone
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DUS = os.path.join(ROOT, "docs", "data", "us")
+KEEP = os.path.join(ROOT, "tools", "xbrl_cache", "_us_kd")
+WIKI = os.path.join(ROOT, "tools", "xbrl_cache", "_us_wiki")
+KPI = os.path.join(ROOT, "tools", "xbrl_cache", "_us_kpi")
+OUT = os.path.join(DUS, "kd")
+KO = os.path.join(ROOT, "tools", "us_kd_ko.json")
+KST = timezone(timedelta(hours=9))
+D = date.fromisoformat
+AX = [("segment", "부문", "sg"), ("product", "제품·서비스", "pd"), ("geography", "지역", "ge")]
+MISS = {}
+
+
+def load(p, d=None):
+    try:
+        return json.loads(gzip.open(p, "rb").read()) if p.endswith(".gz") else json.load(open(p, encoding="utf-8"))
+    except Exception:
+        return d
+
+
+def amt(v):
+    return None if v is None else round(v / 1e8, 2 if abs(v) < 1e9 else 1) + 0.0
+
+
+def rate(a, b):
+    return round((a / b - 1) * 100, 1) if a is not None and b and b > 0 else None
+
+
+def pc(a, b):
+    return round(a / b * 100, 1) if a is not None and b and b > 0 else None
+
+
+def close(a, b, t=0.005):
+    return abs(a - b) <= max(abs(b) * t, 1.5e5)
+
+
+def col(c):
+    m = re.match(r"(\d{4}-\d\d-\d\d)~(\d{4}-\d\d-\d\d) \((\d+)M\)", c)
+    return (m[1], m[2], int(m[3])) if m else None
+
+
+def tables(tk):
+    """{축: {"rev": {줄: {(시작, 끝, 개월): 값}}, "op": …, "tot": {…}, "opt": {…}}} — 최신 공시가 먼저, 빈 칸만 옛 응답으로"""
+    out = {}
+    fs = sorted(glob.glob(os.path.join(WIKI, tk.replace(".", "-") + "__*.json")), key=lambda f: ("annual" not in f, f), reverse=True)
+    for f in fs:
+        d = load(f, {})
+        if d.get("unit") not in ("USD", None):
+            continue
+        for ax, _, _ in AX:
+            t = d.get(ax)
+            if not t:
+                continue
+            cols = [col(c) for c in t["columns"]]
+            o = out.setdefault(ax, {"rev": {}, "op": {}, "tot": {}, "opt": {}})
+            for src, k, tt in (("revenue", "rev", "tot"), ("operating_income", "op", "opt")):
+                s = t.get(src)
+                if not s:
+                    continue
+                for r in s.get("rows") or []:
+                    m = o[k].setdefault(r[0], {})
+                    for c, v in zip(cols, r[1:]):
+                        if c and v is not None:
+                            m.setdefault(c, v)
+                for c, v in zip(cols, s.get("total") or []):
+                    if c and v is not None:
+                        o[tt].setdefault(c, v)
+    crossed(tk, fs, out)
+    return out
+
+
+def crossed(tk, fs, out):
+    """한 축 표에 없는 기간을 두 축 교차표(부문×제품…)의 합으로 메운다 — 줄마다 겹치는 기간 2개 이상이 모두 맞고, 전체 합이 전사 매출과 1% 안일 때만"""
+    sal = {}
+    for r in (load(os.path.join(DUS, "q10", tk + ".json"), {}) or {}).get("q", []):
+        if r.get("s"):
+            sal[r["e"]] = r["s"] * 1e8
+    for f in fs:
+        d = load(f, {})
+        if d.get("unit") not in ("USD", None):
+            continue
+        for key, t in (d.get("cross") or {}).items():
+            ab = key.split("×")
+            if len(ab) != 2 or not t.get("columns") or not (t.get("revenue") or {}).get("rows"):
+                continue
+            cols = [col(c) for c in t["columns"]]
+            for side, ax in enumerate(ab):
+                o = out.get(ax)
+                if not o or not o["rev"]:
+                    continue
+                sm = {}
+                for r in t["revenue"]["rows"]:
+                    m = sm.setdefault(r[side], {})
+                    for c, v in zip(cols, r[2:]):
+                        if c and v is not None:
+                            m[c] = m.get(c, 0) + v
+                good = {}
+                for k, m in sm.items():
+                    old = o["rev"].get(k, {})
+                    com = [c for c in m if old.get(c)]
+                    if len(com) >= 2 and all(close(m[c], old[c], 0.002) for c in com):
+                        good[k] = m
+                for c in {c for m in good.values() for c in m}:
+                    if c[2] != 3 or c in o["tot"]:
+                        continue
+                    S0 = next((v for e, v in sal.items() if abs((D(c[1]) - D(e + "-28")).days) <= 9), None)
+                    al = [m.get(c) for m in good.values()]
+                    if S0 and all(v is not None for v in al) and abs(sum(al) / S0 - 1) <= 0.01:
+                        o["tot"][c] = sum(al)
+                        for k, m in good.items():
+                            o["rev"][k].setdefault(c, m[c])
+
+
+def quarters(m, tot):
+    """{(시작, 끝, 개월): 값} → {분기 끝: 값}. 4분기 = 12개월 − 9개월"""
+    q = {e: v for (s, e, n), v in m.items() if n == 3}
+    for (s, e, n), v in m.items():
+        if n == 12 and e not in q:
+            nine = next((k for k in m if k[2] == 9 and k[0] == s and 75 <= (D(e) - D(k[1])).days <= 105), None)
+            if nine and (s, e, n) in tot and nine in tot:
+                q[e] = v - m[nine]
+        if n == 6 and e not in q:
+            three = next((k for k in m if k[2] == 3 and k[0] == s), None)
+            if three:
+                q[e] = v - m[three]
+        if n == 9 and e not in q:
+            six = next((k for k in m if k[2] == 6 and k[0] == s), None)
+            if six:
+                q[e] = v - m[six]
+    return q
+
+
+def years(m):
+    return {e: v for (s, e, n), v in m.items() if n == 12}
+
+
+AGG = re.compile(r"Segments? Excluding|^(Total )?(Operating|Reportable|Reporting) Segments?( Total)?$|^Total |Subsegments|Consolidated Entit|Reportable Segment Aggregation|^Operating Segment", re.I)
+
+
+def drop_sums(rows, last):
+    """부문 합계 줄 빼기 — 이름이 합계이거나, 최근 값이 나머지 줄 전부의 합과 같은 줄"""
+    for k in [k for k in rows if AGG.search(clean(k))]:
+        rows.pop(k)
+    v = {k: m[last] for k, m in rows.items() if m.get(last)}
+    for k, x in v.items():
+        o = [y for z, y in v.items() if z != k]
+        if len(o) >= 2 and close(sum(o), x, 0.001):
+            rows.pop(k)
+            break
+    return rows
+
+
+def join_renamed(rows):
+    """이름만 바뀐 줄 잇기 — 겹치는 기간이 하나 이상이고 모두 같은 값, 그리고 한쪽에만 있는 기간이 있어야"""
+    low = {}
+    for k in list(rows):      # 대소문자·괄호만 다른 같은 이름
+        c = re.sub(r"[^a-z0-9가-힣]", "", clean(k).lower())
+        if c and c in low and all(rows[low[c]].get(z, v) == v for z, v in rows[k].items()):
+            for z, v in rows.pop(k).items():
+                rows[low[c]].setdefault(z, v)
+        else:
+            low.setdefault(c, k)
+    names = list(rows)
+    gone = {}
+    for a, b in itertools.permutations(names, 2):
+        if a in gone or b in gone or a == b:
+            continue
+        A, B = rows[a], rows[b]
+        com = [k for k in A if k in B]
+        if com and len(B) > len(com) and max(k[1] for k in A) > max(k[1] for k in B) and all(A[k] == B[k] and A[k] for k in com):
+            for k, v in B.items():
+                A.setdefault(k, v)
+            gone[b] = a
+    for b in gone:
+        rows.pop(b)
+    return rows
+
+
+def holds(ms, tot, months):
+    """그 묶음이 다른 기간에서도 합계와 맞나 — 우연히 한 번 맞은 묶음을 거른다"""
+    n = ok = 0
+    for k, T in tot.items():
+        if k[2] == months and T and all(m.get(k) is not None for m in ms):
+            n += 1
+            ok += abs(sum(m[k] for m in ms) - T) <= max(T * 2e-3, 3e6 if T > 1e9 else 3e5)
+    return n >= 1 and (ok == n if n < 5 else ok >= n * 0.8)
+
+
+def parts(rows, tot, per):
+    """가장 최근 기간 per 에서 합계가 연결 매출과 맞는 줄 묶음들(많은 줄부터, 최대 2묶음)"""
+    T = tot.get(per)
+    al = [(k, m[per]) for k, m in rows.items() if m.get(per)]
+    if not T or not al:
+        return []
+    al.sort(key=lambda x: -abs(x[1]))
+    al = al[:16]
+    out, used = [], set()
+    for r in range(len(al), 1, -1):
+        for c in itertools.combinations(al, r):
+            if abs(sum(v for _, v in c) - T) <= max(T * 5e-4, 2e6 if T > 1e9 else 2e5) and holds([rows[k] for k, _ in c], tot, per[2]):
+                ks = [k for k, _ in c]
+                if len(set(ks) - used) >= 2:
+                    out.append(ks)
+                    used |= set(ks)
+                    if len(out) == 2:
+                        return out
+        if len(al) > 13 and r < len(al) - 5:
+            break
+    return out
+
+
+CN = {"US": "미국", "CN": "중국", "TW": "대만", "KR": "한국", "JP": "일본", "SG": "싱가포르", "GB": "영국", "DE": "독일", "FR": "프랑스", "CA": "캐나다", "MX": "멕시코", "BR": "브라질", "IN": "인도", "IL": "이스라엘",
+      "IE": "아일랜드", "NL": "네덜란드", "CH": "스위스", "IT": "이탈리아", "ES": "스페인", "AU": "호주", "HK": "홍콩", "MY": "말레이시아", "TH": "태국", "VN": "베트남", "PH": "필리핀", "ID": "인도네시아", "PR": "푸에르토리코",
+      "SA": "사우디아라비아", "AE": "아랍에미리트", "TR": "튀르키예", "PL": "폴란드", "SE": "스웨덴", "NO": "노르웨이", "DK": "덴마크", "FI": "핀란드", "BE": "벨기에", "AT": "오스트리아", "AR": "아르헨티나", "CL": "칠레", "CO": "콜롬비아",
+      "PE": "페루", "RU": "러시아", "ZA": "남아프리카공화국", "NZ": "뉴질랜드", "BM": "버뮤다", "LU": "룩셈부르크", "CZ": "체코", "HU": "헝가리", "RO": "루마니아", "PT": "포르투갈", "GR": "그리스", "EG": "이집트", "NG": "나이지리아",
+      "GH": "가나", "GY": "가이아나", "KZ": "카자흐스탄", "QA": "카타르", "KW": "쿠웨이트", "CR": "코스타리카", "PA": "파나마", "DO": "도미니카공화국", "UA": "우크라이나", "MO": "마카오", "AO": "앙골라", "GQ": "적도기니", "TT": "트리니다드토바고"}
+
+
+def clean(k):
+    k = re.sub(r"\s*\(([a-z\-]+:[A-Za-z0-9]+)\)\s*$", "", k)
+    k = re.sub(r"\s*\((\d+|[a-z])\)\s*$", "", k)
+    return re.sub(r"\s+(Member|\[Member\])$", "", k).strip()
+
+
+def ko(k, dic):
+    c = clean(k)
+    v = CN.get(c) or dic.get(c)
+    if not v:
+        MISS[c] = MISS.get(c, 0) + 1
+    return v or c
+
+
+def axis_tables(tk, tb, xq, dic, qs=None):
+    """축별 표·그래프"""
+    T, C = {}, []
+    for ax, name, pre in AX:
+        o = tb.get(ax)
+        if not o or not o["rev"]:
+            continue
+        rows, tot = join_renamed(o["rev"]), o["tot"]
+        op = join_renamed(o["op"])
+        done = set()
+        for unit, months in (("q", 3), ("y", 12)):
+            per = sorted([k for k in tot if k[2] == months], key=lambda k: k[1])
+            if not per:
+                continue
+            last = per[-1]
+            if not parts(rows, tot, last):
+                rows = drop_sums(rows, last)
+                if sum(bool(m.get(last)) for m in rows.values()) < 2:      # 한 줄뿐(단일 부문) — 전사 매출과 같아 뺀다
+                    continue
+            grp = parts(rows, tot, last)
+            fq = (lambda m: quarters(m, tot)) if unit == "q" else years
+            full = lambda g: len(set.intersection(*[set(fq(rows[k])) for k in g]))
+            grp = [g for g in grp if full(g) >= (4 if unit == "q" else 2)]      # 구분을 막 바꿔 기록이 짧은 묶음은 아직 안 그린다
+            now = len(grp)
+            use = {k for g in grp for k in g}      # 최근에 나누는 기준을 바꾼 회사 — 옛 구분의 긴 기록도 남긴다
+            old = {k: m for k, m in rows.items() if k not in use and sum(z[2] == months for z in m) >= (6 if unit == "q" else 4)}
+            back = [k for k in per[:-1] if (D(last[1]) - D(k[1])).days <= 800]
+            for bk in reversed(back):
+                if old and (g := parts(old, tot, bk)) and full(g[0]) >= (4 if unit == "q" else 2):
+                    grp.append(g[0])
+                    break
+            fall = None
+            if not now:      # 합이 안 맞으면(상·하위 단계가 섞였거나 빠진 줄, 부문끼리 거래 포함) 최신 값이 있는 줄을 큰 순으로 먼저, 합계 문구 없이
+                g = sorted([k for k in rows if rows[k].get(last)], key=lambda k: -abs(rows[k][last]))[:6]
+                if g and not any(set(g) == set(z) for z in grp) and (len(g) > 1 or not grp) and len({e for k in g for e in fq(rows[k])}) >= (4 if unit == "q" else 2):
+                    fall = g
+                    grp.insert(0, g)
+                    now = 1
+            for gi, g in enumerate(grp):
+                ok = g is not fall
+                g = sorted(g, key=lambda k: -(rows[k].get(last) or 0))
+                cut = len(g) > 8
+                g = g[:8]
+                tn = f"{pre}{unit}{gi or ''}"
+                f = (lambda m: quarters(m, tot)) if unit == "q" else years
+                vals = {k: f(rows[k]) for k in g}
+                es = sorted({e for m in vals.values() for e in m})
+                es = [e for e in es if xq(e)][-(40 if unit == "q" else 10):]
+                if unit == "q" and len(es) < 4 or unit == "y" and len(es) < 2:
+                    continue
+                tb_rows, lab = [], {}
+                for i, k in enumerate(g):
+                    lab[f"r{i}"] = ko(k, dic)
+                for i, k in enumerate(g):      # 한국어 이름이 겹치면 지금 안 쓰는 줄은 (옛 이름), 둘 다 쓰면 원문
+                    same = [j for j in range(len(g)) if lab[f"r{j}"] == lab[f"r{i}"]]
+                    if len(same) > 1:
+                        old = [j for j in same if not rows[g[j]].get(last)]
+                        if len(same) - len(old) <= 1:
+                            for z, j in enumerate(old):
+                                lab[f"r{j}"] += " (옛 이름)" if z == 0 else f" (옛 이름 {z + 1})"
+                        else:
+                            en = [clean(g[j]) for j in same]
+                            wd = [re.findall(r"[A-Z]{2,}(?![a-z])|[A-Z][a-z]+", re.sub(r"Member$", "", (re.search(r":([A-Za-z0-9]+)\)\s*$", g[j]) or [0, ""])[1])) for j in same]
+                            for z, j in enumerate(same):
+                                if en.count(en[z]) == 1:
+                                    lab[f"r{j}"] = en[z]
+                                else:      # 원문 이름까지 같으면 항목 코드에서 서로 다른 낱말을 붙인다
+                                    df = [w for w in wd[z] if any(w not in o for q, o in enumerate(wd) if q != z)][:2]
+                                    lab[f"r{j}"] = lab[f"r{j}"] + (f" ({' '.join(df)})" if df else f" {z + 1}" if z else "")
+                opv = {k: f(op[k]) for k in g if k in op}
+                seen = {}
+                for e in es:
+                    x = xq(e)[0] if unit == "q" else xq(e)[1]
+                    r = seen.setdefault(x, {"x": x, "e": xq(e)[2]})
+                    for i, k in enumerate(g):
+                        v = vals[k].get(e)
+                        if v is not None:
+                            r[f"r{i}"] = amt(v)
+                        w = opv.get(k, {}).get(e)
+                        if w is not None:
+                            r[f"o{i}"] = amt(w)
+                            if v and v > 0:
+                                r[f"m{i}"] = pc(w, v)
+                tb_rows = sorted(seen.values(), key=lambda r: r["x"])
+                by = {r["x"]: r for r in tb_rows}
+                for r in tb_rows:
+                    p = by.get(f"{int(r['x'][:2]) - 1:02d}{r['x'][2:]}") if unit == "q" else by.get(str(int(r["x"]) - 1))
+                    for i in range(len(g)):
+                        if p and r.get(f"r{i}") is not None:
+                            y = rate(r[f"r{i}"], p.get(f"r{i}"))
+                            if y is not None:
+                                r[f"y{i}"] = y
+                T[tn] = tb_rows
+                end = max((r["x"] for r in tb_rows if r.get("r0") is not None), default="")
+                stale = unit == "q" and qs and end and (lambda n: n(max(qs)) - n(end))(lambda x: int(x[:2]) * 4 + int(x[3])) >= 4
+                off, chk = set(), 0      # 전사 매출과 합이 2% 넘게 다른 분기
+                if unit == "q" and ok and not cut:
+                    for r in tb_rows:
+                        vs, S0 = [r.get(f"r{i}") for i in range(len(g))], (qs or {}).get(r["x"])
+                        if S0 and all(v is not None for v in vs):
+                            chk += 1
+                            if abs(sum(vs) / S0 - 1) > 0.02:
+                                off.add(r["x"])
+                tie = not (off and len(off) > chk * 0.3)
+                U = "(분기)" if unit == "q" else "(연간)"
+                nm = name if gi == 0 else name + "(다른 구분)" if gi < now or all(rows[k].get(last) for k in g) else name + "(옛 구분)"
+                src = "분기·연간 보고서의 " + name + " 주석" + (" · 4분기 = 연간 − 9개월" if unit == "q" else " · 회계연도") + ("" if ok and tie else " · 줄끼리 겹치거나 빠진 줄이 있어 전사 매출과 다름") + (" · 일부 분기는 전사 매출과 합이 다름" if off and tie else "") + (" · 큰 순서 8개" if cut else "") + (f" · {end} 뒤 분기는 공시에 이 구분이 없음" if stale else "")
+                L = lambda p, u: [{"k": f"{p}{i}", "l": lab[f"r{i}"], "u": u, "c": i} for i in range(len(g)) if sum(r.get(f"{p}{i}") is not None for r in tb_rows) >= (3 if unit == "q" else 2)]
+                a = L("r", "억달러")
+                if not a:
+                    continue
+                C.append({"sec": name, "t": f"{nm}별 매출{U}", "d": tn, "lines": a, "src": src})
+                if unit == "q" and ok and tie and len(g) >= 2:
+                    sh = []
+                    for r in tb_rows:      # 비중은 모든 줄이 다 있는 분기만
+                        vs = [r.get(f"r{i}") for i in range(len(g))]
+                        if not cut and r["x"] not in off and all(v is not None for v in vs) and sum(vs) > 0 and min(vs) >= 0:
+                            for i, v in enumerate(vs):
+                                r[f"s{i}"] = round(v / sum(vs) * 100, 1)
+                    s = L("s", "%")
+                    if len(s) >= 2:
+                        C.append({"sec": name, "t": f"{nm}별 매출 비중{U}", "d": tn, "lines": s, "src": src})
+                yy = L("y", "%")
+                if unit == "q" and yy:
+                    C.append({"sec": name, "t": f"{nm}별 매출 YoY{U}", "d": tn, "lines": yy, "src": src})
+                oo, mm = L("o", "억달러"), L("m", "%")
+                if oo:
+                    C.append({"sec": name, "t": f"{nm}별 영업이익{U}", "d": tn, "lines": oo, "src": src})
+                if mm:
+                    C.append({"sec": name, "t": f"{nm} 영업이익률{U}", "d": tn, "lines": mm, "src": src})
+                if unit == "q" and gi == 0 and ax not in done and not stale:
+                    done.add(ax)
+                    C.append({"sec": "key", "t": f"{lab['r0']} 매출", "d": tn, "bars": [{"k": "r0", "l": lab["r0"], "u": "억달러", "c": 0}], "lines": [{"k": "y0", "l": "YoY", "u": "%", "c": 0, "yoy": 1, "r": 1}], "src": src, "_ax": ax})
+    # 분기 축이 없으면 연간으로라도 핵심 그래프 하나
+    keys = [c for c in C if c["sec"] == "key"]
+    if not keys:
+        for ax, name, pre in AX:
+            y = next((c for c in C if c["d"] == pre + "y" and "별 매출(연간)" in c["t"]), None)
+            if y:
+                k = y["lines"][0]
+                C.append({"sec": "key", "t": f"{k['l']} 매출(연간)", "d": y["d"], "bars": [dict(k, c=0)], "lines": [{"k": k["k"].replace("r", "y"), "l": "YoY", "u": "%", "c": 0, "yoy": 1, "r": 1}], "src": y["src"]})
+                break
+    for c in keys[2:]:
+        C.remove(c)
+    ts = {}
+    for c in C:
+        c.pop("_ax", None)
+        if c["sec"] == "key":      # 1년 전 값이 없는 새 회사는 YoY 줄을 뺀다
+            c["lines"] = [z for z in c["lines"] if any(r.get(z["k"]) is not None for r in T[c["d"]])]
+            continue
+        n = ts[c["t"]] = ts.get(c["t"], 0) + 1
+        if n > 1:
+            c["t"] = c["t"].replace("별 매출", f" {n}별 매출").replace(" 영업이익률", f" {n} 영업이익률")
+    return T, C
+
+
+B = lambda k, l, u="억달러": {"k": k, "l": l, "u": u, "c": 0}
+Y = lambda k: {"k": k + "_yoy", "l": "YoY", "u": "%", "c": 0, "yoy": 1, "r": 1}
+
+
+def debt(r):
+    nc, c = r.get("ltd_nc"), r.get("ltd_c")
+    if nc is not None:
+        s = r.get("debt_c") if r.get("debt_c") is not None else (c or 0) + (r.get("stb") or 0)
+        return nc + s
+    if r.get("ltd") is not None:
+        return r["ltd"] + (r.get("stb") or 0)
+    if r.get("conv") is not None:
+        return r["conv"] + (r.get("debt_c") or 0)
+    return None
+
+
+FL = ["rnd", "sbc", "da", "ocf", "capex", "bb", "div", "nii", "nonii", "prov", "prem", "ninv"]
+ST = ["cash", "inventory", "ar", "total_assets", "rpo", "defr", "defr_c", "loans", "deps", "ltd_nc", "ltd"]
+
+
+def dips(rows, k):
+    if k == "debt_total":      # 한 분기만 8배로 튀었다 돌아온 차입금(항목 섞임)
+        for x, y, z in zip(rows, rows[1:], rows[2:]):
+            a, b, c = x.get(k), y.get(k), z.get(k)
+            if a and b and c and min(a, c) > 1 and 0.5 < a / c < 2 and b > a * 8:
+                y.pop(k)
+    for x, y, z in zip(rows, rows[1:], rows[2:]):
+        a, b, c = x.get(k), y.get(k), z.get(k)
+        if a and b is not None and c and min(a, c) > 1 and 0.5 < a / c < 2 and b < a / 8:
+            y.pop(k)
+
+
+def screen(Q, A):
+    """확인 안 되는 분기 값 비우기 — ① 네 분기 합이 연간과 10% 넘게 다른 해의 그 항목 ② 한 분기만 1/8 아래로 꺼졌다 돌아온 잔액"""
+    Q = [dict(r) for r in Q]
+    at = {r["end"]: i for i, r in enumerate(Q)}
+    for a in A:
+        i = at.get(a["end"])
+        if i is None or i < 3:
+            continue
+        for k in FL:
+            v = [r.get(k) for r in Q[i - 3:i + 1]]
+            if a.get(k) and all(x is not None for x in v) and abs(sum(v) - a[k]) > max(abs(a[k]) * 0.1, 1e7):
+                for r in Q[i - 3:i + 1]:
+                    r.pop(k)
+    for k in ST:
+        for x, y, z in zip(Q, Q[1:], Q[2:]):
+            a, b, c = x.get(k), y.get(k), z.get(k)
+            if a and b is not None and c and min(a, c) > 1e8 and 0.5 < a / c < 2 and b < a / 8:
+                y.pop(k)
+                if k in ("ltd_nc", "ltd"):
+                    for w in ("ltd_nc", "ltd", "conv"):
+                        y.pop(w, None)
+    return Q
+
+
+def fin_rows(src, qx, sales):
+    """전사 숫자 → 표 행. 앞뒤 분기 대비 자릿수 이상값은 넣지 않는다"""
+    out = []
+    for r in src:
+        o = dict(qx(r))
+        o["cash"] = amt(None if r.get("cash") is None else r["cash"] + (r.get("sti") or 0))
+        o["debt_total"] = amt(debt(r))
+        for k in ("inventory", "ar", "equity", "total_assets", "rpo", "rnd", "sbc", "da", "ocf", "capex", "bb", "div", "nii", "nonii", "prov", "prem", "ninv", "loans", "deps"):
+            o[k] = amt(r.get(k))
+        o["defr"] = amt(r.get("defr") if r.get("defr") is not None else r.get("defr_c"))
+        if r.get("ocf") is not None and r.get("capex") is not None:
+            o["fcf"] = amt(r["ocf"] - r["capex"])
+        s = sales(o["x"])
+        for k in ("rnd", "sbc", "capex", "fcf"):
+            if o.get(k) is not None and s:
+                o[k + "_r"] = pc(o[k], s)
+        out.append({k: v for k, v in o.items() if v is not None})
+    dips(out, "debt_total")
+    dips(out, "cash")
+    by = {r["x"]: r for r in out}
+    for r in out:
+        x = r["x"]
+        p = by.get(f"{int(x[:2]) - 1:02d}{x[2:]}") if "Q" in x else by.get(str(int(x) - 1))
+        for k in ("inventory", "rpo", "defr", "rnd", "capex", "nii", "prem", "loans", "deps", "ar", "sbc"):
+            if p and r.get(k) is not None:
+                v = rate(r[k], p.get(k))
+                if v is not None:
+                    r[k + "_yoy"] = v
+    return out
+
+
+def cnt(rows, k):
+    return sum(r.get(k) not in (None, 0) for r in rows)
+
+
+def recent(rows, k, n):
+    return any(r.get(k) not in (None, 0) for r in rows[-n:])
+
+
+def one(tk, meta, dic):
+    f = load(os.path.join(KEEP, tk + ".json.gz"))
+    q10 = load(os.path.join(DUS, "q10", tk + ".json"), {}) or {}
+    tb = tables(tk)
+    if not f and not tb:
+        return None
+    ends = {r["end"]: r for r in (f or {}).get("q", [])}
+    fye = sorted(r["end"] for r in (f or {}).get("a", []))
+
+    def xq(e):   # 분기 끝 날짜 → (분기 이름, 연 이름, 결산 달)
+        k = min(ends, key=lambda x: abs((D(x) - D(e)).days)) if ends else None
+        if k and abs((D(k) - D(e)).days) <= 10:
+            r = ends[k]
+            return r["x"], "20" + r["x"][:2], r["e"]
+        t = D(e)
+        m = t.year * 12 + t.month - 1 - (1 if t.day <= 10 else 0) - 1
+        i = m // 12 * 4 + m % 12 // 3
+        x = f"{i // 4 % 100:02d}.{i % 4 + 1}Q"
+        return x, "20" + x[:2], (t - timedelta(days=8) if t.day <= 7 else t).strftime("%Y-%m")
+    qs = {r["p"]: r.get("s") for r in q10.get("q", [])}
+    T, C = axis_tables(tk, tb, xq, dic, qs)
+    Q = screen((f or {}).get("q", []), (f or {}).get("a", []))[-40:]
+    q = fin_rows(Q, lambda r: {"x": r["x"], "e": r["e"]}, lambda x: qs.get(x))
+    seen = {}
+    for r in q:
+        seen[r["x"]] = r
+    q = sorted(seen.values(), key=lambda r: r["x"])
+    gm = {r["p"]: r for r in q10.get("q", [])}
+    for r in q:
+        g = gm.get(r["x"])
+        if g and g.get("s"):
+            for k, n in (("s", "sales"), ("g", "gp"), ("sg", "sga"), ("o", "op"), ("n", "net")):
+                if g.get(k) is not None:
+                    r[n] = g[k]
+            r["gpm"], r["opm"], r["npm"], r["sga_ratio"] = pc(g.get("g"), g["s"]), pc(g.get("o"), g["s"]), pc(g.get("n"), g["s"]), pc(g.get("sg"), g["s"])
+            for k in ("gpm", "opm", "npm", "sga_ratio"):
+                if r[k] is None:
+                    del r[k]
+    Ya = (f or {}).get("a", [])[-10:]
+    ysales = {xq(r["end"])[1]: amt(r.get("sales")) for r in Ya}
+    y = fin_rows(Ya, lambda r: {"x": xq(r["end"])[1], "e": xq(r["end"])[2]}, lambda x: ysales.get(x))
+    # 연간 재무제표 — 분기 넷의 합(q10)과 1% 안에서 맞는 해가 2개 이상이고 어긋난 해가 없을 때만
+    a, bad, good = [], 0, 0
+    for r in Ya:
+        x = xq(r["end"])
+        o = {"x": x[1], "e": x[2]}
+        for k in ("sales", "gp", "sga", "op", "net"):
+            if r.get(k) is not None:
+                o[k] = amt(r[k])
+        e4 = [z for z in q10.get("q", []) if z["e"] <= x[2]][-4:]
+        if len(e4) == 4 and e4[-1]["e"] == x[2] and all(z.get("s") for z in e4) and o.get("sales"):
+            if abs(sum(z["s"] for z in e4) / o["sales"] - 1) <= 0.01:
+                good += 1
+            else:
+                bad += 1
+                o["sales"] = None
+        a.append(o)
+    a = [r for r in a if r.get("sales")]
+    if q10.get("ob"):
+        for r in a:
+            r.pop("op", None)
+    for i, r in enumerate(a):
+        p = next((z for z in a if z["x"] == str(int(r["x"]) - 1)), None)
+        r["opm"] = pc(r.get("op"), r["sales"])
+        if p:
+            r["sales_yoy"], r["op_yoy"], r["net_yoy"] = rate(r["sales"], p["sales"]), rate(r.get("op"), p.get("op")), rate(r.get("net"), p.get("net"))
+    if q:
+        T["q"] = q
+    if len(y) > 1:
+        T["y"] = y
+    if len(a) > 1 and good >= 1 and bad <= 1:
+        T["a"] = [{k: v for k, v in r.items() if v is not None} for r in a]
+    S = "분기 보고서(SEC)"
+    SY = "연간 보고서(SEC) · 회계연도"
+
+    def add(sec, t, k, bars, lines=(), need=4, d="q", df=None):
+        rows = q if d == "q" else y
+        ks = [b["k"] for b in bars] or [l["k"] for l in lines]
+        if not any(cnt(rows, z) >= (need if d == "q" else 2) and recent(rows, z, 6 if d == "q" else 2) for z in ks):
+            return
+        ls = [l for l in lines if cnt(rows, l["k"]) >= 2]
+        bs = [b for b in bars if cnt(rows, b["k"]) >= 1]
+        c = {"sec": sec, "t": t, "d": d, "src": S if d == "q" else SY}
+        if bs:
+            c["bars"] = bs
+        if ls:
+            c["lines"] = ls
+        if df:
+            c["def"] = df
+        C.append(c)
+    fin = cnt(q, "nii") >= 8 and recent(q, "nii", 6) and cnt(q, "deps") >= 8
+    if fin:
+        add("은행", "순이자이익", "nii", [B("nii", "순이자이익")], [Y("nii")])
+        add("은행", "비이자이익", "nonii", [B("nonii", "비이자이익")])
+        add("은행", "대손충당금 전입", "prov", [B("prov", "대손충당금 전입")])
+        add("은행", "대출(분기 말)", "loans", [B("loans", "대출")], [Y("loans")])
+        add("은행", "예금(분기 말)", "deps", [B("deps", "예금")], [Y("deps")])
+    if cnt(q, "prem") >= 8:
+        add("보험", "보험료 수익", "prem", [B("prem", "보험료 수익")], [Y("prem")])
+        add("보험", "투자이익", "ninv", [B("ninv", "투자이익")])
+    add("key" if not fin else "수주", "수주잔고", "rpo", [B("rpo", "수주잔고")], [Y("rpo")], df="이미 계약했지만 아직 매출로 잡지 않은 금액(잔여 이행의무)")
+    add("수주", "선수금(계약부채)", "defr", [B("defr", "선수금")], [Y("defr")], df="돈은 먼저 받고 아직 제공하지 않은 몫")
+    add("실적 추이", "이익률", "opm", [], [B("gpm", "매출총이익률", "%"), B("opm", "영업이익률" if not q10.get("ob") else "세전이익률", "%"), B("npm", "순이익률", "%")])
+    add("실적 추이", "판관비율", "sga_ratio", [], [B("sga_ratio", "매출 대비 판관비", "%")])
+    add("투자", "연구개발비", "rnd", [B("rnd", "연구개발비")], [dict(B("rnd_r", "매출 대비", "%"), r=1)])
+    add("투자", "연간 연구개발비", "rnd", [B("rnd", "연구개발비")], [dict(B("rnd_r", "매출 대비", "%"), r=1)], d="y")
+    if not fin:
+        add("투자", "설비투자", "capex", [B("capex", "설비투자")], [dict(B("capex_r", "매출 대비", "%"), r=1)])
+        add("투자", "연간 설비투자", "capex", [B("capex", "설비투자")], [dict(B("capex_r", "매출 대비", "%"), r=1)], d="y")
+        add("투자", "감가상각비", "da", [B("da", "감가상각비")])
+    add("투자", "주식보상비용", "sbc", [B("sbc", "주식보상비용")], [dict(B("sbc_r", "매출 대비", "%"), r=1)], df="직원에게 돈 대신 주식으로 준 보수")
+    if not fin:
+        add("현금흐름", "잉여현금흐름", "fcf", [B("fcf", "잉여현금흐름")], [dict(B("fcf_r", "매출 대비", "%"), r=1)], df="영업으로 번 현금 − 설비투자")
+        add("현금흐름", "영업현금흐름", "ocf", [B("ocf", "영업현금흐름")])
+        add("현금흐름", "연간 잉여현금흐름", "fcf", [B("fcf", "잉여현금흐름")], [dict(B("fcf_r", "매출 대비", "%"), r=1)], d="y")
+        add("재무", "현금과 총차입금", "cash", [B("cash", "현금·단기투자"), B("debt_total", "총차입금")])
+        add("재무", "재고자산", "inventory", [B("inventory", "재고")], [Y("inventory")])
+        add("재무", "매출채권", "ar", [B("ar", "매출채권")], [Y("ar")])
+    add("재무", "자기자본", "equity", [B("equity", "자기자본")])
+    add("주주환원", "자사주 매입·배당", "bb", [B("bb", "자사주 매입"), B("div", "배당")])
+    add("주주환원", "연간 자사주 매입·배당", "bb", [B("bb", "자사주 매입"), B("div", "배당")], d="y")
+    kp = load(os.path.join(KPI, tk + ".json"))
+    if kp:
+        T.update(kp["tables"])
+        C = kp["charts"] + C
+    order = ["key", "사업 지표", "부문", "제품·서비스", "지역", "은행", "보험", "수주", "실적 추이", "투자", "현금흐름", "재무", "주주환원"]
+    C.sort(key=lambda c: order.index(c["sec"]) if c["sec"] in order else 1)
+    if not C:
+        return None
+    lq = (q or [{}])[-1].get("x") or max((r["x"] for t in T.values() for r in t if "Q" in r["x"]), default="")
+    fm = int(fye[-1][5:7]) if fye else None
+    return {"c": tk, "m": "us", "n": meta.get("name") or tk, "asof": datetime.now(KST).strftime("%Y-%m-%d"), "latest": lq or "연간", "unit": "금액 억달러",
+            "annual_src": "연간 보고서(SEC)" + (f" · {int(xq(fye[-1])[2][5:7])}월 결산" if fye else ""), "tables": T, "charts": C}
+
+
+def work(a):
+    MISS.clear()
+    return one(*a), dict(MISS)
+
+
+def main(codes):
+    dic = load(KO, {}) or {}
+    st = {s["tk"]: s for s in load(os.path.join(DUS, "all.json"))["stocks"]}
+    os.makedirs(OUT, exist_ok=True)
+    ix = load(os.path.join(OUT, "index.json"), {}) or {}
+    n, none, ax, nc = 0, [], 0, []
+    from concurrent.futures import ProcessPoolExecutor
+    if codes == ["NEW"]:      # 부문 응답·전사 숫자·지표가 파일보다 새것인 회사만
+        mt = lambda f: os.path.getmtime(f) if os.path.exists(f) else 0
+        wk = {}
+        for f in os.scandir(WIKI):
+            t = f.name.split("__")[0]
+            wk[t] = max(wk.get(t, 0), f.stat().st_mtime)
+        codes = [t for t in st if max(wk.get(t.replace(".", "-"), 0), mt(os.path.join(KEEP, t + ".json.gz")), mt(os.path.join(KPI, t + ".json"))) > mt(os.path.join(OUT, t + ".json"))]
+        if not codes:
+            return print("새로 받은 회사 없음")
+    codes = codes or list(st)
+    with ProcessPoolExecutor(3) as ex:
+        res = list(ex.map(work, [(tk, st.get(tk, {}), dic) for tk in codes], chunksize=8))
+    for tk, (d, miss) in zip(codes, res):
+        for k, v in miss.items():
+            MISS[k] = MISS.get(k, 0) + v
+        p = os.path.join(OUT, tk + ".json")
+        if not d:
+            none.append(tk)
+            continue
+        old = load(p)
+        if old and {k: v for k, v in old.items() if k != "asof"} == {k: v for k, v in d.items() if k != "asof"}:
+            d = old
+        else:
+            json.dump(d, open(p, "w", encoding="utf-8", newline="\n"), ensure_ascii=False, separators=(",", ":"))
+            ix[tk] = datetime.now(KST).strftime("%Y%m%d%H%M")
+        n += 1
+        nc.append(len(d["charts"]))
+        ax += any(c["sec"] in ("부문", "제품·서비스", "지역") for c in d["charts"])
+    json.dump(ix, open(os.path.join(OUT, "index.json"), "w", encoding="utf-8", newline="\n"), ensure_ascii=False, indent=0, sort_keys=True)
+    json.dump(dict(sorted(MISS.items(), key=lambda x: -x[1])), open(os.path.join(ROOT, "tools", "xbrl_cache", "_us_todo", "ko_missing.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=0)
+    nc.sort()
+    print("만듦", n, "· 부문·제품·지역 있음", ax, "· 그래프 중간값", nc[len(nc) // 2] if nc else 0, "· 한국어 없는 이름", len(MISS), "· 자료 없음", len(none), none[:30])

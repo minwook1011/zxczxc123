@@ -1563,7 +1563,7 @@
     lvKick();
     COFIN.px(document.getElementById("cf-px"), { m: MK.m, c: o.c, ann: o.pre ? null : o.d, line: d.px, big: bigPx(o.c, o.n, d.px) });
     COFIN.fs(document.getElementById("cf-fs"), { m: MK.m, c: o.c, n: o.n, rows: fsBase(o, d), unit: MK.big, note: FSNOTE[MK.m], xl: S.xl[o.c] ? MK.xl + o.c + ".xlsx?v=" + encodeURIComponent(S.xl[o.c]) : null });
-    if (window.KD && !US) KD.mount(o.c, document.getElementById("kd-key"), document.getElementById("kd-main"));
+    if (window.KD && MK.m !== "kr") KD.mount(o.c, document.getElementById("kd-key"), document.getElementById("kd-main"), { m: MK.m });
     var fw = pin.querySelector(".fswrap"); if (fw) fw.scrollLeft = fw.scrollWidth;
     /* 2단계 요청이 없는 회사(오프라인 스터디로만 들어왔거나 월차만 있는 곳)는 「2단계 리서치 대기」를 띄우지 않음(2026-11-17 사용자) */
     if (o.res["2"] || (!US && o.stage >= 2 && !o.study && !o.res.m)) research(o, 2, document.getElementById("r2"));
