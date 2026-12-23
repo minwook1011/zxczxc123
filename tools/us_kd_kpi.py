@@ -574,7 +574,7 @@ def said(files):
             for z in v:
                 g = {}
                 for q, w in (z.get("w") or {}).items():
-                    w = re.sub(r"\s+", " ", str(w)).strip()
+                    w = re.sub(r" ?(GWh|GW|MWh|MW|TWh|x)$", "", re.sub(r"\s+", " ", str(w)).strip())
                     r = re.match(r"^(-?)\$?(\d[\d,]*\.?\d*) ?%?(?: ?(thousand|million|billion|trillion))?$", w, re.I)
                     b = w.lstrip("-$ ").rstrip("% ").strip()
                     if not r or q not in T or not re.search(r"(?<![\d.,])" + re.escape(b) + r"(?![\d]|[.,]\d)", T[q], re.I):
