@@ -164,7 +164,7 @@ GLUE = re.compile(r"([A-Z][A-Za-z](?:[^\d\n]|\d(?![\d,.]*%?(?:\s|$))){1,80}?(?:\
 
 def lines(t):
     """[(이름, [숫자…], %줄, $줄, 윗제목)]"""
-    out, head, cum, near = [], [], False, 0
+    out, head, cum, near, mat = [], [], False, 0, False
     L = []
     for ln in t.split("\n"):
         if len(ln) > 260 and "\t" not in ln and len(re.findall(r"\d", ln)) > 40:
@@ -187,6 +187,18 @@ def lines(t):
                         v.append(-float(y.strip("()-")) if neg else float(y.strip("()-")))
                     except ValueError:
                         pass
+        if len(re.findall(r"\b[1-4](?:st|nd|rd|th) Qtr\b", ln)) >= 7:
+            mat, cum = True, False
+            continue
+        if mat and re.search(r"months ended", ln, re.I):
+            mat = False
+        if mat and m:      # 작년 1~4분기·연간, 올해 1~n분기·누계 — 올해 마지막 분기와 작년 같은 분기만 쓴다
+            q = len(v) - 6
+            if 1 <= q <= 4:
+                out.append((lab, [v[4 + q], v[q - 1]], False, "$" in rest, " / ".join(head)))
+            elif 3 < len(ln) < 120 and not v:
+                head = (head + [ln[:80]])[-4:]
+            continue
         if len(ln) < 260 and (len(v) < 2 or not m):      # 누계(6·9개월·연간) 표에 들어가면 다음 3개월 표가 나올 때까지 버린다
             if QTR.search(ln) and not re.search(r"(two|three|four) quarters ended", ln, re.I):
                 cum, near = False, 3
@@ -425,6 +437,104 @@ def ask(per, start, every=False):
     print("회사", n, "· 묶음", start, "~", k - 1, "· 자료 기다림", len(wait))
 
 
+KW = re.compile(r"""subscri|\busers?\b|active (people|users|accounts|customers|clients)|\bDAP\b|\bMAU|\bDAU|net add|net (new|account)|churn|\bAR[PM]U|\bARPA|\bARR\b|recurring|retention|remaining performance|\bRPO\b|backlog|book-to-bill|bookings|billings|\borders\b|
+    payments? volume|cross-border|processed trans|transactions|\bGMV|gross (merchandise|booking|transaction)|nights|rooms?\b|RevPAR|occupan|ADR\b|comparable|same[- ](store|property|center|restaurant|facility)|like-for-like|traffic|ticket|stores?\b|warehouses?\b|restaurants|members|membership|renewal rate|
+    production|MBOE|\bBOE|per barrel|per day|realized price|per pound|per ounce|\bounces|\bpounds|\btons?\b|tonnes|throughput|utiliz|GWh|gigawatt|\bGW\b|\bMW\b|deliver(ed|ies)|shipments?|\bunits\b|volumes?\b|price/mix|organic|constant currency|average (price|revenue|selling)|capacity|
+    leas(ed|es|ing)|square feet|rent (growth|change)|spreads?\b|net effective|NOI\b|FFO|procedures|installed base|placements|net interest margin|\bNIM\b|efficiency ratio|combined ratio|\bAUM|assets under|net (in)?flows|deposits|loans|CET1|charge-off|premiums written|policies|customers|clients|merchants|drivers|trips|miles|load factor|passengers|cruise|headcount|employees""", re.I | re.X)
+
+
+def say(per, start, top, extra=()):
+    """표가 아니라 문장으로 지표를 적는 회사 — 발표문에서 지표가 든 문장·줄만 추려 읽기 묶음을 만든다"""
+    od = os.path.join(CA, "_us_todo")
+    st = sorted(json.load(open(os.path.join(ROOT, "docs", "data", "us", "all.json"), encoding="utf-8"))["stocks"], key=lambda s: -(s.get("mcap") or 0))[:top]
+    sf = os.path.join(od, "said.json")
+    done, asked = load(sf, []) or [], load(os.path.join(od, "asked.json"), {}) or {}
+    L = load(LINK, {}) or {}
+    k, buf, n = start, [], 0
+    for s in st:
+        tk = s["tk"]
+        if (extra and tk not in extra) or tk in done or os.path.exists(os.path.join(KPI, "pick", tk + ".json")):
+            continue
+        c = load(os.path.join(KPI, "cand", tk + ".json"), []) or []
+        f = load(os.path.join(KEEP, tk + ".json.gz"))
+        ps = sorted(glob.glob(os.path.join(REL, tk, "*.gz")))
+        dd = {os.path.basename(p)[:10] for p in ps}
+        if not f or len(dd) < min(12, len(L.get(tk, {}))) * 0.8 or len(dd) < 4 or (len(c) > 4 and tk not in asked and not extra):
+            continue
+        Q = {}
+        for p in ps:
+            q = [r for r in f["q"] if 5 <= (D(os.path.basename(p)[:10]) - D(r["end"])).days <= 110]
+            if q:
+                Q.setdefault(q[-1]["x"], []).append(gzip.open(p, "rt", encoding="utf-8").read())
+        out = []
+        for x in sorted(Q)[-13:]:
+            got, seen, z = [], set(), 0
+            for t in Q[x]:
+                for ln in t.replace("\xa0", " ").split("\n"):
+                    tab = "\t" in ln
+                    for w in [ln] if tab else re.split(r"(?<=[a-z)%\"”][.;]) +(?=[A-Z•])", ln):
+                        w = re.sub(r"[ \t]+", " ", w).strip()
+                        if not 12 < len(w) < 700 or not KW.search(w) or not re.search(r"\d", re.sub(r"\b20\d\d\b", "", w)):
+                            continue
+                        if re.search(r"\bexpects?\b|guidance|outlook|forward-looking|anticipat|conference call|webcast|weighted|per diluted|GAAP|dividend|repurchase|founded|headquarter|is a leading", w, re.I):
+                            continue
+                        key = re.sub(r"\W+", "", w)[:60]
+                        if key in seen or z + len(w) > 3000:
+                            continue
+                        seen.add(key)
+                        got.append(("| " if tab else "") + w[:420])
+                        z += len(got[-1])
+            if got:
+                out.append(f"### {x}\n" + "\n".join(got))
+        if len(out) < 4:
+            continue
+        done.append(tk)
+        buf.append(f"\n## {tk} {s.get('en') or s['name']}\n" + "\n".join(out))
+        n += 1
+        if n % per == 0:
+            open(os.path.join(od, f"say_{k}.txt"), "w", encoding="utf-8").write("\n".join(buf))
+            k, buf = k + 1, []
+    if buf:
+        open(os.path.join(od, f"say_{k}.txt"), "w", encoding="utf-8").write("\n".join(buf))
+        k += 1
+    json.dump(done, open(sf, "w", encoding="utf-8"))
+    print("회사", n, "· 묶음", start, "~", k - 1)
+
+
+def said(files):
+    """읽어 온 지표(said_*.json = {티커: [{ko, u, x, w: {분기: "406,000"}}]}) — 그 분기 원문에 그 숫자가 있을 때만 넣는다"""
+    bad, n, m = [], 0, 0
+    sc = {"thousand": 1e3, "million": 1e6, "billion": 1e9, "trillion": 1e12}
+    for fn in files:
+        for tk, v in (load(fn, {}) or {}).items():
+            f = load(os.path.join(KEEP, tk + ".json.gz"))
+            pf = os.path.join(KPI, "pick", tk + ".json")
+            if not f or os.path.exists(pf):
+                continue
+            T = {}
+            for p in glob.glob(os.path.join(REL, tk, "*.gz")):
+                q = [r for r in f["q"] if 5 <= (D(os.path.basename(p)[:10]) - D(r["end"])).days <= 110]
+                if q:
+                    T[q[-1]["x"]] = T.get(q[-1]["x"], "") + " " + re.sub(r"\s+", " ", gzip.open(p, "rt", encoding="utf-8").read())
+            ok = []
+            for z in v:
+                g = {}
+                for q, w in (z.get("w") or {}).items():
+                    w = re.sub(r"\s+", " ", str(w)).strip()
+                    r = re.match(r"^(-?)\$?(\d[\d,]*\.?\d*) ?%?(?: ?(thousand|million|billion|trillion))?$", w, re.I)
+                    b = w.lstrip("-").strip()
+                    if not r or q not in T or not re.search(r"(?<![\d.,])" + re.escape(b) + r"(?![\d]|[.,]\d)", T[q], re.I):
+                        bad.append((tk, z.get("ko"), q, w))
+                        continue
+                    g[q] = float(r[2].replace(",", "")) * sc.get((r[3] or "").lower(), 1) * (-1 if r[1] else 1)
+                if len(g) >= 4 and max(g) >= max(T) and len(g) >= len(z.get("w") or {}) * 0.7:
+                    ok.append({"ko": z.get("ko"), "u": z.get("u"), "x": z.get("x", 1), "l": z.get("ko"), "h": "", "at": "글", "s": dict(sorted(g.items()))})
+            if ok:
+                json.dump(ok, open(pf, "w", encoding="utf-8"), ensure_ascii=False)
+                n, m = n + 1, m + len(ok)
+    print("문장에서", n, "곳", m, "개 · 원문에 없어 뺀 값", len(bad), bad[:15])
+
+
 def clean(s, u, x):
     """한 분기만 이웃보다 8배 넘게 튀거나(다른 단위·다른 표), 개수인데 소수가 섞인 점은 뺀다"""
     if x == 1 and u in ("개", "대", "명", "건", "채", "기") and sum(v % 1 == 0 for v in s.values()) >= len(s) * 0.6:
@@ -520,6 +630,10 @@ if __name__ == "__main__":
         plan(int(a[0]), int(a[1]), sk)
     elif c == "ask":
         ask(int(a[0]), int(a[1]))
+    elif c == "say":
+        say(int(a[0]), int(a[1]), int(a[2]), a[3:])
+    elif c == "said":
+        said(a)
     elif c == "build":
         build(a)
     elif c == "look":
