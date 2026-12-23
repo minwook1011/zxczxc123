@@ -91,7 +91,7 @@ html :is(.spr, .tcard, .ls-box, .cd).cd.cd { background: var(--k-panel); } html 
 .ann-lab { fill: #C3CAD6; font: 500 12px var(--jsans); }
 .ibar-lab.est2, .q-lab.est { fill: #8FC0FF; } .ibar-lab.cs { fill: #fff; } .q-lab.cur { fill: #fff; }
 .ibar { fill: var(--gb); } .ibar.now { fill: var(--gn); }
-.legend i.lg-ind2 { border-top-color: var(--gx); } .lg-ind { background: var(--gb); } .legend i.lg-sales, .lg-sales { background: var(--gb); }
+.legend i.lg-ind2 { border-top-color: var(--gx); } .legend i.lg-cx2 { display: inline-block; width: 18px; height: 0; border-top: 3px solid var(--gn); vertical-align: middle; margin-right: 6px; } .lg-ind { background: var(--gb); } .legend i.lg-sales, .lg-sales { background: var(--gb); }
 .lg-est2 { background: rgba(45, 116, 230, .14); outline: 1.5px dashed var(--ge); outline-offset: -1px; }
 .legend i.lg-iq { border-top-color: var(--gx); } .legend i.lg-iq::after { background: var(--gx); } .lg-l1 { background: #fff; }
 .legend i.cy-l.h { border-color: var(--gb); } .legend i.cy-l.a, .legend i.cy-l.d, .legend i.cy-l.e { border-color: #fff; } .legend i.cy-l.b { border-color: var(--gb2); } .legend i.cy-l.c, .legend i.cy-l.f { border-color: var(--gl2); }

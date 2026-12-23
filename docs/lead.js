@@ -747,7 +747,7 @@
     price += '<div id="cyc-sec"></div>';   // 사이클: 업황 현황 — 사이클 업종만(data/jp/lead/cycle/<코드>.json 있을 때)
     var fin = '<div class="sec-t rv"><h2>분기 재무제표</h2><p>최대 10년 · 분기 단독 · ' + (co.pxu ? CU(co) : "억 엔") + ' · 오른쪽이 최신</p></div><section class="card rv" id="fin"><div class="card-b"><div class="empty">불러오는 중…</div></div></section>';
     var jump = '<nav class="ld-jump" id="ldjump" aria-label="이 화면 안에서 이동">' + ["선행지표", "주가 × 선행지표", "분기 재무제표", "Forward PER 밴드", "2단계 리포트", "IR 자료"].map(function (t) { return '<button type="button" data-j="' + t + '">' + t.replace(" × 선행지표", "").replace("Forward ", "") + "</button>"; }).join("") + "</nav>";
-    main.innerHTML = hero + jump + lead + revSec(co) + trendCards(co) + price + fin + ref + rep + ir + map + artistSec(co);
+    main.innerHTML = hero + jump + lead + cruxSec(co) + revSec(co) + trendCards(co) + price + fin + ref + rep + ir + map + artistSec(co);
     if (window.COBAR) COBAR.mount({ host: main, m: "jp", k: "lead", c: c, n: co.n, memoAfter: main.querySelector(".hero"), root: main, go: function (c2) { S.step = 1; location.replace("#c/" + c2); },
       seq: function () { var L = (S.seq || []).indexOf(c) >= 0 ? S.seq : K.cos; return L.map(function (x) { return { c: x }; }); },
       on: function () { return cur() === c && !["lb", "btm", "dpanel"].some(function (id) { var x = document.getElementById(id); return x && !x.hidden; }); } });
@@ -763,7 +763,7 @@
     countUp(main);
     drawLead(co, true);
     bindTrendUi(co, st);
-    drawArtist(co); drawLive(co); drawRev(co);
+    drawArtist(co); drawLive(co); drawRev(co); drawCrux(co);
     document.querySelectorAll("#lchips .ichip[data-li]").forEach(function (b) { b.onclick = function () { st.li = st.ov = b.dataset.li; syncSel(); drawLead(co, true); drawMain(co, true); }; });
     [["lrange", "lr"], ["lmode", "lm"], ["lsk", "sk"], ["lso", "so"]].forEach(function (g) { document.querySelectorAll("#" + g[0] + " button").forEach(function (b) { b.onclick = function () { st[g[1]] = b.dataset.v; document.querySelectorAll("#" + g[0] + " button").forEach(function (x) { x.setAttribute("aria-pressed", x === b); }); drawLead(co, true); }; }); });
     if (st.from == null) setRange(co, st.range);
@@ -810,6 +810,49 @@
     Q.forEach(function (q, i) {
       var r = el("rect", { x: X(i) - bw / 2, y: top, width: bw, height: h, fill: "transparent" }, svg);
       r.addEventListener("mousemove", function (ev) { showTip("<h5>" + q[0] + (i === Q.length - 1 ? "<span>진행 중</span>" : "") + "</h5>" + row("불만 리뷰", nf(q[1]) + "건", "ind") + row("전체 리뷰", nf(q[2]) + "건") + (sub[q[0]] != null ? row("구독자 순증", nf(sub[q[0]]) + "명") : "") + Object.keys(q[3]).map(function (t) { return row("└ " + t, nf(q[3][t]) + "건"); }).join(""), ev); });
+      r.addEventListener("mouseleave", hideTip);
+    });
+    host.innerHTML = ""; host.appendChild(svg);
+  }
+
+  /* ---------- 크롬 방문 순위(2026-12-23 사용자: 「크롬 방문 순위 일단 넣어줘봐」) — co.crux, tools/lead_kr.py. 순위 구간만 나오는 자료라 계단 선으로, 위로 갈수록 많이 찾음 ---------- */
+  var CXB = [1000, 5000, 10000, 50000, 100000, 500000, 1000000], CXT = ["~1천 위", "1천~5천 위", "5천~1만 위", "1만~5만 위", "5만~10만 위", "10만~50만 위", "50만~100만 위"];
+  function cxT(v) { return v == null ? "순위 밖" : CXT[CXB.indexOf(v)] || nf(v) + "위 안"; }
+  function cxQ(m) { return m.slice(2, 4) + "." + Math.ceil(+m.slice(5, 7) / 3) + "Q"; }
+  function cruxSec(co) {
+    var X = co.crux; if (!X || !X.pts || !X.pts.length) return "";
+    var qs = []; X.pts.forEach(function (p) { var q = cxQ(p[0]); if (qs.indexOf(q) < 0) qs.push(q); }); qs = qs.slice(innerWidth < 700 ? -3 : -8);
+    var sub = {}; ((co.rev || {}).sub || []).forEach(function (s, i, a) { if (i) sub[s[0]] = s[1] - a[i - 1][1]; });
+    var tr = function (n, f) { return "<tr><td>" + n + "</td>" + qs.map(function (q) { return '<td class="mono">' + f(q) + "</td>"; }).join("") + "</tr>"; }, lg = ["lg-syoy", "lg-cx2"], top = function (v) { return v >= 10000 ? v / 10000 + "만 위" : v / 1000 + "천 위"; };
+    return '<div class="sec-t rv"><h2>크롬 방문 순위</h2><p>한국 크롬 이용자가 그 달 사이트를 연 횟수의 순위 구간 · 다음 ' + (X.next ? ymLab(X.next[0]) + "분 " + md(tOf(X.next[1])) + " 무렵" : "매달 둘째 화요일 무렵") + "</p></div>" +
+      '<section class="card rv"><div class="card-b"><div class="chart-wrap" id="cxw"></div>' +
+      '<div class="legend">' + X.sites.map(function (t, i) { return '<span><i class="' + lg[i] + '"></i>' + esc(t.t) + "(" + esc(t.o) + ")</span>"; }).join("") + "<span>출처: 구글 CrUX 한국 목록(zakird/crux-top-lists)</span></div>" +
+      '<p class="hint">' + X.sites.map(function (t) { return "<b>" + esc(t.t) + "</b> = " + esc(t.d) + "."; }).join(" ") + " 정확한 등수가 아니라 구간만 나옴. PC와 안드로이드 크롬만 세고, 아이폰과 앱 안 화면은 빠짐.</p>" +
+      '<div class="tw"><table class="kt"><thead><tr><th>분기</th>' + qs.map(function (q) { return "<th>" + q + "</th>"; }).join("") + "</tr></thead><tbody>" +
+      X.sites.map(function (t, i) {
+        return tr(esc(t.t) + " " + top(t.top) + " 안", function (q) { var p = X.pts.filter(function (x) { return cxQ(x[0]) === q; }); return "<b>" + p.filter(function (x) { return x[i + 1] != null && x[i + 1] <= t.top; }).length + "</b>/" + p.length; }) +
+          (t.cmp ? tr("└ " + esc(t.cmp.n), function (q) { var v = t.cmp.sub ? sub[q] : t.cmp.q[q]; return v == null ? "—" : nf(v, t.cmp.sub ? 0 : 1); }) : "");
+      }).join("") + "</tbody></table></div>" + '<p class="hint">' + "「2/3」 = 석 달 가운데 두 달이 그 순위 안. 「└」는 회사 발표. " + esc(X.note || "") + "</p></div></section>";
+  }
+  function drawCrux(co) {
+    var host = document.getElementById("cxw"), X = co.crux; if (!host || !X) return;
+    var P = X.pts.slice(innerWidth < 700 ? -12 : -24), n = P.length, all = []; P.forEach(function (p) { X.sites.forEach(function (t, i) { if (p[i + 1] != null) all.push(CXB.indexOf(p[i + 1])); }); });
+    var lo = Math.min.apply(null, all), hi = Math.max.apply(null, all), W = Math.max(320, host.clientWidth), H = W < 600 ? 260 : 300, pL = 92, pR = 14, top = 14, base = H - 40, bh = (base - top) / (hi - lo + 1), bw = (W - pL - pR) / n;
+    var Y = function (v) { return top + (CXB.indexOf(v) - lo + 0.5) * bh; }, col = ["#FFFFFF", "var(--gn)"];
+    var svg = el("svg", { viewBox: "0 0 " + W + " " + H, width: W, height: H }), gg = el("g", { "class": "g-grid" }, svg), ga = el("g", { "class": "g-ax" }, svg);
+    for (var k = lo; k <= hi; k++) { txt(ga, pL - 8, top + (k - lo + 0.5) * bh + 3.5, CXT[k], null, "end"); if (k > lo) el("line", { x1: pL, x2: W - pR, y1: top + (k - lo) * bh, y2: top + (k - lo) * bh }, gg); }
+    P.forEach(function (p, i) {
+      var m = +p[0].slice(5, 7); txt(ga, pL + bw * (i + 0.5), base + 15, m, "q-lab" + (i === n - 1 ? " cur" : ""), "middle");
+      if (m === 1 || (i === 0 && m < 10)) txt(ga, pL + bw * i + 2, base + 32, p[0].slice(0, 4) + "년", "q-lab", "start");
+      if (i && m % 3 === 1) el("line", { x1: pL + bw * i, x2: pL + bw * i, y1: top, y2: base }, gg);
+    });
+    X.sites.forEach(function (t, j) {
+      var d = "", pv = null; P.forEach(function (p, i) { var v = p[j + 1]; if (v == null) { pv = null; return; } var x = pL + bw * i, y = Y(v); d += (pv == null ? "M" + x.toFixed(1) + "," + y.toFixed(1) : pv !== v ? "V" + y.toFixed(1) : "") + "H" + (x + bw).toFixed(1); pv = v; });
+      el("path", { d: d, fill: "none", stroke: col[j], "stroke-width": 3, "class": "draw" }, svg);
+    });
+    P.forEach(function (p, i) {
+      var r = el("rect", { x: pL + bw * i, y: top, width: bw, height: base - top, fill: "transparent" }, svg);
+      r.addEventListener("mousemove", function (ev) { showTip("<h5>" + ymLab(p[0]) + "</h5>" + X.sites.map(function (t, j) { return row(t.t, cxT(p[j + 1])); }).join(""), ev); });
       r.addEventListener("mouseleave", hideTip);
     });
     host.innerHTML = ""; host.appendChild(svg);
