@@ -45,10 +45,11 @@
   /* 증감 칸 단계(전 탭 하나로, 2026-12-22) — 0 빈칸 · 1 · 2 · 3. 실적·연초·3년 10/30/100, 월차·1일·3일·1주 3/7/15, 1·3개월 10/20/40. 값은 화면에 보이는 자리로 반올림해 넘긴다 */
   var STEP = { fin: [10, 30, 100], mon: [3, 7, 15], mid: [10, 20, 40] };
   function lv(v, k) { var a = Math.abs(v || 0), n = 0; (STEP[k] || STEP.fin).forEach(function (x) { if (a >= x) n++; }); return n; }
-  function fsHtml(rows, opt, k) {   // k = 최근 k분기만(예상 칸은 늘 같이). 증감은 전체 자료로 계산
+  function fsHtml(rows, opt, cut) {   // cut = {a, b, l, r} — a~b 번째 분기만, 왼쪽 l칸·오른쪽 r칸은 비움(확대 창이 여러 단으로 나눌 때). 증감은 늘 전체 자료로 계산
     var by = {}; rows.forEach(function (r) { var o = ord(r.p); if (r.plan) return; if (o != null) by[o] = r; var e = mon(r); if (e != null) by["e" + e] = r; });
     var last = -1; rows.forEach(function (r, i) { if (!r.plan) last = i; });
-    var from = k ? Math.max(0, last + 1 - k) : 0, each = function (f) { return rows.map(function (r, i) { return i < from ? "" : f(r, i); }).join(""); };
+    var from = cut ? cut.a : 0, to = cut ? cut.b : rows.length, gap = function (n) { return new Array((n || 0) + 1).join('<td class="x"></td>'); };
+    var each = function (f) { return gap(cut && cut.l) + rows.map(function (r, i) { return i < from || i >= to ? "" : f(r, i); }).join("") + gap(cut && cut.r); };
     rows.forEach(function (r) { if (r.sg == null && ok(r.g) && ok(r.o)) r.sg = +(r.g - r.o).toFixed(2); });
     var has = function (k) { return rows.some(function (r) { return ok(r[k]); }); };
     var rate = function (k) { return function (r) { return ok(r[k]) && r.s ? [pct(r[k] / r.s * 100), 0, r[k] / r.s * 100] : ["—", 0]; }; };
@@ -72,20 +73,40 @@
     }).join("");
     return '<table class="cf-t"><thead>' + head + "</thead><tbody>" + body + "</tbody></table>";
   }
-  /* 재무제표 확대(2026-12-23 사용자) — 그래프와 같은 확대 창. 글씨는 창 높이에 맞춰 키우고, 폭에 다 들어가면 폭에도 맞춘다 */
-  function fit(f) {
-    var t = f.querySelector(".cf-t"), w = f.parentNode, small = innerWidth <= 760; if (!t) return;
-    var set = function (z) { t.style.fontSize = z + "px"; }, base = 20; set(base); t.style.minWidth = "0";
-    var st = getComputedStyle(w), W = w.clientWidth - parseFloat(st.paddingLeft) - parseFloat(st.paddingRight), H = innerHeight - (small ? 0 : 40) - box(w) - (f.offsetHeight - t.offsetHeight) - parseFloat(st.paddingTop) - parseFloat(st.paddingBottom) - 24;
-    var h = Math.min(small ? 18 : 26, base * H / t.offsetHeight), v = base * W / t.offsetWidth;
-    set(Math.floor(Math.max(small ? 15 : 16, v >= (small ? 14 : 15) ? Math.min(h, v) : Math.min(h, small ? 17 : 22)) * 2) / 2);
-    t.style.minWidth = ""; w.scrollTop = 0; w.scrollLeft = w.scrollWidth;
+  /* 재무제표 확대(2026-12-23 사용자) — 크게 키우는 것이 아니라 10년 전체가 한 화면에 다 보이는 창.
+     화면을 꽉 채우고, 한 줄로 다 못 넣으면 같은 폭의 단으로 나눠 위(옛날)에서 아래(최근)로 쌓는다. 한 단은 4분기의 배수라 위아래로 같은 분기가 맞는다.
+     단 수와 글씨는 가로·세로에 다 들어가면서 글씨가 가장 커지는 쪽으로 고른다. 휴대폰처럼 글씨가 11px 아래로 내려가는 화면만 아래로 넘겨 본다 */
+  var LAY = null;
+  function lay() {
+    if (!LAY || !LAY.f.isConnected || LAY.f.closest(".zm").hidden) return;
+    var f = LAY.f, rows = LAY.rows, w = f.parentNode, host = f.querySelector(".fs-b"); if (!host) return;
+    var act = rows.filter(function (r) { return !r.plan; }).length, plan = rows.length - act, k = Math.min(LAY.k || act, act), a0 = act - k, B = 20;
+    host.style.fontSize = B + "px"; host.className = "fs-b"; host.innerHTML = fsHtml(rows, LAY.opt, { a: a0, b: rows.length });
+    var t = host.firstChild, lab = 0, col = 0, h1 = t.offsetHeight, st = getComputedStyle(w), GAP = 14;
+    [].forEach.call(t.rows, function (tr) { [].forEach.call(tr.cells, function (c, i) { if (i) col = Math.max(col, c.offsetWidth); else lab = Math.max(lab, c.offsetWidth); }); });
+    var W = w.clientWidth - parseFloat(st.paddingLeft) - parseFloat(st.paddingRight), H = w.clientHeight - parseFloat(st.paddingTop) - parseFloat(st.paddingBottom) - (f.offsetHeight - host.offsetHeight) - 4;
+    var best = null, long = null;
+    for (var n = 1; n <= Math.ceil(k / 4); n++) {
+      var per = n === 1 ? k : Math.ceil(k / n / 4) * 4; if (n > 1 && Math.ceil(k / per) !== n) continue;
+      var zw = B * W / (lab + (per + plan) * col), z = Math.min(24, zw, B * (H - (n - 1) * GAP) / (n * h1)), o = { n: n, per: per, z: z };
+      if (!best || (best.z < 13 && z > best.z * 1.04)) best = o;
+      if (!long && zw >= 11.5) long = { n: n, per: per, z: Math.min(15, zw) };
+    }
+    if (best.z < 10 && long) best = long;                // 다 넣으면 너무 작아지는 화면(휴대폰)
+    var out = "";
+    for (var i = 0; i < best.n; i++) { var e = act - i * best.per, b = Math.max(a0, e - best.per); out = '<div class="fs-1">' + fsHtml(rows, LAY.opt, { a: b, b: i ? e : rows.length, l: best.per - (e - b), r: i ? plan : 0 }) + "</div>" + out; }
+    host.style.fontSize = Math.floor(best.z * 10) / 10 + "px"; host.classList.add("on"); host.innerHTML = out;
+    host.querySelectorAll("tr > th:first-child").forEach(function (c) { c.style.width = Math.ceil(lab * best.z / B) + "px"; });
+    for (var g = 0, z2 = best.z; best !== long && g < 6 && w.scrollHeight > w.clientHeight + 1; g++) {   // 줄 테두리는 글씨와 같이 줄지 않아 조금 넘칠 때
+      z2 *= Math.min(.985, w.clientHeight / w.scrollHeight); host.style.fontSize = Math.floor(z2 * 10) / 10 + "px";
+    }
+    w.scrollLeft = 0; w.scrollTop = w.scrollHeight;
   }
-  function box(w) { return w.previousElementSibling ? w.previousElementSibling.offsetHeight : 0; }
+  window.addEventListener("resize", lay);
   function big(rows, opt, note) {
-    var n = rows.filter(function (r) { return !r.plan; }).length, R = [[4, "1년"], [12, "3년"], [20, "5년"]].filter(function (x) { return x[0] < n; }).map(function (x) { return [x[1], x[0]]; });
+    var n = rows.filter(function (r) { return !r.plan; }).length, R = [[4, "1년"], [12, "3년"], [20, "5년"]].filter(function (x) { return x[0] < n; }).map(function (x) { return [x[1], x[0]]; }), K = n;
     R.push([n >= 38 ? "10년" : "전체 " + +(n / 4).toFixed(1) + "년", n]);
-    ZOOM.open([{ t: (opt.n ? opt.n + " · " : "") + "분기 재무제표", sub: opt.unit || "", cls: "tbl fs", rng: R, after: fit, html: function (k) { return fsHtml(rows, opt, k) + '<p class="cf-n">' + note + "</p>"; } }], 0);
+    ZOOM.open([{ t: (opt.n ? opt.n + " · " : "") + "분기 재무제표", sub: opt.unit || "", cls: "fs", rng: R, after: function (f) { LAY = { f: f, rows: rows, opt: opt, k: K }; lay(); }, html: function (k) { K = k; return '<div class="fs-b"></div><p class="cf-n">' + note + "</p>"; } }], 0);
   }
   function fs(el, opt) {
     if (!el) return;
@@ -95,7 +116,7 @@
       if (!rows.length) { el.innerHTML = '<div class="cf-h"><h3>분기 재무제표</h3></div><p class="cf-n">' + esc(opt.none || "분기 실적 자료가 아직 없습니다.") + "</p>"; return; }
       var n = rows.filter(function (r) { return !r.plan; }).length, mg = rows.filter(function (r) { return r.m; }).map(function (r) { return r.m; }).filter(function (v, i, a) { return a.indexOf(v) === i; });
       el.innerHTML = '<div class="cf-h"><h3>분기 재무제표 <small>' + (n >= 38 ? "10년 · " : "") + n + "분기 · " + esc(opt.unit || "") + ' · 오른쪽이 최근</small></h3><span class="cf-b">' +
-        (opt.xl ? '<a class="cf-btn line" href="' + esc(opt.xl) + '" download>엑셀 받기</a>' : "") + (window.ZOOM ? '<button type="button" class="cf-btn line" data-cf-big title="크게 보고 이미지로 복사">확대</button>' : "") + '<button type="button" class="cf-btn" data-cf-copy>표 복사</button></span></div>' +
+        (opt.xl ? '<a class="cf-btn line" href="' + esc(opt.xl) + '" download>엑셀 받기</a>' : "") + (window.ZOOM ? '<button type="button" class="cf-btn line" data-cf-big title="10년 전체를 한 화면에서 보기 · 이미지 복사">확대</button>' : "") + '<button type="button" class="cf-btn" data-cf-copy>표 복사</button></span></div>' +
         '<div class="cf-w" tabindex="0" aria-label="분기 재무제표">' + fsHtml(rows, opt) + "</div>" +
         '<p class="cf-n">' + (note = (opt.note || "") + (src ? " 출처: " + esc(src) + "." : "") + (opt.ob ? " 영업이익을 따로 내지 않아 세전이익으로 적음." : "") + (rows.some(function (r) { return r.x; }) ? " * 회계기준이 바뀐 때라 앞뒤와 기준이 다를 수 있음." : "") + (mg.length ? " 인수: " + esc(mg.join(" · ")) + " — 그 분기부터 인수한 회사가 실적에 더해짐." : "")) + "</p>";
       var bb = el.querySelector("[data-cf-big]"); if (bb) bb.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); big(rows, opt, note); });
@@ -114,7 +135,10 @@
       if (!d) return;
       if (d.ob) opt = Object.assign({}, opt, { ob: 1 });
       if (opt.m === "jp" && opt.note) opt = Object.assign({}, opt, { note: opt.note.replace(/분기는 달력 기준\([^)]*\)\.?/, "분기는 결산기 기준(27.2Q = 2027년에 끝나는 결산기의 2분기).") });   // 10년 자료의 분기 이름을 쓰므로
-      if (el.isConnected) draw(merge(base, (d.q || []).slice(-40)), d.src);
+      if (!el.isConnected) return;
+      var on = LAY && LAY.opt.c === opt.c && LAY.opt.m === opt.m && LAY.f.isConnected && !LAY.f.closest(".zm").hidden;   // 확대 창을 먼저 열어 뒀으면 10년치로 바꿔 줌
+      draw(merge(base, (d.q || []).slice(-40)), d.src);
+      if (on) { var bb = el.querySelector("[data-cf-big]"); if (bb) bb.click(); }
     });
   }
   function q10(m, c) {   // 10년치 분기 파일 하나(없으면 null)
