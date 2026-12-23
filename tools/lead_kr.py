@@ -6,12 +6,15 @@
   ② 유료화 불만 리뷰 — 애플 앱스토어 공개 리뷰 피드(최근 500건). kr.app = 앱 번호.
      별점 3개 이하이면서 유료화 낱말(PAID)이 있는 리뷰를 센다. 본문은 저장하지 않는다(날짜·별점·막힌 기능·중복 확인용 지문만).
      피드가 가끔 빈 응답을 주므로 원장(kr/rev_<코드>.json)에 쌓고, 빈 응답이면 그대로 둔다.
+  ③ 크롬 방문 순위 — 구글 CrUX 한국 목록(깃허브 zakird/crux-top-lists, 다음 달 둘째 화요일 무렵). 원장 crux.sites 의 주소만 읽어
+     crux.pts = [[달, 순위 구간 상한, …]] 에 붙인다. 5000 = 1천~5천 위, 100000 = 5만~10만 위. 목록에 없으면 null.
 
   python tools/lead_kr.py            lead_update.py 가 매번 부름
   python tools/lead_kr.py --force    같은 달 파일이라도 다시 받음
 """
 import csv
 import datetime as dt
+import gzip
 import hashlib
 import io
 import json
@@ -29,6 +32,7 @@ LEAD = os.path.join(ROOT, "docs", "data", "jp", "lead")
 UA = {"User-Agent": "Mozilla/5.0"}
 PORTAL = "https://www.data.go.kr"
 PK = "15083277"
+CRUX = "https://raw.githubusercontent.com/zakird/crux-top-lists/main/data/country/kr"
 PAID = re.compile(r"유료|유로 ?결제|구독|멤버 ?[십쉽]|월정액|돈독|돈에 ?(?:미친|환장)|돈 ?벌려고|돈 ?(?:안 ?)?(?:내|낼|냄)|(?:pc|피씨).{0,12}(?:돈|\d+만)"
                   r"|뭐만 ?하면.{0,6}(?:돈|결제)|걸제|결제해야|만원.{0,8}(?:내|결제)|횟수 ?제한|한 ?달에 ?\d+번", re.I)
 TAGS = [("PC 화면", r"pc|피씨|컴퓨터|웹"), ("비슷한 상품 찾기", r"유사|비슷한|이미지 ?검색|사진 ?검색"), ("재고 문의", r"재고|문의 ?횟수|주문문의|대화기능"),
@@ -165,6 +169,37 @@ def reviews(c, d, led):
     d["refs"]["rev"]["date"] = led.get("checked")
 
 
+def crux_due(ym):
+    """ym(자료 달) 목록이 나오는 날 = 다음 달 둘째 화요일."""
+    y, m = int(ym[:4]), int(ym[5:7])
+    d = dt.date(y + m // 12, m % 12 + 1, 1)
+    return d + dt.timedelta(days=(1 - d.weekday()) % 7 + 7)
+
+
+def crux(s, cos):
+    cos = {c: d for c, d in cos.items() if d.get("crux")}
+    today, got = dt.date.today(), {}
+    last = (today.replace(day=1) - dt.timedelta(days=1)).isoformat()[:7]
+    for c, d in cos.items():
+        x = d["crux"]
+        for ym in ym_range(x["pts"][-1][0] if x["pts"] else "2025-01", last):
+            if any(p[0] == ym for p in x["pts"]) or crux_due(ym) > today:
+                continue
+            if ym not in got:
+                r = s.get(f"{CRUX}/{ym.replace('-', '')}.csv.gz", timeout=60)
+                rows = gzip.decompress(r.content).decode("utf-8", "replace").splitlines() if r.status_code == 200 else []
+                got[ym] = dict(ln.rsplit(",", 1) for ln in rows if "," in ln) if len(rows) > 100000 else None   # 덜 받은 목록은 쓰지 않음
+            if not got[ym]:
+                print("  방문 순위: 아직 없음", ym)
+                break
+            x["pts"].append([ym] + [int(v) if (v := got[ym].get("https://" + t["o"])) else None for t in x["sites"]])
+            print("  방문 순위", c, x["pts"][-1])
+        ld = x["pts"][-1][0]
+        nx = list(ym_range(ld, f"{int(ld[:4]) + 1}-12"))[1]
+        x["next"] = [nx, crux_due(nx).isoformat()]
+        x["checked"] = today.isoformat()
+
+
 def main():
     idx = load(os.path.join(LEAD, "index.json"))
     cos = {c: d for c in idx["cos"] if (d := load(os.path.join(LEAD, f"{c}.json"))) and d.get("kr")}
@@ -176,6 +211,10 @@ def main():
         pension(s, cos, "--force" in sys.argv)
     except Exception as e:   # 원천이 막혀도 나머지는 그대로
         print("  국민연금 실패", repr(e)[:160])
+    try:
+        crux(s, cos)
+    except Exception as e:
+        print("  방문 순위 실패", repr(e)[:160])
     for c, d in cos.items():
         p = os.path.join(LEAD, "kr", f"rev_{c}.json")
         led = load(p, {"rows": []})
