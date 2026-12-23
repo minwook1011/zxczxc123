@@ -13,7 +13,7 @@ import json
 import os
 import re
 import sys
-from datetime import date
+from datetime import date, timedelta
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CA = os.path.join(ROOT, "tools", "xbrl_cache")
@@ -215,6 +215,60 @@ def lines(t):
     return out
 
 
+def full(f):
+    """f["q"] 뒤에 아직 숫자가 안 올라온 분기를 이름만 잇는다(전기·가스·리츠처럼 여러 회사를 묶어 내는 공시는 SEC 창구에 늦게 뜬다)"""
+    q = list(f.get("q") or [])
+    today = date.today()
+    while q and (today - D(q[-1]["end"])).days > 105 and len(q) < 60:
+        a = q[-1]
+        y, m = int(a["end"][:4]), int(a["end"][5:7]) + 3
+        y, m = (y + 1, m - 12) if m > 12 else (y, m)
+        end = (date(y + m // 12, m % 12 + 1, 1) - timedelta(days=1)).isoformat()
+        if D(end) >= today:
+            break
+        n = nq(a["x"])
+        q.append({"x": f"{n // 4:02d}.{n % 4 + 1}Q", "e": end[:7], "end": end, "late": 1})
+    return q
+
+
+def late():
+    """창구에 늦는 분기의 매출·영업이익·순이익 — 실적 발표문 손익표에서, 옆 칸의 1년 전 값이 우리 값과 맞는 줄만"""
+    out = {}
+    for p in sorted(glob.glob(os.path.join(KEEP, "*.json.gz"))):
+        tk = os.path.basename(p)[:-8]
+        f = load(p)
+        L = [r for r in full(f or {}) if r.get("late")]
+        if not L or not os.path.isdir(os.path.join(REL, tk)):
+            continue
+        old = {r["p"]: r for r in (load(os.path.join(ROOT, "docs", "data", "us", "q10", tk + ".json"), {}) or {}).get("q", [])}
+        R = read(tk)
+        for r in L:
+            y = old.get(back(r["x"]))
+            if not y or r["x"] not in R:
+                continue
+            g = {}
+            for k, rx in (("s", r"revenues?|net sales"), ("o", r"operating income|income from operations"), ("n", r"net (income|earnings)|earnings")):
+                if not y.get(k) or (k != "s" and abs(y[k]) < abs(y.get("s") or 0) * 0.03):
+                    continue
+                for lab, v, pct, usd, h in R[r["x"]]:
+                    if pct or not re.search(rx, lab, re.I) or re.search(r"per |adjusted|margin|before", lab, re.I):
+                        continue
+                    for x in (0.01, 1e-5):
+                        if abs(v[1] * x - y[k]) <= max(0.006, abs(y[k]) * 0.0006) and abs(v[0]) > 5:
+                            g.setdefault(k, {}).setdefault(round(v[0] * x, 2), 0)
+                            g[k][round(v[0] * x, 2)] += 1
+            z = {k: max(m, key=m.get) for k, m in g.items() if len(m) == 1 or sorted(m.values())[-1] > sorted(m.values())[-2]}
+            if z.get("s"):
+                out.setdefault(tk, {})[r["x"]] = {"e": r["e"], "end": r["end"], **z}
+        if tk in out:      # 가운데 못 읽은 분기는 빈칸으로 — 축이 붙어 보이지 않게
+            for r in L:
+                if r["x"] < max(out[tk]):
+                    out[tk].setdefault(r["x"], {"e": r["e"], "end": r["end"]})
+        print(tk, [r["x"] for r in L], out.get(tk))
+    json.dump(out, open(os.path.join(KPI, "late.json"), "w", encoding="utf-8"))
+    print("회사", len(out))
+
+
 def read(tk):
     """{분기: [줄…]} — 발표일 직전에 끝난 분기"""
     f = load(os.path.join(KEEP, tk + ".json.gz"))
@@ -223,7 +277,7 @@ def read(tk):
     out = {}
     for p in sorted(glob.glob(os.path.join(REL, tk, "*.txt.gz"))):
         d = os.path.basename(p)[:10]
-        q = [r for r in f["q"] if 5 <= (D(d) - D(r["end"])).days <= 110]
+        q = [r for r in full(f) if 5 <= (D(d) - D(r["end"])).days <= 110]
         if q:
             out.setdefault(q[-1]["x"], []).extend(lines(gzip.open(p, "rt", encoding="utf-8").read()))
     return out
@@ -463,7 +517,7 @@ def say(per, start, top, extra=()):
             continue
         Q = {}
         for p in ps:
-            q = [r for r in f["q"] if 5 <= (D(os.path.basename(p)[:10]) - D(r["end"])).days <= 110]
+            q = [r for r in full(f) if 5 <= (D(os.path.basename(p)[:10]) - D(r["end"])).days <= 110]
             if q:
                 Q.setdefault(q[-1]["x"], []).append(gzip.open(p, "rt", encoding="utf-8").read())
         out = []
@@ -509,11 +563,11 @@ def said(files):
         for tk, v in (load(fn, {}) or {}).items():
             f = load(os.path.join(KEEP, tk + ".json.gz"))
             pf = os.path.join(KPI, "pick", tk + ".json")
-            if not f or os.path.exists(pf):
+            if not f or any(z.get("at") != "글" for z in load(pf, []) or []):
                 continue
             T = {}
             for p in glob.glob(os.path.join(REL, tk, "*.gz")):
-                q = [r for r in f["q"] if 5 <= (D(os.path.basename(p)[:10]) - D(r["end"])).days <= 110]
+                q = [r for r in full(f) if 5 <= (D(os.path.basename(p)[:10]) - D(r["end"])).days <= 110]
                 if q:
                     T[q[-1]["x"]] = T.get(q[-1]["x"], "") + " " + re.sub(r"\s+", " ", gzip.open(p, "rt", encoding="utf-8").read())
             ok = []
@@ -522,7 +576,7 @@ def said(files):
                 for q, w in (z.get("w") or {}).items():
                     w = re.sub(r"\s+", " ", str(w)).strip()
                     r = re.match(r"^(-?)\$?(\d[\d,]*\.?\d*) ?%?(?: ?(thousand|million|billion|trillion))?$", w, re.I)
-                    b = w.lstrip("-").strip()
+                    b = w.lstrip("-$ ").rstrip("% ").strip()
                     if not r or q not in T or not re.search(r"(?<![\d.,])" + re.escape(b) + r"(?![\d]|[.,]\d)", T[q], re.I):
                         bad.append((tk, z.get("ko"), q, w))
                         continue
@@ -609,7 +663,7 @@ def build(codes):
         out = os.path.join(KPI, tk + ".json")
         if ch:
             f = load(os.path.join(KEEP, tk + ".json.gz"), {}) or {}
-            e = {r["x"]: r["e"] for r in f.get("q", [])}
+            e = {r["x"]: r["e"] for r in full(f)}
             t = [dict(r, e=e[q]) if q in e else r for q, r in sorted(rows.items())]
             json.dump({"tables": {"kpi": t}, "charts": ch}, open(out, "w", encoding="utf-8"), ensure_ascii=False)
             n += 1
@@ -630,6 +684,8 @@ if __name__ == "__main__":
         plan(int(a[0]), int(a[1]), sk)
     elif c == "ask":
         ask(int(a[0]), int(a[1]))
+    elif c == "late":
+        late()
     elif c == "say":
         say(int(a[0]), int(a[1]), int(a[2]), a[3:])
     elif c == "said":

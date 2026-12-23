@@ -504,6 +504,9 @@ OTHER = {"ASM"}      # 사이트는 ASM인터내셔널(네덜란드 상장), SEC
 START = {"NBIS": "2023"}      # 2022년까지는 분할 전 얀덱스 숫자
 
 
+LATE = load(os.path.join(ROOT, "tools", "xbrl_cache", "_us_kpi", "late.json"), {}) or {}
+
+
 def one(tk, meta, dic):
     if tk in OTHER:
         return None
@@ -511,6 +514,12 @@ def one(tk, meta, dic):
     if f and tk in START:
         f["a"] = [r for r in f["a"] if r["end"] >= START[tk]]
     q10 = load(os.path.join(DUS, "q10", tk + ".json"), {}) or {}
+    if f and f.get("q") and q10.get("q"):      # SEC 숫자 창구에 늦는 최신 분기 — 실적 발표문 손익표 값(us_kd_kpi.py late, 1년 전 칸으로 확인한 것)
+        for x, r in sorted((LATE.get(tk) or {}).items()):
+            if x > f["q"][-1]["x"]:
+                f["q"].append({"x": x, "e": r["e"], "end": r["end"]})
+            if x > q10["q"][-1]["p"]:
+                q10["q"].append({"p": x, "e": r["e"], "s": r.get("s"), "o": r.get("o"), "n": r.get("n")})
     cur = (f or {}).get("cur") or "USD"
     cur0 = not q10.get("q")      # 스크리닝 분기 표가 없는 외국 회사
     if not q10.get("q") and any(r.get("sales") for r in (f or {}).get("q", [])):
