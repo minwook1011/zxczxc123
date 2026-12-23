@@ -50,6 +50,8 @@ FLOW = {
 STOCK = {
     "cash": ["CashAndCashEquivalentsAtCarryingValue", "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents", "CashAndDueFromBanks"],
     "sti": ["ShortTermInvestments", "MarketableSecuritiesCurrent", "AvailableForSaleSecuritiesDebtSecuritiesCurrent", "AvailableForSaleSecuritiesCurrent"],
+    "ctot": ["CashCashEquivalentsAndShortTermInvestments"],
+    "ac": ["AssetsCurrent"],
     "inventory": ["InventoryNet", "InventoryRealEstate", "RetailRelatedInventoryMerchandise", "RealEstateInventory"],
     "ar": ["AccountsReceivableNetCurrent", "ReceivablesNetCurrent"],
     "equity": ["StockholdersEquity", "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest"],
@@ -117,7 +119,7 @@ def stock(d, tags, ends):
                 v = near_get(m, e)
                 if v is not None:
                     out[e] = v
-        if len(out) >= len(ends) * 0.7:
+        if len(out) >= len(ends) * 0.7 and tags is not STOCK["sti"]:      # 단기투자는 이름만 자주 바뀐다 — 끝까지 채운다
             break      # 뜻이 다른 태그를 섞지 않게 — 충분히 찼으면 그만
     return out
 
