@@ -2383,10 +2383,9 @@
     var sm = v.querySelector(".q3leg small"); if (sm) sm.textContent = sm.textContent.replace(/^주가 /, "3년 주가 그래프 ");
   }
   function lvDraw() {   // 가로로 민 자리를 지키며 다시 그림
-    var sc = [].map.call(app.querySelectorAll(".tblwrap, .tbl-wrap, .ls-x"), function (e) { return e.scrollLeft; }), y = window.scrollY;
+    var sc = [].map.call(app.querySelectorAll(".tblwrap, .tbl-wrap, .ls-x"), function (e) { return e.scrollLeft; });
     if (S.mode === "jpsm") { S.sm = Object.assign({}, S.sm); renderSmall(); } else if (S.mode === "jpc") renderCon(); else rerender();
     [].forEach.call(app.querySelectorAll(".tblwrap, .tbl-wrap, .ls-x"), function (e, i) { if (sc[i]) e.scrollLeft = sc[i]; });
-    if (window.scrollY !== y) window.scrollTo(0, y);
   }
   function lvPanel() {   // 열려 있는 기업 창의 종가·시총·PER 칸
     var c = CUR && CUR.c, m = LV.m[S.mode], x = c && m && QUOTE.q(m, c), box = pin.querySelector(".kmini"); if (!x || !box || !panel.classList.contains("on")) return;
@@ -2407,8 +2406,8 @@
       if (!ok || S.mode !== md) return;
       var a = document.activeElement, busy = (a && app.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) || app.querySelector(".dragging"), n = 0;
       if (!busy) lvSets().forEach(function (x) { Object.keys(x[0]).forEach(function (c) { if (QUOTE.adj(m, c, x[0][c], x[1])) n++; }); });   // 입력 중이면 다음 번에
-      if (n) lvDraw();
-      lvPaint(m); lvPanel();
+      var y = window.scrollY; if (n) lvDraw();
+      lvPaint(m); if (n && app.offsetHeight && window.scrollY !== y) window.scrollTo(0, y); lvPanel();   // 표시줄까지 넣은 뒤 제자리로(안 그러면 1분마다 밀림)
     });
   }
   function lvKick() { clearTimeout(LV.t); LV.t = setTimeout(lvRun, 40); }
