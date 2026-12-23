@@ -461,12 +461,36 @@ def screen(Q, A):
     return Q
 
 
+def cash_all(src):
+    """현금·단기투자 {끝날: 값}. 단기투자 항목이 사라진 분기는, 유동자산에 아직 남아 있으면(이름만 바뀐 것) 비우고 정말 팔았으면 현금만"""
+    out, last = {}, None
+    rest = lambda r: r["ac"] - r["cash"] - (r.get("ar") or 0) - (r.get("inventory") or 0) if r.get("ac") else None
+    seq = [r for r in src if r.get("cash") is not None]
+    for way in (seq, seq[::-1]):
+        last = None
+        for r in way:
+            c = r["cash"]
+            t = max(c + (r.get("sti") or 0), r.get("ctot") or 0)
+            if r.get("sti") is not None or r.get("ctot"):
+                last = (t - c, t, rest(r))
+                out[r["end"]] = t
+                continue
+            if last and last[0] > last[1] * 0.2:
+                a = rest(r)
+                if a is None or last[2] is None or a > last[2] - last[0] * 0.5:
+                    out[r["end"]] = None
+                    continue
+            out.setdefault(r["end"], c)
+    return out
+
+
 def fin_rows(src, qx, sales):
     """전사 숫자 → 표 행. 앞뒤 분기 대비 자릿수 이상값은 넣지 않는다"""
     out = []
+    CS = cash_all(src)
     for r in src:
         o = dict(qx(r))
-        o["cash"] = amt(None if r.get("cash") is None else r["cash"] + (r.get("sti") or 0))
+        o["cash"] = amt(CS.get(r["end"]))
         o["debt_total"] = amt(debt(r))
         for k in ("inventory", "ar", "equity", "total_assets", "rpo", "rnd", "sbc", "da", "ocf", "capex", "bb", "div", "nii", "nonii", "prov", "prem", "ninv", "loans", "deps"):
             o[k] = amt(r.get(k))
@@ -656,8 +680,9 @@ def one(tk, meta, dic):
     if kp:
         T.update(kp["tables"])
         C = [c for c in kp["charts"] if not same(kp["tables"]["kpi"], c, T, C)] + C
-    # 일본 데이터 칸과 같은 구성(사용자 2026-12-24) — 재무는 이익률·현금과 총차입금·재고만, 나머지는 사업 숫자
-    C = [c for c in C if c["sec"] not in ("투자", "현금흐름", "주주환원") and c["t"] not in LESS]
+    # 일본 데이터 칸과 같은 구성(사용자 2026-12-24) — 재무는 이익률·현금과 총차입금·재고 + 연구개발비·설비투자·잉여현금흐름만. 회사·업종 고유 지표는 빼지 않는다
+    adv = [(r["defr"], r["sales"]) for r in T.get("q", [])[-4:] if r.get("defr") and r.get("sales")]      # 선수금은 매출의 20%가 넘는 회사(구독·수주형)만
+    C = [c for c in C if c["sec"] == "사업 지표" or c["sec"] != "주주환원" and c["t"] not in LESS and (c["t"] != "선수금(계약부채)" or adv and adv[-1][0] >= adv[-1][1] * 0.2)]
     one_ = set()
     C = [c for c in C if c["sec"] != "key" or not (c["t"] in one_ or one_.add(c["t"]))]
     for c in C:
@@ -682,7 +707,7 @@ def one(tk, meta, dic):
     return doc
 
 
-LESS = {"판관비율", "매출채권", "자기자본", "자기자본(연말)", "선수금(계약부채)", "매출채권 회수일수(DSO)"}
+LESS = {"판관비율", "매출채권", "자기자본", "자기자본(연말)", "감가상각비", "연간 감가상각비", "주식보상비용", "영업현금흐름", "연간 영업현금흐름"}
 
 
 def same(K, c, T, C):
