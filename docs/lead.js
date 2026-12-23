@@ -529,7 +529,7 @@
     y.innerHTML = ymLab(L[0]) + ' <em class="' + ud(v) + '">' + (v == null ? "—" : Math.abs(v) >= 1000 ? "크게 변동" : pct(v, 0)) + "</em>"; y.title = pc ? "최근 달 값(전년비 지표)" : "최근 달의 전년 같은 달 대비";
   }
   function annLab(g, co, q, x, y, a) {   // 가장 최근 분기 밑 작은 괄호 = 발표일(모르면 비움)
-    var m = qMonthsList(co, q); GS.date("jp:" + co.c, m[m.length - 1]).then(function (t) { if (t) txt(g, x, y, t, "ann-lab", a); });
+    var m = qMonthsList(co, q); GS.date((/^\d{6}$/.test(co.c) ? "kr:" : "jp:") + co.c, m[m.length - 1]).then(function (t) { if (t) txt(g, x, y, t, "ann-lab", a); });
   }
   function cardSales(card, host, c) {   // 카드 작은 차트 — 분기 매출 막대(5년) + 키 데이터(월) 겹치기(2026-11-25 사용자: 매출이 더 잘 맞음)
     ensureCo([c], false).then(function () { return attachMacro(S.co[c]); }).then(function () { return loadFin(c); }).then(function () {
@@ -682,7 +682,7 @@
     el("stop", { offset: "0", "stop-color": "var(--b1)", "stop-opacity": ".75" }, gr); el("stop", { offset: "1", "stop-color": "var(--b1)", "stop-opacity": ".15" }, gr);
     var BT = 70, bw = Math.max(2, W / 25 * 0.62);
     el("line", { x1: 0, x2: W, y1: BT - 5, y2: BT - 5, stroke: "var(--line)", "stroke-dasharray": "2 3" }, svg);
-    pts.forEach(function (p) { var h = Math.max(2, (p[1] - mn) / (mx - mn || 1) * (H - BT)); el("rect", { x: x(ymT(p[0])) - bw / 2, y: H - h, width: bw, height: h, rx: 2, fill: "url(#gm" + co.c + ")", "class": "grow" }, svg); });
+    pts.forEach(function (p, i) { var h = Math.max(2, (p[1] - mn) / (mx - mn || 1) * (H - BT)); el("rect", { x: x(ymT(p[0])) - bw / 2, y: H - h, width: bw, height: h, rx: 2, fill: i === pts.length - 1 ? "var(--gn)" : "var(--gb)", "class": "grow" }, svg); });
     var lo = Math.min.apply(null, rows.map(function (r) { return r.c; })), hi = Math.max.apply(null, rows.map(function (r) { return r.c; }));
     var y = function (v) { return 6 + (1 - (v - lo) / (hi - lo || 1)) * 52; };
     el("path", { d: rows.map(function (r, i) { return (i ? "L" : "M") + x(r.t).toFixed(1) + "," + y(r.c).toFixed(1); }).join(""), "class": "pline draw", "vector-effect": "non-scaling-stroke" }, svg);
@@ -801,7 +801,7 @@
     if (sv0.length) { nice(0, sm, 4).forEach(function (v) { if (v <= sm) txt(ga, W - pR + 6, Z(v) + 3.5, nf(v), "yax", "start"); }); txt(ga, W - pR + 6, top - 14, "명", "sub-ax", "start"); }
     txt(ga, pL - 6, top - 14, "건", "sub-ax", "end");
     Q.forEach(function (q, i) {
-      el("rect", { x: X(i) - bw * 0.36, y: Y(q[1]), width: bw * 0.72, height: base - Y(q[1]), rx: 2, fill: "var(--b1)", "class": "grow" }, svg);
+      el("rect", { x: X(i) - bw * 0.36, y: Y(q[1]), width: bw * 0.72, height: base - Y(q[1]), rx: 2, fill: i === Q.length - 1 ? "var(--gn)" : "var(--gb)", "class": "grow" }, svg); txt(svg, X(i), Y(q[1]) - 6, nf(q[1]), "ibar-lab", "middle");
       txt(ga, X(i), base + 17, q[0], "q-lab" + (i === Q.length - 1 ? " cur" : ""), "middle");
     });
     var L = Q.map(function (q, i) { return sub[q[0]] == null ? null : { x: X(i), v: sub[q[0]] }; }).filter(Boolean);
