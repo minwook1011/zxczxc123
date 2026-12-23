@@ -26,7 +26,7 @@ def find(code):
     h = os.path.expanduser("~")
     out = []
     for r in (os.path.join(h, "OneDrive", "Desktop", "민욱 동기화 폴더", "리서치"),
-              os.path.join(h, "Desktop", "OneDrive", "Desktop", "노트북 동기화", "일본 실적 스크리너 전용", "리서치"),
+              os.path.join(h, "OneDrive", "Desktop", "노트북 동기화", "일본 실적 스크리너 전용", "리서치"),
               os.path.join(os.path.dirname(ROOT), "리서치")):
         for g in ("*2단계*/{}_deep.json", "2단계/{}*/{}_deep.json"):
             out += glob.glob(os.path.join(r, g.replace("{}", code)))
