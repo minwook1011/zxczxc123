@@ -498,7 +498,7 @@
     var y = +e.slice(0, 4), m = +e.slice(5, 7), i = y * 12 + m - 1 - 2, y0 = Math.floor(i / 12), m0 = i % 12 + 1;
     return String(y0 % 100).padStart(2, "0") + "." + String(m0).padStart(2, "0") + "-" + String(m).padStart(2, "0");
   }
-  function qyc(c, p, wide) {   // 카드 아래 — 최근 10분기(턴어라운드 넓은 카드는 16분기) YoY, 결산기 분기 같은 간격. 띠 = 위 주가 차트 기간
+  function qyc(c, p, wide, ann) {   // 카드 아래 — 최근 10분기(턴어라운드 넓은 카드는 16분기) YoY, 결산기 분기 같은 간격. 띠 = 위 주가 차트 기간
     var q = (S.qy[c] || []).slice(wide ? -16 : -10);
     if (q.length < 3) return "";   // 2026-11-18 사용자: 모든 카드에
     // y축 따로 — 매출은 왼쪽 눈금, 영업이익은 오른쪽 눈금(2026-11-23 사용자: 영업이익 폭이 커서 매출이 납작해짐)
@@ -538,7 +538,7 @@
     }
     var ax = [0, q.length - 1].map(function (i) {
       var x = q[i], an = i ? "end" : "start", xx = (i ? X(i) + 4 : X(i) - 4).toFixed(1);
-      return '<text class="ax" text-anchor="' + an + '" x="' + xx + '" y="' + (H - 16) + '">' + esc(x.p) + '</text><text class="ax2" text-anchor="' + an + '" x="' + xx + '" y="' + (H - 6) + '">' + esc(qper(x.e)) + "</text>";
+      return '<text class="ax" text-anchor="' + an + '" x="' + xx + '" y="' + (H - 16) + '">' + esc(x.p) + '</text><text class="ax2" text-anchor="' + an + '" x="' + xx + '" y="' + (H - 6) + '">' + (i && ann && ann[1] === qper(x.e) ? "(" + +ann[0].slice(5, 7) + "/" + +ann[0].slice(8, 10) + ")" : "") + "</text>";   // 가장 최근 분기 밑에만 발표일
     }).join("");
     function tk(key, x, an) {   // 축 눈금 — 위·0·아래(0 과 겹치면 뺌)
       var g = rg[key], vs = [Math.round(g.hi), 0].concat(g.lo < 0 ? [Math.round(g.lo)] : []), out = "";
@@ -597,7 +597,7 @@
       // 이름 · 티커 · 섹터, 오른쪽은 주가 대신 시가총액(2026-11-23 사용자)
       '<div class="pc-nm"><b>' + esc(o.n) + '<i class="pc-tk">' + esc(o.c) + "</i>" + (secOf(o.c) ? '<em class="pc-sec2">' + esc(secOf(o.c)) + "</em>" : "") + "</b><span>" + (mc == null ? "" : "시총 " + mcap(mc) + (mc >= 10000 ? MK.cur : MK.big)) + "</span></div>" +
       '<div class="pc-st"><span><i>YTD</i>' + pct(x.ytd) + "</span><span" + (q.p ? ' title="최근 분기 ' + esc(q.p) + ' 매출 YoY"' : "") + "><i>매출성장" + (q.p ? "<small>" + esc(q.p) + (q.e ? " <u>" + esc(qper(q.e)) + "</u>" : "") + "</small>" : "") + "</i>" + (q.r == null ? "—" : pct(q.r)) + "</span>" +
-      "<span><i>PER</i>" + (per == null ? "—" : per < 0 ? '<b class="na">적자</b>' : per.toFixed(1)) + "</span></div>" + qyc(o.c, p, B === "turn") + "</div>";
+      "<span><i>PER</i>" + (per == null ? "—" : per < 0 ? '<b class="na">적자</b>' : per.toFixed(1)) + "</span></div>" + qyc(o.c, p, B === "turn", o.d && o.per ? [o.d, o.per] : null) + "</div>";
   }
   /* ---------- 일본 주요 전 종목 — 100억 사이트 일본 종목 전부(2026-10-29 사용자). data/jp/pxall/index.json(build_pxall.py, 10:00·15:30 · 상한가는 19:00 카부탄도) ---------- */
   var ABOARDS = [
@@ -969,7 +969,7 @@
      data/jp/monthly/hub.json(tools/build_monthly.py) · <코드>.json · kd(실적에서 딴 사업 지표, kd.js) */
   S.moq = ""; S.mosort = "pub";
   var MO_KEY = [/기존점.*매출/, /기존점.*객수/, /기존점.*객단가/, /전점.*매출|전사.*매출|^매출/];
-  function moShort(s) { return String(s || "").replace(/\s*전년\s*대비\s*$/, "").replace(/\s+/g, " ").trim(); }
+  function moShort(s) { return String(s || "").replace(/\s*전년\s*대비\s*$/, "").replace(/(점포?)(?=국내|해외)/g, "$1 ").replace(/\s*新(?:점포|점|店)(\s*포함)?/g, function (a, b) { return b ? "(신규점 포함)" : " 신규점"; }).replace(/\s+/g, " ").trim(); }
   function moPick(h) {   // 목록에 보일 칸 — 기존점 매출·객수·객단가·전점 매출 먼저, 없으면 앞에서 4개
     var out = [];
     MO_KEY.forEach(function (re) { for (var i = 0; i < h.cols.length; i++) if (out.indexOf(i) < 0 && h.k[i] != null && re.test(h.cols[i])) { out.push(i); return; } });
@@ -984,39 +984,12 @@
     app.innerHTML = '<div class="wrap jpm-wrap" id="view"><div id="jpm-workspace"></div></div>';
     if (window.JPM) window.JPM.mount();
   }
-  /* 한 지표 24개월 차트(2026-12-11 사용자: 노란 선·점 그래프가 안 읽힘) —
-     전년 대비(100 기준)는 「+%」 막대로 바꿔 0 위는 빨강·아래는 파랑, 축은 값 범위에 맞춤. 금액·개수는 값 범위에 맞춘 선 + 점.
-     눈금 3줄, 3개월마다 달 이름, 최신 값은 글자로. 막대·점에 마우스를 올리면 그 달 값 */
-  function moChart(m, i) {
-    var rows = m.rows, W = 460, H = 210, L = 40, R = 12, T = 16, B = 26, n = rows.length, rat = m.ratio[i];
-    var vs = rows.map(function (r) { var v = r[i + 1]; return v == null ? null : rat ? v - 100 : v; }), ok = vs.filter(function (v) { return v != null; });
-    if (ok.length < 2) return "";
-    var lo = Math.min.apply(null, ok), hi = Math.max.apply(null, ok);
-    if (rat) { lo = Math.min(lo, 0); hi = Math.max(hi, 0); }
-    var pad = (hi - lo) * 0.14 || Math.abs(hi) * 0.06 || 1; lo -= pad; hi += pad;
-    var cw = (W - L - R) / n;
-    function X(j) { return L + cw * j + cw / 2; }
-    function Y(v) { return T + (hi - v) / (hi - lo) * (H - T - B); }
-    function lab(v) { return rat ? (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(Math.abs(v) < 10 ? 1 : 0) + "%" : moNum(v); }
-    var g = "";
-    [0, 0.5, 1].forEach(function (f) { var v = lo + (hi - lo) * f, y = Y(v).toFixed(1); g += '<line class="gl" x1="' + L + '" x2="' + (W - R) + '" y1="' + y + '" y2="' + y + '"/><text class="ax" x="' + (L - 5) + '" y="' + (+y + 3) + '" text-anchor="end">' + lab(v) + "</text>"; });
-    if (rat) {
-      var z = Y(0).toFixed(1);
-      g += '<line class="z" x1="' + L + '" x2="' + (W - R) + '" y1="' + z + '" y2="' + z + '"/>';
-      vs.forEach(function (v, j) { if (v == null) return; var y = Y(Math.max(v, 0)), h = Math.abs(Y(v) - Y(0)), bw = Math.max(3, cw * 0.66);
-        g += '<rect class="' + (v >= 0 ? "up" : "dn") + '" x="' + (X(j) - bw / 2).toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + Math.max(1, h).toFixed(1) + '" rx="1.5"><title>' + esc(rows[j][0]) + " 전년 대비 " + lab(v) + "</title></rect>"; });
-    } else {
-      var pts = [];
-      vs.forEach(function (v, j) { if (v != null) pts.push(X(j).toFixed(1) + "," + Y(v).toFixed(1)); });
-      g += '<polyline class="ln" points="' + pts.join(" ") + '"/>';
-      vs.forEach(function (v, j) { if (v == null) return; g += '<circle class="pt" cx="' + X(j).toFixed(1) + '" cy="' + Y(v).toFixed(1) + '" r="2.6"><title>' + esc(rows[j][0]) + " " + moNum(v) + "</title></circle>"; });
-    }
-    var lj = vs.length - 1; while (lj > 0 && vs[lj] == null) lj--;
-    var lv = vs[lj], ly = Y(rat ? (lv >= 0 ? lv : lv) : lv) + (rat && lv < 0 ? 12 : -6);
-    g += '<text class="lv ' + (rat ? (lv >= 0 ? "up" : "dn") : "") + '" x="' + Math.min(W - R, X(lj) + 2).toFixed(1) + '" y="' + Math.max(10, Math.min(H - B - 2, ly)).toFixed(1) + '" text-anchor="end">' + lab(lv) + "</text>";
-    rows.forEach(function (r, j) { if ((n - 1 - j) % 3) return; g += '<text class="xl" x="' + X(j).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle">' + esc(r[0].slice(2).replace("-", ".")) + "</text>"; });
-    return '<figure class="mo-ch"><figcaption>' + esc(moShort(m.cols[i])) + "<small>" + (rat ? "전년 같은 달 대비 증감(%)" : esc((m.units && m.units[i] || "").replace("店", "점").replace("百万円", "백만 엔").replace("億円", "억 엔").replace("人", "명"))) + "</small></figcaption>" +
-      '<svg viewBox="0 0 ' + W + " " + H + '" class="' + (rat ? "rat" : "abs") + '" role="img" aria-label="' + esc(moShort(m.cols[i])) + '">' + g + "</svg></figure>";
+  function moChart(m, i, c) {   // 2026-12-23 사용자 확정한 그래프 표준(gs.js) — 전년 대비는 0 기준 막대, 금액·개수는 선
+    var rat = m.ratio[i], v = m.rows.map(function (r) { var x = r[i + 1]; return x == null ? null : rat ? +(x - 100).toFixed(1) : x; });
+    if (v.filter(function (x) { return x != null; }).length < 2) return "";
+    var u = (m.units && m.units[i] || "").replace("店", "점").replace("百万円", "백만엔").replace("億円", "억엔").replace("千円", "천엔").replace("円", "엔").replace("人", "명"), t = moShort(m.cols[i]);
+    var s = { n: t, u: rat ? "%" : u, v: v, yoy: rat ? 1 : 0 };
+    return KD.fig({ key: "jp:" + c, t: t + (rat ? " — 전년 같은 달 대비" : ""), cats: m.rows.map(function (r) { return { x: r[0].slice(2).replace("-", ".") }; }), bars: rat ? [s] : [], lines: rat ? [] : [s] });
   }
   /* 지역별 묶음(2026-11-26 사용자) — 해외 지역으로 시작하는 지표는 지역마다 접어 둔다. 펼치면 그 묶음 위에 '2025년 11월' 처럼 연·월 줄을 다시 */
   var MO_REG = /^(동남아·오세아니아|동아시아|중국 대륙|중국|대만|홍콩|한국|유럽·미주|유럽|북미|미국|해외|전 세계|글로벌)( 사업)?\s/;
@@ -1071,7 +1044,7 @@
       });
       // 그래프도 지역별로 접어 둔다 — 국내·전사는 늘 펼침
       document.getElementById("mo-ch").innerHTML = gs.map(function (g) {
-        var ch = g.idx.map(function (i) { return moChart(m, i); }).join("");
+        var ch = g.idx.map(function (i) { return moChart(m, i, c); }).join("");
         if (!ch) return "";
         return g.key ? '<details class="mo-gch"><summary>' + esc(g.key) + " <small>" + g.idx.length + "개</small></summary><div class=\"mo-grid\">" + ch + "</div></details>" : '<div class="mo-grid">' + ch + "</div>";
       }).join("") || '<p class="na">그릴 값이 모자랍니다.</p>';

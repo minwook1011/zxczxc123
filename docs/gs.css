@@ -1,0 +1,31 @@
+/* 그래프 표준(gs.js) — 모양은 여기 한 곳. 화면마다 따로 고치지 않는다 */
+gs-plot { display: block; position: relative; margin-top: 8px; min-width: 0; min-height: 240px; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
+gs-plot.big { min-height: 380px; margin-top: 14px; }
+gs-plot.fix { min-height: 0; }
+gs-plot > svg, .kd-fig gs-plot > svg, .zm gs-plot > svg { display: block; width: 100%; height: auto; overflow: visible; }
+gs-plot text { font-family: "Noto Sans KR", sans-serif; font-variant-numeric: tabular-nums; }
+.gs-tip { position: absolute; pointer-events: none; display: none; z-index: 5; max-width: 300px; padding: 9px 12px; border: 1px solid #46536A; border-radius: 6px; background: #161D28; font: 400 13px/1.6 "Noto Sans KR", sans-serif; color: #C3CAD6; }
+.gs-tip div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gs-tip b, .gs-sub b, .gs-read b { color: #fff; font-weight: 700; }
+.gs-tip i, .gs-sub i, .gs-read i { font-style: normal; font-weight: 700; }
+.gs-bar { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px 14px; margin: 5px 4px 0; }
+.gs-sub { margin: 0; font: 400 13.5px/1.55 "Noto Sans KR", sans-serif; color: #C3CAD6; }
+.gs-sub span, .gs-read span { display: inline-block; }
+.big > .gs-bar .gs-sub { font-size: 16px; }
+.gs-ck { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 24px; font: 700 13px/1 "Noto Sans KR", sans-serif; color: #5FE0D0; cursor: pointer; white-space: nowrap; }
+.gs-ck[hidden], .gs-one[hidden] { display: none; }
+.gs-ck input { width: 16px; height: 16px; margin: 0; accent-color: #1FC2AE; cursor: pointer; }
+.gs-key { display: flex; flex-wrap: wrap; gap: 3px 16px; margin: 6px 4px 0; padding: 0; list-style: none; font: 400 13px/1.5 "Noto Sans KR", sans-serif; color: #C3CAD6; }
+.gs-key i { display: inline-block; width: 18px; height: 0; margin-right: 6px; border-top: 3px solid; vertical-align: middle; }
+.gs-key i.b { width: 11px; height: 11px; border: 0; border-radius: 2px; }
+.gs-key i.e { width: 11px; height: 11px; border: 1.5px dashed #6CA6FF; border-radius: 2px; }
+.gs-read { display: none; min-height: 46px; margin: 10px 0 0; padding: 10px 12px; border: 1px solid #2A3340; border-radius: 6px; font: 400 14px/1.5 "Noto Sans KR", sans-serif; color: #C3CAD6; }
+.gs-one { margin: 14px 0 0; padding: 12px 0; border-block: 1px solid #2A3340; font: 400 15px/1.7 "Noto Sans KR", sans-serif; color: #C3CAD6; }
+.gs-one b { margin-right: 10px; padding: 3px 9px; border-radius: 4px; background: #0F7A6D; color: #fff; white-space: nowrap; }
+.gs-one span { margin-right: 10px; color: #5FE0D0; font-weight: 600; white-space: nowrap; }
+.gs-one a { color: #5FE0D0; text-decoration: underline; }
+.gs-fig figcaption b { font-size: 15px; } .gs-fig figcaption { padding-right: 74px; }
+@media (max-width: 760px) {
+  .gs-fig.big { width: calc(100vw - 24px); } .gs-read { display: block; } .big > .gs-bar .gs-sub { font-size: 14px; }
+  .gs-ck { min-height: 34px; } .gs-ck input { width: 20px; height: 20px; }
+}

@@ -55,7 +55,7 @@
   function declutter(svg) {
     if (!svg || !svg.isConnected) return;
     var all = [].slice.call(svg.querySelectorAll("text")).filter(function (t) { return t.textContent.trim() && t.style.display !== "none"; });
-    var fixed = function (t) { var c = (t.getAttribute("class") || "").replace(/\s*ta-\w+/g, "").trim(); return !c || /sub-ax|yax|q-lab|fg-t|fg-l|fg-x|axl|ax-/.test(c); };
+    var fixed = function (t) { var c = (t.getAttribute("class") || "").replace(/\s*ta-\w+/g, "").trim(); return !c || /sub-ax|yax|q-lab|ann-lab|fg-t|fg-l|fg-x|axl|ax-/.test(c); };
     var prio = function (t) { var c = t.getAttribute("class") || ""; return fixed(t) ? 0 : /est|ind-lab|fpe/.test(c) && /·|추정/.test(t.textContent) ? 1 : 2; };
     var order = all.map(function (t, i) { return [t, i]; }).sort(function (a, b) { return prio(a[0]) - prio(b[0]) || a[1] - b[1]; });
     var placed = [], H = (svg.viewBox && svg.viewBox.baseVal && svg.viewBox.baseVal.height) || 9999;
@@ -368,22 +368,10 @@
     if (k === "monthly") return its.filter(function (x) { return x.kind === "monthly"; });
     var nm = k.slice(2); return its.filter(function (x) { return x.kind !== "macro" && String(x.t || x.short || "").replace(/\s+/g, "") === nm; });
   }
-  function evChart(pts, hm, unit, big) {   // 최근 36개월(2021~22 코로나 기저 급등이 축을 눌러 납작해지지 않게) — 값 범위에 맞춘 축, 이번에 나온 달(hm)은 빨간 점
+  function evChart(pts, hm, unit, big, d) {   // 월별 지표 한 줄 — 그래프 표준(gs.js). 이번에 나온 달이 마지막 칸이면 그 아래 발표일
     pts = (pts || []).filter(function (p) { return p && p[1] != null; }).slice(-36);
     if (pts.length < 2) return '<div class="ev-na">그릴 값이 모자랍니다.</div>';
-    var W = big ? 900 : 440, H = big ? 260 : 170, L = 44, R = 14, T = 14, B = 24, n = pts.length;
-    var v = pts.map(function (p) { return p[1]; }), lo = Math.min.apply(null, v), hi = Math.max.apply(null, v), pd = (hi - lo) * 0.14 || Math.abs(hi) * 0.05 || 1; lo -= pd; hi += pd;
-    var X = function (i) { return L + i * (W - L - R) / (n - 1); }, Y = function (x) { return T + (hi - x) / (hi - lo) * (H - T - B); };
-    var dg = Math.abs(hi - lo) < 20 ? 1 : 0, vd = function (x) { return Math.abs(x) < 100 ? 1 : 0; }, g = "";
-    [0, 0.5, 1].forEach(function (f) { var x = lo + (hi - lo) * f, y = Y(x).toFixed(1); g += '<line class="gl" x1="' + L + '" x2="' + (W - R) + '" y1="' + y + '" y2="' + y + '"/><text class="ax" x="' + (L - 6) + '" y="' + (+y + 3) + '" text-anchor="end">' + nf(x, dg) + "</text>"; });
-    if (lo < 0 && hi > 0) g += '<line class="z" x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(0).toFixed(1) + '" y2="' + Y(0).toFixed(1) + '"/>';
-    var d = pts.map(function (p, i) { return (i ? "L" : "M") + X(i).toFixed(1) + "," + Y(p[1]).toFixed(1); }).join("");
-    g += '<path class="ar" d="' + d + "L" + X(n - 1).toFixed(1) + "," + (H - B) + "L" + L + "," + (H - B) + 'Z"/><path class="ln" d="' + d + '"/>';
-    pts.forEach(function (p, i) { if (i % 6 === (n - 1) % 6) g += '<text class="xl" x="' + X(i).toFixed(1) + '" y="' + (H - 7) + '" text-anchor="middle">' + ymLab(p[0]) + "</text>"; });
-    pts.forEach(function (p, i) { g += '<circle class="pt' + (p[0] === hm ? " hm" : "") + '" cx="' + X(i).toFixed(1) + '" cy="' + Y(p[1]).toFixed(1) + '" r="' + (p[0] === hm ? 4.5 : big ? 2.4 : 2) + '"><title>' + ymLab(p[0]) + " " + nf(p[1], vd(p[1])) + (unit ? " " + esc(unit) : "") + "</title></circle>"; });
-    var hi_ = -1; pts.forEach(function (p, i) { if (p[0] === hm) hi_ = i; }); if (hi_ < 0) hi_ = n - 1;
-    g += '<text class="lv" x="' + Math.min(W - R, X(hi_) + 4).toFixed(1) + '" y="' + Math.max(12, Y(pts[hi_][1]) - 8).toFixed(1) + '" text-anchor="' + (hi_ > n * 0.8 ? "end" : "start") + '">' + nf(pts[hi_][1], vd(pts[hi_][1])) + "</text>";
-    return '<svg class="ev-ch" viewBox="0 0 ' + W + " " + H + '" role="img">' + g + "</svg>";
+    return GS.plot({ t: "월별 추이", big: big, h: big ? 320 : 200, date: d && pts[pts.length - 1][0] === hm && dday(d) <= 0 ? d : null, cats: pts.map(function (p) { return { x: ymLab(p[0]) }; }), lines: [{ n: "값", u: (unit || "").replace("億円", "억엔").replace("百万円", "백만엔").replace("千円", "천엔").replace(/円/g, "엔"), ext: 1, v: pts.map(function (p) { return p[1]; }) }] });
   }
   function evVals(it, hm) {   // 이번 달 값 · 전년 같은 달 대비
     var m = mm(it), p = m[hm] || it.pts[it.pts.length - 1], ym = p ? p[0] : hm, v = p ? p[1] : null, b = mv(it, ymAdd(ym, -12));
@@ -411,7 +399,7 @@
           var coA = function (c) { var o = S.idx.cos[c] || {}, x = cd[c] || {};
             return '<a class="ev-co" href="#c/' + c + '"><b>' + esc(o.n || c) + '</b><i class="mono ' + ud(x.r1m) + '">1M ' + (x.r1m == null ? "—" : pct(x.r1m, 1)) + '</i><span>' + esc(secName(c)) + ' · <small class="mono">' + c + "</small></span>" + (e.bt.indexOf(c) >= 0 ? '<em class="btg b1">등급</em>' : "") + "</a>"; };
           body += order.map(function (t) { var G = grp[t], it0 = G.it, vv = evVals(it0, e.m);
-            return '<section class="ev-big"><div class="ev-bh"><b>' + esc(it0.t) + '</b><span><em>' + esc(ymLab(vv.ym)) + "</em> " + nf(vv.v, Math.abs(vv.v) < 100 ? 1 : 0) + (it0.unit ? " " + esc(it0.unit) : "") + (vv.y != null ? ' <em class="' + ud(vv.y) + '">전년 대비 ' + pct(vv.y, 1) + "</em>" : "") + "</span></div>" + evChart(it0.pts, e.m, it0.unit, true) +
+            return '<section class="ev-big"><div class="ev-bh"><b>' + esc(it0.t) + '</b><span><em>' + esc(ymLab(vv.ym)) + "</em> " + nf(vv.v, Math.abs(vv.v) < 100 ? 1 : 0) + (it0.unit ? " " + esc(it0.unit) : "") + (vv.y != null ? ' <em class="' + ud(vv.y) + '">전년 대비 ' + pct(vv.y, 1) + "</em>" : "") + "</span></div>" + evChart(it0.pts, e.m, it0.unit, true, d) +
               '<h2 class="ev-sub">이 계열을 쓰는 기업 ' + G.cos.length + '곳</h2><div class="ev-cos">' + G.cos.map(coA).join("") + "</div></section>"; }).join("");
         } else {
           body += '<div class="ev-grid">' + e.cos.map(function (c) {
@@ -421,7 +409,7 @@
               return '<section class="ev-card"><div class="ev-ch-h"><a href="#c/' + c + '"><b>' + esc(o.n || c) + '</b><small class="mono">' + c + "</small></a>" + (e.bt.indexOf(c) >= 0 ? '<em class="btg b1">등급</em>' : "") + "<span>" + esc(secName(c)) + "</span></div>" +
                 '<div class="ev-it">' + esc(it.short || it.t) + "</div>" +
                 '<div class="ev-v"><em>' + esc(ymLab(vv.ym)) + "</em><b>" + nf(vv.v, DG(it) || (Math.abs(vv.v) < 100 ? 1 : 0)) + "</b>" + (it.unit ? "<small>" + esc(it.unit) + "</small>" : "") + (vv.y != null ? '<i class="' + ud(vv.y) + '">전년 대비 ' + pct(vv.y, 1) + "</i>" : "") + "</div>" +
-                evChart(it.pts, e.m, it.unit, false) + "</section>"; }).join("");
+                evChart(it.pts, e.m, it.unit, false, d) + "</section>"; }).join("");
           }).join("") + "</div>";
         }
         main.innerHTML = head + body + "</div>";
@@ -524,7 +512,7 @@
         var ip = it.pts.filter(function (p) { return ymT(p[0]) >= t0 && ymT(p[0]) <= t1 + 40 * DAY && p[1] != null; });
         if (ip.length > 1) {
           var iv = ip.map(function (p) { return p[1]; }), ilo = Math.min.apply(null, iv), ihi = Math.max.apply(null, iv), YI = function (v) { return top + (1 - (v - ilo) / ((ihi - ilo) || 1)) * (H - top - bot); };
-          el("path", { d: ip.map(function (p, i) { return (i ? "L" : "M") + X(ymT(p[0])).toFixed(1) + "," + YI(p[1]).toFixed(1); }).join(""), fill: "none", stroke: "var(--b1)", "stroke-width": 2 }, svg);
+          el("path", { d: ip.map(function (p, i) { return (i ? "L" : "M") + X(ymT(p[0])).toFixed(1) + "," + YI(p[1]).toFixed(1); }).join(""), fill: "none", stroke: "var(--gx)", "stroke-width": 2 }, svg);
         }
       }
       txt(svg, pL, H - 4, ymLab(new Date(t0).toISOString().slice(0, 7)), "ibar-lab", "start"); txt(svg, W - pR, H - 4, ymLab(new Date(t1).toISOString().slice(0, 7)), "ibar-lab", "end");
@@ -539,6 +527,9 @@
     var L = it.pts[it.pts.length - 1], P = mm(it)[ymAdd(L[0], -12)], pc = it.unit === "%", v = pc ? L[1] : P && P[1] > 0 ? (L[1] / P[1] - 1) * 100 : null;
     y.innerHTML = ymLab(L[0]) + ' <em class="' + ud(v) + '">' + (v == null ? "—" : Math.abs(v) >= 1000 ? "크게 변동" : pct(v, 0)) + "</em>"; y.title = pc ? "최근 달 값(전년비 지표)" : "최근 달의 전년 같은 달 대비";
   }
+  function annLab(g, co, q, x, y, a) {   // 가장 최근 분기 밑 작은 괄호 = 발표일(모르면 비움)
+    var m = qMonthsList(co, q); GS.date("jp:" + co.c, m[m.length - 1]).then(function (t) { if (t) txt(g, x, y, t, "ann-lab", a); });
+  }
   function cardSales(card, host, c) {   // 카드 작은 차트 — 분기 매출 막대(5년) + 키 데이터(월) 겹치기(2026-11-25 사용자: 매출이 더 잘 맞음)
     ensureCo([c], false).then(function () { return attachMacro(S.co[c]); }).then(function () { return loadFin(c); }).then(function () {
       host._done = 1;
@@ -547,18 +538,18 @@
       if (!sq.length) { host.innerHTML = '<p class="hint">매출 없음</p>'; return; }
       var months = []; sq.forEach(function (q) { months = months.concat(qMonthsList(co, q)); });
       var mIdx = {}; months.forEach(function (m, i) { mIdx[m] = i; });
-      var W = Math.max(260, host.clientWidth || 300), H = 132, pL = 4, pR = 4, top = 6, bot = 14, n = months.length, bw = (W - pL - pR) / n, base = H - bot;
+      var W = Math.max(260, host.clientWidth || 300), H = 146, pL = 4, pR = 4, top = 6, bot = 30, n = months.length, bw = (W - pL - pR) / n, base = H - bot;
       var svg = el("svg", { viewBox: "0 0 " + W + " " + H, width: W, height: H });
       var vs = sq.map(function (q) { return sv(co, "sales", q); }), mx = Math.max.apply(null, vs) * 1.08;
-      sq.forEach(function (q, j) { var v = sv(co, "sales", q), x = pL + bw * j * 3, w = bw * 3; el("rect", { x: x + w * 0.12, y: base - v / mx * (base - top), width: w * 0.76, height: v / mx * (base - top), rx: 1.5, fill: "var(--k-rev)" }, svg); });
+      sq.forEach(function (q, j) { var v = sv(co, "sales", q), x = pL + bw * j * 3, w = bw * 3; el("rect", { x: x + w * 0.12, y: base - v / mx * (base - top), width: w * 0.76, height: v / mx * (base - top), rx: 1.5, fill: j === sq.length - 1 ? "var(--gn)" : "var(--gb)" }, svg); });
       if (it && it.pts && it.pts.length) {
         var ip = it.pts.filter(function (p) { return mIdx[p[0]] != null && p[1] != null; });
         if (ip.length > 1) {
           var iv = ip.map(function (p) { return p[1]; }), ilo = Math.min.apply(null, iv), ihi = Math.max.apply(null, iv), YI = function (v) { return top + (1 - (v - ilo) / ((ihi - ilo) || 1)) * (base - top); };
-          el("path", { d: ip.map(function (p, i) { return (i ? "L" : "M") + (pL + bw * (mIdx[p[0]] + 0.5)).toFixed(1) + "," + YI(p[1]).toFixed(1); }).join(""), fill: "none", stroke: "var(--b1)", "stroke-width": 2, "stroke-linejoin": "round" }, svg);
+          el("path", { d: ip.map(function (p, i) { return (i ? "L" : "M") + (pL + bw * (mIdx[p[0]] + 0.5)).toFixed(1) + "," + YI(p[1]).toFixed(1); }).join(""), fill: "none", stroke: "var(--gx)", "stroke-width": 2, "stroke-linejoin": "round" }, svg);
         }
       }
-      txt(svg, pL, H - 3, sq[0], "ibar-lab", "start"); txt(svg, W - pR, H - 3, sq[sq.length - 1], "ibar-lab", "end");
+      txt(svg, pL, H - 17, sq[0], "q-lab", "start"); txt(svg, W - pR, H - 17, sq[sq.length - 1], "q-lab cur", "end"); annLab(svg, co, sq[sq.length - 1], W - pR, H - 3, "end");
       host.innerHTML = ""; host.appendChild(svg);
       var lg = document.createElement("div"); lg.className = "hlg"; lg.innerHTML = '<span><i class="s"></i>분기 매출(' + sq.length + "분기)</span>"; host.appendChild(lg); cardKey(card, co, it);
     }).catch(function () { host.innerHTML = '<p class="hint">불러오지 못함</p>'; });
@@ -925,6 +916,12 @@
     };
     host.classList.add("has-zoom"); host.appendChild(b);
   }
+  function thin(g) {   // 겹치는 숫자는 뺀다 — 최근 매출(p0)이 먼저, 그다음은 나중에 그린 것(지표·성장률)부터
+    var T = [].slice.call(g.querySelectorAll(".ibar-lab,.q-lab,.g-ax text")), B = [], rank = function (t) { return t.matches(".p0") ? 0 : t.matches(".q-lab,.g-ax text") ? 1 : 2; };
+    T.map(function (t, i) { return [t, rank(t), -i]; }).sort(function (a, b) { return a[1] - b[1] || a[2] - b[2]; }).forEach(function (o) {
+      var b = o[0].getBBox(); if (B.some(function (p) { return b.x < p.x + p.width && b.x + b.width > p.x && b.y + 3 < p.y + p.height && b.y + b.height > p.y + 3; })) { if (o[1] === 2) o[0].remove(); return; } B.push(b);
+    });
+  }
   function drawLead(co, anim) {
     var host = document.getElementById("lw"); if (!host) return;
     var st = S.st[co.c], it = item(co, st.li), s = stat(co, it), iL = LN(co, it), nd = iL.date ? dday(iL.date) : -1, main1 = it.id === co.lead.items[0].id;
@@ -941,10 +938,6 @@
     var W = Math.max(320, host.clientWidth), pL = 56, pR = 50, IW = W - pL - pR, n = months.length, bw = IW / n, top = 50, h1 = W < 600 ? 260 : 340, H = top + h1 + 34;
     var X = function (i) { return pL + bw * (i + 0.5); };
     var svg = el("svg", { viewBox: "0 0 " + W + " " + H, width: W, height: H }), gg = el("g", { "class": "g-grid" }, svg), ga = el("g", { "class": "g-ax" }, svg), gB = el("g", {}, svg), gT = el("g", {}, svg);
-    var defs = el("defs", {}, svg), gs = el("linearGradient", { id: "gLS", x1: 0, y1: 0, x2: 0, y2: 1 }, defs);
-    el("stop", { offset: "0", "stop-color": "var(--b2)", "stop-opacity": "1" }, gs); el("stop", { offset: "1", "stop-color": "var(--b2)", "stop-opacity": ".72" }, gs);   // 2026-12-10 사용자: 더 진하게
-    var hp = el("pattern", { id: "hLS", width: 6, height: 6, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" }, defs);
-    el("rect", { width: 6, height: 6, fill: "var(--acc-soft)" }, hp); el("line", { x1: 0, y1: 0, x2: 0, y2: 6, stroke: "var(--b2)", "stroke-width": 2, "stroke-opacity": ".7" }, hp);
     // 매출(왼쪽 축)
     var svs = Qs.map(function (q) { return sv(co, SK(co), q); }).filter(function (v) { return v != null; }); if (s.est && main1) svs.push(s.est.hi);
     var smax = Math.max.apply(null, svs.concat([1])) * 1.12, base = top + h1, Ys = function (v) { return base - v / smax * h1; };
@@ -967,18 +960,19 @@
       var a = pL + bw * j * 3, w = bw * 3, v = sv(co, SK(co), q), qp = Math.min(5, w * 0.14);   // 넓은 막대(2026-12-10 사용자: 얇게 했다가 다시 넓게)
       if (q.slice(3) === "1Q" || j === 0) { el("line", { x1: a, x2: a, y1: top - 4, y2: base, stroke: "var(--line)", "stroke-dasharray": "2 4" }, gg); }
       if (HF(co)) { if (qi(q) % 2 === 0) return; a -= w; w *= 2; }   // 반기 회사 — 두 분기 칸을 합친 막대 하나
-      if ((Qs.length - 1 - j) % (HF(co) ? Math.max(2, lk + lk % 2) : lk) === 0 || q === pq) txt(gT, a + w / 2, base + 16, QL(co, q), "q-lab" + (q === pq ? " cur" : ""), "middle");
+      if ((Qs.length - 1 - j) % (HF(co) ? Math.max(2, lk + lk % 2) : lk) === 0 && Math.abs(j - Qs.indexOf(sq[sq.length - 1])) * w > 44 && (q === pq || Math.abs(j - Qs.indexOf(pq)) * w > 44) || q === pq && Math.abs(j - Qs.indexOf(sq[sq.length - 1])) * w > 44 || q === sq[sq.length - 1]) txt(gT, a + w / 2, base + 16, QL(co, q), "q-lab" + (q === sq[sq.length - 1] ? " cur" : q === pq ? " est" : ""), "middle");
+      if (q === sq[sq.length - 1]) annLab(gT, co, q, a + w / 2, base + 30, "middle");
       var r0 = s.rows.filter(function (r) { return r.q === q; })[0];
       if (so) {}
       else if (v != null) {
-        el("rect", { x: a + qp, y: Ys(v), width: Math.max(2, w - qp * 2), height: base - Ys(v), rx: 3, fill: "url(#gLS)", "class": "grow" }, gB);
-        if (w >= 44 || Qs.length - 1 - j < (w >= 30 ? 4 : 1) + (qi(pq) > qi(sq[sq.length - 1]) ? 1 : 0) && (w >= 34 || (Qs.length - 1 - j) % 2 === 0)) txt(gT, a + w / 2, base - 6, nf(v, v < 100 ? 1 : 0), "ibar-lab in fade", "middle");   // 막대 폭에 맞춰 띄엄띄엄(겹침 방지)
+        el("rect", { x: a + qp, y: Ys(v), width: Math.max(2, w - qp * 2), height: base - Ys(v), rx: 3, fill: q === sq[sq.length - 1] ? "var(--gn)" : "var(--gb)", "class": "grow" }, gB);
+        if (w >= 44 || Qs.length - 1 - j < (w >= 30 ? 4 : 1) + (qi(pq) > qi(sq[sq.length - 1]) ? 1 : 0) && (w >= 34 || (Qs.length - 1 - j) % 2 === 0)) txt(gT, a + w / 2, Ys(v) - 6, nf(v, v < 100 ? 1 : 0), "ibar-lab fade" + (q === sq[sq.length - 1] ? " p0" : ""), "middle");   // 막대 폭에 맞춰 띄엄띄엄(겹침 방지)
       } else if (q === pq && s.est && main1) {
-        el("rect", { x: a + qp, y: Ys(s.est.mid), width: Math.max(2, w - qp * 2), height: base - Ys(s.est.mid), rx: 3, fill: "url(#hLS)", stroke: "var(--b2)", "stroke-dasharray": "3 2" }, gB);
+        el("rect", { x: a + qp, y: Ys(s.est.mid), width: Math.max(2, w - qp * 2), height: base - Ys(s.est.mid), rx: 3, fill: "var(--gb)", "fill-opacity": .14, stroke: "var(--ge)", "stroke-width": 1.5, "stroke-dasharray": "4 3" }, gB);
         txt(gT, a + w / 2, Ys(s.est.mid) - 6, "추정 " + nf(s.est.mid, s.est.mid < 100 ? 1 : 0), "ibar-lab est2 fade", "middle");
       } else if (q === pq) {
-        el("rect", { x: a + qp, y: top + h1 * 0.5, width: Math.max(2, w - qp * 2), height: h1 * 0.5, rx: 3, fill: "none", stroke: "var(--gold)", "stroke-dasharray": "4 3" }, gB);
-        txt(gT, a + w / 2, top + h1 * 0.75, "?", "ibar-lab cs", "middle");
+        el("rect", { x: a + qp, y: top + h1 * 0.5, width: Math.max(2, w - qp * 2), height: h1 * 0.5, rx: 3, fill: "none", stroke: "var(--ge)", "stroke-width": 1.5, "stroke-dasharray": "4 3" }, gB);
+        txt(gT, a + w / 2, top + h1 * 0.75, "?", "ibar-lab est2", "middle");
       }
       hits.push({ a: a, w: w, h: "<h5>" + QL(co, q) + "<span>" + qMonths(co, q) + "</span></h5>" + (so ? "" : row("매출(회사 발표)", v != null ? nf(v, 1) + CU(co) : "미발표") + row("매출 YoY", pct(yoy(co, SK(co), q)))) + (r0 ? (so ? "" : "<hr>") + row(NM(it) + (HF(co) ? " 반기 평균" : " 분기 평균"), nf(r0.avg, DG(it)) + U(it) + " (" + r0.n + "/" + NP(co) + "개월)", "ind") : "") + (q === pq && s.est && main1 && !so ? row("매출 추정", nf(s.est.mid, 1) + CU(co) + " (" + nf(s.est.lo, 1) + "~" + nf(s.est.hi, 1) + ")") : "") });
     });
@@ -999,10 +993,10 @@
       var seg = [], cur2 = [];
       ind.forEach(function (d, i) { if (i && !it.annual && mIdx[d.m] - mIdx[ind[i - 1].m] > 2) { seg.push(cur2); cur2 = []; } cur2.push(d); }); seg.push(cur2);
       var gi = el("g", {}, svg);
-      if (!raw) seg.forEach(function (sg) { if (sg.length > 1) el("path", { d: sg.map(function (d, i) { return (i ? "L" : "M") + d.x.toFixed(1) + "," + Yi(d.v).toFixed(1); }).join(""), fill: "none", stroke: "var(--b1)", "stroke-width": 3, "stroke-linejoin": "round", "stroke-linecap": "round", "class": "draw" }, gi); });
-      if (it.annual) ind.forEach(function (d) { el("circle", { cx: d.x, cy: Yi(d.v), r: 4, fill: "var(--b1)", stroke: "var(--panel)", "stroke-width": 1.5 }, gi); txt(gi, d.x, Yi(d.v) - 9, nf(d.v, DG(it)), "ibar-lab ind-lab", "middle"); });
-      if (wks.length > 1) el("path", { d: wks.map(function (d, i) { return (i ? "L" : "M") + d.x.toFixed(1) + "," + Yi(d.v).toFixed(1); }).join(""), fill: "none", stroke: "var(--b1)", "stroke-width": raw ? 1.8 : 1.2, opacity: raw ? "1" : ".55", "stroke-linejoin": "round", "class": "draw" }, gi);
-      var la = raw ? { x: wks[wks.length - 1].x, v: wks[wks.length - 1].v, m: wks[wks.length - 1].d.slice(0, 7) } : ind[ind.length - 1]; el("circle", { cx: la.x, cy: Yi(la.v), r: 5, fill: "var(--b1)", stroke: "var(--panel)", "stroke-width": 2 }, gi);
+      if (!raw) seg.forEach(function (sg) { if (sg.length > 1) el("path", { d: sg.map(function (d, i) { return (i ? "L" : "M") + d.x.toFixed(1) + "," + Yi(d.v).toFixed(1); }).join(""), fill: "none", stroke: "var(--gx)", "stroke-width": 3, "stroke-linejoin": "round", "stroke-linecap": "round", "class": "draw" }, gi); });
+      if (it.annual) ind.forEach(function (d) { el("circle", { cx: d.x, cy: Yi(d.v), r: 4, fill: "var(--gx)", stroke: "var(--panel)", "stroke-width": 1.5 }, gi); txt(gi, d.x, Yi(d.v) - 9, nf(d.v, DG(it)), "ibar-lab ind-lab", "middle"); });
+      if (wks.length > 1) el("path", { d: wks.map(function (d, i) { return (i ? "L" : "M") + d.x.toFixed(1) + "," + Yi(d.v).toFixed(1); }).join(""), fill: "none", stroke: "var(--gx)", "stroke-width": raw ? 1.8 : 1.2, opacity: raw ? "1" : ".55", "stroke-linejoin": "round", "class": "draw" }, gi);
+      var la = raw ? { x: wks[wks.length - 1].x, v: wks[wks.length - 1].v, m: wks[wks.length - 1].d.slice(0, 7) } : ind[ind.length - 1]; el("circle", { cx: la.x, cy: Yi(la.v), r: 5, fill: "var(--gx)", stroke: "var(--panel)", "stroke-width": 2 }, gi);
       txt(gi, W - pR, top - 32, "최근 " + (ymode ? pct(la.v, 1) : nf(la.v, DG(it)) + U(it)) + " · " + (raw ? wks[wks.length - 1].d.slice(2).replace(/-/g, ".") + " 주" : ymLab(la.m)), "ibar-lab ind-lab", "end");
       if (!ymode) { var src2 = raw ? wks.map(function (d) { return { x: d.x, v: d.v, m: d.d.slice(0, 7) }; }) : ind, mx = src2.reduce(function (a, b) { return b.v > a.v ? b : a; }), mn = src2.reduce(function (a, b) { return b.v < a.v ? b : a; }); [mx, mn].forEach(function (d) { if (d !== la) txt(gi, d.x, Yi(d.v) + (d === mx ? -8 : 15), nf(d.v, DG(it)), "ibar-lab ind-lab", "middle"); }); }
       txt(gT, pL, top - 32, "▸ " + NM(it) + (ymode ? " YoY(오른쪽 축)" : " 값(자체 눈금)") + (W < 600 ? "" : " " + ymLab(ind[0].m) + "부터"), "ibar-lab ind-lab", "start");
@@ -1025,8 +1019,8 @@
     }
     var hl = el("rect", { fill: "var(--ink)", opacity: 0, rx: 6 }, gB);
     // 마우스 위치에서 가장 가까운 달(주 단위 지표면 주) 점에 동그라미 + 그 값을 툴팁 맨 위에(2026-12-02 사용자: 분기 평균 말고 월별로)
-    var hv = el("line", { y1: top - 4, y2: base, stroke: "var(--b1)", "stroke-dasharray": "2 3", opacity: 0 }, svg);
-    var hc = el("circle", { r: 6, fill: "var(--b1)", stroke: "var(--panel)", "stroke-width": 2.5, opacity: 0, "pointer-events": "none" }, svg);
+    var hv = el("line", { y1: top - 4, y2: base, stroke: "var(--gx)", "stroke-dasharray": "2 3", opacity: 0 }, svg);
+    var hc = el("circle", { r: 6, fill: "var(--gx)", stroke: "var(--panel)", "stroke-width": 2.5, opacity: 0, "pointer-events": "none" }, svg);
     var near = function (mx) {
       var L = wks.length ? wks : ind, best = null;
       L.forEach(function (d) { if (!best || Math.abs(d.x - mx) < Math.abs(best.x - mx)) best = d; });
@@ -1054,7 +1048,7 @@
       r.addEventListener("mouseleave", function () { hl.setAttribute("opacity", 0); hc.setAttribute("opacity", 0); hv.setAttribute("opacity", 0); hideTip(); });
     });
     svg.appendChild(hc);
-    svg.appendChild(gyT); host.innerHTML = ""; host.appendChild(svg); zoomBtn(host, co.n + " · " + it.short + (so ? "" : " × 매출"), "llg");
+    svg.appendChild(gT); svg.appendChild(gyT); host.innerHTML = ""; host.appendChild(svg); thin(svg); zoomBtn(host, co.n + " · " + it.short + (so ? "" : " × 매출"), "llg");
     if (anim) animate(svg);
     document.getElementById("llg").innerHTML = (so ? "" : '<span><i class="lg-sales"></i>분기 매출(회사 발표)</span><span><i class="lg-syoy"></i>매출 YoY(점선, 오른쪽 축)</span>') + '<span><i class="lg-ind2"></i>' + esc(it.short) + (ymode ? " YoY(오른쪽 축)" : so ? " (월, 왼쪽 축)" : " (월, 자체 눈금)") + "</span>" + (pm ? '<span><i class="lg-pair"></i>' + esc(it.pair.nm) + " (월, 자체 눈금)</span>" : "") + (main1 && s.est && !so ? '<span><i class="lg-est2"></i>이번 분기 매출 추정</span>' : "") + '<span class="hint">' + Qs[0] + "~" + Qs[Qs.length - 1] + " · " + Qs.length + "분기</span>";
     drawStats(co, it, s);
@@ -1378,10 +1372,10 @@
     var qs = d.q.filter(function (r) { return r[0] >= first; });
     var y1 = panel(top, h1, clip([].concat(qs.map(function (r) { return r[1]; }), qs.map(function (r) { return r[3]; }))), function (v) { return nf(v) + "%"; });
     txt(ga, pL, top + 10, "분기 매출·이익 YoY", "sub-ax", "start");
-    path(qs.map(function (r) { return [r[0], r[2]]; }), y1, "var(--b2)", 1.6, "4 3");
-    path(qs.map(function (r) { return [r[0], r[3]]; }), y1, "var(--gold)", 2);
-    path(qs.map(function (r) { return [r[0], r[1]]; }), y1, "var(--b1)", 2.6);
-    d.troughs.forEach(function (e) { if (months.indexOf(e.q) < 0) return; el("line", { x1: X(e.q), x2: X(e.q), y1: top, y2: H - 24, stroke: "var(--b1)", "stroke-dasharray": "2 4", opacity: ".5" }, gg); el("circle", { cx: X(e.q), cy: y1(e.v), r: 5, fill: "var(--panel)", stroke: "var(--b1)", "stroke-width": 2 }, svg); });
+    path(qs.map(function (r) { return [r[0], r[2]]; }), y1, "var(--gb2)", 1.6, "4 3");
+    path(qs.map(function (r) { return [r[0], r[3]]; }), y1, "var(--gl2)", 2);
+    path(qs.map(function (r) { return [r[0], r[1]]; }), y1, "#FFFFFF", 2.6);
+    d.troughs.forEach(function (e) { if (months.indexOf(e.q) < 0) return; el("line", { x1: X(e.q), x2: X(e.q), y1: top, y2: H - 24, stroke: "#FFFFFF", "stroke-dasharray": "2 4", opacity: ".5" }, gg); el("circle", { cx: X(e.q), cy: y1(e.v), r: 5, fill: "var(--panel)", stroke: "#FFFFFF", "stroke-width": 2 }, svg); });
     // 2) 주가 지수(구간 처음 = 100)
     var t2 = top + h1 + g, ms = d.m.filter(function (r) { return r[0] >= first; }), b0 = ms[0] || [];
     var nz = function (k) { var b = null; return ms.map(function (r) { if (b == null && r[k] != null) b = r[k]; return [r[0], r[k] != null && b ? r[k] / b * 100 : null]; }); };
@@ -1389,13 +1383,13 @@
     var lo2 = Math.min.apply(null, vs.concat([100])), hi2 = Math.max.apply(null, vs.concat([100])), pd2 = (hi2 - lo2) * 0.08;
     var y2 = panel(t2, h2, [lo2 - pd2, hi2 + pd2], function (v) { return nf(v); });
     txt(ga, pL, t2 + 10, "주가(구간 처음 = 100)", "sub-ax", "start");
-    path(s3, y2, "var(--ink-4)", 1.4, "3 3"); path(s1, y2, "var(--b1)", 2); path(s2, y2, "var(--gold)", 2.2);
+    path(s3, y2, "var(--ink-4)", 1.4, "3 3"); path(s1, y2, "#FFFFFF", 2); path(s2, y2, "var(--gl2)", 2.2);
     // 3) 고객 산업 재고 갭
     if (h3) {
       var t3 = t2 + h2 + g, gp = ms.map(function (r) { return [r[0], r[4]]; }).filter(function (p) { return p[1] != null; });
       var y3 = panel(t3, h3, clip(gp.map(function (p) { return p[1]; })), function (v) { return nf(v) + "p"; });
       txt(ga, pL, t3 + 10, "고객 산업(" + d.cust_ko[0] + ") 출하−재고 갭", "sub-ax", "start");
-      gp.forEach(function (p) { var x = X(p[0]); el("rect", { x: x - Math.max(1, bw * 0.35), y: Math.min(y3(p[1]), y3(0)), width: Math.max(2, bw * 0.7), height: Math.max(1, Math.abs(y3(p[1]) - y3(0))), fill: p[1] >= 0 ? "#2e9d5b" : "#e5484d", opacity: ".6" }, svg); });
+      gp.forEach(function (p, i) { var x = X(p[0]); el("rect", { x: x - Math.max(1, bw * 0.35), y: Math.min(y3(p[1]), y3(0)), width: Math.max(2, bw * 0.7), height: Math.max(1, Math.abs(y3(p[1]) - y3(0))), fill: i === gp.length - 1 ? "var(--gn)" : "var(--gb)" }, svg); });
     }
     months.forEach(function (m, i) { if ((n - 1 - i) % Math.ceil(n / 12) === 0) txt(ga, X(m), H - 6, ymLab(m), null, "middle"); });
     host.innerHTML = ""; host.appendChild(svg);
@@ -1452,10 +1446,10 @@
     nice(lo, hi, 4).forEach(function (v) { if (v < lo || v > hi) return; el("line", { x1: pL, x2: W - pR, y1: y(v), y2: y(v) }, gg); txt(ga, pL - 6, y(v) + 3.5, nf(v) + "%", null, "end"); });
     el("line", { x1: pL, x2: W - pR, y1: y(0), y2: y(0), stroke: "var(--ink-4)", "stroke-dasharray": "3 3" }, gg);
     var line = function (k, col, dash) { var d = "", on = false; rows.forEach(function (r, i) { if (r[k] == null) { on = false; return; } d += (on ? "L" : "M") + X(i).toFixed(1) + "," + y(r[k]).toFixed(1); on = true; }); el("path", { d: d, fill: "none", stroke: col, "stroke-width": 2.2, "stroke-dasharray": dash || null, "stroke-linejoin": "round" }, svg); };
-    line(3, "var(--l1)"); line(2, "var(--b1)", "5 3");
+    line(3, "#FFFFFF"); line(2, "var(--gx)", "5 3");
     rows.forEach(function (r, i) {
-      if (r[3] != null) el("circle", { cx: X(i), cy: y(r[3]), r: 3, fill: "var(--l1)" }, svg);
-      if (r[2] != null) el("rect", { x: X(i) - 3, y: y(r[2]) - 3, width: 6, height: 6, fill: "var(--b1)" }, svg);
+      if (r[3] != null) el("circle", { cx: X(i), cy: y(r[3]), r: 3, fill: "#FFFFFF" }, svg);
+      if (r[2] != null) el("rect", { x: X(i) - 3, y: y(r[2]) - 3, width: 6, height: 6, fill: "var(--gx)" }, svg);
       if (r[4] != null) el("circle", { cx: X(i), cy: H - bot + 14, r: 4.5, fill: r[4] ? "#2e9d5b" : "#e5484d", opacity: ".9" }, svg);
       if ((n - 1 - i) % Math.ceil(n / 12) === 0) txt(ga, X(i), H - 8, r[0], null, "middle");
     });
@@ -1622,12 +1616,12 @@
       var every = Math.max(1, Math.ceil(34 / Math.max(1, IW / Math.max(1, shown.length))));
       if (isPct) {   // 전년비(%) 지표는 꺾은선(2026-11-25 사용자 — 막대는 잘 안 보임)
         if (base < 0 && top > 0) el("line", { x1: pL, x2: pL + IW, y1: bandBot - bh(0), y2: bandBot - bh(0), stroke: "var(--ink-4)", "stroke-dasharray": "2 3" }, L.ind);
-        if (shown.length > 1) el("path", { d: shown.map(function (p, i) { return (i ? "L" : "M") + x(ymT(p[0])).toFixed(1) + "," + (bandBot - bh(p[1])).toFixed(1); }).join(""), fill: "none", stroke: "var(--b1)", "stroke-width": 2, "stroke-linejoin": "round" }, L.ind);
+        if (shown.length > 1) el("path", { d: shown.map(function (p, i) { return (i ? "L" : "M") + x(ymT(p[0])).toFixed(1) + "," + (bandBot - bh(p[1])).toFixed(1); }).join(""), fill: "none", stroke: "var(--gx)", "stroke-width": 2, "stroke-linejoin": "round" }, L.ind);
       }
       shown.forEach(function (p, i) {
         var cx = x(ymT(p[0])), h = Math.max(2, bh(p[1]));
-        if (isPct) el("circle", { cx: cx, cy: bandBot - bh(p[1]), r: shown.length > 40 ? 1.8 : 3, fill: "var(--b1)", stroke: "var(--panel)", "stroke-width": 1 }, L.ind);
-        else el("rect", { x: cx - bw / 2, y: bandBot - h, width: bw, height: h, rx: Math.min(3, bw / 4), "class": "ibar grow" }, L.ind);
+        if (isPct) el("circle", { cx: cx, cy: bandBot - bh(p[1]), r: shown.length > 40 ? 1.8 : 3, fill: "var(--gx)", stroke: "var(--panel)", "stroke-width": 1 }, L.ind);
+        else el("rect", { x: cx - bw / 2, y: bandBot - h, width: bw, height: h, rx: Math.min(3, bw / 4), "class": "ibar grow" + (i === shown.length - 1 && to >= lastT - 3 * DAY ? " now" : "") }, L.ind);
         if (cx > pL + 16 && cx < pL + IW - 12 && ((shown.length - 1 - i) % every === 0)) txt(L.lab, cx, bandBot - h - 4, isPct ? pct(p[1], 1) : nf(p[1]), "ibar-lab fade", "middle");
       });
       [vmin, vmax].forEach(function (v) { txt(L.ax, W - pR + 8, bandBot - bh(v) + 3.5, isPct ? pct(v, 1) : nf(v), "ibar-lab"); });
@@ -1635,12 +1629,12 @@
         var pv = py.map(function (d) { return d.v; }), plo = Math.min.apply(null, pv.concat([0])), phi = Math.max.apply(null, pv.concat([0])), pr = (phi - plo) || 1; plo -= pr * 0.1; phi += pr * 0.25;
         var y5 = function (v) { return bandTop + 4 + (1 - (v - plo) / ((phi - plo) || 1)) * (lineH - 4); };
         el("line", { x1: pL, x2: pL + IW, y1: y5(0), y2: y5(0), stroke: "var(--line)", "stroke-dasharray": "2 3" }, L.ind);
-        if (py.length > 1) el("path", { d: py.map(function (d, i) { return (i ? "L" : "M") + d.x.toFixed(1) + "," + y5(d.v).toFixed(1); }).join(""), fill: "none", stroke: "var(--l1)", "stroke-width": 1.8 }, L.lab);
-        py.forEach(function (d, i) { el("circle", { cx: d.x, cy: y5(d.v), r: 3, fill: "var(--l1)", stroke: "var(--panel)", "stroke-width": 1.5 }, L.lab); if ((py.length - 1 - i) % every === 0) txt(L.lab, d.x, y5(d.v) - 6, pct(d.v, 0), "ibar-lab cs", "middle"); });
+        if (py.length > 1) el("path", { d: py.map(function (d, i) { return (i ? "L" : "M") + d.x.toFixed(1) + "," + y5(d.v).toFixed(1); }).join(""), fill: "none", stroke: "#FFFFFF", "stroke-width": 1.8 }, L.lab);
+        py.forEach(function (d, i) { el("circle", { cx: d.x, cy: y5(d.v), r: 3, fill: "#FFFFFF", stroke: "var(--panel)", "stroke-width": 1.5 }, L.lab); if ((py.length - 1 - i) % every === 0) txt(L.lab, d.x, y5(d.v) - 6, pct(d.v, 0), "ibar-lab cs", "middle"); });
         txt(L.ax, W - pR + 8, bandTop + 12, "YoY", "ibar-lab cs");
       }
       var ny = ymAdd(it.pts[it.pts.length - 1][0], 1), nt = ymT(ny);
-      if (nt >= from && nt <= xEnd) { var gh = Math.max(8, bh(it.pts[it.pts.length - 1][1])), cx2 = x(nt); el("rect", { x: cx2 - bw / 2, y: bandBot - gh, width: bw, height: gh, rx: 3, fill: "none", stroke: "var(--gold)", "stroke-dasharray": "3 2" }, L.ind); if (bw > 14) { txt(L.lab, cx2, bandBot - gh + 14, md(nlead).slice(3), "ibar-lab cs", "middle"); } }
+      if (nt >= from && nt <= xEnd) { var gh = Math.max(8, bh(it.pts[it.pts.length - 1][1])), cx2 = x(nt); el("rect", { x: cx2 - bw / 2, y: bandBot - gh, width: bw, height: gh, rx: 3, fill: "none", stroke: "var(--ge)", "stroke-dasharray": "3 2" }, L.ind); if (bw > 14) { txt(L.lab, cx2, bandBot - gh + 14, md(nlead).slice(3), "ibar-lab cs", "middle"); } }
     }
 
     if (finOn) finBand(co, L, x, from, xEnd, pTop + 6, pBot - 4, pL, IW);

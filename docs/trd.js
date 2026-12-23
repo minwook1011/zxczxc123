@@ -269,10 +269,10 @@
     var hist = (TR.hist || []).slice(-n);
     var items = TR.items.map(function (x) { var r = x.length > 2 ? (x[1] ? x[2] / x[1] * 100 : 0) : x[1]; return '<div class="td-sci' + (r >= 99 ? " ok" : r <= 1 ? " no" : "") + '"><span>' + esc(x[0]) + '</span><i><i data-st="width:' + r.toFixed(0) + '%"></i></i><b>' + Math.round(r) + "<small>%</small></b></div>"; }).join("");
     var seg = '<div class="td-seg">' + [[130, "6개월"], [260, "1년"]].map(function (k) { return '<button data-trn="' + k[0] + '"' + (k[0] === n ? ' class="on"' : "") + ">" + k[1] + "</button>"; }).join("") + "</div>";
-    var b200 = [{ name: "200일선(EMA) 위 종목", short: "200일선", col: "var(--x-amber)", pts: br.map(function (r) { return [r[0], r[2]]; }), w: 2.6 },
-      { name: "50일선(EMA) 위 종목", short: "50일선", col: "var(--x-violet)", pts: br.map(function (r) { return [r[0], r[3]]; }), w: 1.4 }];
-    var bal = [{ name: "5·10·20·60·120일선 정배열", short: "장기", col: "var(--x-mint)", pts: br.map(function (r) { return [r[0], r[4]]; }), w: 2.6 },
-      { name: "5·10·20일선 정배열", short: "단기", col: "var(--x-violet)", pts: br.map(function (r) { return [r[0], r[5]]; }), w: 1.4 }];
+    var b200 = [{ name: "200일선(EMA) 위 종목", short: "200일선", col: "#FFFFFF", pts: br.map(function (r) { return [r[0], r[2]]; }), w: 2.6 },
+      { name: "50일선(EMA) 위 종목", short: "50일선", col: "#3D8BFF", pts: br.map(function (r) { return [r[0], r[3]]; }), w: 1.4 }];
+    var bal = [{ name: "5·10·20·60·120일선 정배열", short: "장기", col: "#FFFFFF", pts: br.map(function (r) { return [r[0], r[4]]; }), w: 2.6 },
+      { name: "5·10·20일선 정배열", short: "단기", col: "#3D8BFF", pts: br.map(function (r) { return [r[0], r[5]]; }), w: 1.4 }];
     var dl = function (c, p) { var d = c - p; return '<span class="' + cls(d) + '">1주 전보다 ' + (d > 0 ? "+" : d < 0 ? "−" : "") + Math.abs(d).toFixed(1) + "%p</span>"; };
     return '<section class="td-card td-trend" id="td-trendcard" data-io><div class="td-ch"><h2>시장 체력 <small>코스피·코스닥 보통주 ' + last[1].toLocaleString("ko-KR") + "곳 · " + ymd(TR.asof) + " 마감 · 카드를 누르면 해당 종목과 업종</small></h2>" + seg + "</div>" +
       '<div class="td-tr-grid"><div class="td-sc"><div class="td-gw">' + gauge(TR.score, scC) + '<div class="td-gn"><b data-cnt="' + TR.score + '" data-st="color:' + scC + '">' + TR.score + "</b><small>/ 100</small><em data-st=\"color:" + scC + '\">' + esc(TR.label) + "</em></div></div>" +
@@ -356,8 +356,8 @@
       var br = TR.breadth.slice(-260), last = br[br.length - 1], hl = kind === "hl";
       var dl = function (lab, k) { var p = br[br.length - 1 - k]; if (!p || hl) return ""; var d = last[K.col] - p[K.col]; return "<span>" + lab + ' <b class="' + cls(d) + '">' + (d > 0 ? "+" : d < 0 ? "−" : "") + Math.abs(d).toFixed(1) + "%p</b></span>"; };
       var big = hl ? '<b class="up" data-cnt="' + last[8] + '">' + last[8] + '</b><i>/</i><b class="dn" data-cnt="' + last[9] + '">' + last[9] + "</b>" : '<b data-cnt="' + last[K.col] + '" data-dec="1">' + last[K.col].toFixed(1) + "</b><i>%</i>";
-      var ser = hl ? null : [{ name: K.t, short: kind === "a200" ? "200일선" : "장기", col: "var(--x-amber)", pts: br.map(function (r) { return [r[0], r[K.col]]; }), w: 2.8 }]
-        .concat(kind === "a200" ? [{ name: "50일선(EMA) 위 종목", short: "50일선", col: "var(--x-violet)", pts: br.map(function (r) { return [r[0], r[3]]; }), w: 1.4 }] : [{ name: "5·10·20일선 정배열(단기)", short: "단기", col: "var(--x-violet)", pts: br.map(function (r) { return [r[0], r[5]]; }), w: 1.4 }]);
+      var ser = hl ? null : [{ name: K.t, short: kind === "a200" ? "200일선" : "장기", col: "#FFFFFF", pts: br.map(function (r) { return [r[0], r[K.col]]; }), w: 2.8 }]
+        .concat(kind === "a200" ? [{ name: "50일선(EMA) 위 종목", short: "50일선", col: "#3D8BFF", pts: br.map(function (r) { return [r[0], r[3]]; }), w: 1.4 }] : [{ name: "5·10·20일선 정배열(단기)", short: "단기", col: "#3D8BFF", pts: br.map(function (r) { return [r[0], r[5]]; }), w: 1.4 }]);
       var mk = [["KS", "코스피"], ["KQ", "코스닥"]].map(function (m) {
         var l = all.filter(function (o) { return o.m === m[0]; }), a = l.filter(K.f).length, b = K.f2 ? l.filter(K.f2).length : 0, r = l.length ? a / l.length * 100 : 0;
         return '<div class="td-bm"><em>' + m[1] + "</em>" + (hl ? '<b><span class="up">' + a + '</span> / <span class="dn">' + b + "</span></b><small>신고가 / 신저가 · 전체 " + l.length + "곳</small>" : '<div><i data-st="width:' + r.toFixed(1) + '%"></i></div><b>' + r.toFixed(1) + "%</b><small>" + a + " / " + l.length + "곳</small>") + "</div>";

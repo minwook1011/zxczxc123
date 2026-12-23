@@ -38,9 +38,10 @@
   --good-bg: #07241A; --good-bd: #3FA36B; --good-tx: #37DB8C; --good-on: #3FA36B;
   --hold-bg: #24140A; --hold-bd: #FF8A2B; --hold-tx: #FFFFFF; --hold-on: #D0640F;
   --meh-bg: #221A06; --meh-bd: #C99A2E; --meh-tx: #FFC533; --meh-on: var(--k-px); --mg-bg: #221A06; --mg-tx: #FFC533;
-  --td-f: var(--k-coral); --td-i: var(--k-vio); --td-k1: #A9B5C6; --td-k2: var(--k-px); --td-h0: var(--k-well); --td-gold: var(--k-y);
+  --td-f: #2D74E6; --td-i: #8FD0FF; --td-k1: #A9B5C6; --td-k2: var(--k-px); --td-h0: var(--k-well); --td-gold: var(--k-y);
   --x-amber: var(--k-px); --x-violet: var(--k-vio); --x-mint: var(--k-mint); --x-glow: transparent; --x-r: 8px;
-  --qy-r: #4A9DFF; --qy-o: var(--k-op);
+  --qy-r: #FFFFFF; --qy-o: #3D8BFF;
+  --gb: #2D74E6; --gn: #FFD400; --gb2: #8FD0FF; --ge: #6CA6FF; --gx: #FF6A3D; --gl2: #3D8BFF;   /* 그래프 표준(gs.js 와 같은 값): 막대·최신 막대·둘째 막대·추정 점선·외부 지표 선·둘째 선 */
 
   /* lead.css 이름 */
   --bg: var(--k-bg); --bg-2: var(--k-well); --panel: var(--k-panel); --panel-2: #0E131A; --panel-3: var(--k-band); --line-2: var(--k-box); --glow: transparent;
@@ -55,7 +56,7 @@
   /* 미국 부동산(usre-*.css)·검색 트렌드 이름 */
   --bg2: var(--k-well); --card: var(--k-panel); --card-hover: var(--k-hover); --border: var(--k-box); --border-strong: var(--k-line2); --text: var(--k-ink); --muted: var(--k-mute); --faint: var(--k-dim); --radius: 8px;
   --sans: var(--jsans); --serif: var(--jsans); --vol: #4C5C78; --ma5: #F0B02E; --ma10: #C3E86B; --ma20: #DB78CB; --ma120: #5CC8F0;
-  --kpi-sss: #FFFFFF; --kpi-all: #FFD23F; --kpi-traf: #C3E86B; --kpi-spend: #FF9A5C;
+  --kpi-sss: #FFFFFF; --kpi-all: #3D8BFF; --kpi-traf: #8FD0FF; --kpi-spend: #FF6A3D;
   --ink2: var(--k-ink2); --ink3: var(--k-mute); --g1: #FFD23F; --g2: #FF9A5C; --g3: #C3E86B; --g4: #5CC8F0;
   --mort: #FFD23F; --t10: #FFFFFF; --fed: #5CC8F0; --hike: #FF4D59; --cut: #4A9DFF; --hikeBand: rgba(255, 77, 89, .12); --cutBand: rgba(74, 157, 255, .12); --rec: #64789A; --recBand: rgba(139, 152, 172, .14); --ur: #FF9A5C; --ppi: #C3E86B;
 
@@ -273,3 +274,7 @@ html.lk .main-t.main-t tbody tr.main > td { border-top: 10px solid var(--k-bg); 
 :is(.td-note, .lv-b.lv-b, .lv-b.lv-b small, .td-wrap .chip, .td-wrap p, .td-wrap li) { opacity: 1; } .lv-b.lv-b, .lv-b.lv-b small { color: var(--k-ink2); }
 /* 증감 칸 — 약한 단계는 바탕을 거의 비우고 숫자를 진하게, 큰 변화만 꽉 찬 색 */
 .cf-t.cf-t .up.w1 > b, .ls-t.ls-t .up.w1.w1, .hx.hx.p2 { color: var(--k-up); } .cf-t.cf-t .dn.w1 > b, .ls-t.ls-t .dn.w1.w1, .hx.hx.n2 { color: var(--k-dn); }
+/* ---------- 그래프 표준(2026-12-23 사용자 확정) — gs.js 를 쓰지 않는 그래프의 눈금·숫자도 같은 모양 ---------- */
+.td-grid, .g-grid.g-grid line { stroke: #2A3340; stroke-dasharray: none; } .td-base { stroke: #7C889A; stroke-dasharray: none; }
+.td-ax.td-ax { font: 500 12px var(--jsans); fill: #AEB6C2; } .td-lv.td-lv, .td-lv.td-lv.b { font: 600 13px var(--jsans); }
+html.lk .pc-ch .pm20 { stroke: #4A9DFF; } .pc-mal .m20 { color: #4A9DFF; }
