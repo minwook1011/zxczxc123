@@ -97,3 +97,5 @@ html.zm-on { overflow: hidden; }
 @media (max-width: 760px) { .zm .legend { max-width: calc(100vw - 24px); position: sticky; left: 0; flex-wrap: wrap; } }
 @media (max-width: 760px) { .zm { padding: 0; } .zm-b { height: 100%; border: 0; border-radius: 0; } .zm-t { padding: 8px; gap: 6px; flex-wrap: wrap; } .zm-r { order: 9; display: flex; flex: 1 0 100%; } .zm-r button { flex: 1; min-width: 0; padding: 0 4px; } .zm-w { padding: 12px; } .zm-f { width: max-content; } .zm-h, .zm .kd-fig figcaption, .zm .kd-def, .zm .kd-src { position: sticky; left: 0; width: max-content; max-width: calc(100vw - 24px); } }
 @media (max-width: 760px) { .zm-f.fs { width: 100%; } .zm-w:has(.zm-f.fs) { padding: 8px; } }
+/* 현재가 표시(quote.js) */
+.lv-x { margin: 10px 0 12px; } .kmini b small { font-size: .78em; font-weight: 700; margin-left: 3px; }

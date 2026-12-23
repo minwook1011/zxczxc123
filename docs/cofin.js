@@ -188,9 +188,10 @@
       (opt.big ? '<button type="button" class="cf-btn line" data-big>확대</button>' : "") + '</span></div><p class="cf-lg"></p><div class="cf-c"></div>';
     var box = el.querySelector(".cf-c"), lg = el.querySelector(".cf-lg"), big = el.querySelector("[data-big]");
     if (big) big.onclick = opt.big;
-    Promise.all([lib(), daily(opt.m, opt.c)]).then(function (r) {
+    var LQ = window.QUOTE && (opt.m === "jp" || opt.m === "us") ? QUOTE : null;   // 일본·미국은 마지막 봉을 현재가로(quote.js)
+    Promise.all([lib(), daily(opt.m, opt.c), LQ ? Promise.race([LQ.load(opt.m, [opt.c]), new Promise(function (y) { setTimeout(y, 2500); })]) : 0]).then(function (r) {
       if (!el.isConnected) return;
-      var cd = r[1] && r[1].length > 5 ? r[1].slice(-500) : null;
+      var cd = r[1] && r[1].length > 5 ? r[1] : null; if (cd && LQ) cd = LQ.bar(opt.m, opt.c, cd); cd = cd && cd.slice(-500);
       var rows = cd || (opt.line || []).filter(function (p) { return p[1] > 0; }).slice(-500).map(function (p) { return [dstr(p[0]), p[1], p[1], p[1], p[1], null]; });
       if (rows.length < 5) { el.innerHTML = '<div class="cf-h"><h3>주가</h3></div><p class="cf-n">주가 자료가 없습니다.</p>'; return; }
       if (!cd) el.querySelector("h3 small").textContent = "종가 선(일봉 자료 없음)";
@@ -220,11 +221,17 @@
       }).join("");
       if (opt.ann) { var ai = rows.findIndex(function (r) { return r[0] >= opt.ann; }); if (ai >= 0) s.setMarkers([{ time: rows[ai][0], position: "aboveBar", color: "#F2F2F2", shape: "arrowDown", text: (rows.length - ai < 45 ? "실적 " : "실적 발표 ") + (+opt.ann.slice(5, 7)) + "/" + (+opt.ann.slice(8, 10)) }]); }
       function legend(i) {
-        var r = rows[i], pv = i ? rows[i - 1][4] : r[4], g = (r[4] / pv - 1) * 100, f = function (x) { return num(x, dp); };
-        lg.innerHTML = "<span>" + r[0] + "</span>" + (candle ? "<span>시 <b>" + f(r[1]) + "</b></span><span>고 <b>" + f(r[2]) + "</b></span><span>저 <b>" + f(r[3]) + "</b></span>" : "") + "<span>종 <b>" + f(r[4]) + '</b> <b class="' + (g >= 0 ? "up" : "dn") + '">' + pct(g, 1) + "</b></span>" + (r[5] ? "<span>거래량 <b>" + num(r[5]) + "</b></span>" : "") + "<span>" + MA + "</span>";
+        var r = rows[i], pv = i ? rows[i - 1][4] : r[4], g = (r[4] / pv - 1) * 100, lq = LQ && candle && i === rows.length - 1 && LQ.q(opt.m, opt.c); if (lq && lq.d === r[0] && lq.ch != null) g = lq.ch;
+        var f = function (x) { return num(x, dp); };
+        lg.innerHTML = "<span>" + r[0] + "</span>" + (candle ? "<span>시 <b>" + f(r[1]) + "</b></span><span>고 <b>" + f(r[2]) + "</b></span><span>저 <b>" + f(r[3]) + "</b></span>" : "") + "<span>종 <b>" + f(r[4]) + '</b> <b class="' + (g >= 0 ? "up" : "dn") + '">' + pct(g, 1) + "</b></span>" + (r[5] ? "<span>거래량 <b>" + num(r[5]) + "</b></span>" : "") + (lq && LQ.tag(opt.m) ? "<span>" + LQ.tag(opt.m) + "</span>" : "") + "<span>" + MA + "</span>";
       }
       legend(rows.length - 1);
       ch.subscribeCrosshairMove(function (p) { legend(p.point && p.logical != null ? Math.max(0, Math.min(rows.length - 1, Math.round(p.logical))) : rows.length - 1); });
+      if (LQ && candle) { clearInterval(el._lq); el._lq = setInterval(function () {   // 장중 1분마다 마지막 봉만 갱신
+        if (!el.isConnected || el._ch !== ch) { clearInterval(el._lq); return; }
+        if (document.hidden || !LQ.open(opt.m)) return;
+        LQ.load(opt.m, [opt.c]).then(function () { if (el._ch !== ch) return; var n = LQ.bar(opt.m, opt.c, rows), b = n[n.length - 1]; if (n === rows) return; if (n.length > rows.length) rows.push(b); else rows[rows.length - 1] = b; s.update({ time: b[0], open: b[1], high: b[2], low: b[3], close: b[4] }); v.update({ time: b[0], value: b[5] || 0, color: (rows.length > 1 && b[4] < rows[rows.length - 2][4] ? DN : UP) + "80" }); legend(rows.length - 1); });
+      }, 60e3); }
       function range(n) { ch.timeScale().setVisibleLogicalRange({ from: Math.max(-0.5, rows.length - n), to: rows.length + 2 }); }
       range(500);
       el.querySelectorAll(".cf-seg button").forEach(function (b) { b.onclick = function () { range(+b.dataset.n); el.querySelectorAll(".cf-seg button").forEach(function (x) { x.setAttribute("aria-pressed", x === b); }); }; });

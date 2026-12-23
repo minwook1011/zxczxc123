@@ -157,10 +157,11 @@
     document.getElementById("pxm-p").textContent = ""; document.getElementById("pxm-leg").textContent = "불러오는 중…";
     M.classList.add("on"); document.documentElement.classList.add("pxm-open");
     old = null; wk = null;
-    var jp = /^data\/jp\//.test(dir || "data/jp/px/"), ten = !jp ? null : fetch("data/jp/px10/index.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : {}; }).then(function (ix) { return (ix.items || {})[c] ? fetch("data/jp/px10/" + c + ".json").then(function (r) { return r.ok ? r.json() : null; }) : null; }).catch(function () { return null; });
-    Promise.all([lib(), fetch((dir || "data/jp/px/") + c + ".json", { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }), ten]).then(function (x) {
+    var qm = /^data\/jp\//.test(dir || "data/jp/px/") ? "jp" : /^data\/us\//.test(dir) ? "us" : "";   // 마지막 봉 = 현재가(quote.js)
+    var jp = qm === "jp", ten = !jp ? null : fetch("data/jp/px10/index.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : {}; }).then(function (ix) { return (ix.items || {})[c] ? fetch("data/jp/px10/" + c + ".json").then(function (r) { return r.ok ? r.json() : null; }) : null; }).catch(function () { return null; });
+    Promise.all([lib(), fetch((dir || "data/jp/px/") + c + ".json", { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }), ten, qm && window.QUOTE ? Promise.race([QUOTE.load(qm, [c]), new Promise(function (y) { setTimeout(y, 2500); })]) : 0]).then(function (x) {
       if (code !== c) return;
-      day = x[1]; old = x[2];
+      day = qm && window.QUOTE ? QUOTE.bar(qm, c, x[1]) : x[1]; old = x[2];
       M.querySelector('#pxm-rng [data-n="-1"]').hidden = !(old && old.length);
       var n0 = TEN; try { var s0 = localStorage.getItem(RK); if (s0 != null) n0 = +s0; } catch (e) {}   // 처음 열면 10년, 그 뒤로는 마지막에 고른 기간
       rows = null; range(n0);

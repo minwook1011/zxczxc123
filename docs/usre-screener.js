@@ -1721,6 +1721,24 @@ fetch("data/usre/px_recent.json",{cache:"no-cache"}).then(r=>r.ok?r.json():Promi
   mergeRecent(UNI.con, "con"); if(UNI.maj.raw) mergeRecent(UNI.maj, "maj");
   if(!uniLoading){ renderHeader(); renderTable(); }
 }).catch(()=>{});
+/* 현재가(2026-12-23 사용자) — quote.js(TradingView 15분 지연). 마지막 봉·종가·시총·1년/YTD 를 현재가로. 장중 1분마다 */
+function liveQuote(){
+  const U=UNI.con; if(!window.QUOTE || !U || !U.bundle) return;
+  QUOTE.load("us", U.bundle.map(b=>b.c)).then(ok=>{
+    if(!ok) return; const rows={}; (U.raw||[]).forEach(r=>rows[r[F.CODE]]=r); let n=0;
+    U.bundle.forEach(b=>{
+      const x=QUOTE.q("us",b.c), r=rows[b.c]; if(!x || !b.px || !b.px.length || b.iv==="w") return;
+      const d=Math.round(Date.parse(x.d+"T00:00:00Z")/864e5), ld=lastDay(b), c0=b.px[b.px.length-1], px=Math.round(x.p*100), k=px/c0;
+      if(d<ld || k>1.9 || k<0.55 || (d===ld && px===c0)) return;
+      if(d===ld) b.px[b.px.length-1]=px; else { b.px.push(px); b.vo.push(Math.round((x.v||0)/100)); b.dd.push(d-ld); }
+      if(r){ if(r[F.MCAP]) r[F.MCAP]=Math.round(r[F.MCAP]*k); r[F.CLOSE]=x.p>=1000?Math.round(x.p):Math.round(x.p*10)/10;
+        r[F.PY]=retFrom(b,d-365); r[F.PYTD]=retFrom(b,Date.UTC(new Date(d*864e5).getUTCFullYear()-1,11,31)/864e5); }
+      U.asof=x.d; n++;
+    });
+    if(n){ for(const k in PXR) delete PXR[k]; if(!uniLoading){ renderHeader(); renderTable(); } }
+  });
+}
+setTimeout(liveQuote,1500); setInterval(()=>{ if(window.QUOTE && QUOTE.open("us") && !document.hidden) liveQuote(); },60e3);
 function renderAll(){ const ue=document.getElementById("uerr"); if(ue && UNI.maj.raw) ue.remove(); renderHeader(); buildRail(); renderColsel(); renderFoodCompare(); renderSmartChips(); renderTable(); }
 function setUniverse(u, opts){
   opts=opts||{};
