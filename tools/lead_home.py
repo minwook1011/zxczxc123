@@ -129,6 +129,11 @@ def main():
             pts = it.get("pts") or []
             if len(pts) >= 6 and (it.get("rank") if it.get("rank") is not None else 9) < key_rank:
                 key_it, key_rank = it, (it.get("rank") if it.get("rank") is not None else 9)
+            if it.get("nx"):   # 발표일을 원장이 직접 들고 있는 지표(한국 — lead_kr.py)
+                nd = it["nx"].get("date")
+                if nd and LO <= date.fromisoformat(nd) <= HI:
+                    add(date.fromisoformat(nd), "i:" + re.sub(r"\s+", "", name), name, "통계", False, B.ms(B.mi(nd[:7]) - 1), c, False, ((it.get("src") or [{}])[0].get("doc") or "")[:80])
+                continue
             how = " ".join(str(s.get("how") or "") + " " + str(s.get("freq") or "") for s in it.get("src") or [])
             rel = how.split("공표:")[-1] if "공표:" in how else how
             src = ((it.get("src") or [{}])[0].get("doc") or "")[:80]
@@ -177,6 +182,8 @@ def main():
         mk = co.get("mkt") or {}
         mc = round(sc["mc"] * k, 1) if sc.get("mc") else (round(last * mk["shares"] / 1e8, 1) if last and mk.get("shares") else None)
         per = round(sc["per"] * k, 1) if sc.get("per") else (round(last / mk["fc_eps"], 1) if last and (mk.get("fc_eps") or 0) > 0 else None)
+        if co.get("pxu"):   # 엔이 아닌 회사는 카드의 「억엔」 시총 칸을 비움
+            mc = None
         o = ix["cos"][c]
         g = sec.get(o.get("sec"), ("", ""))
         cards.append({"c": c, "n": o["n"], "jp": o.get("jp"), "g": g[0], "s": g[1], "sec": o.get("sec"), "mc": mc, "per": per, "px": last,

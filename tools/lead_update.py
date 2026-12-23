@@ -165,9 +165,10 @@ def main():
                     put(it["pts"], ym, sum(parts.values()), "nk", extra)
                 else:
                     put(it["pts"], ym, sum(parts.values()), "nk")
-        d["lead"]["next"] = {"date": nxt.isoformat(), "basis": f"{nxt.year if nxt.month > 1 else nxt.year - 1}-{(nxt.month - 2) % 12 + 1:02d}-20",
+        if not d.get("kr"):   # 한국 회사는 lead_kr.py 가 다음 등록일을 씀(2026-12-23)
+          d["lead"]["next"] = {"date": nxt.isoformat(), "basis": f"{nxt.year if nxt.month > 1 else nxt.year - 1}-{(nxt.month - 2) % 12 + 1:02d}-20",
                              "note": "일본연금기구 데이터 갱신일(매달 둘째 영업일 16:30 무렵, 드물게 셋째 영업일) — 그 전달 20일 무렵 기준 값이 나옴"}
-        d.setdefault("refs", {})["nk"] = {"date": upd.isoformat(), "t": "일본연금기구 厚生年金保険・健康保険 適用事業所検索(법인번호 직접 조회)", "url": "https://www.nenkin.go.jp/do/search_section/"}
+          d.setdefault("refs", {})["nk"] = {"date": upd.isoformat(), "t": "일본연금기구 厚生年金保険・健康保険 適用事業所検索(법인번호 직접 조회)", "url": "https://www.nenkin.go.jp/do/search_section/"}
         d["updated"] = dt.date.today().isoformat()
         json.dump(d, open(p, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
         try:
@@ -184,6 +185,7 @@ def main():
         subprocess.run([sys.executable, "-X", "utf8", os.path.join(ROOT, "tools", "build_monthly.py")], cwd=ROOT)
         subprocess.run([sys.executable, "-X", "utf8", os.path.join(ROOT, "tools", "kd_monthly_sync.py")], cwd=ROOT)
         subprocess.run([sys.executable, "-X", "utf8", os.path.join(ROOT, "tools", "lead_monthly_sync.py")], cwd=ROOT)   # 월차 — 100억 월차 원장에서 이어 받기(2026-12-08)   # 아티스트 공식 유튜브 구독자(엠업 팬 규모 대용)
+    subprocess.run([sys.executable, "-X", "utf8", os.path.join(ROOT, "tools", "lead_kr.py")], cwd=ROOT)   # 한국 회사 — 국민연금 가입자·유료화 불만 리뷰(딜리셔스, 2026-12-23)
     idx = json.load(open(os.path.join(LEAD, "index.json"), encoding="utf-8"))   # 목록용 요약(다음 지표·실적 발표일)
     for c in idx["cos"]:
         try:
