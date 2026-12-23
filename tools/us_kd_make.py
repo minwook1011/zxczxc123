@@ -618,8 +618,9 @@ def one(tk, meta, dic):
         for sec, t, k, ls, d in (("실적 추이", "연간 이익률", "opm", [B("opm", "영업이익률", "%")], "a"),):
             if cnt(a, k) >= 2:
                 C.append({"sec": sec, "t": t, "d": d, "lines": ls, "src": SY})
-        for sec, t, k, lab in (("현금흐름", "연간 영업현금흐름", "ocf", "영업현금흐름"), ("재무", "현금(연말)", "cash", "현금·단기투자"), ("재무", "재고자산(연말)", "inventory", "재고"), ("재무", "자기자본(연말)", "equity", "자기자본"), ("투자", "연간 감가상각비", "da", "감가상각비")):
+        for sec, t, k, lab in (("현금흐름", "연간 영업현금흐름", "ocf", "영업현금흐름"), ("재무", "재고자산(연말)", "inventory", "재고"), ("재무", "자기자본(연말)", "equity", "자기자본"), ("투자", "연간 감가상각비", "da", "감가상각비")):
             add(sec, t, k, [B(k, lab)], d="y")
+        add("재무", "현금과 총차입금(연말)", "cash", [B("cash", "현금·단기투자"), B("debt_total", "총차입금")], d="y")
     fin = cnt(q, "nii") >= 8 and recent(q, "nii", 6) and cnt(q, "deps") >= 8
     if fin:
         add("은행", "순이자이익", "nii", [B("nii", "순이자이익")], [Y("nii")])
@@ -632,7 +633,7 @@ def one(tk, meta, dic):
         add("보험", "투자이익", "ninv", [B("ninv", "투자이익")])
     add("key" if not fin else "수주", "수주잔고", "rpo", [B("rpo", "수주잔고")], [Y("rpo")], df="이미 계약했지만 아직 매출로 잡지 않은 금액(잔여 이행의무)")
     add("수주", "선수금(계약부채)", "defr", [B("defr", "선수금")], [Y("defr")], df="돈은 먼저 받고 아직 제공하지 않은 몫")
-    add("실적 추이", "이익률", "opm", [], [B("gpm", "매출총이익률", "%"), B("opm", "영업이익률" if not q10.get("ob") else "세전이익률", "%"), B("npm", "순이익률", "%")])
+    add("실적 추이", "이익률", "opm", [], [B("gpm", "매출총이익률", "%"), *([] if q10.get("ob") else [B("opm", "영업이익률", "%")]), B("npm", "순이익률", "%")])
     add("실적 추이", "판관비율", "sga_ratio", [], [B("sga_ratio", "매출 대비 판관비", "%")])
     add("투자", "연구개발비", "rnd", [B("rnd", "연구개발비")], [dict(B("rnd_r", "매출 대비", "%"), r=1)])
     add("투자", "연간 연구개발비", "rnd", [B("rnd", "연구개발비")], [dict(B("rnd_r", "매출 대비", "%"), r=1)], d="y")
@@ -655,6 +656,19 @@ def one(tk, meta, dic):
     if kp:
         T.update(kp["tables"])
         C = [c for c in kp["charts"] if not same(kp["tables"]["kpi"], c, T, C)] + C
+    # 일본 데이터 칸과 같은 구성(사용자 2026-12-24) — 재무는 이익률·현금과 총차입금·재고만, 나머지는 사업 숫자
+    C = [c for c in C if c["sec"] not in ("투자", "현금흐름", "주주환원") and c["t"] not in LESS]
+    one_ = set()
+    C = [c for c in C if c["sec"] != "key" or not (c["t"] in one_ or one_.add(c["t"]))]
+    for c in C:
+        if c["t"] in ("이익률", "연간 이익률") and len(c["lines"]) == 1:
+            c["t"] = c["t"].replace("이익률", c["lines"][0]["l"])
+    use = {z["k"] for c in C if c["d"] in ("q", "y") for z in (c.get("bars") or []) + (c.get("lines") or [])} | {"x", "e", "sales"}
+    for z in ("q", "y"):
+        if z in T:
+            T[z] = [{k: v for k, v in r.items() if k in use} for r in T[z]]
+            if z == "y" and not any(c["d"] == "y" for c in C):
+                del T[z]
     order = ["key", "사업 지표", "부문", "제품·서비스", "지역", "은행", "보험", "수주", "실적 추이", "투자", "현금흐름", "재무", "주주환원"]
     C.sort(key=lambda c: order.index(c["sec"]) if c["sec"] in order else 1)
     if not C:
@@ -666,6 +680,9 @@ def one(tk, meta, dic):
     if cur != "USD":
         doc = json.loads(json.dumps(doc, ensure_ascii=False).replace("억달러", CUR.get(cur, "억" + cur)))
     return doc
+
+
+LESS = {"판관비율", "매출채권", "자기자본", "자기자본(연말)", "선수금(계약부채)", "매출채권 회수일수(DSO)"}
 
 
 def same(K, c, T, C):

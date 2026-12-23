@@ -146,7 +146,7 @@
   function y10() { return YP || (YP = fetch("data/jp/y10.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }).then(function (d) { return (Y10 = d.c || {}); })); }
   function yoyA(a) {
     var by = {}; a.forEach(function (r) { by[String(r.x).slice(0, 4)] = r; });
-    a.forEach(function (r) { var p = by[+String(r.x).slice(0, 4) - 1] || {}; if (r.sales_yoy == null) r.sales_yoy = rate(r.sales, p.sales); if (r.op_yoy == null) r.op_yoy = rate(r.op, p.op); if (r.opm == null && r.op != null && r.sales > 0) r.opm = r1(r.op / r.sales * 100); });
+    a.forEach(function (r) { var p = by[+String(r.x).slice(0, 4) - 1] || {}; if (r.sales_yoy == null) r.sales_yoy = rate(r.sales, p.sales); if (r.op_yoy == null) r.op_yoy = rate(r.op, p.op); if (r.net_yoy == null && r.net != null) r.net_yoy = rate(r.net, p.net); if (r.opm == null && r.op != null && r.sales > 0) r.opm = r1(r.op / r.sales * 100); });
     return a;
   }
   function older(rows, ext) {   // 가진 행은 그대로(빈 칸만 채움), 그보다 앞선 행만 붙인다
@@ -186,11 +186,12 @@
     if (el) { var old = PERF[c] || {}; PERF[c] = { el: el, rows: rows, opt: opt || {}, a: old.a, as: old.as }; }
     var P = PERF[c]; if (!P || !P.el.isConnected) return;
     if (P.opt.m === "jp" && !Y10) y10().then(function () { perf(null, c); });
-    var o = P.opt, u = o.unit || "억엔", op = o.ob ? "세전이익" : "영업이익", src = o.src || "분기 재무제표와 같음", d = DOC[c], act = P.rows.filter(function (r) { return !r.plan; });
-    var q = act.map(function (r) { return { x: r.p, e: r.e, sales: r.s, op: r.o, sales_yoy: r.ys, op_yoy: r.yo }; }), a = P.a || (d && (d.tables.a || []).length ? d.tables.a : o.m === "jp" && Y10 ? front(years(act), Y10[c]) : years(act)), cut = a.some(function (r) { return r.plan; });
-    var mk = function (t, k, yk, yl, tb, yoy) { var y = tb === a; return { t: t, key: (o.m || "jp") + ":" + c, d: y ? "a" : "q", bars: [{ k: k, l: k === "op" ? op : "매출액", u: u }], lines: [{ k: yk, l: yl, u: "%", yoy: yoy, r: 1 }], muted: y && cut ? "plan" : null, src: y && P.as ? P.as : src + (y && !d ? " · 분기 넷을 더한 값" : ""), _r: tb }; };
+    var o = P.opt, u = o.unit || "억엔", op = "영업이익", src = o.src || "분기 재무제표와 같음", d = DOC[c], act = P.rows.filter(function (r) { return !r.plan; });
+    var q = act.map(function (r) { return { x: r.p, e: r.e, sales: r.s, op: r.o, sales_yoy: r.ys, op_yoy: r.yo, net: r.n, net_yoy: r.yn }; }), a = P.a || (d && (d.tables.a || []).length ? d.tables.a : o.m === "jp" && Y10 ? front(years(act), Y10[c]) : years(act)), cut = a.some(function (r) { return r.plan; });
+    var mk = function (t, k, yk, yl, tb, yoy) { var y = tb === a; return { t: t, key: (o.m || "jp") + ":" + c, d: y ? "a" : "q", bars: [{ k: k, l: k === "op" ? op : k === "net" ? "순이익" : "매출액", u: u }], lines: [{ k: yk, l: yl, u: "%", yoy: yoy, r: 1 }], muted: y && cut ? "plan" : null, src: y && P.as ? P.as : src + (y && !d ? " · 분기 넷을 더한 값" : ""), _r: tb }; };
     var L = [mk("분기 매출액", "sales", "sales_yoy", "전년 대비", q, 1), mk("분기 " + op, "op", "op_yoy", "전년 대비", q, 1)];
     if (a.length > 1) L.push(mk("연간 매출액", "sales", "sales_yoy", "전년 대비", a, 1), mk("연간 " + op, "op", "opm", op + "률", a, 0));
+    if (o.ob) L = L.map(function (c2) { return c2.bars[0].k !== "op" ? c2 : c2.d === "a" ? mk("연간 순이익", "net", "net_yoy", "전년 대비", a, 1) : mk("분기 순이익", "net", "net_yoy", "전년 대비", q, 1); });   // 영업이익을 공시하지 않는 미국 회사 — 세전이익 대신 순이익
     P.el.innerHTML = '<div class="kd-grid two">' + L.map(function (c2) { return card(c2, c2._r, o.name); }).join("") + "</div>";
     bindTip(P.el);
   }

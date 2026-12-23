@@ -50,7 +50,7 @@
     var last = -1; rows.forEach(function (r, i) { if (!r.plan) last = i; });
     var from = cut ? cut.a : 0, to = cut ? cut.b : rows.length, gap = function (n) { return new Array((n || 0) + 1).join('<td class="x"></td>'); };
     var each = function (f) { return gap(cut && cut.l) + rows.map(function (r, i) { return i < from || i >= to ? "" : f(r, i); }).join("") + gap(cut && cut.r); };
-    rows.forEach(function (r) { if (r.sg == null && ok(r.g) && ok(r.o)) r.sg = +(r.g - r.o).toFixed(2); });
+    if (!opt.ob) rows.forEach(function (r) { if (r.sg == null && ok(r.g) && ok(r.o)) r.sg = +(r.g - r.o).toFixed(2); });
     var has = function (k) { return rows.some(function (r) { return ok(r[k]); }); };
     var rate = function (k) { return function (r) { return ok(r[k]) && r.s ? [pct(r[k] / r.s * 100), 0, r[k] / r.s * 100] : ["—", 0]; }; };
     var val = function (k) { return function (r) { return [amt(r[k]), ok(r[k]) && r[k] < 0 ? "neg" : 0, r[k]]; }; };
@@ -58,7 +58,7 @@
     var R = [["매출액", "m", val("s")], ["YoY", "s y", yo("s", "sy")]];
     if (has("g")) R.push(["매출총이익", "t", val("g")], ["매출총이익률", "s", rate("g")]);
     if (has("sg")) R.push(["판매관리비", "t", val("sg")], ["판관비율", "s", rate("sg")]);
-    if (has("o")) R.push([opt.ob ? "세전이익" : "영업이익", "m", val("o")], [opt.ob ? "세전이익률" : "영업이익률", "s", rate("o")], ["YoY", "s y", yo("o", "oy")]);
+    if (has("o") && !opt.ob) R.push(["영업이익", "m", val("o")], ["영업이익률", "s", rate("o")], ["YoY", "s y", yo("o", "oy")]);
     if (has("n")) R.push(["순이익", "m", val("n")], ["YoY", "s y", yo("n", "ny")]);
     var cls = function (r, i) { var m = PR.exec(r.p), y = i > from && (m ? m[2] === "1" : /^1Q/.test(r.p)); return (y ? " yr" : "") + (i === last ? " now" : "") + (r.plan ? " e" : ""); };
     var head = "<tr><th>" + esc(opt.unit || "") + "</th>" + each(function (r, i) {
@@ -118,13 +118,13 @@
       el.innerHTML = '<div class="cf-h"><h3>분기 재무제표 <small>' + (n >= 38 ? "10년 · " : "") + n + "분기 · " + esc(opt.unit || "") + ' · 오른쪽이 최근</small></h3><span class="cf-b">' +
         (opt.xl ? '<a class="cf-btn line" href="' + esc(opt.xl) + '" download>엑셀 받기</a>' : "") + (window.ZOOM ? '<button type="button" class="cf-btn line" data-cf-big title="10년 전체를 한 화면에서 보기 · 이미지 복사">확대</button>' : "") + '<button type="button" class="cf-btn" data-cf-copy>표 복사</button></span></div>' +
         '<div class="cf-w" tabindex="0" aria-label="분기 재무제표">' + fsHtml(rows, opt) + "</div>" +
-        '<p class="cf-n">' + (note = (opt.note || "") + (src ? " 출처: " + esc(src) + "." : "") + (opt.ob ? " 영업이익을 따로 내지 않아 세전이익으로 적음." : "") + (rows.some(function (r) { return r.x; }) ? " * 회계기준이 바뀐 때라 앞뒤와 기준이 다를 수 있음." : "") + (mg.length ? " 인수: " + esc(mg.join(" · ")) + " — 그 분기부터 인수한 회사가 실적에 더해짐." : "")) + "</p>";
+        '<p class="cf-n">' + (note = (opt.note || "") + (src ? " 출처: " + esc(src) + "." : "") + (opt.ob ? " 이 회사는 영업이익을 따로 공시하지 않음." : "") + (rows.some(function (r) { return r.x; }) ? " * 회계기준이 바뀐 때라 앞뒤와 기준이 다를 수 있음." : "") + (mg.length ? " 인수: " + esc(mg.join(" · ")) + " — 그 분기부터 인수한 회사가 실적에 더해짐." : "")) + "</p>";
       var bb = el.querySelector("[data-cf-big]"); if (bb) bb.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); big(rows, opt, note); });
       var w = el.querySelector(".cf-w"); w.scrollLeft = w.scrollWidth;
       if (window.KD && KD.perf && opt.graph !== false) {
         var by = {}; rows.forEach(function (r) { if (r.plan) return; var o = ord(r.p), e = mon(r); if (o != null) by[o] = r; if (e != null) by["e" + e] = r; });
         var g = document.createElement("div"); g.className = "cf-g"; el.appendChild(g);
-        KD.perf(g, opt.c, rows.map(function (r) { return Object.assign({}, r, { ys: yoy(by, r, "s", r.sy)[2], yo: yoy(by, r, "o", r.oy)[2] }); }), { m: opt.m, unit: opt.unit, ob: opt.ob, src: src || opt.src, name: opt.n });
+        KD.perf(g, opt.c, rows.map(function (r) { return Object.assign({}, r, { ys: yoy(by, r, "s", r.sy)[2], yo: yoy(by, r, "o", r.oy)[2], yn: yoy(by, r, "n", r.ny)[2] }); }), { m: opt.m, unit: opt.unit, ob: opt.ob, src: src || opt.src, name: opt.n });
       }
     }
     draw(base, opt.src);
