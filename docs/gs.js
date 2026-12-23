@@ -18,7 +18,7 @@
   /* ---------- 숫자 ---------- */
   function fx(v, d) { return (v < 0 ? "−" : "") + Math.abs(v).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d }); }
   function short(v, u) {   // 그림 안 숫자 — 1만이 넘으면 1.06조 · 9.7만
-    var a = Math.abs(v); if (u === "%") return fx(v, 1) + "%";
+    var a = Math.abs(v); if (u === "%") return fx(v, pd(v)) + "%";
     if (a >= 10000 && !/^(백만|천)/.test(u || "")) {
       var m = /^억/.test(u || "") ? "조" : /^만/.test(u || "") ? "억" : "만", w = a / 10000; if (m === "만" && w >= 10000) { w /= 10000; m = "억"; }
       return (v < 0 ? "−" : "") + (w >= 100 ? fx(Math.round(w), 0) : String(+w.toFixed(m === "조" && w < 10 ? 2 : 1))) + m;
@@ -27,7 +27,8 @@
   }
   function full(v) { var a = Math.abs(v); return fx(v, a >= 100 || Math.abs(v - Math.round(v)) < 1e-9 ? 0 : a < 1 ? 2 : 1); }
   function unit(u) { return !u || u === "전년=100" ? "" : u.replace(/^(억|만|백만|천|조)(엔|원|달러)$/, "$1 $2"); }
-  function withU(v, u) { var t = unit(u); return u === "%" ? fx(v, 1) + "%" : full(v) + (/^[가-힣A-Za-z]/.test(t) && t.length > 2 && !/^(억|만|백만|천|조) /.test(t) ? " " : "") + t; }
+  function pd(v) { var a = Math.abs(v); return a < 10 && Math.abs(Math.round(a * 100) % 10) > 0 ? 2 : 1; }   // 순이자마진 2.43% 처럼 작은 비율은 둘째 자리까지
+  function withU(v, u) { var t = unit(u); return u === "%" ? fx(v, pd(v)) + "%" : full(v) + (/^[가-힣A-Za-z]/.test(t) && t.length > 2 && !/^(억|만|백만|천|조) /.test(t) ? " " : "") + t; }
   function sg(v) { var a = Math.abs(v); return (v > 0 ? "+" : v < 0 ? "−" : "") + fx(a, a < 9.95 && a >= .05 ? 1 : 0) + "%"; }
   function sgH(v) { return '<i class="' + (v >= 0 ? "up" : "dn") + '">' + sg(v) + "</i>"; }
   var cv = null, TW = {};

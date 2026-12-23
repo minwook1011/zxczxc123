@@ -9,7 +9,7 @@
   function n(v) { return v == null || v === "" || isNaN(+v) ? null : +v; }
   function fmt(v, u) {
     if (v == null) return "—";
-    var a = Math.abs(v), d = u === "%" || u === "개월" || (a < 100 && v % 1) ? (a < 10 && u !== "%" ? 2 : 1) : 0;
+    var a = Math.abs(v), d = u === "%" ? (a < 10 && Math.round(a * 100) % 10 ? 2 : 1) : u === "개월" || (a < 100 && v % 1) ? (a < 10 ? 2 : 1) : 0;
     if (/^억/.test(u) && a < 100) d = 2;
     return v.toLocaleString("ko-KR", { minimumFractionDigits: d, maximumFractionDigits: d });
   }
@@ -19,7 +19,7 @@
     if (!rows.length) return "";
     function cell(c, v) {
       var cl = c.yoy100 && v != null ? (v > 100 ? " up" : v < 100 ? " dn" : "") : c.yoy && v != null ? (v > 0 ? " up" : v < 0 ? " dn" : "") : "";
-      return '<td class="n' + cl + '">' + (v == null ? "—" : esc(c.yoy100 || c.u === "%" ? v.toFixed(1) : fmt(v, c.u))) + "</td>";
+      return '<td class="n' + cl + '">' + (v == null ? "—" : esc(c.yoy100 || c.u === "%" ? v.toFixed(!c.yoy100 && Math.abs(v) < 10 && Math.round(Math.abs(v) * 100) % 10 ? 2 : 1) : fmt(v, c.u))) + "</td>";
     }
     if (/^\d{2}\.\d{2}$/.test(rows[0].x)) {   // 월차: 달을 가로(열, 최신 오른쪽), 항목을 세로(행)로 (2026-11-16 사용자)
       var hc = cols.filter(function (c) { return rows.some(function (r) { return n(r[c.k]) != null; }); });
@@ -38,7 +38,7 @@
       rows.map(function (r) {
         return "<tr><td>" + esc(r.x) + "</td>" + cols.map(function (c) {
           var v = n(r[c.k]), cl = c.yoy100 && v != null ? (v > 100 ? " up" : v < 100 ? " dn" : "") : c.yoy && v != null ? (v > 0 ? " up" : v < 0 ? " dn" : "") : "";
-          return '<td class="n' + cl + '">' + (v == null ? "—" : esc(c.yoy100 || c.u === "%" ? v.toFixed(1) : fmt(v, c.u))) + "</td>";
+          return '<td class="n' + cl + '">' + (v == null ? "—" : esc(c.yoy100 || c.u === "%" ? v.toFixed(!c.yoy100 && Math.abs(v) < 10 && Math.round(Math.abs(v) * 100) % 10 ? 2 : 1) : fmt(v, c.u))) + "</td>";
         }).join("") + "</tr>";
       }).join("") + "</tbody></table></div>" +
       '<p class="kd-src">출처: ' + esc(ch.src || "") + "</p></figure>";
