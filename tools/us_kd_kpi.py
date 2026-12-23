@@ -29,14 +29,28 @@ def load(p, d=None):
         return d
 
 
-def payloads(args, mark):
+def payloads(args, mark, done=None):
     """기록 폴더의 저장 파일·기록(jsonl)에서 응답 JSON 꺼내기"""
     for a in args:
         for p in glob.glob(os.path.join(a, "**", "*.txt"), recursive=True):
-            t = open(p, encoding="utf-8", errors="replace").read()
+            if done is not None:      # 이미 읽은 파일은 건너뛴다(크기로 구분)
+                z = os.path.getsize(p)
+                if done.get(os.path.basename(p)) == z:
+                    continue
+            try:
+                t = open(p, encoding="utf-8", errors="replace").read()
+            except OSError:           # 메모리가 모자라면 가끔 못 연다 — 다음에 다시
+                continue
+            if done is not None:
+                done[os.path.basename(p)] = z
             if mark in t[:200000]:
                 yield from cut(t)
         for p in glob.glob(os.path.join(a, "**", "*.jsonl"), recursive=True):
+            if done is not None:
+                z = os.path.getsize(p)
+                if done.get(os.path.basename(p)) == z:
+                    continue
+                done[os.path.basename(p)] = z
             for ln in open(p, encoding="utf-8", errors="replace"):
                 if "tool_result" not in ln or mark not in ln:
                     continue
@@ -82,7 +96,9 @@ def docs(args):
     L = load(LINK, {}) or {}
     U = {u: (tk, d, i) for tk, m in L.items() for d, us in m.items() for i, u in enumerate(us)}
     n = 0
-    for b in payloads(args, "sec.gov/Archives"):
+    sf = os.path.join(CA, "_us_todo", "docs_done.json")
+    done = load(sf, {}) or {}
+    for b in payloads(args, "sec.gov/Archives", done):
         u = b.get("url")
         if u in U and len(b.get("text") or "") > 1500:
             tk, d, i = U[u]
@@ -91,6 +107,7 @@ def docs(args):
             if not os.path.exists(p):
                 gzip.open(p, "wt", encoding="utf-8").write(b["text"])
                 n += 1
+    json.dump(done, open(sf, "w", encoding="utf-8"))
     print("새 원문", n, "· 회사", len(os.listdir(REL)))
 
 
@@ -120,7 +137,7 @@ NUM = re.compile(r"\(?-?\$?\s?\d[\d,]*(?:\.\d+)?\)?")
 
 # 재무제표·주당 숫자·조정 항목 줄은 이미 전사 숫자로 있으니 뺀다
 FIN = re.compile(r"\b(net (income|earnings|loss|cash|revenues?|sales|interest|change|increase|decrease)|income tax|tax(es)?\b|per (diluted |common |basic )?share|eps|ebitda|ebit\b|diluted|basic|shares? outstanding|weighted|depreciation|amortization|stock-based|share-based|compensation|goodwill|intangible|accounts (receivable|payable)|accrued|deferred|prepaid|retained|treasury|paid-in|comprehensive|equity|liabilit|total assets|current assets|other assets|cash|securities|purchases? of|proceeds|repayment|repurchase|issuance|dividend|investing|financing|operating (income|expense|loss|activities|lease|profit|margin|cost)|gross (profit|margin)|cost of|costs?\b|expenses?\b|income\b|earnings|interest|impairment|restructuring|acquisition-related|non-gaap|adjust|gain|loss(es)? (on|from)|provision for|total revenues?|debt|borrowings|notes payable|property|equipment|inventor|allowance|minority|noncontrolling|other, net|litigation|legal|reconcil|free cash flow|capital expenditures?|additions to|effect of|foreign (currency|exchange)|proforma|pro forma|receivable|payable|leases?\b|beginning of)", re.I)
-KEEPW = re.compile(r"same[- ]|comparable|comp(s|arable)? |funds from operations|\bffo\b|backlog|orders|bookings|per (barrel|boe|mcf|ton|gallon|unit|user|room|square|asm|day|member|available|passenger|subscriber|customer)|net interest margin|efficiency ratio|combined ratio|loss ratio|expense ratio|net new|net add|retention|recurring|assets under|net (charge|flows)|deposits|loans|tier 1|production|occupancy|premiums?|noi\b|net operating income|remaining performance|billings|stores?\b|restaurants?|cafe|cost per|costs? per|unit costs?", re.I)
+KEEPW = re.compile(r"\btons\b|shipments|carloads|volumes?\b|same[- ]|comparable|comp(s|arable)? |funds from operations|\bffo\b|backlog|orders|bookings|per (barrel|boe|mcf|ton|gallon|unit|user|room|square|asm|day|member|available|passenger|subscriber|customer)|net interest margin|efficiency ratio|combined ratio|loss ratio|expense ratio|net new|net add|retention|recurring|assets under|net (charge|flows)|deposits|loans|tier 1|production|occupancy|premiums?|noi\b|net operating income|remaining performance|billings|stores?\b|restaurants?|cafe|cost per|costs? per|unit costs?", re.I)
 
 
 TOK = re.compile(r"^\$?\(?-?\$?\d[\d,]*\.?\d*\)?[%MBK]?\)?$")
@@ -138,20 +155,20 @@ def tail(ln):
     return {1: lab, 2: "\t".join(w[k:])}
 
 
-QTR = re.compile(r"\b(three|3) months|quarters? ended|(first|second|third|fourth) (fiscal )?quarter|\b(12|13|14|16|17|twelve|thirteen|fourteen) weeks|\b[1-4]Q ?'?\d\d|\bQ[1-4]\b", re.I)
+QTR = re.compile(r"\b(three|3) months|quarters? ended|(first|second|third|fourth|1st|2nd|3rd|4th) (fiscal )?quarter|\b(12|13|14|16|17|twelve|thirteen|fourteen) weeks|\b[1-4]Q ?'?\d\d|\bQ[1-4]\b", re.I)
 CUM = re.compile(r"\b(six|nine|twelve|6|9) months|(two|three|four) quarters ended|years? ended|year[- ]to[- ]date|\b(24|26|28|36|39|40|52|53|twenty|thirty|fifty)[- ]?(four|six|eight|nine|two|three)? weeks|full[- ]year", re.I)
 
 
-GLUE = re.compile(r"([A-Z][A-Za-z](?:[^\d\n]|\d(?![\d,.]*%?(?:\s|$))){1,80}?(?:\(\d\))?)((?:\s+(?:\(?\$?-?\d[\d,.]*%?\)?|[-–—])){3,})(?=\s|$)")
+GLUE = re.compile(r"([A-Z][A-Za-z](?:[^\d\n]|\d(?![\d,.]*%?(?:\s|$))){1,80}?(?:\(\d\))?)((?:\s+(?:\(?\$?-?\d[\d,.]*(?:\s?%)?\)?|[-–—])){3,})(?=\s|$)")
 
 
 def lines(t):
     """[(이름, [숫자…], %줄, $줄, 윗제목)]"""
-    out, head, cum = [], [], False
+    out, head, cum, near = [], [], False, 0
     L = []
     for ln in t.split("\n"):
         if len(ln) > 260 and "\t" not in ln and len(re.findall(r"\d", ln)) > 40:
-            L += [m[1].strip() + "\t" + "\t".join(m[2].split()) for m in GLUE.finditer(ln)]
+            L += [(re.sub(r"(\b[1-4]Q ?'?\d\d\b|\bQ[1-4][- ]?'?(20)?\d\d\b)[\s,]*", "", m[1]).strip() or "-") + "\t" + "\t".join(re.sub(r"\s+%", "%", m[2]).split()) for m in GLUE.finditer(ln)]
         else:
             L.append(ln)
     for ln in L:
@@ -172,9 +189,12 @@ def lines(t):
                         pass
         if len(ln) < 260 and (len(v) < 2 or not m):      # 누계(6·9개월·연간) 표에 들어가면 다음 3개월 표가 나올 때까지 버린다
             if QTR.search(ln) and not re.search(r"(two|three|four) quarters ended", ln, re.I):
-                cum = False
+                cum, near = False, 3
             elif CUM.search(ln):
-                cum = True
+                cum = near <= 0      # 「3개월」 바로 아래 「9개월」 은 한 표의 두 칸 제목이다
+            near -= 1
+        elif len(v) >= 2:
+            near = 0
         if len(v) >= 2:
             if not cum:
                 out.append((lab, v, rest.count("%") >= 2 and "$" not in rest, "$" in rest, " / ".join(head)))
@@ -229,6 +249,24 @@ def series(R):
             if i < 6:
                 P.setdefault((k, i), {})[x] = (v, pct, usd, h, lab)
     out, seen = [], set()
+
+    def chain(m, L):
+        """직전 분기 값을 나란히 적는 표 — 이웃한 두 발표가 서로 맞는 칸만"""
+        pr = [(x, nx(x, -1)) for x in m if nx(x, -1) in m]
+        bst = (0, {}, None)
+        if len(pr) < 4:
+            return bst
+        for a in range(min(L, 3)):
+            for b in range(min(L, 6)):
+                if a == b:
+                    continue
+                ok = [(x, y) for x, y in pr if m[y][0][a] and abs(m[x][0][b] - m[y][0][a]) <= abs(m[y][0][a]) * 0.002]
+                if len(ok) >= len(pr) * 0.75 and len(ok) > bst[0]:
+                    s = {}
+                    for x, y in ok:
+                        s[x], s[y] = m[x][0][a], m[y][0][a]
+                    bst = (len(ok), s, (a, "q", b))
+        return bst
 
     def fit(m, a, b):
         """확인된 쌍 수와, 확인된 점만"""
@@ -311,6 +349,9 @@ def series(R):
         if z[2]:
             got.insert(0, z)
         elif (not best or len(best[1]) < 5) and L >= 2:
+            z = chain(m, L)
+            if z[2]:
+                got.append(z)
             z = grow(m, L)
             if z[2] and len(z[1]) >= z[0] * 0.75:
                 got.append(z)
@@ -356,6 +397,8 @@ def ask(per, start, every=False):
     st = sorted(json.load(open(os.path.join(ROOT, "docs", "data", "us", "all.json"), encoding="utf-8"))["stocks"], key=lambda s: -(s.get("mcap") or 0))
     k, buf, n = start, [], 0
     L = load(LINK, {}) or {}
+    af = os.path.join(od, "asked.json")
+    asked = load(af, {}) or {}
     wait = []
     for s in st:
         tk = s["tk"]
@@ -364,8 +407,9 @@ def ask(per, start, every=False):
             wait.append(tk)      # 아직 받는 중 — 다 모이면 고른다
             continue
         c = load(os.path.join(KPI, "cand", tk + ".json"), []) or []
-        if not c or os.path.exists(os.path.join(KPI, "pick", tk + ".json")):
-            continue
+        if not c or os.path.exists(os.path.join(KPI, "pick", tk + ".json")) or len(c) < asked.get(tk, -5) * 1.3 + 5:
+            continue      # 이미 골랐거나, 물어봤는데 쓸 것이 없던 회사(후보가 크게 늘면 다시 묻는다)
+        asked[tk] = len(c)
         q = (load(os.path.join(ROOT, "docs", "data", "us", "q10", tk + ".json"), {}) or {}).get("q") or [{}]
         buf.append(f"\n## {tk} {s.get('en') or s['name']} | latest quarter sales = {q[-1].get('s')} (x100 million USD)")
         for i, r in enumerate(c[:70]):
@@ -377,7 +421,23 @@ def ask(per, start, every=False):
     if buf:
         open(os.path.join(od, f"pick_{k}.txt"), "w", encoding="utf-8").write("\n".join(buf))
         k += 1
+    json.dump(asked, open(af, "w", encoding="utf-8"))
     print("회사", n, "· 묶음", start, "~", k - 1, "· 자료 기다림", len(wait))
+
+
+def clean(s, u, x):
+    """한 분기만 이웃보다 8배 넘게 튀거나(다른 단위·다른 표), 개수인데 소수가 섞인 점은 뺀다"""
+    if x == 1 and u in ("개", "대", "명", "건", "채", "기") and sum(v % 1 == 0 for v in s.values()) >= len(s) * 0.6:
+        s = {q: v for q, v in s.items() if v % 1 == 0}
+    if u in ("%", "%p"):
+        return s
+    k = sorted(s)
+    out = dict(s)
+    for a, b, c in zip(k, k[1:], k[2:]):
+        r = [s[b] / s[z] for z in (a, c) if s[z] > 0]
+        if s[b] > 0 and len(r) == 2 and (min(r) > 8 or max(r) < 1 / 8) and abs(s[a]) > 0:
+            out.pop(b, None)
+    return out
 
 
 def build(codes):
@@ -406,13 +466,13 @@ def build(codes):
         for j, z in enumerate(load(p, [])[:10]):
             u, x = str(z.get("u") or ""), float(z.get("x") or 1)
             name = str(z.get("ko") or "").strip()
-            sr = {q: round(v * x, 4) for q, v in z["s"].items()}
+            sr = clean({q: round(v * x, 4) for q, v in z["s"].items()}, u, x)
             if not name or name in seen or re.search(r"[\u3040-\u30ff\u4e00-\u9fff<>]", name):
                 drop.append((tk, name, "이름"))
                 continue
             if u == "억달러":      # 배수를 잘못 잡으면 여기서 걸린다
                 r = [abs(v) / sales[q] for q, v in sr.items() if sales.get(q)]
-                if not r or not 1e-4 < sorted(r)[len(r) // 2] < 400:
+                if not r or not 1e-4 < sorted(r)[len(r) // 2] < (30000 if re.search("수탁|운용|관리|AUM|AUC|거래대금|거래액", name) else 400):
                     drop.append((tk, name, "금액 배수"))
                     continue
             seen.add(name)
