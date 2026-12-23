@@ -645,7 +645,7 @@ def one(tk, meta, dic):
     kp = load(os.path.join(KPI, tk + ".json"))
     if kp:
         T.update(kp["tables"])
-        C = kp["charts"] + C
+        C = [c for c in kp["charts"] if not same(kp["tables"]["kpi"], c, T, C)] + C
     order = ["key", "사업 지표", "부문", "제품·서비스", "지역", "은행", "보험", "수주", "실적 추이", "투자", "현금흐름", "재무", "주주환원"]
     C.sort(key=lambda c: order.index(c["sec"]) if c["sec"] in order else 1)
     if not C:
@@ -657,6 +657,23 @@ def one(tk, meta, dic):
     if cur != "USD":
         doc = json.loads(json.dumps(doc, ensure_ascii=False).replace("억달러", CUR.get(cur, "억" + cur)))
     return doc
+
+
+def same(K, c, T, C):
+    """발표 자료에서 뽑은 금액 줄이 부문·제품 매출이나 손익에 이미 있나 — 겹치는 최근 분기가 전부 1.2% 안이면 같은 줄"""
+    b = (c.get("bars") or [{}])[0]
+    if b.get("u") != "억달러":
+        return False
+    v = {r["x"]: r[b["k"]] for r in K if r.get(b["k"]) is not None}
+    for o in C:
+        if o.get("d") == "y" or o["d"] not in T:
+            continue
+        for z in (o.get("bars") or []) + (o.get("lines") or []):
+            w = {r["x"]: r.get(z["k"]) for r in T[o["d"]] if "Q" in r["x"]}
+            q = sorted(x for x in v if w.get(x))[-6:]
+            if len(q) >= 4 and all(abs(v[x] - w[x]) <= abs(w[x]) * 0.012 + 0.006 for x in q):
+                return True
+    return False
 
 
 def work(a):

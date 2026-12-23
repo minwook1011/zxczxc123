@@ -386,6 +386,8 @@ def build(codes):
     os.makedirs(pk, exist_ok=True)
     for f in glob.glob(os.path.join(CA, "_us_todo", "picked_*.json")):
         for tk, v in (load(f, {}) or {}).items():
+            if os.path.exists(os.path.join(pk, tk + ".json")):      # 한 번 넣은 답은 다시 안 읽는다(후보 번호가 바뀌면 엉뚱한 줄이 된다)
+                continue
             c = load(os.path.join(KPI, "cand", tk + ".json"), []) or []
             ok = []
             for z in v:
