@@ -158,15 +158,15 @@ def fill(codes, deep=None):
     step("스크리닝 표", build_scr.main, set(codes))
     step("분기 성장률", build_qyoy.main)
     step("3Q26 판", b3.main, set(codes))
-    if any("4Q26" in ((res.get(c) or {}).get("2q") or {}) for c in codes):
+    if any(q == "4Q26" for c in codes for q, _ in b3.reports(res.get(c))):
         step("4Q26 판", b4.main)
     for c in codes:
         q = jl("q10", c + ".json").get("q") or []
         if not q or (qh.get(c) and order(top_cq(qh[c])) > order(q10_cq(q))):
             run_q10(c)
-    q3 = jl("px", "q3.json").get("items", {})
+    q3, q4 = jl("px", "q3.json").get("items", {}), jl("px", "q4.json").get("items", {})
     for c in codes:
-        n = step(f"{c} 데이터 칸", kd_from_report.build, c, (deep or {}).get(c), (q3.get(c) or {}).get("n"), ((res.get(c) or {}).get("2") or {}).get("ann"))
+        n = step(f"{c} 데이터 칸", kd_from_report.build, c, (deep or {}).get(c), (q3.get(c) or q4.get(c) or {}).get("n"), ((res.get(c) or {}).get("2") or {}).get("ann"))
         if n and n > 0:
             print(f"  {c} 데이터 칸 그래프 {n}개")
     import kd_next   # 원래 데이터가 있던 회사 — 새 결산단신·설명회 자료에서 이번 분기를 이어 붙임(못 읽은 것은 kd_due 할 일 목록으로, 2026-12-24)
@@ -206,7 +206,7 @@ def check(codes):
     for c in codes:
         v, m = res.get(c) or {}, []
         want, rows = rep_cq(v), qh.get(c) or []
-        s, co, b = scr.get(c) or {}, jl("co", c + ".json"), (q4 if want == "4Q26" else q3).get(c) or {}
+        s, co, b = scr.get(c) or {}, jl("co", c + ".json"), (q4 if want == "4Q26" else q3).get(c) or q4.get(c) or {}
         for bad, t in ((not v.get("2q"), "분기 탭"), (not rows, "분기 실적"), (rows and want and order(top_cq(rows)) < order(want), "이번 분기 실적"),
                        (s.get("rev") is None, "표 매출"), (s.get("mc") is None, "시가총액"), (s.get("per") is None, "PER"),
                        (not qy.get(c), "분기 성장률"), (not fs.get(c), "분기 재무제표"), ("s" not in b, "판 카드 숫자"), ("sp" not in b, "판 주가"),
