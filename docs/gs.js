@@ -104,7 +104,8 @@
     S.last = -1; S.cats.forEach(function (c, i) { if (!c.est) S.last = i; }); if (S.last < 0) S.last = S.cats.length - 1;
     if (!S.cats.length) return S;
     var k0 = S.cats[S.last].i.k; if (k0 === "c" && !S.bars.length && S.lines.length && S.lines[0].u !== "%") { S.bars = S.lines; S.lines = []; }   // 지역·제품처럼 순서가 없는 칸은 선으로 잇지 않는다
-    if (k0 === "c") S.cats.forEach(function (c, i) { var v = (S.bars[0] || S.lines[0] || S.top[0]).v; if (ok(v[i]) && !(v[i] <= v[S.last])) S.last = i; });   // 머리글에는 가장 큰 칸
+    if (k0 === "c" && S.hi != null) S.last = Math.min(S.hi, S.cats.length - 1);   // 임상 결과처럼 큰 값이 대표가 아닌 비교는 자료가 정한 칸
+    else if (k0 === "c") S.cats.forEach(function (c, i) { var v = (S.bars[0] || S.lines[0] || S.top[0]).v; if (ok(v[i]) && !(v[i] <= v[S.last])) S.last = i; });   // 머리글에는 가장 큰 칸
     S.kind = k0; S.half2 = S.cats.some(function (c, i) { return i && c.i.k === "h" && c.i.q - (S.cats[i - 1].i.q || 0) === 2; });
     return S;
   }
@@ -136,7 +137,7 @@
     var names = endN && !small && !ph, nmT = function (s, v) { return names ? cutT(s.n, Math.max(90, W * .16)) + " " + short(v, s.u) : short(v, s.u); };
     var mr = !lines.length ? (small || ph ? 8 : 16) : 0; lines.forEach(function (s) { var v = s.v[last]; if (ok(v)) mr = Math.max(mr, tw(nmT(s, v), F) + 18); }); mr = Math.ceil(mr || 16);
     var cw = (W - ml - mr) / n, X = function (i) { return ml + cw * (i + .5); };
-    var topH = top.length ? Math.round((H - band - 48) * (bars.length ? (small ? .32 : .28) : .42)) : 0, gap = topH ? 28 : 0, y0 = band + topH + gap + (topH ? 0 : 20), yb = H - (date ? (small ? 38 : 42) : 28);
+    var topH = top.length ? Math.round((H - band - 48) * (bars.length ? (small ? .32 : .28) : .42)) : 0, gap = topH ? 28 : 0, y0 = band + topH + gap + (topH ? 0 : 20), lab2 = S.kind === "c" && cats.some(function (c) { return tw(String(c.i.s || c.x), 13) > W / n - 6; }), yb = H - (date || lab2 ? (small ? 38 : 42) : 28);
     var Y = function (v) { return yb - (v - lo) / (hi - lo) * (yb - y0); };
     var o = "", T = function (tx, y, s, a) { a = a || {}; o += '<text x="' + tx.toFixed(1) + '" y="' + y.toFixed(1) + '" fill="' + (a.c || C.ax) + '" font-size="' + (a.z || 12) + '" font-weight="' + (a.w || 500) + '" text-anchor="' + (a.a || "start") + '"' + (a.h ? ' paint-order="stroke" stroke="' + C.bg + '" stroke-width="4" stroke-linejoin="round"' : "") + ">" + esc(s) + "</text>"; };
     var Ln = function (x1, y1, x2, y2, c, w, e) { o += '<line x1="' + x1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y1="' + y1.toFixed(1) + '" y2="' + y2.toFixed(1) + '" stroke="' + c + '" stroke-width="' + w + '" ' + (e || "") + "/>"; };
@@ -216,7 +217,13 @@
     }
     /* 가로축 */
     var az = small || ph ? 12 : 13, name = function (i) { return cats[i].i.s || String(cats[i].x); };
-    if (S.kind === "c" || S.kind === "t") {
+    if (S.kind === "c" && lab2) {      // 긴 이름은 두 줄로 — 띄어쓰기·괄호·가운뎃점에서 나눈다
+      cats.forEach(function (c, i) {
+        var s = name(i), ps = s.match(/[^\s(·]+[\s·]?|\([^)]*\)?/g) || [s], best = [s, ""], m = 1e9, wm2 = Math.max(cw - 5, 34);
+        for (var k = 1; k < ps.length; k++) { var a1 = ps.slice(0, k).join("").trim(), b1 = ps.slice(k).join("").trim(), g = Math.max(tw(a1, az), tw(b1, az)); if (g < m) { m = g; best = [a1, b1]; } }
+        best.forEach(function (b, r) { if (!b) return; var u2 = cutT(b, wm2, az), w3 = tw(u2, az); T(Math.max(w3 / 2, Math.min(W - w3 / 2, X(i))), yb + 17 + r * 15, u2, { a: "middle", z: az, w: 500, c: C.ax }); });
+      });
+    } else if (S.kind === "c" || S.kind === "t") {
       var W1 = cats.map(function (c, i) { return cutT(name(i), Math.max(cw - 6, S.kind === "t" ? 74 : 40), az); }), k1 = Math.max(1, Math.ceil((Math.max.apply(null, W1.map(function (t) { return tw(t, az, 700); })) + 8) / cw)), end = 1e9;
       for (var i = n - 1; i >= 0; i -= k1) { var w1 = tw(W1[i], az, 700), tx = Math.max(w1 / 2, Math.min(W - w1 / 2, X(i))); if (tx + w1 / 2 > end) continue; T(tx, yb + 19, W1[i], { a: "middle", z: az, w: S.kind === "t" && i === last ? 700 : 500, c: S.kind === "t" && i === last ? "#fff" : C.ax }); end = tx - w1 / 2 - 5; }
     } else {

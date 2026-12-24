@@ -111,7 +111,7 @@
     if (!bars.length && !left.length) { left = top.filter(function (l) { return l.u === top[0].u; }); top = top.filter(function (l) { return left.indexOf(l) < 0; }); }
     var u0 = (bars[0] || left[0]).u, off = left.filter(function (l) { return l.u !== u0; }); left = left.filter(function (l) { return l.u === u0; }); top = off.concat(top);   // 단위가 다른 선은 위 칸으로
     var ser = function (s, ln) { return { n: s.l, u: s.u || "", yoy: s.yoy, au: s.amt, v: rows.map(function (r) { return ln && r.plan && !s.plan ? null : n(r[s.k]); }), amt: s.amt ? rows.map(function (r) { return n(r[s.k + "$"]); }) : null }; };   // 계획 칸에는 선을 잇지 않는다
-    return GS.fig({ key: ch.key, tall: ch.tall, t: ch.t, def: ch.def, src: ch.src, big: big, stack: ch.stack, min: ch.min, max: ch.max, base: u0 === "전년=100" ? 100 : null,
+    return GS.fig({ key: ch.key, hi: ch.hi, tall: ch.tall, t: ch.t, def: ch.def, src: ch.src, big: big, stack: ch.stack, min: ch.min, max: ch.max, base: u0 === "전년=100" ? 100 : null,
       cats: rows.map(function (r) { var x = String(r[xk]) + (ch.xs || ""); return { x: x, e: r.e, est: r.plan ? (/목표|예상|예측|추정/.exec(x) || [ch.mutedL || "계획"])[0] : ch.muted && r[ch.muted] ? ch.mutedL || "중간" : null }; }),
       bars: bars.map(function (s) { return ser(s); }), lines: left.map(function (s) { return ser(s, 1); }), top: top.map(function (s) { return ser(s, 1); }) });
   }

@@ -733,6 +733,54 @@ def ytdfix(T, z):
     return out
 
 
+def rebase(R, z):
+    """1년 뒤 자료의 「1년 전」 칸이 우리 값과 다르면 그 값으로 바꾼다 — 사업 매각·구분 변경으로 고쳐 적었거나 우리가 딴 분기 칸을 집은 것.
+    앞 분기 칸을 1년 전 칸으로 읽은 값(세 분기 뒤 값과 똑같고 그때 자료에 없는 것)은 뺀다"""
+    at, s0, k0 = z["at"], z["s"], nk(z["l"])
+    if not isinstance(at, (list, tuple)) or not isinstance(at[0], int):
+        return s0
+    a, b, pc, s = at[0], at[1] if len(at) > 1 and isinstance(at[1], int) else None, z.get("pct") or z.get("u") in ("%", "%p"), dict(s0)
+    row = {x: [w for lab, w, *_ in ls if nk(lab) == k0 and -len(w) <= a < len(w)] for x, ls in R.items()}
+    nxt = lambda x: f"{int(x[:2]) + 1:02d}{x[2:]}"
+    dup = lambda x: sig(s[x]) >= 3 and not pc and any(q != x and s[q] == s[x] and abs(nq(q) - nq(x)) <= 6 for q in s)
+    for turn in (0, 1) if b is not None else ():
+        P, good, bad = {}, {}, {}
+        for x, v in s.items():
+            y = nxt(x)
+            if y not in s or sig(s[y]) < 3:
+                continue
+            t = 1e-6 if dup(x) else 0.03
+            g = next((g for t0 in (s[y], s0[y]) if (g := {(len(w), w[b]) for w in row.get(y, []) if -len(w) <= b < len(w) and same(w[a], t0)})), None)
+            if not g:
+                continue
+            if any(abs(p - v) <= 0.5 if pc else same(v, p, t) for L, p in g):
+                for L in {L for L, p in g}:
+                    good[L] = good.get(L, 0) + 1
+            elif len({p for L, p in g}) == 1:
+                L, p = min(g)
+                bad[L] = bad.get(L, 0) + 1
+                if p == p and p * v > 0 and (pc or 0.4 <= p / v <= 2.5):
+                    P[x] = (L, p)
+        vs = [p for L, p in P.values()]
+        # 그 칸이 정말 1년 전 칸인지: 맞는 분기가 여럿 있어야. 같은 값이 두 분기에 나오면 연말 잔액 칸
+        s = {x: P[x][1] if x in P and vs.count(P[x][1]) == 1 and good.get(P[x][0], 0) >= max(2, bad[P[x][0]] // 2) else v for x, v in s.items()}
+    by = {nq(x): x for x in s}
+    for x in list(s):
+        q = by.get(nq(x) + 3)
+        if sig(s[x]) < 3 or not q or q not in s or s[q] != s[x] or any(same(w[a], s[x], 1e-6) for w in row.get(x, [])):
+            continue
+        if row.get(x) or not any(sum(same(c, s[x], 1e-6) for c in w) > 1 for w in row.get(nxt(x), [])):
+            s.pop(x)
+    # 표의 둘째 칸이 늘 앞 분기인 지표: 그 칸 값이 1년 전 값으로 들어간 분기(앞 분기 자료가 없어 위에서 못 잡은 것)를 뺀다
+    m = [same(w[a + 1], s[by[nq(y) - 1]], 1e-6) for y in s if by.get(nq(y) - 1) in s for w in row.get(y, []) if same(w[a], s[y]) and len(w) > a + 2]
+    if a >= 0 and len(m) >= 4 and sum(m) >= len(m) * 0.6:
+        for x in list(s):
+            y = nxt(x)
+            if sig(s[x]) >= 3 and y in s and by.get(nq(y) - 1) not in s and not row.get(x) and any(len(w) > a + 2 and same(w[a], s[y]) and w[a + 1] == s[x] and w[a + 2] != s[x] for w in row.get(y, [])):
+                s.pop(x)
+    return s
+
+
 def _long(tk):
     pf = os.path.join(KPI, "pick", tk + ".json")
     v = load(pf, []) or []
@@ -750,7 +798,7 @@ def _long(tk):
         s, hit = follow(R, {**z, "s": z["s0"]})
         s = {x: v for x, v in s.items() if x in z["s0"] or legit(R, z, x, v)}
         out.append((z["ko"], len(z["s0"]), len(s), hit))
-        z["s"] = ytdfix(TX, {**z, "s": s})
+        z["s"] = rebase(R, {**z, "s": ytdfix(TX, {**z, "s": s})})
     seen = {}
     for z, g in got:                   # 두 지표가 같은 분기에 같은 숫자를 집었으면 어느 문장인지 못 가린 것 — 둘 다 뺀다
         for x, n in g.items():

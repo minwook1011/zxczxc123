@@ -7,11 +7,13 @@
   · 한국어 이름은 tools/us_kd_ko.json. 없으면 원문 그대로.
 """
 import glob
+import us_ir
 import gzip
 import itertools
 import json
 import os
 import re
+import time
 from datetime import date, datetime, timedelta, timezone
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -611,6 +613,9 @@ def screen(Q, A):
     for k in ST:
         for x, y, z in zip(Q, Q[1:], Q[2:]):
             a, b, c = x.get(k), y.get(k), z.get(k)
+            if a and b and c and b > 100 * max(a, c) > 0:      # 공시 태그의 단위 오류(카르만 25.4Q 수주잔고가 1,000배) — 비운다
+                y.pop(k)
+                continue
             if a and b is not None and c and min(a, c) > 1e8 and 0.5 < a / c < 2 and b < a / 8:
                 y.pop(k)
                 if k in ("ltd_nc", "ltd"):
@@ -1005,13 +1010,14 @@ def one(tk, meta, dic):
     for c in C:
         if c["t"] in ("이익률", "연간 이익률") and len(c["lines"]) == 1:
             c["t"] = c["t"].replace("이익률", c["lines"][0]["l"])
+    T, C = us_ir.apply(tk, T, C, xq)      # 회사 IR 자료를 직접 읽어 옮긴 데이터(tools/us_ir/<티커>.json)
     use = {z["k"] for c in C if c["d"] in ("q", "y") for z in (c.get("bars") or []) + (c.get("lines") or [])} | {"x", "e", "sales"}
     for z in ("q", "y"):
         if z in T:
             T[z] = [{k: v for k, v in r.items() if k in use} for r in T[z]]
             if z == "y" and not any(c["d"] == "y" for c in C):
                 del T[z]
-    order = ["key", "사업 지표", "부문", "제품·서비스", "최종 시장", "판매 경로", "계약 방식", "매출 종류", "지역", "은행", "보험", "수주", "실적 추이", "투자", "현금흐름", "재무", "주주환원"]
+    order = ["key", "사업 지표", "파이프라인", "부문", "제품·서비스", "최종 시장", "고객", "판매 경로", "계약 방식", "매출 종류", "지역", "은행", "보험", "수주", "실적 추이", "비용 구성", "회사 목표", "투자", "현금흐름", "재무", "주주환원"]
     C.sort(key=lambda c: order.index(c["sec"]) if c["sec"] in order else 1)
     if not C:
         return None
@@ -1054,7 +1060,7 @@ def main(codes):
     st = {s["tk"]: s for s in load(os.path.join(DUS, "all.json"))["stocks"]}
     os.makedirs(OUT, exist_ok=True)
     ix = load(os.path.join(OUT, "index.json"), {}) or {}
-    n, none, ax, nc = 0, [], 0, []
+    n, none, ax, nc, new = 0, [], 0, [], {}
     from concurrent.futures import ProcessPoolExecutor
     if codes == ["NEW"]:      # 부문 응답·전사 숫자·지표가 파일보다 새것인 회사만
         mt = lambda f: os.path.getmtime(f) if os.path.exists(f) else 0
@@ -1084,11 +1090,25 @@ def main(codes):
             d = old
         else:
             json.dump(d, open(p, "w", encoding="utf-8", newline="\n"), ensure_ascii=False, separators=(",", ":"))
-            ix[tk] = datetime.now(KST).strftime("%Y%m%d%H%M")
+            new[tk] = datetime.now(KST).strftime("%Y%m%d%H%M")
         n += 1
         nc.append(len(d["charts"]))
         ax += any(c["sec"] in ("부문", "제품·서비스", "지역") for c in d["charts"])
-    json.dump(ix, open(os.path.join(OUT, "index.json"), "w", encoding="utf-8", newline="\n"), ensure_ascii=False, indent=0, sort_keys=True)
+    lk = os.path.join(ROOT, "tools", "xbrl_cache", "_us_kd_index.lock")      # 여러 세션이 같이 만들 때 서로의 줄을 지우지 않게 — 다시 읽어 내 줄만 바꾼다
+    for _ in range(100):
+        try:
+            os.close(os.open(lk, os.O_CREAT | os.O_EXCL))
+            break
+        except FileExistsError:
+            if time.time() - os.path.getmtime(lk) > 60:
+                os.remove(lk)
+            time.sleep(0.2)
+    ip = os.path.join(OUT, "index.json")
+    ix = load(ip, {}) or ix
+    ix.update(new)
+    json.dump(ix, open(ip + ".tmp", "w", encoding="utf-8", newline="\n"), ensure_ascii=False, indent=0, sort_keys=True)
+    os.replace(ip + ".tmp", ip)
+    os.path.exists(lk) and os.remove(lk)
     json.dump(dict(sorted(MISS.items(), key=lambda x: -x[1])), open(os.path.join(ROOT, "tools", "xbrl_cache", "_us_todo", "ko_missing.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=0)
     nc.sort()
     print("만듦", n, "· 부문·제품·지역 있음", ax, "· 그래프 중간값", nc[len(nc) // 2] if nc else 0, "· 한국어 없는 이름", len(MISS), "· 자료 없음", len(none), none[:30])

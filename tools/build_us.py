@@ -33,7 +33,7 @@ KST = timezone(timedelta(hours=9))
 UA = {"User-Agent": "Mozilla/5.0", "Accept": "application/json"}
 VANTAGE = [os.environ.get("VANTAGE_DIR", ""), r"C:\dev\vantage-0910", os.path.join(os.path.expanduser("~"), "repos", "vantage-0910")]
 RAWGH = "https://raw.githubusercontent.com/minwook1011/vantage-0910/main/"
-ADD = {"SILC": "정보기술"}   # 위 명단·스크리닝에 없어도 넣는 회사: 업종 — 2026-12-24 사용자(「미국 기업에 SILC도 추가」)
+ADD = {"SILC": "정보기술", "TWST": "헬스케어"}   # 위 명단·스크리닝에 없어도 넣는 회사: 업종 — 2026-12-24 사용자(「미국 기업에 SILC도 추가」)
 SEC_KO = {"Information Technology": "정보기술", "Financials": "금융", "Industrials": "산업재", "Health Care": "헬스케어",
           "Consumer Discretionary": "경기소비재", "Consumer Staples": "필수소비재", "Utilities": "유틸리티", "Energy": "에너지",
           "Materials": "소재", "Communication Services": "커뮤니케이션", "Real Estate": "부동산",
