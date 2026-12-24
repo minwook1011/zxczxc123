@@ -1,7 +1,7 @@
 {
  "c": "6962",
  "n": "다이신쿠",
- "asof": "2026-11-12",
+ "asof": "2026-12-24",
  "latest": "2027년 3월기 2분기",
  "unit": "금액 억엔",
  "annual_rows": [
@@ -123,7 +123,7 @@
      "c": 3
     }
    ],
-   "src": "결산설명회 자료(26년 3월기 2Q·4Q) — 로그미 파이낸스(finance.logmi.jp) 게재 슬라이드 · TDnet 에 설명자료 없음 · 26.1Q~26.4Q"
+   "src": "결산설명회 자료(26년 3월기 2Q·4Q) — 로그미 파이낸스(finance.logmi.jp) 게재 슬라이드 · TDnet 에 설명자료 없음 · 26.1Q~26.4Q · 27.2Q 결산설명회 슬라이드(로그미 386065) 시장별 분기 매출로 계산"
   },
   {
    "sec": "key",
@@ -1036,7 +1036,11 @@
     "ord_yoy": null,
     "net_yoy": null,
     "inventory_yoy": 32.1,
-    "cash_yoy": -10.7
+    "cash_yoy": -10.7,
+    "mk_auto": 37,
+    "mk_comm": 25,
+    "mk_cons": 26,
+    "mk_ind": 12
    },
    {
     "q": "27.2Q",
@@ -1064,7 +1068,11 @@
     "ord_yoy": -39.8,
     "net_yoy": 40.3,
     "inventory_yoy": 32.9,
-    "cash_yoy": -10.4
+    "cash_yoy": -10.4,
+    "mk_auto": 38,
+    "mk_comm": 25,
+    "mk_cons": 25,
+    "mk_ind": 12
    }
   ],
   "a": [

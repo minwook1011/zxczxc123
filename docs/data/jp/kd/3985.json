@@ -297,7 +297,7 @@
      "c": 0
     }
    ],
-   "src": "FY23~FY26 중간 결산설명자료(반기마다 4분기 추이)"
+   "src": "FY23~FY26 중간 결산설명자료(반기마다 4분기 추이) · 26.4Q 팩트시트 p3·결산설명자료(2026-12-02) p5"
   },
   {
    "sec": "수익 구성",
@@ -330,7 +330,7 @@
      "c": 3
     }
    ],
-   "src": "FY23~FY26 중간 결산설명자료(반기마다 4분기 추이) · 기타에는 BC몰 상품 거래·SES·핀테크 포함"
+   "src": "FY23~FY26 중간 결산설명자료(반기마다 4분기 추이) · 기타에는 BC몰 상품 거래·SES·핀테크 포함 · 26.4Q 팩트시트 p3·결산설명자료(2026-12-02) p5"
   },
   {
    "sec": "수익 구성",
@@ -354,7 +354,7 @@
      "r": 1
     }
    ],
-   "src": "FY23~FY26 중간 결산설명자료(반기마다 4분기 추이)"
+   "src": "FY23~FY26 중간 결산설명자료(반기마다 4분기 추이) · 26.4Q 팩트시트 p3·결산설명자료(2026-12-02) p5"
   },
   {
    "sec": "수익 구성",
@@ -369,7 +369,7 @@
      "c": 0
     }
    ],
-   "src": "FY23~FY26 중간 결산설명자료(반기마다 4분기 추이)"
+   "src": "FY23~FY26 중간 결산설명자료(반기마다 4분기 추이) · 26.4Q 팩트시트 p3·결산설명자료(2026-12-02) p5"
   },
   {
    "sec": "수익 구성",
@@ -394,7 +394,7 @@
      "r": 1
     }
    ],
-   "src": "FY23~FY26 중간 결산설명자료(반기마다 4분기 추이) · 2Q·4Q 말만 공시"
+   "src": "FY23~FY26 중간 결산설명자료(반기마다 4분기 추이) · 2Q·4Q 말만 공시 · 26.4Q 팩트시트 p3·결산설명자료(2026-12-02) p5"
   },
   {
    "sec": "수익 구성",
@@ -528,7 +528,7 @@
      "c": 2
     }
    ],
-   "src": "FY23~FY26 중간 결산설명자료(반기마다 4분기 추이) · 26.3Q·26.4Q 분기 부문 숫자는 미수집"
+   "src": "FY23~FY26 중간 결산설명자료(반기마다 4분기 추이) · 26.3Q·26.4Q 분기 부문 숫자는 미수집 · 26.4Q 팩트시트 p3·결산설명자료(2026-12-02) p5"
   },
   {
    "sec": "재무",
@@ -1652,25 +1652,25 @@
     "g_food": null,
     "g_life": null,
     "g_oth": null,
-    "r_rec": null,
+    "r_rec": 1.38,
     "r_dev": null,
-    "r_fee": null,
+    "r_fee": 0.72,
     "r_oth": null,
     "emp": null,
     "emp_non": null,
-    "s_ec": null,
-    "s_eng": null,
-    "s_fin": null,
+    "s_ec": 2.76,
+    "s_eng": 1.0,
+    "s_fin": 0.56,
     "arr": null,
     "gmv_per": 3891.0,
-    "rec_per": null,
+    "rec_per": 16.8,
     "sales_per_emp": null,
-    "take": null,
+    "take": 0.32,
     "a_st_yoy": -19.7,
     "gmv_yoy": -23.7,
     "a_at_yoy": 2.4,
     "a_all_yoy": -15.1,
-    "r_rec_yoy": null,
+    "r_rec_yoy": -17.4,
     "arr_yoy": null
    },
    {
@@ -1688,26 +1688,26 @@
     "g_food": null,
     "g_life": null,
     "g_oth": null,
-    "r_rec": null,
+    "r_rec": 1.32,
     "r_dev": null,
-    "r_fee": null,
+    "r_fee": 0.68,
     "r_oth": null,
     "emp": null,
     "emp_non": null,
-    "s_ec": null,
-    "s_eng": null,
-    "s_fin": null,
-    "arr": null,
+    "s_ec": 2.94,
+    "s_eng": 1.24,
+    "s_fin": 2.52,
+    "arr": 5.22,
     "gmv_per": 4394.0,
-    "rec_per": null,
+    "rec_per": 18.4,
     "sales_per_emp": null,
-    "take": null,
+    "take": 0.32,
     "a_st_yoy": -30.9,
     "gmv_yoy": -27.7,
     "a_at_yoy": 6.7,
     "a_all_yoy": -23.1,
-    "r_rec_yoy": null,
-    "arr_yoy": null
+    "r_rec_yoy": -20.0,
+    "arr_yoy": -21.2
    }
   ]
  }

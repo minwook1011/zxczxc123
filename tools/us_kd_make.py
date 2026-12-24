@@ -197,12 +197,13 @@ def join_renamed(rows):
 
 def holds(ms, tot, months):
     """그 묶음이 다른 기간에서도 합계와 맞나 — 우연히 한 번 맞은 묶음을 거른다"""
-    n = ok = 0
-    for k, T in tot.items():
+    hit = []
+    for k in sorted(tot, key=lambda k: k[1]):
+        T = tot[k]
         if k[2] == months and T and all(m.get(k) is not None for m in ms):
-            n += 1
-            ok += abs(sum(m[k] for m in ms) - T) <= max(T * 2e-3, 3e6 if T > 1e9 else 3e5)
-    return n >= 1 and (ok == n if n < 5 else ok >= n * 0.8)
+            hit.append(abs(sum(m[k] for m in ms) - T) <= max(T * 2e-3, 3e6 if T > 1e9 else 3e5))
+    good = lambda h: len(h) >= 1 and (all(h) if len(h) < 5 else sum(h) >= len(h) * 0.8)
+    return good(hit) or good(hit[-10:])      # 최근 기간만 맞아도 된다 — 옛 기록은 기준이 달랐을 수 있고, 안 맞는 옛 분기는 비중에서 따로 뺀다
 
 
 def parts(rows, tot, per):
@@ -353,6 +354,8 @@ def axis_tables(tk, tb, xq, dic, qs=None):
                             if abs(sum(vs) / S0 - 1) > 0.02:
                                 off.add(r["x"])
                 tie = not (off and len(off) > chk * 0.3)
+                rec = [r["x"] for r in tb_rows if all(r.get(f"r{i}") is not None for i in range(len(g)))][-12:]      # 옛 분기만 안 맞으면 맞는 분기로 비중을 그린다
+                tie2 = tie or (len(rec) >= 3 and sum(x in off for x in rec) <= len(rec) * 0.3)
                 U = "(분기)" if unit == "q" else "(연간)"
                 nm = name if gi == 0 else name + "(다른 구분)" if gi < now or all(rows[k].get(last) for k in g) else name + "(옛 구분)"
                 src = "분기·연간 보고서의 " + name + " 주석" + (" · 4분기 = 연간 − 9개월" if unit == "q" else " · 회계연도") + ("" if ok and tie else " · 줄끼리 겹치거나 빠진 줄이 있어 전사 매출과 다름") + (" · 일부 분기는 전사 매출과 합이 다름" if off and tie else "") + (" · 큰 순서 8개" if cut else "") + (f" · {end} 뒤 분기는 공시에 이 구분이 없음" if stale else "")
@@ -361,7 +364,7 @@ def axis_tables(tk, tb, xq, dic, qs=None):
                 if not a:
                     continue
                 C.append({"sec": name, "t": f"{nm}별 매출{U}", "d": tn, "lines": a, "src": src})
-                if unit == "q" and ok and tie and len(g) >= 2:
+                if unit == "q" and ok and tie2 and len(g) >= 2:
                     sh = []
                     for r in tb_rows:      # 비중은 모든 줄이 다 있는 분기만
                         vs = [r.get(f"r{i}") for i in range(len(g))]
@@ -484,10 +487,51 @@ def cash_all(src):
     return out
 
 
+TICK, CA = [None], os.path.dirname(KEEP)      # 지금 만드는 회사
+CLINE = re.compile(r"^\W*(total )?cash(,)?( and)? (cash )?equivalents(?! at| held| beg|.{0,4} ?beg|.{0,4} ?end)", re.I)
+SLINE = re.compile(r"(short[- ]term (marketable|investment)|marketable (debt |equity )?securit|short-term.{0,30}(securities|investments)|^\W*(current )?investments|available[- ]for[- ]sale)", re.I)
+
+
+def rel_cash(t, src, CS):
+    """단기투자 항목 이름이 바뀌어 비워 둔 분기 — 실적발표 자료의 대차대조표에서 현금 줄과 바로 아래 단기투자 줄을 더한다.
+    현금 줄이 SEC 값과 같고, 현금 항목이 없으면 같은 표의 지난 결산 말 칸이 아는 값과 맞을 때만(2026-12-24)"""
+    D, F = os.path.join(CA, "_us_rel", t), {r["end"]: r for r in src}
+    bad = [r["end"] for r in src if CS.get(r["end"]) is None]
+    if not bad or not os.path.isdir(D):
+        return
+    num = lambda l: [float(x.replace(",", "")) for x in re.findall(r"(?<![\d.])\d[\d,]*(?:\.\d+)?(?![\d%])", l.split("\t", 1)[1] if "\t" in l else "")]
+    for fn in sorted(os.listdir(D), reverse=True):
+        d0 = date.fromisoformat(fn[:10])
+        e = next((e for e in bad if CS.get(e) is None and 8 <= (d0 - date.fromisoformat(e)).days <= 80), None)
+        if not e:
+            continue
+        L = [l.strip() for l in gzip.open(os.path.join(D, fn), "rt", encoding="utf-8", errors="ignore").read().split("\n") if l.strip()]
+        for i, l in enumerate(L):
+            c = num(l) if CLINE.search(l) else []
+            if len(c) < 2 or not c[0] or not any(re.search("assets", z, re.I) for z in L[max(0, i - 3):i]):
+                continue
+            k = F[e].get("cash")
+            m = next((m for m in (1e3, 1e6, 1) if k and abs(c[0] * m - k) <= max(0.002 * k, m)), None)
+            add = [0, 0]
+            for l2 in L[i + 1:i + 5]:
+                n2 = num(l2)
+                if not SLINE.search(l2) or re.search("total|restricted|receivable|equity", l2, re.I) or len(n2) < 2:
+                    break
+                add = [add[0] + n2[0], add[1] + n2[1]]
+            if not m:                                   # 현금 항목까지 이름이 바뀐 회사 — 지난 결산 말 칸이 아는 값과 맞을 때만
+                m = next((m for m in (1e3, 1e6, 1) if any(v and x < e and (date.fromisoformat(e) - date.fromisoformat(x)).days < 400 and abs(v - (c[1] + add[1]) * m) <= 0.003 * v for x, v in CS.items())), None)
+            if m:
+                tot = (c[0] + add[0]) * m
+                CS[e] = tot
+                break
+
+
 def fin_rows(src, qx, sales):
     """전사 숫자 → 표 행. 앞뒤 분기 대비 자릿수 이상값은 넣지 않는다"""
     out = []
     CS = cash_all(src)
+    if TICK[0]:
+        rel_cash(TICK[0], src, CS)
     for r in src:
         o = dict(qx(r))
         o["cash"] = amt(CS.get(r["end"]))
@@ -532,6 +576,7 @@ LATE = load(os.path.join(ROOT, "tools", "xbrl_cache", "_us_kpi", "late.json"), {
 
 
 def one(tk, meta, dic):
+    TICK[0] = tk
     if tk in OTHER:
         return None
     f = load(os.path.join(KEEP, tk + ".json.gz"))

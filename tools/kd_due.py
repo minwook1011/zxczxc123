@@ -160,7 +160,7 @@ def save(st):
 def todo():
     I_ = (q10.load(OUT, {}) or {}).get("items") or {}
     t = now().date().isoformat()
-    L = [(c, x) for c, x in I_.items() if x["st"] in ("나옴", "단신") and x.get("tries", 0) < 3 and x.get("at") != t]
+    L = [(c, x) for c, x in I_.items() if x["st"] in ("나옴", "단신") and (not x.get("tries") or (x["tries"] < 7 and (x.get("at") or "") <= (now().date() - timedelta(days=7)).isoformat()))]      # 못 찾은 곳은 일주일마다 다시(회사 누리집에만 늦게 올리는 곳이 있음)
     L.sort(key=lambda a: (a[1]["st"] != "나옴", a[1].get("tries", 0), "" if not a[1].get("ld") else -int(a[1]["ld"].replace("-", ""))) if a[1].get("ld") else (True, 9, 0))
     for c, x in L:
         print(c, x.get("n_"), x["q"], "발표", x.get("ld"), "·", x["st"], x.get("doc") or "", f"· 밀린 그래프 {x['n']}", x["t"][:4])
