@@ -373,6 +373,8 @@ def jp_rows(K, info=None):
             m = {i: new[i] if new[i] is not None else old.get(i) for i in ("s", "g", "sg", "o", "n")}   # 정정본이 나중 → 덮음
             if new.get("_a") and old.get("s") is not None:
                 m["s"] = old["s"]      # 요약 없는 정정본의 첨부 매출은 항목이 다를 수 있음(세븐&아이: 매출 vs 영업수익)
+            if m["o"] and m["o"] > 0 and m["g"] is not None and m["sg"] and m["g"] < m["sg"] and abs(m["g"] - m["sg"] + m["o"]) <= 0.005 * m["o"]:
+                m["o"] = -m["o"]        # 공시 XBRL 에 손실 부호가 빠짐(테라드론 26년 1월 결산 정정본) — 매출총이익 − 판관비로 확인
             m["_q"] = {i: v if v is not None else (old.get("_q") or {}).get(i) for i, v in new["_q"].items()}
             m["_y"] = new["_y"]
             c["OR"[k] + ga] = m
