@@ -255,10 +255,12 @@
     var a = (doc.tables || {}).a || [];
     if (!a.length || !window.FTABLE) return "";
     var lastAct = -1; a.forEach(function (r, i) { if (!r.plan) lastAct = i; });
+    // 빈 판관비 = 매출총이익 − 영업이익. 미국 회사는 연구개발비를 따로 내므로, 연구개발비가 있으면 섞이지 않게 채우지 않는다
+    var rd = doc.m === "us" && ((doc.tables || {}).y || []).some(function (r) { return n(r.rnd) > 0; });
     var cols = a.map(function (r, i) {
       var p = a[i - 1], op = n(r.op), pop = p ? n(p.op) : null, gp = n(r.gp);
       return { p: r.x, plan: !!r.plan, now: i === lastAct, d: r, s: n(r.sales), g: gp, op: op, ni: n(r.net),
-        sg: n(r.sga) != null ? n(r.sga) : gp != null && op != null ? gp - op : null,
+        sg: n(r.sga) != null ? n(r.sga) : !rd && gp != null && op != null ? gp - op : null,
         sy: n(r.sales_yoy), oy: n(r.op_yoy) != null ? n(r.op_yoy) : op != null && pop > 0 ? (op / pop - 1) * 100 : null };
     });
     return '<div class="dsec"><span>연간 재무제표</span><span class="hint">' + (doc.m === "us" ? (doc.unit || "금액 억달러").replace("금액 ", "") + " · 회계연도" : "억엔 · 옅은 열 = 회사 계획") + '</span>' + (window.COFIN ? COFIN.btn() : "") + "</div>" + window.FTABLE(cols, { unit: doc.m === "us" ? (doc.unit || "금액 억달러").replace("금액 ", "") : "억엔", det: doc.annual_detail }) +

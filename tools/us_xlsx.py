@@ -75,7 +75,8 @@ def facts(cik):
     if not os.path.exists(p) or (date.today() - date.fromtimestamp(os.path.getmtime(p))).days >= 1:
         req = urllib.request.Request(f"https://data.sec.gov/api/xbrl/companyfacts/CIK{cik}.json", headers={"User-Agent": UA})
         open(p, "wb").write(urllib.request.urlopen(req, timeout=60).read())
-    return json.load(open(p, encoding="utf-8"))["facts"].get("us-gaap", {})
+    import us_6k
+    return us_6k.apply(json.load(open(p, encoding="utf-8")), cik)["facts"].get("us-gaap", {})
 
 
 def d(s):
@@ -85,11 +86,13 @@ def d(s):
 def series(G, tags, unit):
     """태그 후보를 차례로 합쳐 {(start,end): val} — 같은 기간은 가장 늦게 제출된 값. 앞 태그 우선."""
     out, used = {}, {}
+    add = any(x.get("add") for x in G.get("NetIncomeLoss", {}).get("units", {}).get("USD", []))      # 보도자료로 채운 외국 회사(us_6k.py)
+    forms = ("20-F", "20-F/A", "6-K") if add else ("10-Q", "10-K", "10-Q/A", "10-K/A")
     for t in tags:
         u = G.get(t, {}).get("units", {})
         rows = u.get(unit) or u.get("USD/shares") or u.get("shares") or []
         for r in sorted(rows, key=lambda r: r.get("filed", "")):
-            if r.get("form") not in ("10-Q", "10-K", "10-Q/A", "10-K/A"):
+            if r.get("form") not in forms:
                 continue
             k = (r.get("start"), r["end"])
             if k in out and used[k] != t:
@@ -170,6 +173,8 @@ def build(tk):
     ni, _ = series(G, ["NetIncomeLoss", "ProfitLoss"], "USD")  # 킨드릴처럼 ProfitLoss 만 쓰는 회사
     fys = sorted({e for (s, e) in ni if s and 350 <= (d(e) - d(s)).days <= 380})[-10:]
 
+    rel = any(x.get("add") for x in G.get("NetIncomeLoss", {}).get("units", {}).get("USD", []))      # 분기를 6-K 보도자료로 채운 외국 회사(us_6k.py)
+    doc = "분기 6-K 보도자료·연간 20-F" if rel else "10-Q·10-K"
     wb = openpyxl.Workbook()
     H = PatternFill("solid", fgColor="1F3A5F"); HF = Font(color="FFFFFF", bold=True)
     SEC = PatternFill("solid", fgColor="E8EEF6"); B = Font(bold=True); thin = Side(style="thin", color="D0D7E2")
@@ -177,7 +182,7 @@ def build(tk):
     def sheet(ws, cols, getv, title, collab):
         ws.sheet_view.showGridLines = False
         ws["A1"] = f"{co['name']} ({tk}) — {title}"; ws["A1"].font = Font(bold=True, size=13)
-        ws["A2"] = "단위: 백만 달러(EPS 달러, 주식수 백만 주) · 자료: SEC XBRL(10-Q·10-K) · 회색 글씨 = 누계 차감 계산값, 주황 = 보도자료 값"
+        ws["A2"] = "단위: 백만 달러(EPS 달러, 주식수 백만 주) · 자료: SEC XBRL(" + doc + ") · 회색 글씨 = 누계 차감 계산값, 주황 = 보도자료 값"
         ws["A2"].font = Font(size=9, color="666666")
         r = 4
         ws.cell(r, 1, "항목").fill = H; ws.cell(r, 1).font = HF
@@ -242,8 +247,8 @@ def build(tk):
     ws3.sheet_view.showGridLines = False
     rows = [["자료", f"SEC EDGAR companyfacts — https://data.sec.gov/api/xbrl/companyfacts/CIK{co['cik']}.json"],
             ["받은 날", date.today().isoformat()],
-            ["분기 값", "10-Q 의 3개월 값을 그대로. 3개월 값이 없는 분기(대개 회계 4분기)와 현금흐름 2·3·4분기는 같은 회계연도 누계끼리 뺀 계산값(회색). 누계 차감 EPS 는 비움"],
-            ["재무상태표", "분기 말 시점 값(10-Q·10-K)"],
+            ["분기 값", ("분기 값은 회사가 SEC 에 낸 6-K 실적 보도자료 표의 3개월 값. 연간·누계에만 있는 항목은 비움" if rel else "") or "10-Q 의 3개월 값을 그대로. 3개월 값이 없는 분기(대개 회계 4분기)와 현금흐름 2·3·4분기는 같은 회계연도 누계끼리 뺀 계산값(회색). 누계 차감 EPS 는 비움"],
+            ["재무상태표", "분기 말 시점 값(" + doc + ")"],
             ["빈 칸", "SEC 표준 원장(us-gaap)에 없는 항목은 비움 — 회사 고유 태그로 공시하는 항목(예: 레나의 주택 판매 원가·재고자산·차입금)과 홈빌더가 따로 내지 않는 영업이익. 매출총이익은 매출 − 매출원가로 계산(회색)"]]
     for e, ex in co["extra"].items():
         rows.append([f"보도자료 값 {e}", ex["_src"] + " — 매출·세전이익·순이익만(주황)"])

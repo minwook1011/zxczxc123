@@ -10,7 +10,7 @@
   function get(u) { return J[u] || (J[u] = fetch(u, { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })); }
   function ok(v) { return v != null && isFinite(v); }
   function num(v, d) { return (v < 0 ? "−" : "") + Math.abs(v).toLocaleString("ko-KR", { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); }
-  function amt(v) { return ok(v) ? num(v, Math.abs(v) < 100 ? 1 : 0) : "—"; }
+  function amt(v) { return ok(v) ? num(v, Math.abs(v) < 1 ? 2 : Math.abs(v) < 100 ? 1 : 0) : "—"; }
   function pct(v, sign) { if (!ok(v)) return "—"; var a = Math.abs(v); return (v < 0 ? "−" : sign && v > 0 ? "+" : "") + (a >= 1000 ? Math.round(a).toLocaleString("ko-KR") : a.toFixed(1)) + "%"; }
 
   /* ---------- 분기 재무제표 ---------- */
@@ -50,7 +50,10 @@
     var last = -1; rows.forEach(function (r, i) { if (!r.plan) last = i; });
     var from = cut ? cut.a : 0, to = cut ? cut.b : rows.length, gap = function (n) { return new Array((n || 0) + 1).join('<td class="x"></td>'); };
     var each = function (f) { return gap(cut && cut.l) + rows.map(function (r, i) { return i < from || i >= to ? "" : f(r, i); }).join("") + gap(cut && cut.r); };
-    if (!opt.ob) rows.forEach(function (r) { if (r.sg == null && ok(r.g) && ok(r.o)) r.sg = +(r.g - r.o).toFixed(2); });
+    // 빈 판관비 = 매출총이익 − 영업이익. 공시된 분기에서 이 셈이 안 맞는 회사(연구개발비를 따로 내는 회사)는 다른 비용이 섞이므로 채우지 않는다
+    var sgF = rows.filter(function (r) { return !r.plan && ok(r.sg) && ok(r.g) && ok(r.o) && r.s; });
+    var sgX = sgF.filter(function (r) { return Math.abs(r.g - r.sg - r.o) > 0.02 * Math.abs(r.s); }).length * 2 > sgF.length;
+    if (!opt.ob && !sgX) rows.forEach(function (r) { if (r.sg == null && ok(r.g) && ok(r.o)) r.sg = +(r.g - r.o).toFixed(4); });
     var has = function (k) { return rows.some(function (r) { return ok(r[k]); }); };
     var rate = function (k) { return function (r) { return ok(r[k]) && r.s ? [pct(r[k] / r.s * 100), 0, r[k] / r.s * 100] : ["—", 0]; }; };
     var val = function (k) { return function (r) { return [amt(r[k]), ok(r[k]) && r[k] < 0 ? "neg" : 0, r[k]]; }; };

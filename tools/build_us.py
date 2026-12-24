@@ -33,6 +33,7 @@ KST = timezone(timedelta(hours=9))
 UA = {"User-Agent": "Mozilla/5.0", "Accept": "application/json"}
 VANTAGE = [os.environ.get("VANTAGE_DIR", ""), r"C:\dev\vantage-0910", os.path.join(os.path.expanduser("~"), "repos", "vantage-0910")]
 RAWGH = "https://raw.githubusercontent.com/minwook1011/vantage-0910/main/"
+ADD = {"SILC": "정보기술"}   # 위 명단·스크리닝에 없어도 넣는 회사: 업종 — 2026-12-24 사용자(「미국 기업에 SILC도 추가」)
 SEC_KO = {"Information Technology": "정보기술", "Financials": "금융", "Industrials": "산업재", "Health Care": "헬스케어",
           "Consumer Discretionary": "경기소비재", "Consumer Staples": "필수소비재", "Utilities": "유틸리티", "Energy": "에너지",
           "Materials": "소재", "Communication Services": "커뮤니케이션", "Real Estate": "부동산",
@@ -257,6 +258,8 @@ def main():
     SCR = load(os.path.join(OUT, "scr.json"), {})
     scr = {t: o for t, o in (SCR.get("items") or {}).items() if o.get("st") == "pass"}
     univ += [t for t in scr if t not in univ]
+    add = {t: (SCR.get("items") or {}).get(t) or {} for t in ADD if t not in univ}   # 사용자가 따로 넣어 달라고 한 회사
+    univ += list(add)
     now = datetime.now(KST)
     D, src, tv, src_at = fresh_dates(D, ed.get("updated"), ec, univ, now)
     if cal_only:
@@ -279,8 +282,8 @@ def main():
             if mc:
                 sh[t] = {"n": mc / bars[t][-1][1], "sec": sec, "at": now.strftime("%Y-%m-%d")}
     # 나스닥 요약이 비는 스크리닝 통과 소형주 → SEC 발행주식 수로 시총, SEC 업종 코드로 업종
-    for t in [t for t in univ if t in scr and t not in T and bars.get(t) and t not in sh]:
-        n = sec_shares(scr[t].get("cik"))
+    for t in [t for t in univ if (t in scr or t in add) and t not in T and bars.get(t) and t not in sh]:
+        n = sec_shares((scr.get(t) or add[t]).get("cik") or 0)
         time.sleep(0.12)
         if n and n * bars[t][-1][1] >= 1e6:   # 시총 100만 달러 미만이 나오면 단위·종류 오류로 보고 버림
             sh[t] = {"n": n, "sec": None, "at": now.strftime("%Y-%m-%d"), "src": "sec"}
@@ -299,11 +302,11 @@ def main():
                 nm = ko[t]
         else:
             mc = sh[t]["n"] * m["price"] / 1e8 if t in sh else e.get("mcap")
-            sname = (scr.get(t) or {}).get("n")
+            sname = (scr.get(t) or add.get(t) or {}).get("n")
             nm, en = ko.get(t) or e.get("name") or sname or t, e.get("name") or sname or t
             if re.search("[가-힣]", en):
                 en = None
-            sec = SEC_KO.get(e.get("sector") or "") or SEC_KO.get((sh.get(t) or {}).get("sec") or "") or sic_sector((scr.get(t) or {}).get("sic")) or "기타"
+            sec = SEC_KO.get(e.get("sector") or "") or SEC_KO.get((sh.get(t) or {}).get("sec") or "") or sic_sector((scr.get(t) or {}).get("sic")) or ADD.get(t) or "기타"
             about, per = None, None
         nx = e.get("next") or {}
         row = dict(tk=t, name=nm, en=en, sector=sec, mcap=round(mc, 1) if mc else None, about=about, per=per,

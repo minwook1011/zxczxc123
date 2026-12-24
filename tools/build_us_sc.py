@@ -26,6 +26,7 @@
 """
 import json
 import os
+import re
 import sys
 import time
 import urllib.request
@@ -33,6 +34,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta, timezone
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import us_6k  # noqa: E402
 from build_px import judge  # noqa: E402  (일본 판정 규칙 그대로)
 from us_screen import quarters, REV_TAGS, COST_TAGS, PRE_TAGS  # noqa: E402
 
@@ -94,7 +96,9 @@ def sec_get(url):
             _last[0] = now
             break
         time.sleep(0.02)
-    return fetch(url, SEC_UA, timeout=90)
+    d = fetch(url, SEC_UA, timeout=90)
+    m = re.search(r"companyfacts/CIK(\d+)\.json", url)
+    return us_6k.apply(d, m.group(1)) if m else d      # 10-Q 를 안 내는 외국 회사(SILC)는 보도자료 분기 값을 끼워 넣음
 
 
 def facts_of(d, tag):
@@ -272,7 +276,7 @@ def pct(a, b):
 
 
 def amt(v):
-    return None if v is None else round(v / 1e8, 2 if abs(v) < 1e9 else 1)
+    return None if v is None else round(v / 1e8, 4 if abs(v) < 1e8 else 2 if abs(v) < 1e9 else 1)   # 1억 달러 미만은 넷째 자리까지 — 둘째 자리로 자르면 작은 회사(SILC) 이익률이 어긋남. 화면 표시는 그대로
 
 
 def series(f):
