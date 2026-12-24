@@ -169,6 +169,11 @@ def fill(codes, deep=None):
         n = step(f"{c} 데이터 칸", kd_from_report.build, c, (deep or {}).get(c), (q3.get(c) or {}).get("n"), ((res.get(c) or {}).get("2") or {}).get("ann"))
         if n and n > 0:
             print(f"  {c} 데이터 칸 그래프 {n}개")
+    import kd_next   # 원래 데이터가 있던 회사 — 새 결산단신·설명회 자료에서 이번 분기를 이어 붙임(못 읽은 것은 kd_due 할 일 목록으로, 2026-12-24)
+    for c in codes:
+        r = step(f"{c} 데이터 새 분기", kd_next.update, c)
+        if r and r[0]:
+            print(f"  {c} 데이터 새 분기 {r[0]}계열")
     step("창 연결", build_xlink.main)
     for c in codes:
         if c not in jl("px10", "index.json").get("items", {}):
@@ -197,6 +202,7 @@ def check(codes):
     kd, lead, q10 = jl("kd", "index.json"), jl("lead", "index.json").get("cos", {}), jl("q10", "index.json").get("items", {})
     px10 = jl("px10", "index.json").get("items", {})
     qh, out = b3.load(b3.QH, {}) or {}, {}
+    due = jl("kd_due.json").get("items", {})
     for c in codes:
         v, m = res.get(c) or {}, []
         want, rows = rep_cq(v), qh.get(c) or []
@@ -209,6 +215,11 @@ def check(codes):
                        (c not in q10, "10년 분기"), (c not in px10, "10년 주봉"), (c not in kd, "데이터 칸"), (c not in lead, "선행지표")):
             if bad:
                 m.append(t)
+        w = due.get(c)
+        if w and w.get("st") != "대기":
+            m.append(f"데이터 그래프 {w['n']}개가 {w['last']}에서 멈춤")
+        elif w:
+            m.append(f"데이터 자료 기다림({w.get('due')})")
         if m:
             out[c] = m
     return out

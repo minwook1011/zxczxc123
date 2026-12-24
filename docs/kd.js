@@ -180,6 +180,15 @@
   function annual(c, rows, src) { if (PERF[c] && rows.length > 1) { PERF[c].a = yoyA(rows); PERF[c].as = src; perf(null, c); } }   // 연간 자료가 따로 있는 회사(한국 DART 10년)
   var PERF = {}, DOC = {};
   var PT = /^(연간 |분기 )?(매출액|매출수익|매출|영업이익)$/;
+  /* 설명회 자료를 기다리는 회사 — 언제 나오는지(tools/kd_due.py 가 날마다 만듦) */
+  var DUE;
+  function wait(el, c) {
+    DUE = DUE || fetch("data/jp/kd_due.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; });
+    DUE.then(function (d) {
+      var x = (d.items || {})[c], h = el.querySelector(".dsec .hint"); if (!x || x.st !== "대기" || !x.due || !h) return;
+      h.textContent += " · " + x.q + " 설명회 자료 " + +x.due.slice(5, 7) + "/" + +x.due.slice(8) + " 예정(나오면 " + x.last + "에서 이어서 갱신)";
+    });
+  }
   /* 영업이익 그래프에는 늘 영업이익률을 같이(2026-12-24 사용자) — 부문 이익은 이름이 짝이 되는 부문 매출이 자료에 있을 때만. 새 회사도 자동 */
   function margins(doc) {
     var PF = /(영업이익|사업이익|부문 ?이익|세그먼트 ?이익|이익)$/, cut = function (t) { return String(t || "").replace(/\([^)]*\)$/, "").trim(); };
@@ -305,7 +314,7 @@
         if (m !== "jp") return Object.assign({ m: m }, doc);
         // 10년 분기 파일이 있으면 앞을 늘린다 — 새로 넣는 회사도 자동
         return (window.COFIN && COFIN.q10 ? COFIN.q10("jp", c) : Promise.resolve(null)).then(function (d) { return y10().then(function (y) { return k10(c).then(function (x) { return (d && d.q && d.q.length) || x ? extend(doc, (d && d.q) || [], y[c], x) : doc; }); }); });
-      }).then(function (doc) { DOC[c] = doc; margins(doc); perf(null, c); draw(doc, keyEl, mainEl, Object.assign({ c: c }, opt));
+      }).then(function (doc) { DOC[c] = doc; margins(doc); perf(null, c); draw(doc, keyEl, mainEl, Object.assign({ c: c }, opt)); if (m === "jp" && mainEl) wait(mainEl, c);
         if (opt && opt.nomo && keyEl && (doc.tables.q || []).length) {   // 월차 창에는 분기 재무제표가 없어 여기서 그린다
           var g = document.createElement("div"); g.className = "cf-g"; keyEl.parentNode.insertBefore(g, keyEl);
           perf(g, c, doc.tables.q.filter(function (r) { return !r.plan; }).map(function (r) { return { p: r.x, s: r.sales, o: r.op, ys: r.sales_yoy, yo: r.op_yoy }; }), { name: doc.n, src: "결산단신" });

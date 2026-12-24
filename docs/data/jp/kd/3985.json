@@ -1,7 +1,7 @@
 {
  "c": "3985",
  "n": "테모나",
- "asof": "2026-11-13",
+ "asof": "2026-12-24",
  "latest": "2026년 9월기 4분기",
  "unit": "금액 억엔, 계정당·1인당 만엔",
  "annual_rows": [
@@ -229,7 +229,7 @@
      "r": 1
     }
    ],
-   "src": "FY23~FY26 중간 결산설명자료(반기마다 4분기 추이) · 23.2Q·23.4Q는 반기 요약 숫자"
+   "src": "FY23~FY26 중간 결산설명자료(반기마다 4분기 추이) · 23.2Q·23.4Q는 반기 요약 숫자 · 26.3Q부터 새 설명회 자료·결산단신에서 자동"
   },
   {
    "sec": "유통총액(GMV)",
@@ -1645,7 +1645,7 @@
     "a_at": 173,
     "a_b2b": 18,
     "a_oth": null,
-    "a_all": null,
+    "a_all": 819,
     "gmv": 228,
     "g_cos": null,
     "g_hlt": null,
@@ -1669,7 +1669,7 @@
     "a_st_yoy": -19.7,
     "gmv_yoy": -23.7,
     "a_at_yoy": 2.4,
-    "a_all_yoy": null,
+    "a_all_yoy": -15.1,
     "r_rec_yoy": null,
     "arr_yoy": null
    },
@@ -1681,7 +1681,7 @@
     "a_at": 174,
     "a_b2b": null,
     "a_oth": null,
-    "a_all": null,
+    "a_all": 719,
     "gmv": 214,
     "g_cos": null,
     "g_hlt": null,
@@ -1705,7 +1705,7 @@
     "a_st_yoy": -30.9,
     "gmv_yoy": -27.7,
     "a_at_yoy": 6.7,
-    "a_all_yoy": null,
+    "a_all_yoy": -23.1,
     "r_rec_yoy": null,
     "arr_yoy": null
    }

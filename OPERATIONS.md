@@ -28,6 +28,8 @@
    - 다 쓰면 `python tools/research_queue.py done <코드> <N> "한 줄 결론"`
 6. 커밋·푸시 (`docs/` 만). 깃허브 페이지가 1~2분 뒤 반영
 
+3-3. **실적 나온 회사 데이터 그래프** — `python -X utf8 tools/kd_due.py` 가 새 결산단신·설명회 자료에서 자동으로 붙이고, 못 붙인 회사와 자료 예정일을 `docs/data/jp/kd_due.json` 에 적는다. 나머지는 `tools/kd_due.md` 대로 읽어 채운다(예약 작업 jp-data-due, 평일 두 번). 발표일은 `tools/build_ann.py`.
+
 ## 규칙
 
 - `tools/tg_raw/` 는 텔레 원문이라 커밋하지 않는다(.gitignore).
