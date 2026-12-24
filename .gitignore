@@ -37,3 +37,6 @@ tools/private/
 # 10년 분기 재무(build_q10.py) 진행 기록
 tools/q10_log.txt
 tools/.fill_paths.json
+
+# 전 상장사 명단(build_jx.py 가 날마다 새로 받음)
+tools/tv_jp.json

@@ -57,42 +57,47 @@ def get(url, tries=3):
         try:
             req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
             return urllib.request.urlopen(req, timeout=30).read()
-        except Exception:
-            if i == tries - 1:
+        except Exception as e:
+            if getattr(e, "code", 0) == 404 or i == tries - 1:   # 없는 파일은 다시 받지 않는다(2026-12-24: 한 회사에 10초 넘게 걸리던 원인)
                 return None
             time.sleep(2)
 
 
-_PAGES = {}
+_DAYS = {}      # 한 번 실행 안에서 여러 회사가 같은 날 목록을 다시 받고 읽지 않게
 
 
-def day_rows(code, ymd, keep=False):
-    """TDnet 공식 날짜별 목록에서 그 회사의 그날 공시 전부 [{doc, date, title, xbrl}]. keep=True 면 목록을 저장해 두고 다시 씀(지난 날)."""
+def day_all(ymd, keep=False):
+    """TDnet 공식 날짜별 목록의 그날 공시 전부 [(코드, {doc, date, title, xbrl})]. keep=True 면 목록을 저장해 두고 다시 씀(지난 날)."""
+    if ymd in _DAYS:
+        return _DAYS[ymd]
     out = []
     for page in range(1, 40):
         u = f"https://www.release.tdnet.info/inbs/I_list_{page:03d}_{ymd}.html"
         f = os.path.join(CACHE, "_tdnet", f"{ymd}_{page:03d}.html")
-        if u not in _PAGES:   # 한 번 실행 안에서 여러 회사가 같은 쪽을 다시 받지 않게
-            if keep and os.path.exists(f):   # 지난 날 목록은 바뀌지 않으니 저장해 둔 것
-                _PAGES[u] = open(f, "rb").read()
-            else:
-                _PAGES[u] = get(u, tries=2)
-                if keep and _PAGES[u]:
-                    os.makedirs(os.path.dirname(f), exist_ok=True)
-                    open(f, "wb").write(_PAGES[u])
-        raw = _PAGES[u]
+        if keep and os.path.exists(f):   # 지난 날 목록은 바뀌지 않으니 저장해 둔 것
+            raw = open(f, "rb").read()
+        else:
+            raw = get(u, tries=2)
+            if keep and raw:
+                os.makedirs(os.path.dirname(f), exist_ok=True)
+                open(f, "wb").write(raw)
         if not raw:
             break
         rows = re.findall(r"<tr>(.*?)</tr>", raw.decode("utf-8", "ignore"), re.S)
         if not any("kjCode" in r for r in rows):
             break
         for r in rows:
-            if f">{code}0</td>" not in r:
-                continue
+            c = re.search(r'kjCode[^>]*>(\w{4})0</td>', r)
             t = re.search(r'kjTitle[^>]*><a href="(\d{18})\.pdf"[^>]*>([^<]*)</a>', r)
-            if t:
-                out.append({"doc": t.group(1), "date": f"{ymd[:4]}-{ymd[4:6]}-{ymd[6:]}", "title": t.group(2).strip(), "xbrl": ".zip" in r})
+            if c and t:
+                out.append((c.group(1), {"doc": t.group(1), "date": f"{ymd[:4]}-{ymd[4:6]}-{ymd[6:]}", "title": t.group(2).strip(), "xbrl": ".zip" in r}))
+    _DAYS[ymd] = out
     return out
+
+
+def day_rows(code, ymd, keep=False):
+    """그 회사의 그날 공시 전부 [{doc, date, title, xbrl}]"""
+    return [dict(f) for c, f in day_all(ymd, keep) if c == code]
 
 
 def official(code, days=8):

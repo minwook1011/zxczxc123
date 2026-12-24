@@ -1,6 +1,8 @@
 # -*- coding: utf-8 -*-
-"""전 종목 실적 스크리닝(#jpx) — 2026-11-24 사용자. 일본 주요 전 종목(sectors.json) 모두에 1단계 기준을 돌린다.
+"""전 종목 실적 스크리닝(#jpx) — 2026-11-24 사용자. 일본 전 상장사에 1단계 기준을 돌린다.
 
+  대상  2026-12-24 사용자: 주요 1,760곳(sectors.json) → 전 상장사. 주요 밖 회사의 이름(영문)·시총은 TradingView 스캐너 한 번으로 받는다
+        (tools/tv_jp.json, 하루 한 번). 거기 없는 회사 = 상장 폐지·도쿄 프로마켓(개인이 못 삼) → 대상 아님.
   자료  결산단신 XBRL(build_xlsx.collect 와 같은 자료 · tools/xbrl_cache). 회사마다 최근 결산단신 4개면
         이번 분기·직전 2개 분기와 각 전년 같은 분기(비교 칸)까지 나온다.
   기준  발송(하나라도) ① 매출 +20%↑ & 영업이익 전년 이상 ② 영업이익 +30%↑ & 매출 +5%↑
@@ -15,13 +17,17 @@
   python tools/build_jx.py                 새 결산단신이 들어온 회사·아직 없는 회사만(매일)
   python tools/build_jx.py --all [--n 4]   전부 다시
   python tools/build_jx.py 7203 6758       몇 곳만
+  python tools/build_jx.py --fill          주요 밖에서 아직 판정 안 한 회사만 따로(_jx_fill.json 에 쌓음, 이어 하기 됨 — 오래 걸려 매일 작업과 나눔)
+  python tools/build_jx.py --merge         --fill 결과를 jx.json 에 합침
 """
 import json
 import os
 import re
 import sys
 import threading
+import time
 import unicodedata
+import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 
@@ -37,6 +43,13 @@ EXSEC = {"銀行業": "금융", "証券、商品先物取引業": "금융", "保
          "鉄鋼": "철강", "パルプ・紙": "펄프·종이"}
 CHEM_KEEP = {"반도체", "화장품·퍼스널케어", "생활·홈"}
 LOCK = threading.Lock()
+TV, FILL = os.path.join(ROOT, "tools", "tv_jp.json"), os.path.join(ROOT, "tools", "xbrl_cache", "_jx_fill.json")
+IND_KO = {"情報・通信業": "정보·통신", "サービス業": "서비스", "小売業": "소매", "卸売業": "도매", "電気機器": "전기기기", "機械": "기계", "化学": "화학", "不動産業": "부동산",
+          "建設業": "건설", "食料品": "식품", "その他製品": "기타 제품", "金属製品": "금속제품", "輸送用機器": "수송기기", "医薬品": "의약품", "銀行業": "은행", "陸運業": "육운",
+          "精密機器": "정밀기기", "ガラス・土石製品": "유리·토석", "繊維製品": "섬유", "その他金融業": "기타 금융", "証券、商品先物取引業": "증권", "鉄鋼": "철강", "非鉄金属": "비철금속",
+          "倉庫・運輸関連業": "창고·운수", "電気・ガス業": "전기·가스", "パルプ・紙": "펄프·종이", "ゴム製品": "고무", "保険業": "보험", "水産・農林業": "수산·농림", "海運業": "해운",
+          "石油・石炭製品": "석유·석탄", "空運業": "항공", "鉱業": "광업"}
+KEEP_CHEM = re.compile("半導体|化粧品|日用品|トイレタリー|洗剤|スキンケア")
 
 if os.environ.get("XBRL_CACHE"):          # 메인 폴더의 결산단신 보관함을 같이 씀(worktree 에서 돌릴 때)
     bx.CACHE = os.environ["XBRL_CACHE"]
@@ -146,6 +159,75 @@ def rnd(v):
     return None if v is None else round(v, 1)
 
 
+def tv_ex(sc, d2):
+    """거래소 업종표에 없는 회사(새 상장·지방 거래소)의 제외 섹터 — TradingView 분류로"""
+    if sc == "Finance" and not d2.startswith("Real Estate"):
+        return "금융"
+    return next((k for w, k in (("Pharmaceutical", "의약품"), ("Biotechnology", "의약품"), ("Steel", "철강"), ("Pulp", "펄프·종이"), ("Forest", "목재"), ("Chemicals", "화학")) if d2.startswith(w)), None)
+
+
+def tv():
+    """TradingView 스캐너 → {코드: [영문 이름, 시총(억 엔)]}. 하루 한 번만 받고, 못 받으면 저장해 둔 것"""
+    d, today = load(TV, {}) or {}, datetime.now(KST).strftime("%Y-%m-%d")
+    if d.get("day") == today:
+        return d["items"]
+    q = {"columns": ["name", "description", "market_cap_basic", "sector", "industry", "typespecs"], "range": [0, 6000], "markets": ["japan"], "options": {"lang": "en"},
+         "filter": [{"left": "exchange", "operation": "in_range", "right": ["TSE", "NAG", "SAPSE", "FSE"]}, {"left": "type", "operation": "equal", "right": "stock"}]}
+    try:
+        rq = urllib.request.Request("https://scanner.tradingview.com/japan/scan", data=json.dumps(q).encode(), headers={"User-Agent": "Mozilla/5.0"})
+        rows = [x["d"] for x in json.loads(urllib.request.urlopen(rq, timeout=40).read())["data"]]
+        it = {}
+        for c, n, m, sc, d2, ts in rows:
+            if "reit" in (ts or []) or re.search(r"\bREIT\b|Investment Corp", n, re.I):      # 리츠는 회사가 아니다
+                continue
+            n = re.sub(r"[,.]? *\b(CO|COMPANY|LTD|LIMITED|INC|INCORPORATED|CORPORATION|CORP|K\.?K)\b\.?", "", n, flags=re.I).strip(" ,.&")
+            if re.fullmatch(r"[0-9A-Z]{4}", c) and n:
+                it[c] = [n, round(m / 1e8, 1) if m else None, tv_ex(sc or "", d2 or "")]
+        if len(it) < 3000:
+            raise ValueError(f"{len(it)}곳뿐")
+        json.dump({"day": today, "items": it}, open(TV, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+        return it
+    except Exception as e:
+        print("상장사 명단 못 받음 — 저장해 둔 것 사용", type(e).__name__, e)
+        return d.get("items", {})
+
+
+def universe(sec, ind):
+    """전 상장사 {코드: {n, s, mc, cat}} — 주요 회사는 sectors.json 그대로, 나머지는 영문 이름 + 거래소 업종"""
+    U = dict(sec)
+    for c, (n, m, e) in tv().items():
+        if c not in U:
+            U[c] = {"n": n, "s": IND_KO.get(ind.get(c)), "mc": m, "x": 1, "ex": None if c in ind else e}
+    return U
+
+
+def recent(U, days=8):
+    """최근 8일 TDnet 목록에서 결산단신을 낸 회사 {코드: 날짜} — 카부탄 발표일(ann.json)은 전 상장사를 다 담지 않는다"""
+    out = {}
+    for k in range(days):
+        ymd = (datetime.now(KST).date() - timedelta(days=k)).strftime("%Y%m%d")
+        for c, f in bx.day_all(ymd, keep=k >= 2):
+            if c in U and "決算短信" in f["title"] and "訂正" not in f["title"] and f["xbrl"]:
+                out.setdefault(c, f["date"])
+    return out
+
+
+def chem_ok(code):
+    """주요 밖 화학 회사 — 사업 설명에 반도체 소재·화장품·생활용품이 있으면 남긴다"""
+    o = load(os.path.join(J, "small", "co", code + ".json"), {}) or {}
+    t = (o.get("about_ja") or "") + " ".join(o.get("th_ja") or [])
+    if not t:
+        h = (bx.get(f"https://kabutan.jp/stock/?code={code}") or b"").decode("utf-8", "replace")
+        m = re.search(r"概要</th>\s*<td>(.*?)</td>", h, re.S)
+        t = m.group(1) if m else ""
+    return bool(KEEP_CHEM.search(t))
+
+
+def excluded(code, info, ind):
+    ex = info.get("ex") or exsec(info, ind)
+    return None if ex == "화학" and info.get("x") and chem_ok(code) else ex
+
+
 def exsec(info, ind):
     if ind in EXSEC:
         return EXSEC[ind]
@@ -181,50 +263,61 @@ def main(argv):
     ind = load(os.path.join(ROOT, "tools", "jpx_ind.json"), {}).get("items", {})
     q3 = set(load(os.path.join(J, "px", "q3.json"), {}).get("items", {}))
     ann = load(os.path.join(J, "ann.json"), {}).get("items", {})
-    old = load(OUT, {}) or {}
-    items = old.get("items", {})
+    U = universe(sec, ind)
+    items = (load(OUT, {}) or {}).get("items", {})
+    put = lambda: save(items, U, ind, q3)
     codes = [a for a in argv if re.fullmatch(r"[0-9A-Z]{4}", a)]
-    if not codes:
+    if "--merge" in argv:
+        f = load(FILL, {}) or {}
+        for c, r in f.items():
+            if c not in items or (r.get("d") or "") > (items[c].get("d") or ""):
+                items[c] = r
+        put()
+        return print(f"합침 {len(f)}곳 → 전체 {len(items)}곳")
+    if "--fill" in argv:
+        done_ = items
+        items = load(FILL, {}) or {}
+        codes = [c for c in U if c not in done_ and c not in items]
+
+        def put():
+            json.dump(items, open(FILL + ".part", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+            os.replace(FILL + ".part", FILL)
+    elif not codes:
         if "--all" in argv:
-            codes = list(sec)
-        else:   # 아직 없는 회사 + 카부탄 최근 발표일이 저장된 결산단신 날짜보다 새로운 회사
-            codes = [c for c in sec if c not in items or items[c].get("st") == "nodata"
-                     or ((ann.get(c) or {}).get("ld") or "") > (items[c].get("d") or "")]
-    print(f"대상 {len(codes)}곳 / 전체 {len(sec)}곳")
-    todo = []
-    for c in codes:
-        info, i = sec.get(c, {}), ind.get(c, "")
-        ex = exsec(info, i)
-        if ex:
-            items[c] = {"st": "exsec", "why": ex}
-            continue
-        todo.append(c)
-    done = [0]
+            codes = list(U)
+        else:   # 주요 회사 가운데 아직 없는 곳 + 새 결산단신을 낸 회사(TDnet 8일 목록·카부탄 발표일)
+            new = recent(U)
+            codes = [c for c in U if (c in sec and (c not in items or items[c].get("st") == "nodata"))
+                     or max(new.get(c, ""), ((ann.get(c) or {}).get("ld") or "") if c in items else "") > (items.get(c, {}).get("d") or "") and items.get(c, {}).get("st") != "exsec"]
+    print(f"대상 {len(codes)}곳 / 전체 {len(U)}곳", flush=True)
+    done, t0 = [0], time.time()
 
     def work(c):
-        r = one(c, sec.get(c, {}), ind.get(c, ""))
+        info, i = U.get(c, {}), ind.get(c, "")
+        ex = excluded(c, info, i)
+        r = {"st": "exsec", "why": ex} if ex else one(c, info, i)
         with LOCK:
             items[c] = r
             done[0] += 1
             if done[0] % 50 == 0:
-                print(f"  {done[0]}/{len(todo)}", flush=True)
-                save(items, sec, ind, q3)
+                print(f"  {done[0]}/{len(codes)} · {(time.time() - t0) / 60:.0f}분", flush=True)
+                put()
     with ThreadPoolExecutor(3) as ex:
-        list(ex.map(work, todo))
-    save(items, sec, ind, q3)
+        list(ex.map(work, codes))
+    put()
 
 
-def save(items, sec, ind, q3):
+def save(items, U, ind, q3):
     for c, r in items.items():
-        info = sec.get(c, {})
-        r.update({"n": info.get("n") or r.get("n"), "s": info.get("s"), "ind": ind.get(c), "mc": info.get("mc")})
+        info = U.get(c, {})
+        r.update({"n": info.get("n") or r.get("n"), "s": info.get("s") or r.get("s"), "ind": ind.get(c), "mc": info.get("mc") or r.get("mc")})
         r["prev"] = 1 if c in q3 else 0
-    items = {c: items[c] for c in sec if c in items}
+    items = {c: items[c] for c in U if c in items}
     n = {}
     for r in items.values():
         n[r["st"]] = n.get(r["st"], 0) + 1
     tmp = OUT + ".part"
-    json.dump({"updated": datetime.now(KST).strftime("%Y-%m-%d %H:%M"), "n_universe": len(sec), "count": n,
+    json.dump({"updated": datetime.now(KST).strftime("%Y-%m-%d %H:%M"), "n_universe": len(items), "count": n,
                "prev_label": "3Q26", "items": items}, open(tmp, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     os.replace(tmp, OUT)
 
