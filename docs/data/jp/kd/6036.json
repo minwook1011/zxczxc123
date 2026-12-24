@@ -550,7 +550,7 @@
      "r": 1
     }
    ],
-   "src": "결산단신(비연결)"
+   "src": "결산단신(비연결) · 27.1Q 결산단신 대차대조표 상품"
   },
   {
    "sec": "재무",
@@ -1096,7 +1096,7 @@
     "cash": 117.69,
     "equity": 246.85,
     "total_assets": 309.36,
-    "inventory": null,
+    "inventory": 13.16,
     "st_debt": 4.62,
     "lt_debt": 3.54,
     "debt_total": 8.16,
@@ -1112,7 +1112,7 @@
     "ord_yoy": 35.4,
     "net_yoy": 35.5,
     "cash_yoy": 475.5,
-    "inventory_yoy": null,
+    "inventory_yoy": -15.5,
     "debt_total_yoy": -38.3
    }
   ],

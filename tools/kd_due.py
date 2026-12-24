@@ -33,17 +33,32 @@ def now():
     return datetime.now(q10.KST)
 
 
+class D(dict):
+    fe = 3      # 결산이 끝나는 달
+
+
 def kd(c):
-    return q10.load(os.path.join(F.KD, c + ".json"), {}) or {}
+    d = D(q10.load(os.path.join(F.KD, c + ".json"), {}) or {})
+    d.fe = next((int(r["e"][5:7]) for r in reversed((q10.load(q10.path("jp", c), {}) or {}).get("q") or []) if r["p"].endswith("4Q") and r.get("e")), 3)
+    return d
+
+
+def cum(d, ch, lq):
+    """누계로 적은 표(「27.상반기」「26.2Q누계」「26년 통기」)에 최신 분기까지의 누계가 이미 있나"""
+    ks = [z["k"] for z in (ch.get("bars") or []) + (ch.get("lines") or [])]
+    y, n = (lq - 1) // 4, (lq - 1) % 4 + 1
+    W = re.compile(r"(20)?%02d(\.|년 ?)(%dQ ?누계%s)" % (y, n, {2: "|상반기|중간", 4: "|연간|통기"}.get(n, "")))
+    return any(W.fullmatch(str(r.get("x") or "")) and any(r.get(k) is not None for k in ks) for r in d["tables"].get(ch.get("d")) or [] if isinstance(r, dict) and not r.get("plan"))
 
 
 def behind(d, lq, skip=None):
     """N.behind + 연간 그래프. 회사가 이번 분기에 안 밝힌 것(skip)은 뺀다"""
-    out = [(i, N.lab(q)) for i, q in N.behind(d, lq)]
+    out = [(i, N.lab(q)) for i, q in N.behind(d, lq) if not cum(d, d["charts"][i], lq)]
+    nen = getattr(d, "fe", 3) != 12      # 「2025년도」 = 2026년에 끝난 결산(12월 결산 회사만 같은 해)
     fy = 2000 + ((lq - 1) // 4 if lq % 4 == 0 else (lq - 1) // 4 - 1)      # 다 끝난 가장 최근 결산 해
     for i, c in enumerate(d.get("charts") or []):
         ks = [z["k"] for z in (c.get("bars") or []) + (c.get("lines") or [])]
-        ys = [int(str(r.get("x"))[:4]) for r in d["tables"].get(c.get("d")) or [] if isinstance(r, dict) and re.match(r"20\d\d(년|\.\d|$|\()?", str(r.get("x") or "")) and not r.get("plan") and any(r.get(k) is not None for k in ks)]
+        ys = [int(str(r.get("x"))[:4]) + (nen and str(r.get("x"))[4:6] == "년도") for r in d["tables"].get(c.get("d")) or [] if isinstance(r, dict) and re.match(r"20\d\d(년|\.\d|$|\()?", str(r.get("x") or "")) and not r.get("plan") and any(r.get(k) is not None for k in ks)]
         if ys and all(re.fullmatch(r"20\d\d.*", str(r.get("x"))) for r in d["tables"][c["d"]]) and max(ys) == fy - 1 and not N.OLD.search(c.get("t") or ""):
             out.append((i, str(max(ys))))
     sk = skip or {}
@@ -154,7 +169,13 @@ def safe(f, *a):
 def save(st):
     with open(OUT + ".part", "w", encoding="utf-8", newline="\n") as f:
         json.dump(st, f, ensure_ascii=False, separators=(",", ":"))
-    os.replace(OUT + ".part", OUT)
+    for i in range(20):      # 다른 프로그램이 잠깐 열어 둔 때(윈도우 액세스 거부)는 다시
+        try:
+            return os.replace(OUT + ".part", OUT)
+        except PermissionError:
+            if i == 19:
+                raise
+            time.sleep(0.3)
 
 
 def todo():
