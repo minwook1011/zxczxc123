@@ -739,7 +739,7 @@ def rebase(R, z):
     at, s0, k0 = z["at"], z["s"], nk(z["l"])
     if not isinstance(at, (list, tuple)) or not isinstance(at[0], int):
         return s0
-    a, b, pc, s = at[0], at[1] if len(at) > 1 and isinstance(at[1], int) else None, z.get("pct") or z.get("u") in ("%", "%p"), dict(s0)
+    a, b, pc, s = at[0] + (4 if len(at) > 1 and at[1] == "5" and at[0] >= 0 else 0), at[1] if len(at) > 1 and isinstance(at[1], int) else None, z.get("pct") or z.get("u") in ("%", "%p"), dict(s0)
     row = {x: [w for lab, w, *_ in ls if nk(lab) == k0 and -len(w) <= a < len(w)] for x, ls in R.items()}
     nxt = lambda x: f"{int(x[:2]) + 1:02d}{x[2:]}"
     dup = lambda x: sig(s[x]) >= 3 and not pc and any(q != x and s[q] == s[x] and abs(nq(q) - nq(x)) <= 6 for q in s)
