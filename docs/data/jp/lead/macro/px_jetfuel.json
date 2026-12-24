@@ -1,11 +1,11 @@
 {
  "id": "px_jetfuel",
  "name": "항공유 시세(미국 걸프)",
- "src": "FRED MJFUELUSGULF(케로신형 제트연료 미국 걸프 현물, 월평균) × EXJPUS · 2026-09부터 EIA 원표(EER_EPJK_PF4_RGC_DPG 월, FRED 원천과 같은 계열)",
+ "src": "FRED MJFUELUSGULF(케로신형 제트연료 미국 걸프 현물, 월평균) × EXJPUS",
  "url": "https://fred.stlouisfed.org/series/MJFUELUSGULF",
  "freq": "월",
  "release": "월초(EIA 갱신 후)",
- "next": "2027-01-初(예상)",
+ "next": "2026-12-初(예상)",
  "aliases": [
   "jet fuel",
   "ジェット燃料"
@@ -671,21 +671,9 @@
     [
      "2026-08",
      3.724
-    ],
-    [
-     "2026-09",
-     4.388
-    ],
-    [
-     "2026-10",
-     4.483
-    ],
-    [
-     "2026-11",
-     3.799
     ]
    ],
-   "latest": "2026-11",
+   "latest": "2026-08",
    "ext_from": "2013-01 (FRED MJFUELUSGULF; 비 중앙 1.0000, 3%안 100% (n=68))"
   },
   {
@@ -1348,24 +1336,12 @@
     [
      "2026-08",
      156.3
-    ],
-    [
-     "2026-09",
-     181.3
-    ],
-    [
-     "2026-10",
-     187.1
-    ],
-    [
-     "2026-11",
-     159.5
     ]
    ],
-   "latest": "2026-11",
+   "latest": "2026-08",
    "ext_from": "2013-01 (FRED MJFUELUSGULF×EXJPUS; 비 중앙 1.0000, 3%안 100% (n=68))"
   }
  ],
- "updated": "2026-12-24",
+ "updated": "2026-11-17",
  "ext_long": "2026-11-25 FRED/Yahoo FRED MJFUELUSGULF,FRED MJFUELUSGULF×EXJPUS"
 }
