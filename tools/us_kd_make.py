@@ -45,7 +45,7 @@ def load(p, d=None):
 
 
 def amt(v):
-    return None if v is None else round(v / 1e8, 2 if abs(v) < 1e9 else 1) + 0.0
+    return None if v is None else round(v / 1e8, 4 if abs(v) < 1e8 else 2 if abs(v) < 1e9 else 1) + 0.0
 
 
 def rate(a, b):
@@ -54,6 +54,11 @@ def rate(a, b):
 
 def pc(a, b):
     return round(a / b * 100, 1) if a is not None and b and b > 0 else None
+
+
+def fits(v, S0, t):
+    """구분 합 v 가 전사 매출 S0 와 t 안에서 맞나(억 단위) — S0 가 둘째 자리로 잘린 1억 달러 미만 값이면 잘린 폭까지는 맞는 것으로"""
+    return abs(v - S0) <= max(abs(S0) * t, 0.0051 if abs(S0) < 1 and S0 == round(S0, 2) else 0)
 
 
 def close(a, b, t=0.005):
@@ -497,7 +502,7 @@ def axis_tables(tk, tb, xq, dic, qs=None, axes=AX):
                         vs, S0 = [r.get(f"r{i}") for i in range(len(g))], (qs or {}).get(r["x"])
                         if S0 and all(v is not None for v in vs):
                             chk += 1
-                            if abs(sum(vs) / S0 - 1) > 0.02:
+                            if not fits(sum(vs), S0, 0.02):
                                 off.add(r["x"])
                 tie = not (off and len(off) > chk * 0.3)
                 rec = [r["x"] for r in tb_rows if all(r.get(f"r{i}") is not None for i in range(len(g)))][-12:]      # 옛 분기만 안 맞으면 맞는 분기로 비중을 그린다
@@ -515,12 +520,12 @@ def axis_tables(tk, tb, xq, dic, qs=None, axes=AX):
                     for r in tb_rows:      # 비중은 모든 줄이 다 있는 분기만
                         vs = [r.get(f"r{i}") for i in range(len(g)) if g[i] not in fresh or r.get(f"r{i}") is not None]
                         S0 = FX[0] and (qs or {}).get(r["x"])
-                        if S0 and any(v is None for v in vs) and abs(sum(v or 0 for v in vs) / S0 - 1) <= 0.01:      # 아주 작은 줄(나이키 본사)만 빠진 옛 분기
+                        if S0 and any(v is None for v in vs) and fits(sum(v or 0 for v in vs), S0, 0.01):      # 아주 작은 줄(나이키 본사)만 빠진 옛 분기
                             vs = [v for v in vs if v is not None]
-                        if not cut and r["x"] not in off and vs and all(v is not None for v in vs) and sum(vs) > 0 and min(vs) >= (-0.02 * sum(vs) if FX[0] else 0):      # 나이키 본사 줄처럼 아주 작은 음수는 그대로 둔다
+                        if not cut and r["x"] not in off and vs and all(v is not None for v in vs) and sum(vs) > 0 and min(vs) >= (-0.02 * sum(vs) if FX[0] else -min(0.005, 0.01 * sum(vs))):      # 나이키 본사 줄처럼 아주 작은 음수는 그대로 둔다
                             for i in range(len(g)):
                                 if r.get(f"r{i}") is not None:
-                                    r[f"s{i}"] = round(r[f"r{i}"] / sum(vs) * 100, 1)
+                                    r[f"s{i}"] = round(r[f"r{i}"] / sum(vs) * 100, 1) + 0.0
                     s = L("s", "%")
                     if len(s) >= 2:
                         C.append({"sec": name, "t": f"{nm}별 매출 비중{U}", "d": tn, "lines": s, "src": src})
@@ -786,6 +791,17 @@ def foreign_kd(fr, xq, dic, qs, T, C):
     return T, C
 
 
+def fine(q10, f):
+    """10년 분기표(q10)에 둘째 자리로 잘려 있는 1억 달러 미만 값을 SEC 원자료의 같은 값으로 — 잘린 매출로 이익률·구분 합을 재면 작은 회사가 어긋난다"""
+    raw = {r["x"]: r for r in (f or {}).get("q", [])}
+    for z in q10.get("q", []):
+        for a, b in (("s", "sales"), ("g", "gp"), ("sg", "sga"), ("o", "op"), ("n", "net")):
+            v = amt(raw.get(z["p"], {}).get(b))
+            if v is not None and z.get(a) is not None and abs(v) < 1 and abs(v - z[a]) <= 0.0051:
+                z[a] = v
+    return q10
+
+
 def one(tk, meta, dic):
     TICK[0] = tk
     if tk in OTHER:
@@ -796,7 +812,7 @@ def one(tk, meta, dic):
     fr = FRN.get(tk)
     if fr:
         f = dict(f or {"a": []}, cur=fr["cur"], q=foreign_q(fr, (f or {}).get("q") or ()))
-    q10 = load(os.path.join(DUS, "q10", tk + ".json"), {}) or {}
+    q10 = fine(load(os.path.join(DUS, "q10", tk + ".json"), {}) or {}, f)
     if f and f.get("q") and q10.get("q"):      # SEC 숫자 창구에 늦는 최신 분기 — 실적 발표문 손익표 값(us_kd_kpi.py late, 1년 전 칸으로 확인한 것)
         for x, r in sorted((LATE.get(tk) or {}).items()):
             if x > f["q"][-1]["x"]:
@@ -892,7 +908,7 @@ def one(tk, meta, dic):
                 o[k] = amt(r[k])
         e4 = [z for z in q10.get("q", []) if z["e"] <= x[2]][-4:]
         if len(e4) == 4 and e4[-1]["e"] == x[2] and all(z.get("s") for z in e4) and o.get("sales"):
-            if abs(sum(z["s"] for z in e4) / o["sales"] - 1) <= 0.01:
+            if abs(sum(z["s"] for z in e4) - o["sales"]) <= max(0.01 * o["sales"], sum(0.0051 for z in e4 if z["s"] < 1 and z["s"] == round(z["s"], 2))):
                 good += 1
             elif not fr:
                 bad += 1
