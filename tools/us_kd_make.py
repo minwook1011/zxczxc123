@@ -21,10 +21,19 @@ WIKI = os.path.join(ROOT, "tools", "xbrl_cache", "_us_wiki")
 KPI = os.path.join(ROOT, "tools", "xbrl_cache", "_us_kpi")
 OUT = os.path.join(DUS, "kd")
 KO = os.path.join(ROOT, "tools", "us_kd_ko.json")
+ADD = os.path.join(ROOT, "tools", "us_kd_add.json")      # 공시 태그 표에 없는 분기 — 실적 보도자료·10-Q 본문의 매출 구분 표(tools/us_kd_add.py)
 KST = timezone(timedelta(hours=9))
 D = date.fromisoformat
 AX = [("segment", "부문", "sg"), ("product", "제품·서비스", "pd"), ("geography", "지역", "ge")]
+# 부문·제품·지역이 끊긴 회사만 쓰는 다른 구분(공시 태그 축 이름 → 화면 이름)
+AX2 = [("RevenueFromContractWithCustomerEndMarketAxis", "최종 시장", "em"), ("ContractWithCustomerSalesChannelAxis", "판매 경로", "ch"),
+       ("ContractWithCustomerBasisOfPricingAxis", "계약 방식", "bp"), ("RevenueTypeAxis", "매출 종류", "rt")]
 MISS = {}
+# 부문·제품·지역 그래프가 옛 분기에 멈췄던 회사 — 아래 이어 붙이기 규칙(FX)은 이 회사들과 us_kd_add.json 에 있는 회사에만 쓴다.
+# 다른 회사에 그대로 걸면 멀쩡한 「다른 구분」 그래프나 비중 그래프가 사라지는 곳이 있었다(2026-12-24 전체 비교)
+FIX = {"ICHR", "CMCSA", "ELMD", "FRPT", "BBAI", "PED", "FIEE", "VRSK", "MSGM", "NXPI", "VSXY"}
+RECAST = {"CMCSA", "PED"}      # 분기만 새 기준으로 다시 낸 회사(버산트 분리·합병 뒤 재작성) — 연간에서 빼서 만든 4분기가 어긋난다
+FX = [False]
 
 
 def load(p, d=None):
@@ -84,8 +93,83 @@ def tables(tk, cur="USD"):
                 for c, v in zip(cols, s.get("total") or []):
                     if c and v is not None:
                         o[tt].setdefault(c, v)
+    for ax, a in ((load(ADD, {}) or {}).get(tk) or {}).items():
+        o = out.setdefault(ax, {"rev": {}, "op": {}, "tot": {}, "opt": {}})
+        for x, y in (a.get("alias") or {}).items():      # 공시 태그 이름만 다른 같은 줄
+            for k in ("rev", "op"):
+                for c, v in o[k].pop(x, {}).items():
+                    o[k].setdefault(y, {}).setdefault(c, v)
+        for k in ("rev", "op"):
+            for n, m in (a.get(k) or {}).items():
+                w = o[k].setdefault((a.get("alias") or {}).get(n, n), {})
+                for c, v in m.items():
+                    w.setdefault(col(c), v)
+        for c, v in (a.get("tot") or {}).items():
+            if not o["tot"].get(col(c)) or abs(v / o["tot"][col(c)] - 1) > 0.01:      # 기준이 다른 회사(리퍼블릭·메사 등)는 그 표의 합계로
+                o["tot"][col(c)] = v
+        o["src"], o["add"] = a.get("src"), {(a.get("alias") or {}).get(n, n) for n in a.get("rev") or {}}
     crossed(tk, fs, out, cur)
+    if FX[0]:
+        moved(out)
     return out
+
+
+def moved(out):
+    """같은 줄을 부문 표에서 제품 표로(또는 거꾸로) 옮겨 적기 시작한 회사 — 겹치는 기간의 값이 줄마다 모두 같을 때만 옛 줄에 잇는다"""
+    for a, b in (("segment", "product"), ("product", "segment")):
+        if a not in out or b not in out:
+            continue
+        A, B = out[a]["rev"], out[b]["rev"]
+        end = lambda o: max((c[1] for m in o.values() for c in m if c[2] == 3), default="")
+        if not end(A) or end(B) <= end(A):
+            continue
+        pair = {}
+        for n, m in B.items():
+            h = [k for k, w in A.items() if (com := [c for c in m if w.get(c)]) and all(w[c] == m[c] for c in com)]
+            if len(h) == 1:
+                pair[n] = h[0]
+        if len(pair) < 2 or len(set(pair.values())) < len(pair) or len(pair) < len(B):
+            continue
+        for n, k in pair.items():
+            for c, v in B[n].items():
+                A[k].setdefault(c, v)
+        for c, v in out[b]["tot"].items():
+            out[a]["tot"].setdefault(c, v)
+        return
+
+
+def span_sales(qs, x, n):
+    """분기 이름 x 까지 n 분기의 전사 매출 합(하나라도 없으면 None)"""
+    i = int(x[:2]) * 4 + int(x[3]) - 1
+    v = [qs.get(f"{j // 4:02d}.{j % 4 + 1}Q") for j in range(i - n + 1, i + 1)]
+    return sum(v) if all(v) else None
+
+
+def others(tk, cur, qs, xq):
+    """다른 구분(최종 시장·판매 경로·계약 방식·매출 종류) 표 — 합계가 표에 없으니, 줄을 모두 더한 값이 전사 매출과 1% 안인 분기만 합계로 둔다"""
+    out = {}
+    for f in sorted(glob.glob(os.path.join(WIKI, tk.replace(".", "-") + "__*.json")), key=lambda f: ("annual" not in f, f), reverse=True):
+        d = load(f, {})
+        if d.get("unit") not in (cur, None):
+            continue
+        for ax, _, _ in AX2:
+            t = (d.get("other") or {}).get(ax)
+            if not t or t.get("row_labels") or not t.get("rows"):
+                continue
+            o = out.setdefault(ax, {"rev": {}, "op": {}, "tot": {}, "opt": {}})
+            for r in t["rows"]:
+                m = o["rev"].setdefault(r[0], {})
+                for c, v in zip([col(c) for c in t["columns"]], r[1:]):
+                    if c and v is not None:
+                        m.setdefault(c, v)
+    for o in out.values():
+        join_renamed(o["rev"])
+        for c in {c for m in o["rev"].values() for c in m if c[2] in (3, 9, 12)}:
+            S = qs.get(xq(c[1])[0]) if c[2] == 3 else span_sales({q: v for q, v in qs.items() if v}, xq(c[1])[0], c[2] // 3)
+            v = sum(m.get(c) or 0 for m in o["rev"].values())
+            if S and abs(v / (S * 1e8) - 1) <= 0.01:
+                o["tot"][c] = v
+    return {k: o for k, o in out.items() if o["tot"]}
 
 
 def crossed(tk, fs, out, cur):
@@ -116,18 +200,22 @@ def crossed(tk, fs, out, cur):
                 good = {}
                 for k, m in sm.items():
                     old = o["rev"].get(k, {})
+                    if FX[0] and len({r[1 - side] for r in t["revenue"]["rows"]}) == 1:      # 다른 쪽 축이 한 줄뿐(단일 부문 회사) — 나눔은 이 축 하나뿐이라 그대로 쓴다
+                        good[k] = m
+                        continue
                     com = [c for c in m if old.get(c)]
                     if len(com) >= 2 and all(close(m[c], old[c], 0.002) for c in com):
                         good[k] = m
                 for c in {c for m in good.values() for c in m}:
-                    if c[2] != 3 or c in o["tot"]:
+                    if c[2] not in ((3, 9, 12) if FX[0] else (3,)) or c in o["tot"]:
                         continue
-                    S0 = next((v for e, v in sal.items() if abs((D(c[1]) - D(e + "-28")).days) <= 9), None)
+                    z = [v for e, v in sal.items() if (D(e + "-28") - D(c[0])).days > 45 and (D(e + "-28") - D(c[1])).days <= 9]
+                    S0 = sum(z) if len(z) == c[2] // 3 else None
                     al = [m.get(c) for m in good.values()]
                     if S0 and all(v is not None for v in al) and abs(sum(al) / S0 - 1) <= 0.01:
                         o["tot"][c] = sum(al)
                         for k, m in good.items():
-                            o["rev"][k].setdefault(c, m[c])
+                            o["rev"].setdefault(k, {}).setdefault(c, m[c])
 
 
 def quarters(m, tot):
@@ -146,6 +234,12 @@ def quarters(m, tot):
             six = next((k for k in m if k[2] == 6 and k[0] == s), None)
             if six:
                 q[e] = v - m[six]
+    for (s, e, n), v in m.items() if FX[0] else ():      # 1분기 표에 없고 6개월 누계와 2분기가 있으면 1분기 = 6개월 − 2분기
+        two = next((k for k in m if n == 6 and k[2] == 3 and k[1] == e), None)
+        if two:
+            x = (D(two[0]) - timedelta(days=1)).isoformat()
+            if x not in q and 75 <= (D(x) - D(s)).days <= 105:
+                q[x] = v - m[two]
     return q
 
 
@@ -158,7 +252,10 @@ AGG = re.compile(r"Segments? Excluding|^(Total )?(Operating|Reportable|Reporting
 
 def drop_sums(rows, last):
     """부문 합계 줄 빼기 — 이름이 합계이거나, 최근 값이 나머지 줄 전부의 합과 같은 줄"""
-    for k in [k for k in rows if AGG.search(clean(k))]:
+    ag = [k for k in rows if AGG.search(clean(k))]
+    if FX[0] and sum(bool(rows[k].get(last)) for k in rows if k not in ag) < 2:      # 부문 이름이 모두 「Total …」인 회사(컴캐스트) — 진짜 합계만 뺀다
+        ag = [k for k in ag if not re.match(r"Total .+ Segment$", clean(k))]
+    for k in ag:
         rows.pop(k)
     v = {k: m[last] for k, m in rows.items() if m.get(last)}
     for k, x in v.items():
@@ -195,7 +292,7 @@ def join_renamed(rows):
     return rows
 
 
-def holds(ms, tot, months):
+def holds(ms, tot, months, whole=False):
     """그 묶음이 다른 기간에서도 합계와 맞나 — 우연히 한 번 맞은 묶음을 거른다"""
     hit = []
     for k in sorted(tot, key=lambda k: k[1]):
@@ -203,7 +300,7 @@ def holds(ms, tot, months):
         if k[2] == months and T and all(m.get(k) is not None for m in ms):
             hit.append(abs(sum(m[k] for m in ms) - T) <= max(T * 2e-3, 3e6 if T > 1e9 else 3e5))
     good = lambda h: len(h) >= 1 and (all(h) if len(h) < 5 else sum(h) >= len(h) * 0.8)
-    return good(hit) or good(hit[-10:])      # 최근 기간만 맞아도 된다 — 옛 기록은 기준이 달랐을 수 있고, 안 맞는 옛 분기는 비중에서 따로 뺀다
+    return good(hit) or not whole and good(hit[-10:])      # 최근 기간만 맞아도 된다 — 옛 기록은 기준이 달랐을 수 있고, 안 맞는 옛 분기는 비중에서 따로 뺀다
 
 
 def parts(rows, tot, per):
@@ -219,6 +316,9 @@ def parts(rows, tot, per):
         for c in itertools.combinations(al, r):
             if abs(sum(v for _, v in c) - T) <= max(T * 5e-4, 2e6 if T > 1e9 else 2e5) and holds([rows[k] for k, _ in c], tot, per[2]):
                 ks = [k for k, _ in c]
+                zero = [k for k, m in rows.items() if k not in ks and m.get(per) == 0 and sum(bool(v) for z, v in m.items() if z[2] == per[2]) >= 3]
+                if FX[0] and zero and not holds([rows[k] for k in ks], tot, per[2], True) and holds([rows[k] for k in ks + zero], tot, per[2], True):      # 이번 분기만 0인 줄(끝난 계약 방식 등)도 같은 묶음
+                    ks += zero
                 if len(set(ks) - used) >= 2:
                     out.append(ks)
                     used |= set(ks)
@@ -250,10 +350,42 @@ def ko(k, dic):
     return v or c
 
 
-def axis_tables(tk, tb, xq, dic, qs=None):
+def thin(R, n, qs, got, add, own, fresh, past):
+    """기준이 섞인 분기를 뺀다 — 전사 매출에 견준 줄 합의 비율로 본다
+      · 새 구분으로 이은 그래프(add): 줄 일부만 있는 옛 분기(past: 지금 구분과 줄을 나눠 쓰는 옛 구분은 모두)   · 본문 표로 채운 회사(own): 전사 매출의 5분의 1도 안 되는 분기
+      · 4분기 = 연간 − 9개월인데 앞뒤 분기와 비율이 크게 다른 때(연간은 옛 기준, 9개월은 새 기준 — 컴캐스트 2025)"""
+    rt = {}
+    for r in R:
+        v, S = [r.get(f"r{i}") for i in range(n) if i not in fresh], qs.get(r["x"])
+        if S and any(x is not None for x in v):
+            rt[r["x"]] = (sum(r.get(f"r{i}") or 0 for i in range(n)) / S, all(x is not None for x in v))
+    mid = lambda z: sorted(z)[len(z) // 2]
+    ok = [a for a, b in rt.values() if b][-12:]
+    if len(ok) < 4:
+        return R
+    m, xs, out = mid(ok), [r["x"] for r in R], []
+    for i, r in enumerate(R):
+        a, b = rt.get(r["x"], (None, True))
+        if a is not None:
+            have = [r.get(f"r{i}") for i in range(n) if r.get(f"r{i}") is not None]
+            if own and n >= 3 and len(have) == 1 or r["x"] not in got and sum(have) < 0:      # 한 줄만 있거나(카니발 24.4Q 「그 외 지역」) 빼서 만든 4분기가 음수(페데브코 24.4Q)
+                continue
+            if past and not b or add and not b and a < 0.7 * m or own and m > 0.5 and a < 0.2 * m:
+                continue
+            nb = [rt[x][0] for x in xs[max(0, i - 4):i + 5] if x in got and x in rt and rt[x][1]]
+            if b and r["x"] not in got and len(nb) >= 4 and abs(a - mid(nb)) > 0.15 and abs(a - mid(nb)) > 2 * (max(nb) - min(nb)):
+                continue
+        out.append(r)
+    return out
+
+
+ADDT = load(ADD, {}) or {}
+
+
+def axis_tables(tk, tb, xq, dic, qs=None, axes=AX):
     """축별 표·그래프"""
     T, C = {}, []
-    for ax, name, pre in AX:
+    for ax, name, pre in axes:
         o = tb.get(ax)
         if not o or not o["rev"]:
             continue
@@ -272,13 +404,21 @@ def axis_tables(tk, tb, xq, dic, qs=None):
             grp = parts(rows, tot, last)
             fq = (lambda m: quarters(m, tot)) if unit == "q" else years
             full = lambda g: len(set.intersection(*[set(fq(rows[k])) for k in g]))
-            grp = [g for g in grp if full(g) >= (4 if unit == "q" else 2)]      # 구분을 막 바꿔 기록이 짧은 묶음은 아직 안 그린다
+            fresh = set()
+            for g in grp if unit == "q" and FX[0] else []:      # 큰 줄에서 갓 떼어 낸 줄(ICHR 말레이시아) — 나머지 줄만으로 옛 분기 합계가 맞으면 같은 묶음으로 둔다
+                new = {k for k in g if len(fq(rows[k])) < 4}
+                core = [k for k in g if k not in new]
+                if full(g) < 4 and new and len(core) >= 2 and full(core) >= 4 and holds([{c: v for c, v in rows[k].items() if c != last} for k in core], tot, 3, True):
+                    fresh |= new
+            grp = [g for g in grp if full([k for k in g if k not in fresh]) >= (4 if unit == "q" else 2)]      # 구분을 막 바꿔 기록이 짧은 묶음은 아직 안 그린다
             now = len(grp)
             use = {k for g in grp for k in g}      # 최근에 나누는 기준을 바꾼 회사 — 옛 구분의 긴 기록도 남긴다
             old = {k: m for k, m in rows.items() if k not in use and sum(z[2] == months for z in m) >= (6 if unit == "q" else 4)}
-            back = [k for k in per[:-1] if (D(last[1]) - D(k[1])).days <= 800]
+            if o.get("add") and unit == "q":      # 공시 본문으로 새 구분을 이은 회사 — 줄 이름이 같아도 옛 구분 묶음을 통째로 남긴다
+                old = {k: m for k, m in rows.items() if sum(z[2] == months for z in m) >= 6}
+            back = [k for k in per[:-1] if (D(last[1]) - D(k[1])).days <= (4000 if o.get("add") else 800)]
             for bk in reversed(back):
-                if old and (g := parts(old, tot, bk)) and full(g[0]) >= (4 if unit == "q" else 2):
+                if old and (g := parts(old, tot, bk)) and not (o.get("add") and any(set(g[0]) <= set(z) or set(z) <= set(g[0]) for z in grp)) and full(g[0]) >= (4 if unit == "q" else 2):
                     grp.append(g[0])
                     break
             fall = None
@@ -286,6 +426,8 @@ def axis_tables(tk, tb, xq, dic, qs=None):
                 g = sorted([k for k in rows if rows[k].get(last)], key=lambda k: -abs(rows[k][last]))[:6]
                 if g and not any(set(g) == set(z) for z in grp) and (len(g) > 1 or not grp) and len({e for k in g for e in fq(rows[k])}) >= (4 if unit == "q" else 2):
                     fall = g
+                    if o.get("add"):
+                        grp = [z for z in grp if not (set(z) <= set(g) or set(g) <= set(z))]
                     grp.insert(0, g)
                     now = 1
             for gi, g in enumerate(grp):
@@ -334,6 +476,9 @@ def axis_tables(tk, tb, xq, dic, qs=None):
                             if v and v > 0:
                                 r[f"m{i}"] = pc(w, v)
                 tb_rows = sorted(seen.values(), key=lambda r: r["x"])
+                if unit == "q" and qs and (tk in ADDT or tk in RECAST):
+                    got = {xq(c[1])[0] for k in g for c in rows[k] if c[2] == 3}
+                    tb_rows = thin(tb_rows, len(g), qs, got, bool(o.get("add") and o["add"] & set(g)), tk in ADDT and ok, {i for i, k in enumerate(g) if k in fresh}, gi >= now and bool(o.get("add")) and any(set(g) & set(z) for z in grp[:now]))
                 by = {r["x"]: r for r in tb_rows}
                 for r in tb_rows:
                     p = by.get(f"{int(r['x'][:2]) - 1:02d}{r['x'][2:]}") if unit == "q" else by.get(str(int(r["x"]) - 1))
@@ -358,8 +503,8 @@ def axis_tables(tk, tb, xq, dic, qs=None):
                 tie2 = tie or (len(rec) >= 3 and sum(x in off for x in rec) <= len(rec) * 0.3)
                 U = "(분기)" if unit == "q" else "(연간)"
                 nm = name if gi == 0 else name + "(다른 구분)" if gi < now or all(rows[k].get(last) for k in g) else name + "(옛 구분)"
-                src = "분기·연간 보고서의 " + name + " 주석" + (" · 4분기 = 연간 − 9개월" if unit == "q" else " · 회계연도") + ("" if ok and tie else " · 줄끼리 겹치거나 빠진 줄이 있어 전사 매출과 다름") + (" · 일부 분기는 전사 매출과 합이 다름" if off and tie else "") + (" · 큰 순서 8개" if cut else "") + (f" · {end} 뒤 분기는 공시에 이 구분이 없음" if stale else "")
-                L = lambda p, u: [{"k": f"{p}{i}", "l": lab[f"r{i}"], "u": u, "c": i} for i in range(len(g)) if sum(r.get(f"{p}{i}") is not None for r in tb_rows) >= (3 if unit == "q" else 2)]
+                src = (o.get("src") or "분기·연간 보고서의 " + name + " 주석") + (" · 4분기 = 연간 − 9개월" if unit == "q" else " · 회계연도") + ("" if ok and tie else " · 줄끼리 겹치거나 빠진 줄이 있어 전사 매출과 다름") + (" · 일부 분기는 전사 매출과 합이 다름" if off and tie else "") + (" · 큰 순서 8개" if cut else "") + (f" · {end} 뒤 분기는 공시에 이 구분이 없음" if stale else "")
+                L = lambda p, u: [{"k": f"{p}{i}", "l": lab[f"r{i}"], "u": u, "c": i} for i in range(len(g)) if sum(r.get(f"{p}{i}") is not None for r in tb_rows) >= (3 if unit == "q" else 2) or p in "rs" and g[i] in fresh and (tb_rows[-1].get(f"r{i}") or 0) >= 0.05 * sum(tb_rows[-1].get(f"r{j}") or 0 for j in range(len(g)))]
                 a = L("r", "억달러")
                 if not a:
                     continue
@@ -367,10 +512,14 @@ def axis_tables(tk, tb, xq, dic, qs=None):
                 if unit == "q" and ok and tie2 and len(g) >= 2:
                     sh = []
                     for r in tb_rows:      # 비중은 모든 줄이 다 있는 분기만
-                        vs = [r.get(f"r{i}") for i in range(len(g))]
-                        if not cut and r["x"] not in off and all(v is not None for v in vs) and sum(vs) > 0 and min(vs) >= 0:
-                            for i, v in enumerate(vs):
-                                r[f"s{i}"] = round(v / sum(vs) * 100, 1)
+                        vs = [r.get(f"r{i}") for i in range(len(g)) if g[i] not in fresh or r.get(f"r{i}") is not None]
+                        S0 = FX[0] and (qs or {}).get(r["x"])
+                        if S0 and any(v is None for v in vs) and abs(sum(v or 0 for v in vs) / S0 - 1) <= 0.01:      # 아주 작은 줄(나이키 본사)만 빠진 옛 분기
+                            vs = [v for v in vs if v is not None]
+                        if not cut and r["x"] not in off and vs and all(v is not None for v in vs) and sum(vs) > 0 and min(vs) >= (-0.02 * sum(vs) if FX[0] else 0):      # 나이키 본사 줄처럼 아주 작은 음수는 그대로 둔다
+                            for i in range(len(g)):
+                                if r.get(f"r{i}") is not None:
+                                    r[f"s{i}"] = round(r[f"r{i}"] / sum(vs) * 100, 1)
                     s = L("s", "%")
                     if len(s) >= 2:
                         C.append({"sec": name, "t": f"{nm}별 매출 비중{U}", "d": tn, "lines": s, "src": src})
@@ -593,6 +742,7 @@ def one(tk, meta, dic):
     cur0 = not q10.get("q")      # 스크리닝 분기 표가 없는 외국 회사
     if not q10.get("q") and any(r.get("sales") for r in (f or {}).get("q", [])):
         q10 = {"q": [{"p": r["x"], "e": r["e"], **{a: amt(r.get(b)) for a, b in (("s", "sales"), ("g", "gp"), ("sg", "sga"), ("o", "op"), ("n", "net"))}} for r in f["q"]]}
+    FX[0] = tk in FIX or tk in ADDT
     tb = tables(tk, cur)
     if not f and not tb:
         return None
@@ -611,6 +761,37 @@ def one(tk, meta, dic):
         return x, "20" + x[:2], (t - timedelta(days=8) if t.day <= 7 else t).strftime("%Y-%m")
     qs = {r["p"]: r.get("s") for r in q10.get("q", [])}
     T, C = axis_tables(tk, tb, xq, dic, qs)
+    lastq = max((x for x, v in qs.items() if v), default="")
+    if FX[0] and lastq and not any("별 매출(분기)" in c["t"] and any(r["x"] == lastq and r.get(l["k"]) is not None for r in T[c["d"]] for l in c["lines"]) for c in C):
+        t2 = others(tk, cur, qs, xq)
+        nz = lambda k: re.sub(r"[^a-z0-9]", "", clean(k).lower().replace(" and ", " ").replace("&", ""))
+        for ax2, o2 in list(t2.items()):      # 줄 이름이 이미 있는 부문·제품 줄과 같으면(태그 축만 바뀐 회사) 그 줄에 이어 붙인다
+            for ax in ("segment", "product"):
+                if ax not in tb:
+                    continue
+                nm = {nz(k): k for k in tb[ax]["rev"]}
+                if sum(nz(k) in nm for k in o2["rev"]) >= 2 and sum(nz(k) not in nm for k in o2["rev"]) <= 1:
+                    for k, m in o2["rev"].items():
+                        w = tb[ax]["rev"].setdefault(nm.get(nz(k), k), {})
+                        for c, v in m.items():
+                            w.setdefault(c, v)
+                    for c, v in o2["tot"].items():
+                        tb[ax]["tot"].setdefault(c, v)
+                    del t2[ax2]
+                    T, C = axis_tables(tk, tb, xq, dic, qs)
+                    break
+        T2, C2 = axis_tables(tk, t2, xq, dic, qs, axes=AX2)
+        ok2 = {c["d"] for c in C2 if "별 매출(분기)" in c["t"] and "겹치거나" not in c["src"] and sum(r.get(c["lines"][0]["k"]) is not None for r in T2[c["d"]][-6:]) >= 3}
+        C2 = [c for c in C2 if c["d"] in ok2]
+        for sec in {c["sec"] for c in C2}:      # 남은 구분이 하나면 「옛 구분」 꼬리말을 뗀다
+            if len({c["d"] for c in C2 if c["sec"] == sec and "(분기)" in c["t"]}) == 1:
+                for c in C2:
+                    if c["sec"] == sec:
+                        c["t"] = c["t"].replace("(옛 구분)", "").replace("(다른 구분)", "")
+        if any(c["sec"] == "key" for c in C2):      # 핵심 그래프는 살아 있는 구분 것으로
+            C = [c for c in C if c["sec"] != "key"]
+        T.update({k: v for k, v in T2.items() if k in ok2})
+        C = C2 + C
     Q = screen((f or {}).get("q", []), (f or {}).get("a", []))[-40:]
     q = fin_rows(Q, lambda r: {"x": r["x"], "e": r["e"]}, lambda x: qs.get(x))
     seen = {}
@@ -739,7 +920,7 @@ def one(tk, meta, dic):
             T[z] = [{k: v for k, v in r.items() if k in use} for r in T[z]]
             if z == "y" and not any(c["d"] == "y" for c in C):
                 del T[z]
-    order = ["key", "사업 지표", "부문", "제품·서비스", "지역", "은행", "보험", "수주", "실적 추이", "투자", "현금흐름", "재무", "주주환원"]
+    order = ["key", "사업 지표", "부문", "제품·서비스", "최종 시장", "판매 경로", "계약 방식", "매출 종류", "지역", "은행", "보험", "수주", "실적 추이", "투자", "현금흐름", "재무", "주주환원"]
     C.sort(key=lambda c: order.index(c["sec"]) if c["sec"] in order else 1)
     if not C:
         return None
