@@ -155,6 +155,7 @@ def main(only=None):
     global RIX
     RIX = rd(os.path.join(JP, "research", "index.json"), {}).get("items", {})
     tg = rd(os.path.join(JP, "pipeline.json"), {}).get("companies", {})
+    rep |= set((rd(os.path.join(JP, "px", "q4.json"), {}) or {}).get("items", {}))   # 4Q26 판에 오른 회사(1단계 기준 통과)도 시총·매출·PER 을 채운다(2026-12-24, 전 상장사로 넓힘)
     pipe = {**{c: {"stage": 2, "cards": {}} for c in rep}, **tg}   # 리포트만 쓰고 텔레 단계에 없는 회사도 넣는다
     s1d = rd(os.path.join(JP, "stage1.json"), {})
     s1, s1_at = {r["c"]: r for r in s1d.get("rows", [])}, (s1d.get("updated") or "")[:10]
