@@ -69,6 +69,10 @@ def targets():
                 cs.add(c)
     except (OSError, ValueError, KeyError):
         pass
+    try:   # 분기 판(4Q26)에 오른 회사 — 1단계 기준 통과(2026-12-24, 전 상장사로 넓힘)
+        cs |= set(json.load(open(os.path.join(JP, "px", "q4.json"), encoding="utf-8"))["items"])
+    except (OSError, ValueError, KeyError):
+        pass
     try:
         room = json.load(open(os.path.join(ROOT, "docs", "data", "room.json"), encoding="utf-8"))
         for w in room.get("watch", []) + room.get("docs", []):
