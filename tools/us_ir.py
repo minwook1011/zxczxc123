@@ -39,8 +39,8 @@ def apply(tk, T, C, xq):
         return T, C
     drop, new = set(d.get("drop") or []), []
     for i, c in enumerate(d["c"]):
-        money = c["u"] == "백만달러"
-        u, names, f = "억달러" if money else c["u"], list(c["v"]), c["f"]
+        money = re.match(r"백만 ?(\S*(달러|유로|위안|크로네|엔|파운드|프랑|루블|원))$", c["u"])   # 어느 통화든 억 단위로
+        u, names, f = "억" + money[1] if money else c["u"], list(c["v"]), c["f"]
         keys = []
         for m in c["v"].values():
             keys += [k for k in m if k not in keys]
