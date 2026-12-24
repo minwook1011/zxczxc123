@@ -53,6 +53,39 @@ def cal_q(k):
     return f"{(m - 1) // 3 + 1}Q{y % 100:02d}"
 
 
+def qord(cq):
+    """'3Q26' → 비교용 숫자 263"""
+    return int(cq[2:]) * 10 + int(cq[0])
+
+
+def board_q(cq, ann):
+    """어느 판에 넣나 — 실적 분기(cq)와 발표 철 가운데 늦은 쪽(2026-12-24 사용자: 이번에 쌓인 건 전부 4Q26 으로).
+    발표 철 = 9~11월 3Q · 12~2월 4Q · 3~5월 1Q · 6~8월 2Q. 늦게 낸 결산·새 상장도 그 철의 판에 모인다. app.js boardQ 와 같은 규칙."""
+    s = None
+    m = re.match(r"(\d{4})-(\d{2})", ann or "")
+    if m:
+        y, mo = int(m.group(1)), int(m.group(2))
+        s = f"{mo // 3 or 4}Q{(y if mo > 2 else y - 1) % 100:02d}"
+    if not cq or not s:
+        return cq or s
+    return max(cq, s, key=qord)
+
+
+def reports(v):
+    """research 한 회사 → [(판 분기, 리포트)] — 분기별 보관("2q") + 아직 거기 안 담긴 최신 리포트."""
+    v = v or {}
+    q2, r2 = v.get("2q") or {}, v.get("2") or {}
+    L = [(board_q(k, r.get("ann")), r) for k, r in q2.items()]
+    if r2.get("status") == "완료" and r2.get("html") and not any(r.get("written") == r2.get("written") for r in q2.values()):
+        L.append((board_q(None, r2.get("ann") or r2.get("written")), r2))
+    return L
+
+
+def upto(rows, target):
+    """target 분기까지의 줄만 — 다음 분기 실적이 나와도 지난 판의 숫자가 바뀌지 않게."""
+    return [r for r in rows or [] if not qkey(r[0]) or qord(cal_q(qkey(r[0]))) <= qord(target)]
+
+
 def period(k):
     y, m = end_month(k)
     i = y * 12 + (m - 1) - 2
@@ -178,6 +211,7 @@ def main(only=None):
     st = {x["c"]: x for x in (load(os.path.join(J, "stage1.json"), {}) or {}).get("rows", [])}
     scr = (load(os.path.join(J, "scr.json"), {}) or {}).get("items", {})
     pipe = (load(os.path.join(J, "pipeline.json"), {}) or {}).get("companies", {})
+    jx = (load(os.path.join(J, "jx.json"), {}) or {}).get("items", {})
     items = dict((load(OUT, {}) or {}).get("items", {})) if only else {}
     for c, r in res.items():
         if only and c not in only:
@@ -185,10 +219,19 @@ def main(only=None):
         r2 = (r or {}).get("2") or {}
         if r2.get("status") != "완료" or not r2.get("html"):
             continue
+        mine = [x for q, x in reports(r) if q and qord(q) <= qord(TARGET)]
+        if not mine:   # 이 철(3Q26)에 쓴 리포트가 없는 회사 = 다음 판(4Q26) 몫
+            items.pop(c, None)
+            continue
+        r2 = max(mine, key=lambda x: (x.get("ann") or "", x.get("written") or ""))
+        rows = qh.get(c) if isinstance(qh.get(c), list) else []
+        jq = (jx.get(c) or {}).get("cq")
+        if jq and qord(jq) > qord(TARGET):
+            rows = upto(rows, TARGET)
         s1 = st.get(c, {})
         nm = s1.get("n") or (pipe.get(c) or {}).get("n") or re.sub(r"\s*(2단계\s*)?(기업분석|실적 분석|리포트).*$", "", r2.get("title", "")) or c
         o = {"n": html.unescape(nm), "d": r2.get("ann") or s1.get("d") or (r2.get("written") or "")[:10], "w": (r2.get("written") or "")[:10]}
-        qs = quarters(qh.get(c) or [], {e.get("at"): e.get("note") for e in (ev.get(c) or []) if isinstance(e, dict)}) if isinstance(qh.get(c), list) else []
+        qs = quarters(rows, {e.get("at"): e.get("note") for e in (ev.get(c) or []) if isinstance(e, dict)}) if rows else []
         if qs:
             q = qs[-1]
             o.update({"p": f"{q['k'][0] % 100:02d}.{q['k'][2]}Q", "cq": cal_q(q["k"]), "per": period(q["k"]),

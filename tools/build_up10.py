@@ -4,7 +4,7 @@
 2026-12-11 사용자: 신고가·근접·턴어라운드 옆에 하루 10% 이상 오른 회사를 표시. 날짜가 다 다르니 달별로 쌓고,
 들어가면 날짜별로 보이게.
 
-  대상  일본 스크리닝(3Q26) 회사 = docs/data/jp/px/q3.json items
+  대상  일본 스크리닝 회사 = docs/data/jp/px/q3.json + q4.json items
   원천  docs/data/jp/px/<코드>.json (일봉 [날짜, 시가, 고가, 저가, 종가, 거래량])
   기준  종가가 전날 종가보다 10% 이상 높은 날(종가 기준). 최근 12개월.
   결과  {updated, items:[{d, c, n, r(%), cl(종가), v(거래량), vx(거래량 ÷ 직전 20일 평균)}]} — 최신 날짜 먼저
@@ -23,9 +23,13 @@ TH = 10.0
 
 def main():
     q3 = json.load(open(os.path.join(PX, "q3.json"), encoding="utf-8"))
+    try:
+        q4 = json.load(open(os.path.join(PX, "q4.json"), encoding="utf-8")).get("items") or {}
+    except (OSError, ValueError):
+        q4 = {}
     since = (date.today() - timedelta(days=366)).isoformat()
     rows = []
-    for c, it in (q3.get("items") or {}).items():
+    for c, it in {**q4, **(q3.get("items") or {})}.items():
         try:
             b = json.load(open(os.path.join(PX, c + ".json"), encoding="utf-8"))
         except Exception:

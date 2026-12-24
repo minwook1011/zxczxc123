@@ -2,8 +2,8 @@
 """「4Q26 일본 스크리닝」 판 — 2026-12-16 사용자: 4Q26 부터는 일본 주요 전 종목(sectors.json 1,758곳)에
   1단계 기준(build_jx.py)을 돌려 통과(발송)한 회사를 이 판에 올린다. 3Q26 판(build_q3.py)과 같은 칸.
 
-  대상  jx.json 에서 분기 cq == 4Q26 이고 판정 pass 인 회사
-        + 4Q26 분기 2단계 리포트를 쓴 회사(research/index.json 의 "2q" 에 4Q26 이 있는 곳)
+  대상  jx.json 에서 판정 pass 이고 분기가 4Q26 이거나 12~2월에 발표한 회사(늦게 낸 7~9월 결산도 — 2026-12-24 사용자: 이번에 쌓인 건 전부 4Q26)
+        + 그 철에 2단계 리포트를 쓴 회사. 규칙은 build_q3.board_q
   채움  회사마다 (1) qhist(분기 단독, 백만엔)에 4Q26 분기가 없으면 결산단신 XBRL 로 앞에 붙이고
         (2) px/<코드>.json(5년 일봉)이 없거나 하루 넘게 묵었으면 야후로 받고
         (3) co/<코드>.json 의 분기표(qs)·1년 주가(px)를 4Q26 까지 맞춘다(누르면 열리는 기업 창).
@@ -142,9 +142,9 @@ def main():
     res = (b3.load(os.path.join(J, "research", "index.json"), {}) or {}).get("items", {})
     scr = (b3.load(os.path.join(J, "scr.json"), {}) or {}).get("items", {})
     sec = (b3.load(os.path.join(J, "sectors.json"), {}) or {}).get("items", {})
-    pas = {c for c, v in jit.items() if v.get("cq") == TARGET and v.get("st") == "pass"}
-    rep = {c for c, v in res.items() if TARGET in ((v or {}).get("2q") or {})}
-    codes = sorted(pas | rep)
+    pas = {c for c, v in jit.items() if v.get("st") == "pass" and b3.board_q(v.get("cq"), v.get("d")) == TARGET}
+    rep = {c: x for c, v in res.items() for q, x in b3.reports(v) if q == TARGET}
+    codes = sorted(pas | set(rep))
     qh = b3.load(QH, {}) or {}
     added = fill_qhist(codes, qh)
     got = fill_px(codes)
@@ -152,9 +152,12 @@ def main():
     items = {}
     for c in codes:
         x = jit.get(c, {})
-        r2 = ((res.get(c) or {}).get("2q") or {}).get(TARGET) or {}
-        o = {"n": html.unescape(x.get("n") or r2.get("title", "").replace(" 기업분석", "") or c), "d": x.get("d") or r2.get("ann") or ""}
-        rows = qh.get(c) if isinstance(qh.get(c), list) else []
+        r2 = rep.get(c) or {}
+        nm, rt = x.get("n") or "", r2.get("title", "").replace(" 기업분석", "")
+        if not nm or (rt and not any("가" <= ch <= "힣" for ch in nm)):   # 영어 이름뿐이면 리포트 제목의 한국어 이름
+            nm = rt or nm or c
+        o = {"n": html.unescape(nm), "d": max(x.get("d") or "", r2.get("ann") or "")}
+        rows = b3.upto(qh.get(c), TARGET) if isinstance(qh.get(c), list) else []
         qs = b3.quarters(rows, {e.get("at"): e.get("note") for e in (ev.get(c) or []) if isinstance(e, dict)}) if rows else []
         if qs:
             q = qs[-1]
