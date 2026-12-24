@@ -22,6 +22,7 @@ KPI = os.path.join(ROOT, "tools", "xbrl_cache", "_us_kpi")
 OUT = os.path.join(DUS, "kd")
 KO = os.path.join(ROOT, "tools", "us_kd_ko.json")
 ADD = os.path.join(ROOT, "tools", "us_kd_add.json")      # 공시 태그 표에 없는 분기 — 실적 보도자료·10-Q 본문의 매출 구분 표(tools/us_kd_add.py)
+FOREIGN = os.path.join(ROOT, "tools", "us_kd_foreign.json")      # 6-K 만 내는 외국 회사 — 보도자료·분기 보고서에서 옮긴 분기 숫자(백만 단위)·구분 매출·지표
 KST = timezone(timedelta(hours=9))
 D = date.fromisoformat
 AX = [("segment", "부문", "sg"), ("product", "제품·서비스", "pd"), ("geography", "지역", "ge")]
@@ -344,7 +345,7 @@ def clean(k):
 
 def ko(k, dic):
     c = clean(k)
-    v = CN.get(c) or dic.get(c)
+    v = CN.get(c) or dic.get(c) or (c if re.search("[가-힣]", c) else None)
     if not v:
         MISS[c] = MISS.get(c, 0) + 1
     return v or c
@@ -724,6 +725,67 @@ START = {"NBIS": "2023"}      # 2022년까지는 분할 전 얀덱스 숫자
 LATE = load(os.path.join(ROOT, "tools", "xbrl_cache", "_us_kpi", "late.json"), {}) or {}
 
 
+FRN = load(FOREIGN, {}) or {}
+
+
+def foreign_q(fr, sec=()):
+    """외국 회사 분기 숫자 → SEC 분기 행과 같은 모양(원 단위). 자료에 현금이 아예 없는 회사(로열뱅크)는 SEC 분기 현금을 그대로 쓴다"""
+    out = []
+    cash = {r["end"][:7]: r["cash"] for r in sec if r.get("cash")} if not any("cash" in r for r in fr["q"]) else {}
+    for r in fr["q"]:
+        y, m = int(r["end"][:4]), int(r["end"][5:7])
+        i = (y * 12 + m - 2) // 12 * 4 + (y * 12 + m - 2) % 12 // 3
+        o = {"x": f"{i // 4 % 100:02d}.{i % 4 + 1}Q", "e": r["end"][:7], "end": r["end"]}
+        for k, v in r.items():
+            if k != "end":
+                o["ltd" if k == "debt" else k] = v * 1e6
+        if o["e"] in cash:
+            o["cash"] = cash[o["e"]]
+        out.append(o)
+    return out
+
+
+def foreign_kd(fr, xq, dic, qs, T, C):
+    """외국 회사의 분기 구분 매출·지표 그래프. 연간 표는 공시 태그 것을 그대로 둔다"""
+    tb = {}
+    for ax, o in (fr.get("ax") or {}).items():
+        w = lambda m: {((D(e) - timedelta(days=89)).isoformat(), e, 3): v * 1e6 for e, v in m.items()}
+        tb[ax] = {"rev": {k: w(m) for k, m in o["rev"].items()}, "op": {k: w(m) for k, m in (o.get("op") or {}).items()}, "tot": w(o["tot"]), "opt": {}, "src": fr["src"], "add": {""}}
+    T1, C1 = axis_tables(None, tb, xq, dic, qs)
+    for c in C1:
+        c["src"] = c["src"].replace(" · 4분기 = 연간 − 9개월", " · 자료에 없는 4분기 = 연간 − 1~3분기")
+        if fr.get("opn"):      # 부문 이익이 영업이익이 아닌 회사(스포티파이는 매출총이익)
+            c["t"] = c["t"].replace("영업이익", fr["opn"])
+        if "YoY" in c["t"]:      # 음수가 섞이는 줄(본사·지원)은 증가율이 뜻이 없고 다른 줄을 눌러 버린다
+            c["lines"] = [z for z in c["lines"] if not any((r.get("r" + z["k"][1:]) or 0) < 0 for r in T1[c["d"]])]
+    if any(c["sec"] == "key" for c in C1):
+        C = [c for c in C if c["sec"] != "key"]
+    T.update(T1)
+    C = C1 + C
+    rows, gr = {}, {}
+    for i, (n, o) in enumerate((fr.get("kpi") or {}).items()):
+        for e, v in o["v"].items():
+            x = xq(e)
+            rows.setdefault(x[0], {"x": x[0], "e": x[2]})[f"f{i}"] = v
+        g = o.get("g")
+        if g or o["u"] == "%":
+            if g not in gr:
+                gr[g] = {"sec": "사업 지표", "t": g or n, "d": "fk", "src": fr["src"], "lines": []}
+                C.append(gr[g])
+            gr[g]["lines"].append({"k": f"f{i}", "l": n, "u": o["u"], "c": len(gr[g]["lines"])})
+        else:
+            C.append({"sec": "사업 지표", "t": n, "d": "fk", "src": fr["src"], "bars": [B(f"f{i}", n, o["u"])], "lines": [Y(f"f{i}")]})
+    if rows:
+        for x, r in rows.items():
+            p = rows.get(f"{int(x[:2]) - 1:02d}{x[2:]}") or {}
+            for k in [k for k in r if k[0] == "f"]:
+                y = rate(r[k], p.get(k))
+                if y is not None:
+                    r[k + "_yoy"] = y
+        T["fk"] = [rows[x] for x in sorted(rows)][-40:]
+    return T, C
+
+
 def one(tk, meta, dic):
     TICK[0] = tk
     if tk in OTHER:
@@ -731,6 +793,9 @@ def one(tk, meta, dic):
     f = load(os.path.join(KEEP, tk + ".json.gz"))
     if f and tk in START:
         f["a"] = [r for r in f["a"] if r["end"] >= START[tk]]
+    fr = FRN.get(tk)
+    if fr:
+        f = dict(f or {"a": []}, cur=fr["cur"], q=foreign_q(fr, (f or {}).get("q") or ()))
     q10 = load(os.path.join(DUS, "q10", tk + ".json"), {}) or {}
     if f and f.get("q") and q10.get("q"):      # SEC 숫자 창구에 늦는 최신 분기 — 실적 발표문 손익표 값(us_kd_kpi.py late, 1년 전 칸으로 확인한 것)
         for x, r in sorted((LATE.get(tk) or {}).items()):
@@ -746,6 +811,9 @@ def one(tk, meta, dic):
     tb = tables(tk, cur)
     if not f and not tb:
         return None
+    for o in tb.values() if fr else ():      # 분기 표는 아래 foreign_kd 가 만든다. 연간 줄 이름만 바로잡는다
+        for k in ("rev", "op"):
+            o[k] = {(fr.get("alias") or {}).get(n, n): {c: v for c, v in m.items() if c[2] == 12} for n, m in o[k].items()}
     ends = {r["end"]: r for r in (f or {}).get("q", [])}
     fye = sorted(r["end"] for r in (f or {}).get("a", []))
 
@@ -761,6 +829,8 @@ def one(tk, meta, dic):
         return x, "20" + x[:2], (t - timedelta(days=8) if t.day <= 7 else t).strftime("%Y-%m")
     qs = {r["p"]: r.get("s") for r in q10.get("q", [])}
     T, C = axis_tables(tk, tb, xq, dic, qs)
+    if fr:
+        T, C = foreign_kd(fr, xq, dic, qs, T, C)
     lastq = max((x for x, v in qs.items() if v), default="")
     if FX[0] and lastq and not any("별 매출(분기)" in c["t"] and any(r["x"] == lastq and r.get(l["k"]) is not None for r in T[c["d"]] for l in c["lines"]) for c in C):
         t2 = others(tk, cur, qs, xq)
@@ -824,7 +894,7 @@ def one(tk, meta, dic):
         if len(e4) == 4 and e4[-1]["e"] == x[2] and all(z.get("s") for z in e4) and o.get("sales"):
             if abs(sum(z["s"] for z in e4) / o["sales"] - 1) <= 0.01:
                 good += 1
-            else:
+            elif not fr:
                 bad += 1
                 o["sales"] = None
         a.append(o)
@@ -843,9 +913,9 @@ def one(tk, meta, dic):
         T["q"] = q
     if len(y) > 1:
         T["y"] = y
-    if len(a) > 1 and (good >= 1 and bad <= 1 or not q or (not good and not bad and cur0)):
+    if len(a) > 1 and (fr or good >= 1 and bad <= 1 or not q or (not good and not bad and cur0)):
         T["a"] = [{k: v for k, v in r.items() if v is not None} for r in a]
-    S = "분기 보고서(SEC)"
+    S = fr["src"] if fr else "분기 보고서(SEC)"
     SY = "연간 보고서(SEC) · 회계연도"
 
     def add(sec, t, k, bars, lines=(), need=4, d="q", df=None):
@@ -871,6 +941,11 @@ def one(tk, meta, dic):
         for sec, t, k, lab in (("현금흐름", "연간 영업현금흐름", "ocf", "영업현금흐름"), ("재무", "재고자산(연말)", "inventory", "재고"), ("재무", "자기자본(연말)", "equity", "자기자본"), ("투자", "연간 감가상각비", "da", "감가상각비")):
             add(sec, t, k, [B(k, lab)], d="y")
         add("재무", "현금과 총차입금(연말)", "cash", [B("cash", "현금·단기투자"), B("debt_total", "총차입금")], d="y")
+    if fr and q:      # 분기 자료에 재무상태표가 없는 회사(버드와이저는 반기만) — 연말 잔액 그림을 남긴다
+        if cnt(q, "inventory") < 4:
+            add("재무", "재고자산(연말)", "inventory", [B("inventory", "재고")], d="y")
+        if cnt(q, "cash") < 4 or cnt(q, "debt_total") < 4 and cnt(y, "debt_total") >= 2:
+            add("재무", "현금과 총차입금(연말)", "cash", [B("cash", "현금·단기투자"), B("debt_total", "총차입금")], d="y")
     fin = cnt(q, "nii") >= 8 and recent(q, "nii", 6) and cnt(q, "deps") >= 8
     if fin:
         add("은행", "순이자이익", "nii", [B("nii", "순이자이익")], [Y("nii")])
