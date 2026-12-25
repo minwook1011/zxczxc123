@@ -95,3 +95,13 @@ html :is(.spr, .tcard, .ls-box, .cd).cd.cd { background: var(--k-panel); } html 
 .lg-est2 { background: rgba(45, 116, 230, .14); outline: 1.5px dashed var(--ge); outline-offset: -1px; }
 .legend i.lg-iq { border-top-color: var(--gx); } .legend i.lg-iq::after { background: var(--gx); } .lg-l1 { background: #fff; }
 .legend i.cy-l.h { border-color: var(--gb); } .legend i.cy-l.a, .legend i.cy-l.d, .legend i.cy-l.e { border-color: #fff; } .legend i.cy-l.b { border-color: var(--gb2); } .legend i.cy-l.c, .legend i.cy-l.f { border-color: var(--gl2); }
+/* 주가 × 선행지표 — 겹쳐 보기 체크(2026-12-26): 글자색 = 선 색, 해제면 흐린 글자 */
+.pxck { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; }
+.pxck label { display: inline-flex; align-items: center; gap: 5px; min-height: 28px; font-size: 13px; color: var(--k-mute); cursor: pointer; white-space: nowrap; }
+.pxck label:hover { color: var(--k-ink2); }
+.pxck.pxck input { appearance: none; -webkit-appearance: none; position: relative; width: 13px; height: 13px; margin: 0; border: 1px solid var(--k-mute); border-radius: 2px !important; background: none; cursor: pointer; }
+.pxck input:checked { border-color: currentColor !important; }
+.pxck input:checked::after { content: ""; position: absolute; left: 3.5px; top: .5px; width: 3px; height: 6px; border: solid currentColor; border-width: 0 1.8px 1.8px 0; transform: rotate(45deg); }
+.pxck input:focus-visible { outline: 1px solid var(--k-ink2); outline-offset: 2px; }
+.pxck .k-r:has(:checked) { color: var(--gold); } .pxck .k-s:has(:checked) { color: #f5c542; } .pxck .k-o:has(:checked) { color: #FF8A2B; } .pxck .k-p:has(:checked) { color: #C3E86B; }
+.pxck input { color: inherit; } .pxck small { font-size: 12px; color: var(--k-mute); }
