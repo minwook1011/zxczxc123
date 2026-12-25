@@ -1,8 +1,8 @@
 {
  "c": "3333",
  "n": "아사히",
- "asof": "2026-09-25",
- "latest": "2027년 2월기 2분기",
+ "asof": "2026-12-25",
+ "latest": "2027년 1월기 4분기(연간)",
  "unit": "금액 억엔",
  "annual_rows": [
   [
@@ -67,7 +67,7 @@
      "r": 1
     }
    ],
-   "src": "결산단신(비연결) · 27.2Q 184.4억엔(-1.9%), 1분기가 봄 성수기"
+   "src": "결산단신(비연결) · 27.4Q 177.1억엔(+3%), 1분기가 봄 성수기"
   },
   {
    "sec": "key",
@@ -1376,6 +1376,76 @@
     "direct": 541,
     "stores_yoy": 2.0,
     "direct_yoy": 1.7
+   },
+   {
+    "q": "27.3Q",
+    "x": "27.3Q",
+    "sales": 174.37,
+    "gp": 88.05,
+    "sga": null,
+    "op": null,
+    "ord": null,
+    "net": null,
+    "cash": null,
+    "equity": null,
+    "total_assets": null,
+    "st_debt": null,
+    "lt_debt": null,
+    "debt_total": null,
+    "lease": null,
+    "cogs": 86.32,
+    "gpm": 50.5,
+    "opm": null,
+    "inventory": null,
+    "sga_ratio": null,
+    "sales_yoy": -4.2,
+    "gp_yoy": -3.9,
+    "sga_yoy": null,
+    "op_yoy": null,
+    "ord_yoy": null,
+    "net_yoy": null,
+    "cash_yoy": null,
+    "inventory_yoy": null,
+    "debt_total_yoy": null,
+    "stores": null,
+    "direct": null,
+    "stores_yoy": null,
+    "direct_yoy": null
+   },
+   {
+    "q": "27.4Q",
+    "x": "27.4Q",
+    "sales": 177.07,
+    "gp": 81.49,
+    "sga": null,
+    "op": null,
+    "ord": null,
+    "net": null,
+    "cash": null,
+    "equity": null,
+    "total_assets": null,
+    "st_debt": null,
+    "lt_debt": null,
+    "debt_total": null,
+    "lease": null,
+    "cogs": 95.58,
+    "gpm": 46.0,
+    "opm": null,
+    "inventory": null,
+    "sga_ratio": null,
+    "sales_yoy": 2.6,
+    "gp_yoy": 0.1,
+    "sga_yoy": null,
+    "op_yoy": null,
+    "ord_yoy": null,
+    "net_yoy": null,
+    "cash_yoy": null,
+    "inventory_yoy": null,
+    "debt_total_yoy": null,
+    "stores": null,
+    "direct": null,
+    "stores_yoy": null,
+    "direct_yoy": null
    }
   ],
   "a": [
@@ -1452,18 +1522,30 @@
     "net_yoy": -36.2
    },
    {
-    "year": "2027 계획",
-    "x": "2027 계획",
-    "sales": 862.78,
-    "op": 43.0,
-    "ord": 44.4,
-    "net": 27.3,
-    "opm": 5.0,
-    "sales_yoy": 6.0,
-    "op_yoy": 9.2,
-    "net_yoy": 20.3,
+    "year": "2027",
+    "x": "2027",
+    "sales": 813.75,
+    "op": 39.38,
+    "ord": 41.7,
+    "net": 22.69,
+    "opm": 4.8,
+    "sales_yoy": 0.0,
+    "op_yoy": 0.0,
+    "net_yoy": 0.0
+   },
+   {
+    "year": "2028 계획",
+    "x": "2028 계획",
     "plan": 1,
-    "kind": "회사 계획"
+    "kind": "회사 계획",
+    "sales": 801.98,
+    "op": 19.07,
+    "ord": 21.21,
+    "net": null,
+    "opm": 2.4,
+    "sales_yoy": -1.4,
+    "op_yoy": -51.6,
+    "net_yoy": null
    }
   ],
   "m": [
