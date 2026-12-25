@@ -308,6 +308,11 @@
       "2026-10",
       73.0,
       "mo"
+     ],
+     [
+      "2026-11",
+      25.6,
+      "mo"
      ]
     ],
     "src": [
@@ -317,7 +322,7 @@
       "freq": "월(다음 달 초~중순)",
       "auto": "반자동",
       "how": "월 1회 jp_monthly 다시 받기",
-      "url": "https://www.tamuracorp.com/ir/library/pdf/2609jyuchu.pdf"
+      "url": "https://www.tamuracorp.com/ir/library/pdf/2611jyuchu.pdf"
      }
     ]
    }

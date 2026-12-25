@@ -1,77 +1,8 @@
 {
-"updated": "2026-12-24T19:49+09:00",
+"updated": "2026-12-26T02:31+09:00",
 "n": 1654,
-"late": 51,
+"late": 52,
 "items": [
-{
-"key": "m:mlit_rail_kanto.json",
-"type": "공용",
-"own": true,
-"n": "간토 철도 여객 수",
-"cos": [
-"7611",
-"8207"
-],
-"file": "docs/data/jp/lead/macro/mlit_rail_kanto.json",
-"src": "国土交通省 鉄道輸送統計調査 旅客数量 運輸局別(e-Stat 0003423095) 関東 計",
-"url": "https://www.e-stat.go.jp/dbview?sid=0003423095",
-"rule": "国交省 航空·鉄道·自動車輸送統計 — 두 달 뒤 하순, 시각 미공표 · next 2027-01 하순(예상, 2026-09분)",
-"slot": 14,
-"at": "14:00",
-"pub": "transport",
-"rel": "2026-11-25",
-"want": "2026-09",
-"last": "2026-08",
-"next": "2026-12-25",
-"late": true,
-"days": 29
-},
-{
-"key": "m:mlit_rail_kinki.json",
-"type": "공용",
-"own": true,
-"n": "긴키 철도 여객 수",
-"cos": [
-"9021",
-"9045"
-],
-"file": "docs/data/jp/lead/macro/mlit_rail_kinki.json",
-"src": "国土交通省 鉄道輸送統計調査 旅客数量 運輸局別(e-Stat 0003423095) 近畿",
-"url": "https://www.e-stat.go.jp/dbview?sid=0003423095",
-"rule": "国交省 航空·鉄道·自動車輸送統計 — 두 달 뒤 하순, 시각 미공표 · next 2027-01 하순(예상, 2026-09분)",
-"slot": 14,
-"at": "14:00",
-"pub": "transport",
-"rel": "2026-11-25",
-"want": "2026-09",
-"last": "2026-08",
-"next": "2026-12-25",
-"late": true,
-"days": 29
-},
-{
-"key": "i:2938:s2",
-"type": "원장",
-"own": true,
-"n": "송어알 수입 단가(덴마크·핀란드)",
-"cos": [
-"2938"
-],
-"file": "docs/data/jp/lead/2938.json",
-"item": "s2",
-"src": "財務省 貿易統計 HS 0303.91-090",
-"url": "",
-"rule": "財務省 貿易統計 品別国別(9桁) — 확보(수출)·9자리 속보(수입) 다음 달 말 09:30 — 국가별 HS는 이때 e-Stat에 들어옴(전체 속보는 중순 08:50)",
-"slot": 10,
-"at": "09:30",
-"pub": "trade_9",
-"rel": "2026-11-26",
-"want": "2026-10",
-"last": "2026-06",
-"next": "2026-12-25",
-"late": true,
-"days": 28
-},
 {
 "key": "m:jraia_pac.json",
 "type": "공용",
@@ -92,7 +23,7 @@
 "last": "2026-06",
 "next": "2026-12-28",
 "late": true,
-"days": 27
+"days": 29
 },
 {
 "key": "i:9699:x1",
@@ -115,7 +46,7 @@
 "last": "2026-09",
 "next": "2026-12-28",
 "late": true,
-"days": 24
+"days": 26
 },
 {
 "key": "i:9699:x0",
@@ -138,7 +69,7 @@
 "last": "2026-09",
 "next": "2026-12-28",
 "late": true,
-"days": 24
+"days": 26
 },
 {
 "key": "i:7803:r1",
@@ -161,7 +92,7 @@
 "last": "2026-09",
 "next": "2026-12-31",
 "late": true,
-"days": 24
+"days": 26
 },
 {
 "key": "i:6284:r0",
@@ -184,7 +115,7 @@
 "last": "2026-08",
 "next": "2026-12-31",
 "late": true,
-"days": 24
+"days": 26
 },
 {
 "key": "i:6284:r2",
@@ -207,7 +138,7 @@
 "last": "2026-08",
 "next": "2026-12-31",
 "late": true,
-"days": 24
+"days": 26
 },
 {
 "key": "i:6229:r4",
@@ -230,7 +161,7 @@
 "last": "2025-06",
 "next": "2026-12-31",
 "late": true,
-"days": 24
+"days": 26
 },
 {
 "key": "i:6229:r6",
@@ -253,7 +184,7 @@
 "last": "2025-06",
 "next": "2026-12-31",
 "late": true,
-"days": 24
+"days": 26
 },
 {
 "key": "i:4650:r0",
@@ -276,7 +207,7 @@
 "last": "2026-08",
 "next": "2026-12-31",
 "late": true,
-"days": 24
+"days": 26
 },
 {
 "key": "i:5258:r3",
@@ -299,7 +230,7 @@
 "last": "2026-06",
 "next": "2026-12-31",
 "late": true,
-"days": 24
+"days": 26
 },
 {
 "key": "i:6284:r4",
@@ -322,7 +253,7 @@
 "last": "2026-08",
 "next": "2026-12-31",
 "late": true,
-"days": 24
+"days": 26
 },
 {
 "key": "i:184A:cls",
@@ -345,7 +276,7 @@
 "last": "2026-04",
 "next": "2026-12-31",
 "late": true,
-"days": 24
+"days": 26
 },
 {
 "key": "i:5537:gt3",
@@ -368,7 +299,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 21
+"days": 23
 },
 {
 "key": "i:7090:r1",
@@ -391,7 +322,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 21
+"days": 23
 },
 {
 "key": "i:7791:r8",
@@ -414,7 +345,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 21
+"days": 23
 },
 {
 "key": "i:7782:r2",
@@ -437,7 +368,7 @@
 "last": "2026-08",
 "next": "2027-01-03",
 "late": true,
-"days": 21
+"days": 23
 },
 {
 "key": "i:7792:x0",
@@ -460,7 +391,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 21
+"days": 23
 },
 {
 "key": "i:9564:r0",
@@ -483,7 +414,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 21
+"days": 23
 },
 {
 "key": "i:9831:r4",
@@ -506,7 +437,7 @@
 "last": "2026-10",
 "next": "2027-01-06",
 "late": true,
-"days": 21
+"days": 23
 },
 {
 "key": "i:9831:mo",
@@ -529,7 +460,7 @@
 "last": "2026-09",
 "next": "2027-01-06",
 "late": true,
-"days": 21
+"days": 23
 },
 {
 "key": "i:9045:mo",
@@ -552,7 +483,7 @@
 "last": "2026-10",
 "next": "2027-01-06",
 "late": true,
-"days": 21
+"days": 23
 },
 {
 "key": "i:9706:mo",
@@ -575,30 +506,7 @@
 "last": "2026-09",
 "next": "2027-01-06",
 "late": true,
-"days": 21
-},
-{
-"key": "i:9206:mo",
-"type": "월차",
-"own": true,
-"n": "월차: 국내 線全路線 합계 객수",
-"cos": [
-"9206"
-],
-"file": "docs/data/jp/lead/9206.json",
-"item": "mo",
-"src": "회사 月次 공시(TDnet·회사 IR) — jp_monthly 원장",
-"url": "https://www.release.tdnet.info/inbs/140120261027556474.pdf",
-"rule": "회사 월차(일반) — 상장사 월차 대부분 15:30(장 마감 뒤), 1~5영업일",
-"slot": 14,
-"at": "15:30",
-"pub": "co_monthly",
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-06",
-"late": true,
-"days": 21
+"days": 23
 },
 {
 "key": "i:7043:mo",
@@ -621,30 +529,7 @@
 "last": "2026-09",
 "next": "2027-01-06",
 "late": true,
-"days": 21
-},
-{
-"key": "i:9513:mo",
-"type": "월차",
-"own": true,
-"n": "월차: 전사 販売電力量 YoY",
-"cos": [
-"9513"
-],
-"file": "docs/data/jp/lead/9513.json",
-"item": "mo",
-"src": "회사 月次 공시(TDnet·회사 IR) — jp_monthly 원장",
-"url": "https://www.jpower.co.jp/ir/pdf/monthly/2609.pdf",
-"rule": "회사 월차(일반) — 상장사 월차 대부분 15:30(장 마감 뒤), 1~5영업일",
-"slot": 14,
-"at": "15:30",
-"pub": "co_monthly",
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-06",
-"late": true,
-"days": 21
+"days": 23
 },
 {
 "key": "i:9616:mo",
@@ -667,30 +552,7 @@
 "last": "2026-10",
 "next": "2027-01-06",
 "late": true,
-"days": 21
-},
-{
-"key": "i:6768:mo",
-"type": "월차",
-"own": true,
-"n": "월차: 전사 수주액 YoY",
-"cos": [
-"6768"
-],
-"file": "docs/data/jp/lead/6768.json",
-"item": "mo",
-"src": "회사 月次 공시(TDnet·회사 IR) — jp_monthly 원장",
-"url": "https://www.tamuracorp.com/ir/library/pdf/2609jyuchu.pdf",
-"rule": "회사 월차(일반) — 상장사 월차 대부분 15:30(장 마감 뒤), 1~5영업일",
-"slot": 14,
-"at": "15:30",
-"pub": "co_monthly",
-"rel": "2026-12-03",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-06",
-"late": true,
-"days": 21
+"days": 23
 },
 {
 "key": "i:9831:r2",
@@ -713,7 +575,7 @@
 "last": "2026-10",
 "next": "2027-01-06",
 "late": true,
-"days": 21
+"days": 23
 },
 {
 "key": "i:6098:x1",
@@ -736,7 +598,7 @@
 "last": "2026-10",
 "next": "2027-01-04",
 "late": true,
-"days": 20
+"days": 22
 },
 {
 "key": "i:6098:r4",
@@ -759,7 +621,7 @@
 "last": "2026-10",
 "next": "2027-01-07",
 "late": true,
-"days": 17
+"days": 19
 },
 {
 "key": "i:6098:r8",
@@ -782,7 +644,7 @@
 "last": "2026-10",
 "next": "2027-01-07",
 "late": true,
-"days": 17
+"days": 19
 },
 {
 "key": "m:boj_emoney.json",
@@ -804,7 +666,7 @@
 "last": "2026-09",
 "next": "2027-01-12",
 "late": true,
-"days": 16
+"days": 18
 },
 {
 "key": "m:us_retail_auto_parts.json",
@@ -826,7 +688,7 @@
 "last": "2026-10",
 "next": "2027-01-15",
 "late": true,
-"days": 9
+"days": 11
 },
 {
 "key": "i:7219:x0",
@@ -849,7 +711,7 @@
 "last": "2026-10",
 "next": "2027-01-15",
 "late": true,
-"days": 9
+"days": 11
 },
 {
 "key": "m:moj_japanese_departures.json",
@@ -864,16 +726,16 @@
 "file": "docs/data/jp/lead/macro/moj_japanese_departures.json",
 "src": "出入国在留管理庁 出入国管理統計 出入(帰)国者数 総括 港別(e-Stat 0003449063)",
 "url": "https://www.moj.go.jp/isa/policies/statistics/toukei_ichiran_nyukan.html",
-"rule": "出入国在留管理庁 出入国管理統計 — 속보 다음 달 15일 무렵 10:00(월보는 두 달 뒤 25일 무렵) · next 2026-12(예상)",
+"rule": "出入国在留管理庁 出入国管理統計 — 속보 다음 달 15일 무렵 10:00(월보는 두 달 뒤 25일 무렵) · next 2027-01-下旬(예상, 11월분)",
 "slot": 10,
 "at": "10:00",
 "pub": "immig",
 "rel": "2026-12-15",
 "want": "2026-11",
-"last": "2026-09",
+"last": "2026-10",
 "next": "2027-01-15",
 "late": true,
-"days": 9
+"days": 11
 },
 {
 "key": "m:moj_haneda_immigration.json",
@@ -886,16 +748,16 @@
 "file": "docs/data/jp/lead/macro/moj_haneda_immigration.json",
 "src": "出入国在留管理庁 出入国管理統計 出入(帰)国者数 総括 港別 出入国者(e-Stat 0003449063, 港=東京都_羽田（空港）)",
 "url": "https://www.moj.go.jp/isa/policies/statistics/toukei_ichiran_nyukan.html",
-"rule": "出入国在留管理庁 出入国管理統計 — 속보 다음 달 15일 무렵 10:00(월보는 두 달 뒤 25일 무렵) · next 2026-12(예상, 2026-09분)",
+"rule": "出入国在留管理庁 出入国管理統計 — 속보 다음 달 15일 무렵 10:00(월보는 두 달 뒤 25일 무렵) · next 2027-01-下旬(예상, 11월분)",
 "slot": 10,
 "at": "10:00",
 "pub": "immig",
 "rel": "2026-12-15",
 "want": "2026-11",
-"last": "2026-09",
+"last": "2026-10",
 "next": "2027-01-15",
 "late": true,
-"days": 9
+"days": 11
 },
 {
 "key": "i:7048:r3",
@@ -915,10 +777,10 @@
 "pub": "immig",
 "rel": "2026-12-15",
 "want": "2026-11",
-"last": "2026-09",
+"last": "2026-10",
 "next": "2027-01-15",
 "late": true,
-"days": 9
+"days": 11
 },
 {
 "key": "i:2264:r8",
@@ -941,7 +803,7 @@
 "last": "2026-09",
 "next": "2027-01-18",
 "late": true,
-"days": 8
+"days": 10
 },
 {
 "key": "i:2264:r10",
@@ -964,7 +826,7 @@
 "last": "2026-09",
 "next": "2027-01-18",
 "late": true,
-"days": 8
+"days": 10
 },
 {
 "key": "i:7309:r6",
@@ -987,7 +849,7 @@
 "last": "2026-09",
 "next": "2027-01-18",
 "late": true,
-"days": 8
+"days": 10
 },
 {
 "key": "i:7309:r8",
@@ -1010,7 +872,7 @@
 "last": "2026-09",
 "next": "2027-01-18",
 "late": true,
-"days": 8
+"days": 10
 },
 {
 "key": "i:7309:r10",
@@ -1033,7 +895,7 @@
 "last": "2026-09",
 "next": "2027-01-18",
 "late": true,
-"days": 8
+"days": 10
 },
 {
 "key": "i:4847:r1",
@@ -1056,7 +918,7 @@
 "last": "2026-09",
 "next": "2027-01-20",
 "late": true,
-"days": 3
+"days": 5
 },
 {
 "key": "i:4755:r6",
@@ -1079,7 +941,7 @@
 "last": "2026-09",
 "next": "2027-01-20",
 "late": true,
-"days": 3
+"days": 5
 },
 {
 "key": "i:4755:r8",
@@ -1102,7 +964,7 @@
 "last": "2026-09",
 "next": "2027-01-20",
 "late": true,
-"days": 3
+"days": 5
 },
 {
 "key": "m:jcma_densen.json",
@@ -1124,7 +986,7 @@
 "last": "2026-10",
 "next": "2027-01-21",
 "late": true,
-"days": 1
+"days": 3
 },
 {
 "key": "m:jdsa_dept_sales.json",
@@ -1149,32 +1011,189 @@
 "last": "2026-08",
 "next": "2027-01-25",
 "late": true,
+"days": 3
+},
+{
+"key": "m:mlit_rail_kanto.json",
+"type": "공용",
+"own": true,
+"n": "간토 철도 여객 수",
+"cos": [
+"7611",
+"8207"
+],
+"file": "docs/data/jp/lead/macro/mlit_rail_kanto.json",
+"src": "国土交通省 鉄道輸送統計調査 旅客数量 運輸局別(e-Stat 0003423095) 関東 計",
+"url": "https://www.e-stat.go.jp/dbview?sid=0003423095",
+"rule": "国交省 航空·鉄道·自動車輸送統計 — 두 달 뒤 하순, 시각 미공표 · next 2027-01 하순(예상, 2026-09분)",
+"slot": 14,
+"at": "14:00",
+"pub": "transport",
+"rel": "2026-12-25",
+"want": "2026-10",
+"last": "2026-08",
+"next": "2027-01-25",
+"late": true,
 "days": 1
 },
 {
-"key": "m:th_ex_847170.json",
-"type": "공용",
+"key": "i:9045:r2",
+"type": "원장",
 "own": true,
-"n": "태국 HDD·저장장치 수출",
+"n": "교토시 주요 호텔",
 "cos": [
-"3104",
-"4004",
-"4968",
-"5381",
-"6998",
-"7741",
-"7826"
+"9045"
 ],
-"file": "docs/data/jp/lead/macro/th_ex_847170.json",
-"src": "태국 상무부(MOC) 무역통계 — 재수출 포함, 사내 한정",
-"url": "https://tradereport.moc.go.th/",
-"rule": "태국 상무부 무역 · next 2026-12-23",
+"file": "docs/data/jp/lead/9045.json",
+"item": "r2",
+"src": "京都市観光協会 データ月報(ホテル統計) https://www.kyokanko.or.jp/report/hotelYYYYMM",
+"url": "",
+"rule": "京都市観光協会",
 "slot": 14,
-"at": "12:30",
-"pub": "thai",
-"rel": "2026-12-23",
+"at": "14:00",
+"pub": "kyoto",
+"rel": "2026-12-25",
 "want": "2026-11",
 "last": "2026-10",
+"next": "2027-01-27",
+"late": true,
+"days": 1
+},
+{
+"key": "i:9045:r4",
+"type": "원장",
+"own": true,
+"n": "교토시 주요 호텔",
+"cos": [
+"9045"
+],
+"file": "docs/data/jp/lead/9045.json",
+"item": "r4",
+"src": "京都市観光協会 データ月報(ホテル統計) https://www.kyokanko.or.jp/report/hotelYYYYMM",
+"url": "",
+"rule": "京都市観光協会",
+"slot": 14,
+"at": "14:00",
+"pub": "kyoto",
+"rel": "2026-12-25",
+"want": "2026-11",
+"last": "2026-10",
+"next": "2027-01-27",
+"late": true,
+"days": 1
+},
+{
+"key": "i:9045:r6",
+"type": "원장",
+"own": true,
+"n": "교토시 주요 호텔 숙박",
+"cos": [
+"9045"
+],
+"file": "docs/data/jp/lead/9045.json",
+"item": "r6",
+"src": "京都市観光協会 データ月報(ホテル統計) https://www.kyokanko.or.jp/report/hotelYYYYMM",
+"url": "",
+"rule": "京都市観光協会",
+"slot": 14,
+"at": "14:00",
+"pub": "kyoto",
+"rel": "2026-12-25",
+"want": "2026-11",
+"last": "2026-10",
+"next": "2027-01-27",
+"late": true,
+"days": 1
+},
+{
+"key": "m:mlit_air_routes.json",
+"type": "공용",
+"own": true,
+"n": "국교성 항공수송통계(국제선·노선별 국내선)",
+"cos": [
+"9201",
+"9204",
+"9206",
+"9706"
+],
+"file": "docs/data/jp/lead/macro/mlit_air_routes.json",
+"src": "国土交通省 航空輸送統計調査 — 速報(第3-2表 路線別・第3-3表 国際方面別, e-Stat 00600360 月次) / 年報 第3表 国内定期航空路線別、区間別、月別運航及び輸送実績(e-Stat 年度次)",
+"url": "https://www.mlit.go.jp/k-toukei/koukuuyusoutoukei.html",
+"rule": "国交省 航空·鉄道·自動車輸送統計 — 두 달 뒤 하순, 시각 미공표 · next 2026-11 하순(2026-09분 속보)",
+"slot": 14,
+"at": "14:00",
+"pub": "transport",
+"rel": "2026-12-25",
+"want": "2026-10",
+"last": "2026-09",
+"next": "2027-01-25",
+"late": true,
+"days": 1
+},
+{
+"key": "m:mlit_rail_kinki.json",
+"type": "공용",
+"own": true,
+"n": "긴키 철도 여객 수",
+"cos": [
+"9021",
+"9045"
+],
+"file": "docs/data/jp/lead/macro/mlit_rail_kinki.json",
+"src": "国土交通省 鉄道輸送統計調査 旅客数量 運輸局別(e-Stat 0003423095) 近畿",
+"url": "https://www.e-stat.go.jp/dbview?sid=0003423095",
+"rule": "国交省 航空·鉄道·自動車輸送統計 — 두 달 뒤 하순, 시각 미공표 · next 2027-01 하순(예상, 2026-09분)",
+"slot": 14,
+"at": "14:00",
+"pub": "transport",
+"rel": "2026-12-25",
+"want": "2026-10",
+"last": "2026-08",
+"next": "2027-01-25",
+"late": true,
+"days": 1
+},
+{
+"key": "i:2938:s2",
+"type": "원장",
+"own": true,
+"n": "송어알 수입 단가(덴마크·핀란드)",
+"cos": [
+"2938"
+],
+"file": "docs/data/jp/lead/2938.json",
+"item": "s2",
+"src": "財務省 貿易統計 HS 0303.91-090",
+"url": "",
+"rule": "財務省 貿易統計 品別国別(9桁) — 확보(수출)·9자리 속보(수입) 다음 달 말 09:30 — 국가별 HS는 이때 e-Stat에 들어옴(전체 속보는 중순 08:50)",
+"slot": 10,
+"at": "09:30",
+"pub": "trade_9",
+"rel": "2026-12-25",
+"want": "2026-11",
+"last": "2026-06",
+"next": "2027-01-26",
+"late": true,
+"days": 1
+},
+{
+"key": "m:kanko_travel_agency.json",
+"type": "공용",
+"own": true,
+"n": "주요 여행업자 여행 취급액(관광청)",
+"cos": [
+"304A"
+],
+"file": "docs/data/jp/lead/macro/kanko_travel_agency.json",
+"src": "観光庁 主要旅行業者の旅行取扱状況速報(各社別内訳 合計, 月次 엑셀)",
+"url": "https://www.mlit.go.jp/kankocho/tokei_hakusyo/ryokogyotoriatsukaigaku.html",
+"rule": "観光庁 主要旅行業者 取扱状況 — 두 달 뒤 하순 금요일 무렵 · next 2026-11~12(9월분, 예상)",
+"slot": 14,
+"at": "15:00",
+"pub": "travel",
+"rel": "2026-12-25",
+"want": "2026-10",
+"last": "2026-09",
 "next": "2027-01-25",
 "late": true,
 "days": 1
