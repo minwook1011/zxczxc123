@@ -11,36 +11,9 @@ import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LOCK = os.path.join(ROOT, ".git", "screener.lock")
-STALE = 600    # 초 — 이보다 오래됐고 잡은 프로그램이 이미 끝났으면 죽은 잠금으로 보고 치운다
-STALE_MAX = 5400   # 초 — 잡은 프로그램이 살아 있어도 이만큼 지나면 멈춘 것으로 본다
+STALE = 600    # 초 — 이보다 오래된 잠금은 죽은 작업이 남긴 것으로 보고 치운다
 WAIT = 900     # 초 — 이만큼 기다려도 못 잡으면 포기
 _depth = 0
-
-
-def alive():
-    """잠금을 잡은 프로그램이 아직 도는가. 느린 날 10분 넘게 걸린 gpush 를 죽은 것으로 보고 둘이 겹쳐 돌아 자료가 비워졌다(2026-12-27)."""
-    try:
-        pid = int(open(LOCK).read().split()[0])
-    except (OSError, ValueError, IndexError):
-        return False
-    if os.name != "nt":
-        try:
-            os.kill(pid, 0)
-            return True
-        except ProcessLookupError:
-            return False
-        except OSError:
-            return True
-    import ctypes
-    k = ctypes.windll.kernel32
-    k.OpenProcess.restype = ctypes.c_void_p
-    h = k.OpenProcess(0x1000, False, pid)
-    if not h:
-        return k.GetLastError() == 5      # 권한이 없을 뿐이면 살아 있음
-    code = ctypes.c_ulong()
-    ok = k.GetExitCodeProcess(ctypes.c_void_p(h), ctypes.byref(code))
-    k.CloseHandle(ctypes.c_void_p(h))
-    return not ok or code.value == 259
 
 
 @contextlib.contextmanager
@@ -62,8 +35,7 @@ def held():
             break
         except FileExistsError:
             try:
-                age = time.time() - os.path.getmtime(LOCK)
-                if age > STALE_MAX or (age > STALE and not alive()):
+                if time.time() - os.path.getmtime(LOCK) > STALE:
                     os.remove(LOCK)
                     continue
             except OSError:
