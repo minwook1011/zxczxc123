@@ -1,0 +1,3183 @@
+{
+ "_": "미국 「흐름」 목록(사람이 고침) — 흐름 → 밸류체인 → 종목. names 는 우리 전체 종목 표에 없는 회사의 한국어 이름",
+ "themes": [
+  {
+   "id": "aichip",
+   "name": "AI 반도체",
+   "desc": "AI 학습·추론용 칩을 설계하는 회사들",
+   "chain": [
+    {
+     "name": "GPU·가속기",
+     "codes": [
+      "NVDA",
+      "AMD"
+     ]
+    },
+    {
+     "name": "맞춤형 칩(ASIC)",
+     "codes": [
+      "AVGO",
+      "MRVL",
+      "ALAB"
+     ]
+    },
+    {
+     "name": "설계 자산·연결",
+     "codes": [
+      "ARM",
+      "CRDO",
+      "RMBS"
+     ]
+    }
+   ],
+   "kw": [
+    "AI chip",
+    "GPU",
+    "ASIC"
+   ],
+   "color": "#FFD23F"
+  },
+  {
+   "id": "memory",
+   "name": "메모리",
+   "desc": "D램·낸드·하드디스크와 저장장치",
+   "chain": [
+    {
+     "name": "D램·낸드",
+     "codes": [
+      "MU",
+      "SNDK"
+     ]
+    },
+    {
+     "name": "하드디스크",
+     "codes": [
+      "WDC",
+      "STX"
+     ]
+    },
+    {
+     "name": "모듈·컨트롤러·저장장치",
+     "codes": [
+      "SIMO",
+      "PENG",
+      "NLST",
+      "RMBS",
+      "NTAP",
+      "P",
+      "QMCO"
+     ]
+    }
+   ],
+   "kw": [
+    "DRAM",
+    "NAND",
+    "HBM",
+    "memory"
+   ],
+   "color": "#2F9BFF"
+  },
+  {
+   "id": "semicap",
+   "name": "반도체 장비",
+   "desc": "칩 공장에 들어가는 장비와 검사·부품",
+   "chain": [
+    {
+     "name": "전공정 장비",
+     "codes": [
+      "ASML",
+      "AMAT",
+      "LRCX",
+      "KLAC"
+     ]
+    },
+    {
+     "name": "검사·계측",
+     "codes": [
+      "TER",
+      "ONTO",
+      "NVMI",
+      "CAMT",
+      "COHU",
+      "AEHR",
+      "FORM"
+     ]
+    },
+    {
+     "name": "후공정·세정",
+     "codes": [
+      "KLIC",
+      "ACMR",
+      "VECO"
+     ]
+    },
+    {
+     "name": "장비 부품·소재",
+     "codes": [
+      "ENTG",
+      "MKSI",
+      "AEIS",
+      "UCTT",
+      "ICHR",
+      "AXTI"
+     ]
+    }
+   ],
+   "kw": [
+    "wafer fab equipment",
+    "semicap"
+   ],
+   "color": "#FF7A45"
+  },
+  {
+   "id": "foundry",
+   "name": "파운드리·후공정",
+   "desc": "칩을 대신 만들고 포장하는 회사",
+   "chain": [
+    {
+     "name": "파운드리",
+     "codes": [
+      "TSM",
+      "INTC",
+      "GFS",
+      "UMC",
+      "TSEM"
+     ]
+    },
+    {
+     "name": "후공정·포장",
+     "codes": [
+      "AMKR",
+      "ASX"
+     ]
+    },
+    {
+     "name": "칩 설계 도구",
+     "codes": [
+      "SNPS",
+      "CDNS",
+      "PDFS"
+     ]
+    }
+   ],
+   "kw": [
+    "foundry",
+    "advanced packaging"
+   ],
+   "color": "#2FD9C4"
+  },
+  {
+   "id": "analog",
+   "name": "아날로그·전력 반도체",
+   "desc": "자동차·공장·전원에 들어가는 반도체",
+   "chain": [
+    {
+     "name": "종합 아날로그",
+     "codes": [
+      "TXN",
+      "ADI",
+      "MCHP",
+      "NXPI",
+      "ON"
+     ]
+    },
+    {
+     "name": "전원 칩",
+     "codes": [
+      "MPWR",
+      "POWI",
+      "VICR",
+      "AOSL",
+      "NVTS",
+      "WOLF"
+     ]
+    },
+    {
+     "name": "중소형 아날로그·연결",
+     "codes": [
+      "SLAB",
+      "SITM",
+      "LSCC",
+      "DIOD",
+      "VSH",
+      "ALGM",
+      "SMTC",
+      "MXL"
+     ]
+    }
+   ],
+   "kw": [
+    "analog chip",
+    "power semiconductor"
+   ],
+   "color": "#FF5F8F"
+  },
+  {
+   "id": "optical",
+   "name": "광통신",
+   "desc": "데이터센터 안팎을 빛으로 잇는 부품과 장비",
+   "chain": [
+    {
+     "name": "레이저·광모듈",
+     "codes": [
+      "COHR",
+      "LITE",
+      "AAOI",
+      "FN",
+      "AXTI",
+      "POET"
+     ]
+    },
+    {
+     "name": "광섬유·케이블",
+     "codes": [
+      "GLW",
+      "BELFA"
+     ]
+    },
+    {
+     "name": "전송 장비",
+     "codes": [
+      "CIEN",
+      "NOK",
+      "VIAV"
+     ]
+    },
+    {
+     "name": "연결 칩",
+     "codes": [
+      "MTSI",
+      "CRDO",
+      "SMTC",
+      "MXL",
+      "MRVL"
+     ]
+    }
+   ],
+   "kw": [
+    "optical",
+    "co-packaged optics",
+    "transceiver"
+   ],
+   "color": "#8BD450"
+  },
+  {
+   "id": "server",
+   "name": "AI 서버·네트워크",
+   "desc": "AI 서버와 데이터센터 연결 장비",
+   "chain": [
+    {
+     "name": "서버 완제품",
+     "codes": [
+      "DELL",
+      "SMCI",
+      "HPE"
+     ]
+    },
+    {
+     "name": "위탁 생산",
+     "codes": [
+      "CLS",
+      "FLEX",
+      "JBL",
+      "SANM",
+      "BHE"
+     ]
+    },
+    {
+     "name": "기판·커넥터",
+     "codes": [
+      "TTMI",
+      "APH",
+      "TEL",
+      "LFUS"
+     ]
+    },
+    {
+     "name": "스위치·라우터",
+     "codes": [
+      "ANET",
+      "CSCO",
+      "EXTR",
+      "FFIV"
+     ]
+    },
+    {
+     "name": "통신·케이블망 장비",
+     "codes": [
+      "CALX",
+      "HLIT",
+      "VIAV",
+      "ADTN",
+      "DGII"
+     ]
+    },
+    {
+     "name": "무선·안테나",
+     "codes": [
+      "UI",
+      "ERIC",
+      "NOK"
+     ]
+    }
+   ],
+   "kw": [
+    "AI server",
+    "ethernet switching",
+    "networking"
+   ],
+   "color": "#FFB020"
+  },
+  {
+   "id": "neocloud",
+   "name": "AI 클라우드·코인 채굴 전환",
+   "desc": "GPU를 빌려주는 신생 클라우드와 데이터센터로 바뀌는 채굴 회사",
+   "chain": [
+    {
+     "name": "GPU 클라우드",
+     "codes": [
+      "CRWV",
+      "NBIS",
+      "ORCL",
+      "DOCN"
+     ]
+    },
+    {
+     "name": "채굴장 → 데이터센터",
+     "codes": [
+      "IREN",
+      "CIFR",
+      "WULF",
+      "CORZ",
+      "APLD",
+      "HUT"
+     ]
+    },
+    {
+     "name": "데이터센터 개발",
+     "codes": [
+      "GLXY",
+      "DGXX",
+      "BTDR"
+     ]
+    }
+   ],
+   "kw": [
+    "neocloud",
+    "AI data center lease"
+   ],
+   "color": "#38C6F4"
+  },
+  {
+   "id": "bigtech",
+   "name": "빅테크·AI 모델",
+   "desc": "AI에 가장 많이 쓰는 초대형 기술주",
+   "chain": [
+    {
+     "name": "클라우드 3사",
+     "codes": [
+      "MSFT",
+      "AMZN",
+      "GOOGL"
+     ]
+    },
+    {
+     "name": "소비자 플랫폼",
+     "codes": [
+      "META",
+      "AAPL",
+      "TSLA",
+      "NFLX"
+     ]
+    }
+   ],
+   "kw": [
+    "hyperscaler",
+    "AI capex"
+   ],
+   "color": "#FF4D59"
+  },
+  {
+   "id": "quantum",
+   "name": "양자컴퓨터",
+   "desc": "양자컴퓨터를 만드는 중소형주",
+   "chain": [
+    {
+     "name": "하드웨어",
+     "codes": [
+      "IONQ",
+      "RGTI",
+      "QBTS",
+      "QUBT",
+      "INFQ"
+     ]
+    },
+    {
+     "name": "양자 보안",
+     "codes": [
+      "ARQQ",
+      "LAES"
+     ]
+    }
+   ],
+   "kw": [
+    "quantum computing"
+   ],
+   "color": "#3FC48A"
+  },
+  {
+   "id": "dcpower",
+   "name": "데이터센터 전력·냉각",
+   "desc": "데이터센터에 전기를 넣고 식히는 설비",
+   "chain": [
+    {
+     "name": "전력 설비",
+     "codes": [
+      "ETN",
+      "VRT",
+      "GEV",
+      "HUBB",
+      "POWL",
+      "NVT"
+     ]
+    },
+    {
+     "name": "냉각",
+     "codes": [
+      "MOD",
+      "TT",
+      "JCI",
+      "CARR",
+      "AAON"
+     ]
+    },
+    {
+     "name": "전원 부품",
+     "codes": [
+      "AEIS",
+      "VICR",
+      "BELFA",
+      "FPS"
+     ]
+    },
+    {
+     "name": "전력망 부품·전선",
+     "codes": [
+      "AMSC",
+      "PLPC",
+      "AZZ"
+     ]
+    }
+   ],
+   "kw": [
+    "data center power",
+    "liquid cooling"
+   ],
+   "color": "#F0E05A"
+  },
+  {
+   "id": "onsite",
+   "name": "연료전지·현장 발전",
+   "desc": "전력망을 기다리지 않고 현장에서 전기를 만드는 설비",
+   "chain": [
+    {
+     "name": "연료전지",
+     "codes": [
+      "BE",
+      "FCEL",
+      "PLUG",
+      "BLDP"
+     ]
+    },
+    {
+     "name": "엔진·발전기",
+     "codes": [
+      "CMI",
+      "GNRC"
+     ]
+    },
+    {
+     "name": "이동식 발전 서비스",
+     "codes": [
+      "SEI",
+      "PUMP",
+      "LBRT"
+     ]
+    }
+   ],
+   "kw": [
+    "fuel cell",
+    "behind-the-meter power"
+   ],
+   "color": "#5B8CFF"
+  },
+  {
+   "id": "nuclear",
+   "name": "원전·우라늄",
+   "desc": "원자력 발전과 소형 원자로, 우라늄",
+   "chain": [
+    {
+     "name": "소형 원자로(SMR)",
+     "codes": [
+      "OKLO",
+      "SMR",
+      "NNE",
+      "BWXT"
+     ]
+    },
+    {
+     "name": "우라늄 채굴",
+     "codes": [
+      "CCJ",
+      "UEC",
+      "UUUU",
+      "DNN",
+      "NXE",
+      "URG"
+     ]
+    },
+    {
+     "name": "농축·연료",
+     "codes": [
+      "LEU",
+      "ASPI",
+      "LTBR"
+     ]
+    },
+    {
+     "name": "원전 보유 발전사",
+     "codes": [
+      "CEG",
+      "VST",
+      "TLN"
+     ]
+    }
+   ],
+   "kw": [
+    "nuclear",
+    "SMR",
+    "uranium"
+   ],
+   "color": "#FF9A5C"
+  },
+  {
+   "id": "ipp",
+   "name": "독립 발전사",
+   "desc": "전기를 시장 가격에 파는 발전 회사",
+   "chain": [
+    {
+     "name": "발전사",
+     "codes": [
+      "VST",
+      "CEG",
+      "NRG",
+      "TLN"
+     ]
+    },
+    {
+     "name": "신재생·천연가스 발전",
+     "codes": [
+      "CWEN",
+      "ORA"
+     ]
+    }
+   ],
+   "kw": [
+    "power producer",
+    "PJM"
+   ],
+   "color": "#19B8A6"
+  },
+  {
+   "id": "utility",
+   "name": "유틸리티·리츠",
+   "desc": "금리가 내리면 유리한 배당주",
+   "chain": [
+    {
+     "name": "대형",
+     "codes": [
+      "NEE",
+      "SO",
+      "DUK",
+      "AEP",
+      "D",
+      "EXC",
+      "SRE",
+      "XEL"
+     ]
+    },
+    {
+     "name": "중형",
+     "codes": [
+      "ETR",
+      "PEG",
+      "ED",
+      "PCG",
+      "WEC",
+      "DTE",
+      "PPL",
+      "FE",
+      "AEE",
+      "CMS"
+     ]
+    },
+    {
+     "name": "물류·창고",
+     "codes": [
+      "PLD",
+      "PSA",
+      "EXR"
+     ]
+    },
+    {
+     "name": "소매·사무실",
+     "codes": [
+      "SPG",
+      "O",
+      "KIM",
+      "BXP",
+      "VNO",
+      "SLG"
+     ]
+    },
+    {
+     "name": "주거·요양",
+     "codes": [
+      "WELL",
+      "VTR",
+      "INVH"
+     ]
+    }
+   ],
+   "kw": [
+    "utilities",
+    "REIT",
+    "interest rates"
+   ],
+   "color": "#F2789F"
+  },
+  {
+   "id": "solar",
+   "name": "태양광",
+   "desc": "태양광 패널·인버터·설치",
+   "chain": [
+    {
+     "name": "패널",
+     "codes": [
+      "FSLR",
+      "CSIQ",
+      "JKS",
+      "TE"
+     ]
+    },
+    {
+     "name": "인버터·추적기",
+     "codes": [
+      "ENPH",
+      "SEDG",
+      "NXT",
+      "ARRY",
+      "SHLS"
+     ]
+    },
+    {
+     "name": "가정용 설치",
+     "codes": [
+      "RUN"
+     ]
+    }
+   ],
+   "kw": [
+    "solar"
+   ],
+   "color": "#B4D94C"
+  },
+  {
+   "id": "storage",
+   "name": "전력 저장장치·배터리",
+   "desc": "전기를 담아 두는 배터리와 소재",
+   "chain": [
+    {
+     "name": "저장장치 시스템",
+     "codes": [
+      "FLNC",
+      "EOSE",
+      "STEM"
+     ]
+    },
+    {
+     "name": "배터리",
+     "codes": [
+      "ENVX",
+      "QS",
+      "AMPX",
+      "ENS",
+      "SLDP"
+     ]
+    },
+    {
+     "name": "리튬",
+     "codes": [
+      "ALB",
+      "SQM",
+      "LAC",
+      "SGML",
+      "LAR"
+     ]
+    }
+   ],
+   "kw": [
+    "energy storage",
+    "battery",
+    "lithium"
+   ],
+   "color": "#FFD23F"
+  },
+  {
+   "id": "gridbuild",
+   "name": "전력망·데이터센터 건설",
+   "desc": "송전선과 데이터센터를 짓는 건설사",
+   "chain": [
+    {
+     "name": "전기·송전 공사",
+     "codes": [
+      "PWR",
+      "MTZ",
+      "MYRG",
+      "PRIM",
+      "DY"
+     ]
+    },
+    {
+     "name": "설비·기계 공사",
+     "codes": [
+      "EME",
+      "FIX",
+      "IESC",
+      "LMB"
+     ]
+    },
+    {
+     "name": "종합 건설·설계",
+     "codes": [
+      "J",
+      "FLR",
+      "ACM",
+      "STRL",
+      "AGX"
+     ]
+    }
+   ],
+   "kw": [
+    "grid construction",
+    "data center construction"
+   ],
+   "color": "#2F9BFF"
+  },
+  {
+   "id": "space",
+   "name": "우주",
+   "desc": "로켓·위성·우주 통신",
+   "chain": [
+    {
+     "name": "발사체·우주선",
+     "codes": [
+      "RKLB",
+      "LUNR",
+      "FLY",
+      "SPCX",
+      "VOYG"
+     ]
+    },
+    {
+     "name": "위성 통신",
+     "codes": [
+      "ASTS",
+      "VSAT",
+      "GSAT",
+      "ECHO"
+     ]
+    },
+    {
+     "name": "위성 영상·부품",
+     "codes": [
+      "PL",
+      "BKSY",
+      "RDW",
+      "SPIR",
+      "KRMN"
+     ]
+    }
+   ],
+   "kw": [
+    "space",
+    "satellite",
+    "launch"
+   ],
+   "color": "#FF7A45"
+  },
+  {
+   "id": "drone",
+   "name": "드론·방산 신기술",
+   "desc": "무인기와 신형 방산 전자",
+   "chain": [
+    {
+     "name": "드론",
+     "codes": [
+      "AVAV",
+      "KTOS",
+      "ONDS",
+      "RCAT",
+      "UMAC",
+      "DPRO",
+      "AIRO"
+     ]
+    },
+    {
+     "name": "방산 전자·소프트웨어",
+     "codes": [
+      "MRCY",
+      "BBAI",
+      "AVEX",
+      "DRS"
+     ]
+    },
+    {
+     "name": "드론 방어·레이저",
+     "codes": [
+      "LPTH",
+      "OUST"
+     ]
+    }
+   ],
+   "kw": [
+    "drone",
+    "counter-drone"
+   ],
+   "color": "#2FD9C4"
+  },
+  {
+   "id": "defense",
+   "name": "방산 대형주",
+   "desc": "전투기·미사일·함정을 만드는 큰 회사",
+   "chain": [
+    {
+     "name": "종합 방산",
+     "codes": [
+      "LMT",
+      "RTX",
+      "NOC",
+      "GD",
+      "LHX"
+     ]
+    },
+    {
+     "name": "함정",
+     "codes": [
+      "HII"
+     ]
+    },
+    {
+     "name": "서비스·부품",
+     "codes": [
+      "LDOS",
+      "BAH",
+      "CACI",
+      "SAIC",
+      "CW"
+     ]
+    }
+   ],
+   "kw": [
+    "defense budget"
+   ],
+   "color": "#FF5F8F"
+  },
+  {
+   "id": "aero",
+   "name": "항공기 부품·엔진",
+   "desc": "민항기 엔진과 부품, 정비",
+   "chain": [
+    {
+     "name": "엔진·기체",
+     "codes": [
+      "GE",
+      "BA",
+      "RTX",
+      "HWM"
+     ]
+    },
+    {
+     "name": "부품",
+     "codes": [
+      "TDG",
+      "HEI",
+      "LOAR",
+      "ATI",
+      "CRS",
+      "ATRO"
+     ]
+    },
+    {
+     "name": "정비·임대",
+     "codes": [
+      "FTAI",
+      "AER",
+      "VSEC",
+      "AIR"
+     ]
+    }
+   ],
+   "kw": [
+    "aerospace aftermarket"
+   ],
+   "color": "#8BD450"
+  },
+  {
+   "id": "evtol",
+   "name": "하늘을 나는 택시",
+   "desc": "전기 수직이착륙기",
+   "chain": [
+    {
+     "name": "기체",
+     "codes": [
+      "JOBY",
+      "ACHR",
+      "EVTL",
+      "EH",
+      "BETA"
+     ]
+    },
+    {
+     "name": "운항",
+     "codes": [
+      "SRTA"
+     ]
+    }
+   ],
+   "kw": [
+    "eVTOL",
+    "air taxi"
+   ],
+   "color": "#FFB020"
+  },
+  {
+   "id": "robot",
+   "name": "로봇·자율주행",
+   "desc": "사람 대신 움직이는 기계와 부품",
+   "chain": [
+    {
+     "name": "로봇",
+     "codes": [
+      "ISRG",
+      "SYM",
+      "SERV",
+      "RR",
+      "TER",
+      "PRCT"
+     ]
+    },
+    {
+     "name": "자율주행",
+     "codes": [
+      "MBLY",
+      "AUR",
+      "PONY",
+      "WRD"
+     ]
+    },
+    {
+     "name": "센서·부품",
+     "codes": [
+      "OUST",
+      "CGNX",
+      "ROK",
+      "ZBRA",
+      "NOVT",
+      "ALNT"
+     ]
+    }
+   ],
+   "kw": [
+    "humanoid",
+    "robotaxi"
+   ],
+   "color": "#38C6F4"
+  },
+  {
+   "id": "security",
+   "name": "사이버보안",
+   "desc": "해킹을 막는 소프트웨어",
+   "chain": [
+    {
+     "name": "종합 보안",
+     "codes": [
+      "PANW",
+      "CRWD",
+      "FTNT",
+      "ZS"
+     ]
+    },
+    {
+     "name": "신원·접근 관리",
+     "codes": [
+      "OKTA",
+      "SAIL"
+     ]
+    },
+    {
+     "name": "클라우드·데이터 보안",
+     "codes": [
+      "S",
+      "RBRK",
+      "NET",
+      "VRNS",
+      "TENB",
+      "QLYS",
+      "CHKP"
+     ]
+    }
+   ],
+   "kw": [
+    "cybersecurity"
+   ],
+   "color": "#FF4D59"
+  },
+  {
+   "id": "datasw",
+   "name": "데이터·인프라 소프트웨어",
+   "desc": "데이터를 쌓고 다루고 감시하는 소프트웨어",
+   "chain": [
+    {
+     "name": "데이터베이스·창고",
+     "codes": [
+      "SNOW",
+      "MDB",
+      "ESTC",
+      "ORCL"
+     ]
+    },
+    {
+     "name": "감시·운영",
+     "codes": [
+      "DDOG",
+      "DT",
+      "NET"
+     ]
+    },
+    {
+     "name": "개발·통합",
+     "codes": [
+      "GTLB",
+      "FROG",
+      "TWLO",
+      "DOCN",
+      "NTNX"
+     ]
+    }
+   ],
+   "kw": [
+    "data platform",
+    "observability"
+   ],
+   "color": "#3FC48A"
+  },
+  {
+   "id": "aisw",
+   "name": "AI 응용 소프트웨어",
+   "desc": "AI를 앞세운 소프트웨어",
+   "chain": [
+    {
+     "name": "AI 플랫폼",
+     "codes": [
+      "PLTR",
+      "AI",
+      "BBAI",
+      "SOUN",
+      "PATH",
+      "TEM"
+     ]
+    },
+    {
+     "name": "광고 AI",
+     "codes": [
+      "APP",
+      "ZETA"
+     ]
+    },
+    {
+     "name": "음성·에이전트",
+     "codes": [
+      "INOD",
+      "FIVN"
+     ]
+    }
+   ],
+   "kw": [
+    "AI software",
+    "AI agent"
+   ],
+   "color": "#F0E05A"
+  },
+  {
+   "id": "saas",
+   "name": "기업용 소프트웨어·IT 서비스",
+   "desc": "회사가 매달 돈 내고 쓰는 소프트웨어와 전산 대행",
+   "chain": [
+    {
+     "name": "대형",
+     "codes": [
+      "CRM",
+      "NOW",
+      "ADBE",
+      "INTU",
+      "WDAY",
+      "SAP"
+     ]
+    },
+    {
+     "name": "업무 도구",
+     "codes": [
+      "TEAM",
+      "HUBS",
+      "DOCU",
+      "BOX",
+      "MNDY",
+      "FRSH"
+     ]
+    },
+    {
+     "name": "산업별 소프트웨어",
+     "codes": [
+      "VEEV",
+      "GWRE",
+      "TYL",
+      "PCOR",
+      "TOST",
+      "IOT"
+     ]
+    },
+    {
+     "name": "설계 소프트웨어",
+     "codes": [
+      "ADSK",
+      "PTC",
+      "BSY"
+     ]
+    },
+    {
+     "name": "컨설팅",
+     "codes": [
+      "ACN",
+      "CTSH",
+      "IBM",
+      "EPAM",
+      "INFY",
+      "GLOB"
+     ]
+    },
+    {
+     "name": "장비 유통·운영",
+     "codes": [
+      "CDW",
+      "IT",
+      "KD",
+      "DXC"
+     ]
+    }
+   ],
+   "kw": [
+    "SaaS",
+    "enterprise software",
+    "IT services"
+   ],
+   "color": "#5B8CFF"
+  },
+  {
+   "id": "adtech",
+   "name": "광고·소셜",
+   "desc": "온라인 광고와 소셜 미디어",
+   "chain": [
+    {
+     "name": "소셜",
+     "codes": [
+      "META",
+      "PINS",
+      "SNAP",
+      "RDDT"
+     ]
+    },
+    {
+     "name": "광고 기술",
+     "codes": [
+      "TTD",
+      "APP",
+      "MGNI",
+      "PUBM",
+      "ZETA",
+      "CRTO"
+     ]
+    },
+    {
+     "name": "광고 대행",
+     "codes": [
+      "OMC",
+      "WPP"
+     ]
+    }
+   ],
+   "kw": [
+    "digital advertising"
+   ],
+   "color": "#FF9A5C"
+  },
+  {
+   "id": "ecom",
+   "name": "전자상거래",
+   "desc": "온라인 쇼핑과 배달",
+   "chain": [
+    {
+     "name": "종합 쇼핑",
+     "codes": [
+      "AMZN",
+      "EBAY",
+      "MELI",
+      "SE",
+      "CPNG"
+     ]
+    },
+    {
+     "name": "전문 쇼핑",
+     "codes": [
+      "ETSY",
+      "W",
+      "CHWY",
+      "RVLV",
+      "REAL"
+     ]
+    },
+    {
+     "name": "배달·판매 도구",
+     "codes": [
+      "DASH",
+      "SHOP",
+      "CART",
+      "UBER"
+     ]
+    }
+   ],
+   "kw": [
+    "e-commerce"
+   ],
+   "color": "#19B8A6"
+  },
+  {
+   "id": "china",
+   "name": "중국 인터넷",
+   "desc": "미국에 상장된 중국 기술주",
+   "chain": [
+    {
+     "name": "쇼핑·플랫폼",
+     "codes": [
+      "BABA",
+      "PDD",
+      "JD",
+      "VIPS"
+     ]
+    },
+    {
+     "name": "검색·콘텐츠·AI",
+     "codes": [
+      "BIDU",
+      "BILI",
+      "NTES",
+      "TME",
+      "KC"
+     ]
+    },
+    {
+     "name": "여행·부동산",
+     "codes": [
+      "TCOM",
+      "BEKE"
+     ]
+    }
+   ],
+   "kw": [
+    "China tech"
+   ],
+   "color": "#F2789F"
+  },
+  {
+   "id": "game",
+   "name": "게임·스트리밍",
+   "desc": "게임과 영상·음악 구독",
+   "chain": [
+    {
+     "name": "게임",
+     "codes": [
+      "TTWO",
+      "RBLX",
+      "U",
+      "PLTK"
+     ]
+    },
+    {
+     "name": "영상·음악",
+     "codes": [
+      "NFLX",
+      "DIS",
+      "SPOT"
+     ]
+    },
+    {
+     "name": "공연·스포츠",
+     "codes": [
+      "LYV",
+      "TKO",
+      "MSGE"
+     ]
+    }
+   ],
+   "kw": [
+    "streaming",
+    "video games"
+   ],
+   "color": "#B4D94C"
+  },
+  {
+   "id": "crypto",
+   "name": "코인",
+   "desc": "비트코인과 함께 움직이는 회사",
+   "chain": [
+    {
+     "name": "거래소·중개",
+     "codes": [
+      "COIN",
+      "HOOD",
+      "GLXY",
+      "BLSH"
+     ]
+    },
+    {
+     "name": "코인 보유 회사",
+     "codes": [
+      "MSTR",
+      "BMNR",
+      "SBET"
+     ]
+    },
+    {
+     "name": "채굴",
+     "codes": [
+      "MARA",
+      "RIOT",
+      "CLSK",
+      "HUT"
+     ]
+    },
+    {
+     "name": "스테이블코인",
+     "codes": [
+      "CRCL"
+     ]
+    }
+   ],
+   "kw": [
+    "bitcoin",
+    "crypto"
+   ],
+   "color": "#FFD23F"
+  },
+  {
+   "id": "fintech",
+   "name": "핀테크·결제",
+   "desc": "돈을 빌려주고 옮기는 신생 금융",
+   "chain": [
+    {
+     "name": "온라인 대출",
+     "codes": [
+      "SOFI",
+      "AFRM",
+      "UPST",
+      "SEZL"
+     ]
+    },
+    {
+     "name": "결제·송금",
+     "codes": [
+      "PYPL",
+      "XYZ",
+      "FISV",
+      "GPN",
+      "FOUR",
+      "TOST"
+     ]
+    },
+    {
+     "name": "해외·중개",
+     "codes": [
+      "NU",
+      "HOOD"
+     ]
+    }
+   ],
+   "kw": [
+    "fintech"
+   ],
+   "color": "#2F9BFF"
+  },
+  {
+   "id": "bank",
+   "name": "은행",
+   "desc": "투자은행과 지역 은행",
+   "chain": [
+    {
+     "name": "종합 은행",
+     "codes": [
+      "JPM",
+      "BAC",
+      "C",
+      "WFC"
+     ]
+    },
+    {
+     "name": "투자은행·증권",
+     "codes": [
+      "GS",
+      "MS",
+      "SCHW",
+      "EVR",
+      "LAZ",
+      "JEF",
+      "PIPR"
+     ]
+    },
+    {
+     "name": "중대형",
+     "codes": [
+      "USB",
+      "PNC",
+      "TFC",
+      "FITB",
+      "HBAN",
+      "MTB",
+      "RF",
+      "KEY",
+      "CFG"
+     ]
+    },
+    {
+     "name": "중소형",
+     "codes": [
+      "ZION",
+      "WAL",
+      "EWBC",
+      "FLG",
+      "BANC"
+     ]
+    }
+   ],
+   "kw": [
+    "investment banking",
+    "regional banks"
+   ],
+   "color": "#FF7A45"
+  },
+  {
+   "id": "alt",
+   "name": "사모·자산운용",
+   "desc": "사모펀드·대출펀드와 자산운용사",
+   "chain": [
+    {
+     "name": "사모·대출",
+     "codes": [
+      "BX",
+      "KKR",
+      "APO",
+      "ARES",
+      "CG",
+      "OWL",
+      "TPG"
+     ]
+    },
+    {
+     "name": "자산운용",
+     "codes": [
+      "BLK",
+      "TROW",
+      "IVZ",
+      "BEN"
+     ]
+    }
+   ],
+   "kw": [
+    "private credit"
+   ],
+   "color": "#2FD9C4"
+  },
+  {
+   "id": "insure",
+   "name": "보험",
+   "desc": "손해보험·보험 중개",
+   "chain": [
+    {
+     "name": "손해보험",
+     "codes": [
+      "PGR",
+      "ALL",
+      "TRV",
+      "CB",
+      "HIG",
+      "WRB"
+     ]
+    },
+    {
+     "name": "중개",
+     "codes": [
+      "AON",
+      "AJG",
+      "MRSH",
+      "WTW",
+      "BRO"
+     ]
+    },
+    {
+     "name": "온라인 보험",
+     "codes": [
+      "LMND",
+      "ROOT"
+     ]
+    }
+   ],
+   "kw": [
+    "insurance"
+   ],
+   "color": "#FF5F8F"
+  },
+  {
+   "id": "obesity",
+   "name": "비만약",
+   "desc": "GLP-1 비만·당뇨 치료제",
+   "chain": [
+    {
+     "name": "선두",
+     "codes": [
+      "LLY",
+      "NVO"
+     ]
+    },
+    {
+     "name": "도전자",
+     "codes": [
+      "AMGN",
+      "PFE",
+      "VKTX",
+      "GPCR",
+      "ALT"
+     ]
+    },
+    {
+     "name": "위탁 생산·원격 처방",
+     "codes": [
+      "WST",
+      "HIMS",
+      "LFMD"
+     ]
+    }
+   ],
+   "kw": [
+    "GLP-1",
+    "obesity drug"
+   ],
+   "color": "#8BD450"
+  },
+  {
+   "id": "biotech",
+   "name": "대형 제약·바이오",
+   "desc": "약을 이미 팔고 있는 큰 제약·바이오",
+   "chain": [
+    {
+     "name": "대형",
+     "codes": [
+      "VRTX",
+      "REGN",
+      "GILD",
+      "AMGN",
+      "BIIB"
+     ]
+    },
+    {
+     "name": "중형",
+     "codes": [
+      "INCY",
+      "ALNY",
+      "BMRN",
+      "EXEL",
+      "NBIX",
+      "ARGX"
+     ]
+    },
+    {
+     "name": "백신",
+     "codes": [
+      "MRNA",
+      "BNTX",
+      "NVAX"
+     ]
+    },
+    {
+     "name": "미국",
+     "codes": [
+      "JNJ",
+      "MRK",
+      "PFE",
+      "ABBV",
+      "BMY"
+     ]
+    },
+    {
+     "name": "유럽",
+     "codes": [
+      "AZN",
+      "NVS",
+      "GSK",
+      "SNY"
+     ]
+    }
+   ],
+   "kw": [
+    "biotech",
+    "pharma"
+   ],
+   "color": "#FFB020"
+  },
+  {
+   "id": "genedit",
+   "name": "유전자 편집·AI 신약",
+   "desc": "유전자를 고치거나 AI로 약을 찾는 중소형 바이오",
+   "chain": [
+    {
+     "name": "유전자 편집",
+     "codes": [
+      "CRSP",
+      "NTLA",
+      "BEAM",
+      "EDIT"
+     ]
+    },
+    {
+     "name": "AI 신약",
+     "codes": [
+      "RXRX",
+      "SDGR",
+      "ABSI",
+      "TEM"
+     ]
+    },
+    {
+     "name": "유전체 분석",
+     "codes": [
+      "TWST",
+      "ILMN",
+      "PACB",
+      "CDNA"
+     ]
+    }
+   ],
+   "kw": [
+    "gene editing",
+    "AI drug discovery"
+   ],
+   "color": "#38C6F4"
+  },
+  {
+   "id": "medtech",
+   "name": "의료기기·연구 장비",
+   "desc": "수술 기기와 신약 연구 장비",
+   "chain": [
+    {
+     "name": "수술·심장",
+     "codes": [
+      "ISRG",
+      "BSX",
+      "EW",
+      "MDT",
+      "ABT",
+      "SYK"
+     ]
+    },
+    {
+     "name": "당뇨·수면",
+     "codes": [
+      "DXCM",
+      "PODD",
+      "RMD",
+      "TNDM"
+     ]
+    },
+    {
+     "name": "중소형",
+     "codes": [
+      "TMDX",
+      "PEN",
+      "GKOS",
+      "IRTC",
+      "PRCT",
+      "AXGN"
+     ]
+    },
+    {
+     "name": "장비",
+     "codes": [
+      "TMO",
+      "DHR",
+      "A",
+      "WAT",
+      "RVTY",
+      "MTD"
+     ]
+    },
+    {
+     "name": "위탁 연구·생산",
+     "codes": [
+      "IQV",
+      "CRL",
+      "ICLR",
+      "MEDP"
+     ]
+    },
+    {
+     "name": "유전체 장비",
+     "codes": [
+      "ILMN",
+      "TXG"
+     ]
+    }
+   ],
+   "kw": [
+    "medical devices",
+    "life science tools"
+   ],
+   "color": "#FF4D59"
+  },
+  {
+   "id": "managed",
+   "name": "건강보험·병원",
+   "desc": "민간 건강보험과 병원",
+   "chain": [
+    {
+     "name": "보험",
+     "codes": [
+      "UNH",
+      "ELV",
+      "CI",
+      "HUM",
+      "CNC",
+      "MOH",
+      "OSCR",
+      "CVS"
+     ]
+    },
+    {
+     "name": "병원·진료",
+     "codes": [
+      "HCA",
+      "THC",
+      "UHS",
+      "DVA",
+      "CYH"
+     ]
+    }
+   ],
+   "kw": [
+    "Medicare Advantage"
+   ],
+   "color": "#3FC48A"
+  },
+  {
+   "id": "builder",
+   "name": "주택건설·주택 금융",
+   "desc": "집을 짓고, 사고팔고, 대출하는 회사",
+   "chain": [
+    {
+     "name": "건설사",
+     "codes": [
+      "DHI",
+      "LEN",
+      "PHM",
+      "NVR",
+      "TOL",
+      "KBH",
+      "LGIH"
+     ]
+    },
+    {
+     "name": "자재·유통",
+     "codes": [
+      "BLDR",
+      "MAS",
+      "OC",
+      "TREX",
+      "FBIN",
+      "QXO"
+     ]
+    },
+    {
+     "name": "집 관련 소매",
+     "codes": [
+      "HD",
+      "LOW",
+      "FND"
+     ]
+    },
+    {
+     "name": "대출",
+     "codes": [
+      "RKT",
+      "UWMC",
+      "LDI"
+     ]
+    },
+    {
+     "name": "중개·플랫폼",
+     "codes": [
+      "Z",
+      "OPEN",
+      "COMP"
+     ]
+    }
+   ],
+   "kw": [
+    "homebuilder",
+    "mortgage rate",
+    "mortgage"
+   ],
+   "color": "#F0E05A"
+  },
+  {
+   "id": "casino",
+   "name": "카지노·스포츠 베팅",
+   "desc": "카지노와 온라인 베팅",
+   "chain": [
+    {
+     "name": "카지노",
+     "codes": [
+      "LVS",
+      "WYNN",
+      "MGM",
+      "CZR"
+     ]
+    },
+    {
+     "name": "온라인 베팅",
+     "codes": [
+      "DKNG",
+      "FLUT",
+      "PENN",
+      "RSI"
+     ]
+    },
+    {
+     "name": "지역 카지노·장비",
+     "codes": [
+      "BYD",
+      "CHDN"
+     ]
+    }
+   ],
+   "kw": [
+    "Macau",
+    "sports betting"
+   ],
+   "color": "#5B8CFF"
+  },
+  {
+   "id": "travel",
+   "name": "여행·항공",
+   "desc": "여행 예약, 호텔, 크루즈, 항공사",
+   "chain": [
+    {
+     "name": "예약",
+     "codes": [
+      "BKNG",
+      "ABNB",
+      "EXPE",
+      "TRIP"
+     ]
+    },
+    {
+     "name": "호텔",
+     "codes": [
+      "MAR",
+      "HLT",
+      "H"
+     ]
+    },
+    {
+     "name": "크루즈",
+     "codes": [
+      "RCL",
+      "CCL",
+      "NCLH",
+      "VIK"
+     ]
+    },
+    {
+     "name": "대형",
+     "codes": [
+      "DAL",
+      "UAL",
+      "AAL",
+      "LUV"
+     ]
+    },
+    {
+     "name": "중소형",
+     "codes": [
+      "ALK",
+      "JBLU",
+      "RJET",
+      "SKYW",
+      "ULCC",
+      "ALGT"
+     ]
+    }
+   ],
+   "kw": [
+    "travel demand",
+    "airlines"
+   ],
+   "color": "#FF9A5C"
+  },
+  {
+   "id": "restaurant",
+   "name": "외식",
+   "desc": "햄버거·커피·치킨 체인",
+   "chain": [
+    {
+     "name": "대형 체인",
+     "codes": [
+      "MCD",
+      "SBUX",
+      "YUM",
+      "CMG",
+      "DPZ",
+      "QSR"
+     ]
+    },
+    {
+     "name": "성장 체인",
+     "codes": [
+      "CAVA",
+      "BROS",
+      "WING",
+      "SHAK",
+      "TXRH",
+      "SG",
+      "DRI"
+     ]
+    }
+   ],
+   "kw": [
+    "restaurants"
+   ],
+   "color": "#19B8A6"
+  },
+  {
+   "id": "apparel",
+   "name": "의류·신발·뷰티",
+   "desc": "브랜드 의류와 화장품",
+   "chain": [
+    {
+     "name": "신발·운동복",
+     "codes": [
+      "NKE",
+      "LULU",
+      "DECK",
+      "ONON",
+      "BIRK",
+      "UAA"
+     ]
+    },
+    {
+     "name": "의류 매장",
+     "codes": [
+      "ANF",
+      "AEO",
+      "URBN",
+      "GAP",
+      "VSXY",
+      "TPR",
+      "RL"
+     ]
+    },
+    {
+     "name": "화장품",
+     "codes": [
+      "EL",
+      "ELF",
+      "ULTA",
+      "COTY"
+     ]
+    }
+   ],
+   "kw": [
+    "apparel",
+    "beauty"
+   ],
+   "color": "#F2789F"
+  },
+  {
+   "id": "retail",
+   "name": "할인점·먹거리",
+   "desc": "경기를 덜 타는 생활 소비",
+   "chain": [
+    {
+     "name": "대형 할인점",
+     "codes": [
+      "WMT",
+      "COST",
+      "TGT",
+      "BJ"
+     ]
+    },
+    {
+     "name": "초저가",
+     "codes": [
+      "DG",
+      "DLTR",
+      "FIVE",
+      "OLLI",
+      "TJX",
+      "ROST",
+      "BURL"
+     ]
+    },
+    {
+     "name": "온라인 전환·화제주",
+     "codes": [
+      "GME",
+      "CVNA",
+      "CHWY",
+      "KSS",
+      "M"
+     ]
+    },
+    {
+     "name": "음료",
+     "codes": [
+      "KO",
+      "PEP",
+      "MNST",
+      "CELH",
+      "KDP"
+     ]
+    },
+    {
+     "name": "식품",
+     "codes": [
+      "MDLZ",
+      "GIS",
+      "KHC",
+      "HSY",
+      "TSN"
+     ]
+    },
+    {
+     "name": "담배",
+     "codes": [
+      "PM",
+      "MO",
+      "BTI"
+     ]
+    }
+   ],
+   "kw": [
+    "discount retail",
+    "consumer staples"
+   ],
+   "color": "#B4D94C"
+  },
+  {
+   "id": "ev",
+   "name": "전기차·자동차",
+   "desc": "완성차와 부품, 판매",
+   "chain": [
+    {
+     "name": "미국",
+     "codes": [
+      "TSLA",
+      "RIVN",
+      "LCID"
+     ]
+    },
+    {
+     "name": "중국",
+     "codes": [
+      "NIO",
+      "XPEV",
+      "LI"
+     ]
+    },
+    {
+     "name": "충전·부품",
+     "codes": [
+      "CHPT",
+      "EVGO",
+      "APTV",
+      "BWA"
+     ]
+    },
+    {
+     "name": "완성차",
+     "codes": [
+      "GM",
+      "F",
+      "STLA",
+      "TM"
+     ]
+    },
+    {
+     "name": "부품",
+     "codes": [
+      "LEA",
+      "MGA",
+      "VC"
+     ]
+    },
+    {
+     "name": "부품 유통·판매점",
+     "codes": [
+      "AZO",
+      "ORLY",
+      "KMX",
+      "AN",
+      "CVNA"
+     ]
+    }
+   ],
+   "kw": [
+    "EV",
+    "autos"
+   ],
+   "color": "#FFD23F"
+  },
+  {
+   "id": "transport",
+   "name": "트럭·철도·물류",
+   "desc": "화물 경기를 보여 주는 운송주",
+   "chain": [
+    {
+     "name": "트럭",
+     "codes": [
+      "ODFL",
+      "XPO",
+      "SAIA",
+      "JBHT",
+      "KNX",
+      "SNDR"
+     ]
+    },
+    {
+     "name": "철도",
+     "codes": [
+      "UNP",
+      "CSX",
+      "NSC"
+     ]
+    },
+    {
+     "name": "택배·중개",
+     "codes": [
+      "UPS",
+      "FDX",
+      "CHRW",
+      "EXPD",
+      "RXO"
+     ]
+    }
+   ],
+   "kw": [
+    "freight"
+   ],
+   "color": "#2F9BFF"
+  },
+  {
+   "id": "ship",
+   "name": "해운",
+   "desc": "벌크·유조·컨테이너선",
+   "chain": [
+    {
+     "name": "유조선",
+     "codes": [
+      "FRO",
+      "STNG",
+      "INSW",
+      "DHT",
+      "TNK"
+     ]
+    },
+    {
+     "name": "벌크",
+     "codes": [
+      "SBLK",
+      "GNK",
+      "PANL"
+     ]
+    },
+    {
+     "name": "컨테이너",
+     "codes": [
+      "ZIM",
+      "MATX",
+      "DAC"
+     ]
+    }
+   ],
+   "kw": [
+    "shipping rates"
+   ],
+   "color": "#FF7A45"
+  },
+  {
+   "id": "machine",
+   "name": "건설기계·산업재",
+   "desc": "공장과 공사 현장의 기계와 자재",
+   "chain": [
+    {
+     "name": "건설·농기계",
+     "codes": [
+      "CAT",
+      "DE",
+      "PCAR",
+      "AGCO",
+      "CNH",
+      "TEX",
+      "OSK"
+     ]
+    },
+    {
+     "name": "공장 자동화",
+     "codes": [
+      "ROK",
+      "EMR",
+      "HON",
+      "PH",
+      "DOV",
+      "ITW"
+     ]
+    },
+    {
+     "name": "임대",
+     "codes": [
+      "URI",
+      "HRI"
+     ]
+    },
+    {
+     "name": "골재·시멘트",
+     "codes": [
+      "VMC",
+      "MLM",
+      "CRH",
+      "EXP",
+      "AMRZ",
+      "CX"
+     ]
+    },
+    {
+     "name": "공사",
+     "codes": [
+      "STRL",
+      "GVA",
+      "ROAD",
+      "PRIM"
+     ]
+    }
+   ],
+   "kw": [
+    "industrial capex",
+    "infrastructure spending"
+   ],
+   "color": "#2FD9C4"
+  },
+  {
+   "id": "gold",
+   "name": "금·은",
+   "desc": "금·은·백금 채굴 회사",
+   "chain": [
+    {
+     "name": "대형",
+     "codes": [
+      "NEM",
+      "AEM",
+      "B",
+      "GFI",
+      "AU",
+      "KGC"
+     ]
+    },
+    {
+     "name": "중형",
+     "codes": [
+      "AGI",
+      "EGO",
+      "IAG",
+      "BTG",
+      "EQX"
+     ]
+    },
+    {
+     "name": "로열티",
+     "codes": [
+      "WPM",
+      "FNV",
+      "RGLD"
+     ]
+    },
+    {
+     "name": "은",
+     "codes": [
+      "PAAS",
+      "HL",
+      "CDE",
+      "AG",
+      "EXK",
+      "FSM",
+      "SVM"
+     ]
+    },
+    {
+     "name": "백금",
+     "codes": [
+      "SBSW"
+     ]
+    }
+   ],
+   "kw": [
+    "gold price",
+    "silver price"
+   ],
+   "color": "#FF5F8F"
+  },
+  {
+   "id": "copper",
+   "name": "구리·알루미늄·철강",
+   "desc": "산업에 쓰는 금속",
+   "chain": [
+    {
+     "name": "구리",
+     "codes": [
+      "FCX",
+      "SCCO",
+      "TECK",
+      "HBM",
+      "ERO",
+      "TGB",
+      "IE"
+     ]
+    },
+    {
+     "name": "알루미늄",
+     "codes": [
+      "AA",
+      "CENX",
+      "KALU",
+      "CSTM"
+     ]
+    },
+    {
+     "name": "종합 광산",
+     "codes": [
+      "BHP",
+      "RIO",
+      "VALE"
+     ]
+    },
+    {
+     "name": "전기로",
+     "codes": [
+      "NUE",
+      "STLD",
+      "CMC"
+     ]
+    },
+    {
+     "name": "고로·특수강",
+     "codes": [
+      "CLF",
+      "MT",
+      "TX",
+      "ATI"
+     ]
+    },
+    {
+     "name": "유통",
+     "codes": [
+      "RS",
+      "WS"
+     ]
+    }
+   ],
+   "kw": [
+    "copper price",
+    "steel tariff"
+   ],
+   "color": "#8BD450"
+  },
+  {
+   "id": "rare",
+   "name": "희토류·핵심 광물",
+   "desc": "미국이 자급하려는 희토류·안티모니·텅스텐",
+   "chain": [
+    {
+     "name": "희토류",
+     "codes": [
+      "MP",
+      "USAR",
+      "UUUU",
+      "CRML",
+      "NB"
+     ]
+    },
+    {
+     "name": "안티모니·텅스텐·흑연",
+     "codes": [
+      "UAMY",
+      "PPTA",
+      "ALM",
+      "NVX"
+     ]
+    },
+    {
+     "name": "심해·기타",
+     "codes": [
+      "TMC",
+      "IDR",
+      "TMQ"
+     ]
+    }
+   ],
+   "kw": [
+    "rare earth",
+    "critical minerals"
+   ],
+   "color": "#FFB020"
+  },
+  {
+   "id": "chem",
+   "name": "화학·비료",
+   "desc": "기초 화학과 비료",
+   "chain": [
+    {
+     "name": "화학",
+     "codes": [
+      "DOW",
+      "LYB",
+      "CE",
+      "EMN",
+      "OLN",
+      "WLK"
+     ]
+    },
+    {
+     "name": "산업가스·도료",
+     "codes": [
+      "LIN",
+      "APD",
+      "SHW",
+      "PPG"
+     ]
+    },
+    {
+     "name": "비료",
+     "codes": [
+      "CF",
+      "MOS",
+      "NTR",
+      "CTVA",
+      "ICL"
+     ]
+    }
+   ],
+   "kw": [
+    "chemicals",
+    "fertilizer"
+   ],
+   "color": "#38C6F4"
+  },
+  {
+   "id": "oil",
+   "name": "석유 생산·정유",
+   "desc": "기름을 캐고 정제하는 회사",
+   "chain": [
+    {
+     "name": "종합",
+     "codes": [
+      "XOM",
+      "CVX",
+      "COP",
+      "OXY"
+     ]
+    },
+    {
+     "name": "셰일",
+     "codes": [
+      "EOG",
+      "FANG",
+      "DVN",
+      "OVV",
+      "PR",
+      "APA"
+     ]
+    },
+    {
+     "name": "소형",
+     "codes": [
+      "MUR",
+      "CRGY",
+      "TALO",
+      "MGY",
+      "KOS"
+     ]
+    },
+    {
+     "name": "대형",
+     "codes": [
+      "VLO",
+      "MPC",
+      "PSX"
+     ]
+    },
+    {
+     "name": "중소형",
+     "codes": [
+      "DINO",
+      "PBF",
+      "DK",
+      "PARR",
+      "CVI"
+     ]
+    }
+   ],
+   "kw": [
+    "crude oil",
+    "crack spread"
+   ],
+   "color": "#FF4D59"
+  },
+  {
+   "id": "gas",
+   "name": "천연가스·LNG",
+   "desc": "천연가스 생산과 수출",
+   "chain": [
+    {
+     "name": "가스 생산",
+     "codes": [
+      "EQT",
+      "EXE",
+      "AR",
+      "RRC",
+      "CNX",
+      "CRK"
+     ]
+    },
+    {
+     "name": "LNG 수출",
+     "codes": [
+      "LNG",
+      "VG",
+      "NEXT",
+      "GLNG"
+     ]
+    },
+    {
+     "name": "수송관",
+     "codes": [
+      "WMB",
+      "KMI",
+      "TRGP",
+      "ET",
+      "OKE"
+     ]
+    }
+   ],
+   "kw": [
+    "natural gas",
+    "LNG"
+   ],
+   "color": "#3FC48A"
+  },
+  {
+   "id": "oilsvc",
+   "name": "유전 서비스·시추",
+   "desc": "시추와 유전 장비",
+   "chain": [
+    {
+     "name": "종합 서비스",
+     "codes": [
+      "SLB",
+      "HAL",
+      "BKR",
+      "FTI"
+     ]
+    },
+    {
+     "name": "시추선",
+     "codes": [
+      "RIG",
+      "NE"
+     ]
+    },
+    {
+     "name": "육상 시추·압력 펌프",
+     "codes": [
+      "PTEN",
+      "HP",
+      "LBRT",
+      "NOV",
+      "WHD"
+     ]
+    }
+   ],
+   "kw": [
+    "oilfield services"
+   ],
+   "color": "#F0E05A"
+  },
+  {
+   "id": "telecom",
+   "name": "통신·통신탑",
+   "desc": "통신사와 통신탑·데이터센터 리츠",
+   "chain": [
+    {
+     "name": "이동통신",
+     "codes": [
+      "T",
+      "VZ",
+      "TMUS"
+     ]
+    },
+    {
+     "name": "케이블·위성",
+     "codes": [
+      "CMCSA",
+      "CHTR",
+      "ECHO"
+     ]
+    },
+    {
+     "name": "지역·기업 회선",
+     "codes": [
+      "LUMN",
+      "TDS"
+     ]
+    },
+    {
+     "name": "데이터센터",
+     "codes": [
+      "EQIX",
+      "DLR",
+      "IRM"
+     ]
+    },
+    {
+     "name": "통신탑",
+     "codes": [
+      "AMT",
+      "CCI",
+      "SBAC"
+     ]
+    },
+    {
+     "name": "광·케이블",
+     "codes": [
+      "UNIT"
+     ]
+    }
+   ],
+   "kw": [
+    "telecom",
+    "data center REIT"
+   ],
+   "color": "#5B8CFF"
+  }
+ ],
+ "skip": [
+  "ASM",
+  "SATS"
+ ],
+ "names": {
+  "AAL": "아메리칸항공",
+  "AAON": "에이에이온",
+  "ABSI": "앱사이",
+  "ACHR": "아처 에비에이션",
+  "ACM": "에이컴",
+  "ADTN": "애드트란",
+  "AEM": "애그니코 이글",
+  "AEO": "아메리칸 이글",
+  "AER": "에어캡",
+  "AFRM": "어펌",
+  "AG": "퍼스트 마제스틱",
+  "AGCO": "애그코",
+  "AGI": "알라모스 골드",
+  "AGX": "아르간",
+  "AIR": "AAR",
+  "AIRO": "에어로",
+  "ALM": "알몬티",
+  "ALNY": "앨나일람",
+  "ALT": "앨티뮨",
+  "AMPX": "앰프리어스",
+  "AMRZ": "암라이즈",
+  "AN": "오토네이션",
+  "AOSL": "알파 앤 오메가",
+  "ARGX": "아젠엑스",
+  "ARQQ": "아르킷",
+  "ARRY": "어레이 테크",
+  "ASPI": "ASP 아이소톱스",
+  "ASTS": "AST 스페이스모바일",
+  "ASX": "ASE 테크놀로지",
+  "ATI": "ATI",
+  "AU": "앵글로골드 아샨티",
+  "AUR": "오로라 이노베이션",
+  "AVAV": "에어로바이런먼트",
+  "AZN": "아스트라제네카",
+  "AZZ": "AZZ",
+  "B": "배릭 마이닝",
+  "BABA": "알리바바",
+  "BAH": "부즈 앨런",
+  "BANC": "뱅크 오브 캘리포니아",
+  "BEAM": "빔 테라퓨틱스",
+  "BEKE": "KE홀딩스",
+  "BETA": "베타 테크놀로지스",
+  "BHE": "벤치마크 일렉트로닉스",
+  "BIDU": "바이두",
+  "BILI": "빌리빌리",
+  "BIRK": "버켄스탁",
+  "BJ": "BJ's 홀세일",
+  "BKSY": "블랙스카이",
+  "BLDP": "발라드 파워",
+  "BLDR": "빌더스 퍼스트소스",
+  "BLSH": "불리시",
+  "BMNR": "비트마인",
+  "BMRN": "바이오마린",
+  "BNTX": "바이오엔테크",
+  "BROS": "더치 브로스",
+  "BTDR": "비트디어",
+  "BTG": "B2골드",
+  "BTI": "브리티시 아메리칸 토바코",
+  "BURL": "벌링턴",
+  "BWA": "보그워너",
+  "BWXT": "BWX 테크놀로지스",
+  "BYD": "보이드 게이밍",
+  "CACI": "CACI",
+  "CALX": "캘릭스",
+  "CART": "인스타카트",
+  "CAVA": "카바",
+  "CDE": "코어 마이닝",
+  "CE": "셀라니즈",
+  "CG": "칼라일",
+  "CGNX": "코그넥스",
+  "CHDN": "처칠 다운스",
+  "CHKP": "체크포인트",
+  "CHPT": "차지포인트",
+  "CHWY": "츄이",
+  "CLF": "클리블랜드 클리프스",
+  "CLSK": "클린스파크",
+  "CMC": "커머셜 메탈스",
+  "CNH": "CNH 인더스트리얼",
+  "CNX": "CNX 리소시스",
+  "COTY": "코티",
+  "CPNG": "쿠팡",
+  "CRCL": "서클",
+  "CRK": "콤스톡 리소시스",
+  "CRML": "크리티컬 메탈스",
+  "CRS": "카펜터 테크놀로지",
+  "CRSP": "크리스퍼 테라퓨틱스",
+  "CRTO": "크리테오",
+  "CSIQ": "캐나디안 솔라",
+  "CSTM": "콘스텔리움",
+  "CW": "커티스 라이트",
+  "CWEN": "클리어웨이",
+  "CX": "시멕스",
+  "CYH": "커뮤니티 헬스",
+  "CZR": "시저스",
+  "DAC": "다나오스",
+  "DGXX": "디지 파워 X",
+  "DHT": "DHT 홀딩스",
+  "DKNG": "드래프트킹스",
+  "DNN": "데니슨 마인스",
+  "DPRO": "드래곤플라이",
+  "DRS": "레오나르도 DRS",
+  "DXC": "DXC 테크놀로지",
+  "DY": "다이컴",
+  "EDIT": "에디타스",
+  "EGO": "엘도라도 골드",
+  "EH": "이항",
+  "EMN": "이스트만 케미컬",
+  "ENPH": "엔페이즈",
+  "ENS": "에너시스",
+  "ENVX": "에노빅스",
+  "EOSE": "이오스 에너지",
+  "EPAM": "EPAM",
+  "EQX": "에퀴녹스 골드",
+  "ERIC": "에릭슨",
+  "ERO": "에로 코퍼",
+  "ET": "에너지 트랜스퍼",
+  "ETSY": "엣시",
+  "EVGO": "이브이고",
+  "EVR": "에버코어",
+  "EVTL": "버티컬 에어로스페이스",
+  "EWBC": "이스트웨스트 뱅코프",
+  "EXEL": "엑셀릭시스",
+  "EXK": "엔데버 실버",
+  "EXP": "이글 머티리얼즈",
+  "FBIN": "포천 브랜즈",
+  "FCEL": "퓨얼셀 에너지",
+  "FIVN": "파이브9",
+  "FLG": "플래그스타",
+  "FLNC": "플루언스 에너지",
+  "FLR": "플루어",
+  "FLUT": "플러터",
+  "FLY": "파이어플라이",
+  "FND": "플로어 앤 데코",
+  "FNV": "프랑코 네바다",
+  "FOUR": "시프트4",
+  "FRO": "프론트라인",
+  "FSM": "포르투나",
+  "FTI": "테크닙FMC",
+  "GAP": "갭",
+  "GFI": "골드필즈",
+  "GFS": "글로벌파운드리스",
+  "GLNG": "골라 LNG",
+  "GLOB": "글로번트",
+  "GME": "게임스톱",
+  "GPCR": "스트럭처 테라퓨틱스",
+  "GSAT": "글로벌스타",
+  "GSK": "GSK",
+  "GVA": "그래나이트",
+  "H": "하얏트",
+  "HBM": "허드베이",
+  "HEI": "하이코",
+  "HIMS": "힘스 앤 허스",
+  "HL": "헤클라",
+  "HP": "헬머리치 앤 페인",
+  "HRI": "허크",
+  "HUT": "헛8",
+  "IAG": "아이엠골드",
+  "ICL": "ICL",
+  "ICLR": "아이콘",
+  "IDR": "아이다호 스트래티직",
+  "IE": "아이반호 일렉트릭",
+  "INFQ": "인플렉션",
+  "INFY": "인포시스",
+  "INOD": "이노데이터",
+  "IONQ": "아이온큐",
+  "IRTC": "아이리듬",
+  "JBLU": "제트블루",
+  "JD": "징둥",
+  "JEF": "제프리스",
+  "JKS": "진코솔라",
+  "JOBY": "조비 에비에이션",
+  "KALU": "카이저 알루미늄",
+  "KBH": "KB홈",
+  "KC": "킹소프트 클라우드",
+  "KGC": "킨로스 골드",
+  "KMX": "카맥스",
+  "KOS": "코스모스 에너지",
+  "KSS": "콜스",
+  "KTOS": "크라토스",
+  "LAC": "리튬 아메리카스",
+  "LAES": "실SQ",
+  "LAR": "리튬 아르헨티나",
+  "LAZ": "라자드",
+  "LBRT": "리버티 에너지",
+  "LCID": "루시드",
+  "LDI": "론디포",
+  "LEA": "리어",
+  "LEU": "센트러스 에너지",
+  "LFMD": "라이프MD",
+  "LI": "리오토",
+  "LMND": "레모네이드",
+  "LPTH": "라이트패스",
+  "LTBR": "라이트브리지",
+  "LUMN": "루멘",
+  "LUNR": "인튜이티브 머신스",
+  "M": "메이시스",
+  "MARA": "마라",
+  "MEDP": "메드페이스",
+  "MELI": "메르카도리브레",
+  "MGA": "마그나",
+  "MNDY": "먼데이닷컴",
+  "MOH": "몰리나",
+  "MP": "MP 머티리얼즈",
+  "MSTR": "스트래티지",
+  "MT": "아르셀로미탈",
+  "MYRG": "MYR 그룹",
+  "NB": "나이오코프",
+  "NBIX": "뉴로크린",
+  "NEXT": "넥스트디케이드",
+  "NIO": "니오",
+  "NNE": "나노 뉴클리어",
+  "NOK": "노키아",
+  "NOV": "NOV",
+  "NOVT": "노반타",
+  "NTES": "넷이즈",
+  "NTLA": "인텔리아",
+  "NTR": "뉴트리엔",
+  "NU": "누 홀딩스",
+  "NVAX": "노바백스",
+  "NVS": "노바티스",
+  "NVTS": "나비타스",
+  "NVX": "노보닉스",
+  "NXE": "넥스젠 에너지",
+  "OC": "오언스 코닝",
+  "OLN": "올린",
+  "ONDS": "온다스",
+  "ONON": "온러닝",
+  "OPEN": "오픈도어",
+  "ORA": "오맷",
+  "OSCR": "오스카 헬스",
+  "OSK": "오시코시",
+  "OUST": "아우스터",
+  "OWL": "블루아울",
+  "PAAS": "팬아메리칸 실버",
+  "PACB": "팩바이오",
+  "PARR": "파 퍼시픽",
+  "PBF": "PBF 에너지",
+  "PCOR": "프로코어",
+  "PEN": "페넘브라",
+  "PENN": "펜 엔터테인먼트",
+  "PIPR": "파이퍼 샌들러",
+  "PL": "플래닛 랩스",
+  "PLTK": "플레이티카",
+  "PLUG": "플러그파워",
+  "POET": "POET 테크놀로지스",
+  "PONY": "포니AI",
+  "POWI": "파워 인테그레이션스",
+  "PPTA": "퍼페투아",
+  "PR": "퍼미안 리소시스",
+  "PRCT": "프로셉트",
+  "PRIM": "프리모리스",
+  "QBTS": "디웨이브 퀀텀",
+  "QLYS": "퀄리스",
+  "QS": "퀀텀스케이프",
+  "QSR": "레스토랑 브랜즈",
+  "QUBT": "퀀텀 컴퓨팅",
+  "RBLX": "로블록스",
+  "RCAT": "레드캣",
+  "RDW": "레드와이어",
+  "RGLD": "로열 골드",
+  "RGTI": "리게티",
+  "RIG": "트랜스오션",
+  "RIO": "리오틴토",
+  "RIOT": "라이엇",
+  "RIVN": "리비안",
+  "RKLB": "로켓랩",
+  "ROAD": "컨스트럭션 파트너스",
+  "ROOT": "루트",
+  "RRC": "레인지 리소시스",
+  "RVLV": "리볼브",
+  "RXRX": "리커전",
+  "SAIA": "사이아",
+  "SAIC": "SAIC",
+  "SAIL": "세일포인트",
+  "SAP": "SAP",
+  "SBET": "샤프링크",
+  "SBLK": "스타 벌크",
+  "SBSW": "시바니에 스틸워터",
+  "SCCO": "서던 코퍼",
+  "SDGR": "슈뢰딩거",
+  "SE": "씨",
+  "SEDG": "솔라엣지",
+  "SG": "스위트그린",
+  "SGML": "시그마 리튬",
+  "SIMO": "실리콘 모션",
+  "SKYW": "스카이웨스트",
+  "SLDP": "솔리드 파워",
+  "SLG": "SL 그린",
+  "SNY": "사노피",
+  "SOFI": "소파이",
+  "SPIR": "스파이어",
+  "SQM": "SQM",
+  "SRTA": "스트라타 크리티컬",
+  "STEM": "스템",
+  "STLA": "스텔란티스",
+  "STNG": "스콜피오 탱커스",
+  "SVM": "실버코프",
+  "TCOM": "트립닷컴",
+  "TDS": "TDS",
+  "TE": "T1 에너지",
+  "TECK": "텍 리소시스",
+  "TEX": "테렉스",
+  "TGB": "트레코 메탈스",
+  "TM": "도요타",
+  "TMC": "TMC",
+  "TME": "텐센트 뮤직",
+  "TMQ": "트릴로지 메탈스",
+  "TNDM": "탠덤 다이어비티스",
+  "TNK": "티케이 탱커스",
+  "TOL": "톨 브라더스",
+  "TPG": "TPG",
+  "TREX": "트렉스",
+  "TRIP": "트립어드바이저",
+  "TSEM": "타워 세미컨덕터",
+  "TTD": "트레이드데스크",
+  "TX": "테르니움",
+  "TXG": "10X 지노믹스",
+  "TXRH": "텍사스 로드하우스",
+  "UAA": "언더아머",
+  "UAMY": "US 안티모니",
+  "UEC": "우라늄 에너지",
+  "ULCC": "프론티어 항공",
+  "UMAC": "언유주얼 머신스",
+  "UMC": "UMC",
+  "UNIT": "유니티 그룹",
+  "UPST": "업스타트",
+  "URBN": "어번 아웃피터스",
+  "URG": "Ur-에너지",
+  "USAR": "USA 레어어스",
+  "UUUU": "에너지 퓨얼스",
+  "UWMC": "UWM",
+  "VALE": "발레",
+  "VC": "비스테온",
+  "VG": "벤처 글로벌",
+  "VIK": "바이킹",
+  "VIPS": "웨이핀후이",
+  "VKTX": "바이킹 테라퓨틱스",
+  "VNO": "보네이도",
+  "VOYG": "보이저",
+  "VRNS": "바로니스",
+  "VSAT": "비아샛",
+  "WAL": "웨스턴 얼라이언스",
+  "WING": "윙스톱",
+  "WLK": "웨스트레이크",
+  "WOLF": "울프스피드",
+  "WPM": "휘튼 프레셔스",
+  "WPP": "WPP",
+  "WRD": "위라이드",
+  "WS": "워싱턴 스틸",
+  "XPEV": "샤오펑",
+  "Z": "질로우",
+  "ZIM": "짐",
+  "ZION": "자이언스",
+  "AA": "알코아",
+  "AEHR": "에어 테스트",
+  "AEIS": "어드밴스드 에너지",
+  "ALGM": "알레그로 마이크로",
+  "ALGT": "얼리전트 항공",
+  "ALK": "알래스카항공",
+  "ALNT": "얼라이언트",
+  "AMSC": "아메리칸 슈퍼컨덕터",
+  "ANF": "애버크롬비",
+  "AR": "안테로 리소시스",
+  "ATRO": "애스트로닉스",
+  "AVEX": "에이벡스",
+  "AXGN": "액소젠",
+  "AXTI": "AXT",
+  "BELFA": "벨 퓨즈",
+  "BOX": "박스",
+  "BSY": "벤틀리 시스템즈",
+  "CDNA": "케어DX",
+  "CELH": "셀시어스",
+  "CENX": "센추리 알루미늄",
+  "COHU": "코후",
+  "COMP": "컴패스",
+  "CRGY": "크레센트 에너지",
+  "CVI": "CVR 에너지",
+  "DGII": "디지 인터내셔널",
+  "DINO": "HF 싱클레어",
+  "DIOD": "다이오즈",
+  "DK": "델렉 US",
+  "DOCU": "도큐사인",
+  "DT": "다이나트레이스",
+  "ELF": "엘프 뷰티",
+  "EXTR": "익스트림 네트웍스",
+  "FANG": "다이아몬드백",
+  "FIVE": "파이브 빌로우",
+  "FPS": "포전트 파워",
+  "FROG": "제이프로그",
+  "FRSH": "프레시웍스",
+  "FTAI": "FTAI 에비에이션",
+  "GKOS": "글라우코스",
+  "GNK": "젠코 시핑",
+  "GWRE": "가이드와이어",
+  "HLIT": "하모닉",
+  "HUBS": "허브스팟",
+  "IESC": "IES 홀딩스",
+  "INSW": "인터내셔널 시웨이즈",
+  "IOT": "삼사라",
+  "KD": "킨드릴",
+  "KLIC": "쿨리케 앤 소파",
+  "KNX": "나이트 스위프트",
+  "KRMN": "카르만",
+  "LFUS": "리텔퓨즈",
+  "LGIH": "LGI 홈즈",
+  "LMB": "림바흐",
+  "LNG": "셰니에르 에너지",
+  "LOAR": "로어 홀딩스",
+  "MATX": "맷슨",
+  "MGNI": "매그나이트",
+  "MGY": "매그놀리아 오일",
+  "MRCY": "머큐리 시스템즈",
+  "MSGE": "매디슨 스퀘어 가든",
+  "MTSI": "마콤",
+  "MTZ": "마스텍",
+  "MUR": "머피 오일",
+  "MXL": "맥스리니어",
+  "NE": "노블",
+  "NKE": "나이키",
+  "NLST": "넷리스트",
+  "NTNX": "뉴타닉스",
+  "NXT": "넥스트파워",
+  "OLLI": "올리스",
+  "OVV": "오빈티브",
+  "OXY": "옥시덴탈",
+  "PANL": "팬지아",
+  "PDFS": "PDF 솔루션즈",
+  "PENG": "펭귄 솔루션즈",
+  "PINS": "핀터레스트",
+  "PLPC": "프리폼드 라인",
+  "PTEN": "패터슨 UTI",
+  "PUBM": "퍼브매틱",
+  "PUMP": "프로페트로",
+  "QMCO": "퀀텀 코퍼레이션",
+  "QXO": "QXO",
+  "RBRK": "루브릭",
+  "REAL": "더리얼리얼",
+  "RJET": "리퍼블릭 항공",
+  "RKT": "로켓 컴퍼니즈",
+  "RS": "릴라이언스 스틸",
+  "RSI": "러시 스트리트",
+  "RUN": "선런",
+  "RXO": "RXO",
+  "SEI": "솔라리스 에너지",
+  "SEZL": "세즐",
+  "SHAK": "쉐이크쉑",
+  "SHLS": "숄스",
+  "SLAB": "실리콘랩스",
+  "SMTC": "셈텍",
+  "SNAP": "스냅",
+  "SNDR": "슈나이더 내셔널",
+  "SPCX": "스페이스X",
+  "SRE": "셈프라",
+  "STRL": "스털링 인프라",
+  "TALO": "탈로스 에너지",
+  "TENB": "테너블",
+  "THC": "테넷 헬스케어",
+  "TMDX": "트랜스메딕스",
+  "TOST": "토스트",
+  "UI": "유비퀴티",
+  "VECO": "비코 인스트루먼트",
+  "VIAV": "비아비",
+  "VICR": "바이코",
+  "VSEC": "VSE",
+  "VSH": "비셰이",
+  "VSXY": "빅토리아 시크릿",
+  "W": "웨이페어",
+  "WHD": "캑터스",
+  "XPO": "XPO",
+  "ZETA": "제타 글로벌"
+ }
+}
