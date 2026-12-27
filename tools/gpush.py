@@ -33,10 +33,10 @@ TAIL = "\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"
 
 
 def git(*a, ok=False):
-    for i in range(2):
+    for i in range(13):   # 다른 깃이 쓰는 중이면 2분까지 기다린다(2026-12-27, 10초 → 2분: 컴퓨터가 바쁠 때 자동 작업이 줄줄이 못 올림)
         r = subprocess.run(["git", *a], cwd=ROOT, capture_output=True, text=True, encoding="utf-8",
                            env={**os.environ, "GIT_EDITOR": "true"})
-        if "index.lock" in (r.stderr or "") and i == 0:
+        if "index.lock" in (r.stderr or "") and i < 12:
             time.sleep(10)
             continue
         break
@@ -87,7 +87,7 @@ def rebase():
     git("fetch", "-q", "origin", "main")
     for i in range(9):   # 같은 폴더의 다른 작업(동기화)이 파일을 쓰는 중이면 merge 가 안 됨 → 20초씩 기다림
         r = git("merge", "-q", "--no-edit", "-m", "merge: origin/main" + TAIL, "origin/main", ok=True)
-        if r.returncode == 0 or "would be overwritten" not in (r.stderr or ""):
+        if r.returncode == 0 or not any(w in (r.stderr or "") for w in ("would be overwritten", "stash failed", "index.lock")):   # 뒤 둘 = 다른 깃과 순간 겹침, 진짜 충돌 아님(2026-12-27)
             break
         if i >= 2:   # 1분 넘게 남아 있으면 주인 없는 변경(죽은 작업의 흔적) — 멀쩡한 파일만 커밋해 치움(2026-10-30, 14시부터 푸시가 막혔던 일)
             sweep()
@@ -150,7 +150,8 @@ def sweep():
                 continue
         ok.append(f)
     if ok:
-        git("add", "--", *ok)
+        for i in range(0, len(ok), 200):   # 한 번에 다 넘기면 윈도 명령 길이 제한(WinError 206)에 걸림(2026-12-27)
+            git("add", "--", *ok[i:i + 200])
         if git("commit", "-q", "-m", "data: 남은 변경 자동 커밋" + TAIL, ok=True).returncode == 0:
             print("남은 변경 커밋:", len(ok), "개")
     time.sleep(5)

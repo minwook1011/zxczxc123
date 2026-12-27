@@ -33,14 +33,14 @@ def dump(p, d):
     json.dump(d, open(p, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 
 
-def fill_qhist(codes, qh):
+def fill_qhist(codes, qh, last=None):
     """qhist 에 TARGET 분기가 없는 회사 — 결산단신 XBRL 로 새 분기만 앞에 붙인다(없는 회사는 통째로)."""
     import qhist_xbrl as qx
     add = []
     for c in codes:
         rows = qh.get(c) if isinstance(qh.get(c), list) else []
         ks = [b3.qkey(r[0]) for r in rows if b3.qkey(r[0])]
-        if ks and b3.cal_q(max(ks)) == TARGET:
+        if ks and b3.qord(b3.cal_q(max(ks))) >= b3.qord((last or {}).get(c) or TARGET):
             continue
         try:
             r = qx.rows_of(c)
@@ -142,11 +142,19 @@ def main():
     res = (b3.load(os.path.join(J, "research", "index.json"), {}) or {}).get("items", {})
     scr = (b3.load(os.path.join(J, "scr.json"), {}) or {}).get("items", {})
     sec = (b3.load(os.path.join(J, "sectors.json"), {}) or {}).get("items", {})
-    pas = {c for c, v in jit.items() if v.get("st") == "pass" and b3.board_q(v.get("cq"), v.get("d")) == TARGET}
-    rep = {c: x for c, v in res.items() for q, x in b3.reports(v) if q == TARGET}
+    # 4Q26 부터 그 뒤 분기(1Q27 …)까지 — 사이트 스크리닝은 분기를 나누지 않고 한 판(2026-12-27 사용자). 회사마다 가장 늦은 분기를 쓴다
+    new = lambda q: q and b3.qord(q) >= b3.qord(TARGET)
+    last, rep = {}, {}
+    pas = {c for c, v in jit.items() if v.get("st") == "pass" and new(b3.board_q(v.get("cq"), v.get("d")))}
+    for c in pas:
+        last[c] = b3.board_q(jit[c].get("cq"), jit[c].get("d"))
+    for c, v in res.items():
+        for q, x in sorted((y for y in b3.reports(v) if new(y[0])), key=lambda y: b3.qord(y[0])):
+            rep[c] = x
+            last[c] = max(last.get(c) or q, q, key=b3.qord)
     codes = sorted(pas | set(rep))
     qh = b3.load(QH, {}) or {}
-    added = fill_qhist(codes, qh)
+    added = fill_qhist(codes, qh, last)
     got = fill_px(codes)
     ev = b3.load(b3.EVT, {}) or {}
     items = {}
@@ -157,7 +165,7 @@ def main():
         if not nm or (rt and not any("가" <= ch <= "힣" for ch in nm)):   # 영어 이름뿐이면 리포트 제목의 한국어 이름
             nm = rt or nm or c
         o = {"n": html.unescape(nm), "d": max(x.get("d") or "", r2.get("ann") or "")}
-        rows = b3.upto(qh.get(c), TARGET) if isinstance(qh.get(c), list) else []
+        rows = b3.upto(qh.get(c), last[c]) if isinstance(qh.get(c), list) else []
         qs = b3.quarters(rows, {e.get("at"): e.get("note") for e in (ev.get(c) or []) if isinstance(e, dict)}) if rows else []
         if qs:
             q = qs[-1]
@@ -179,11 +187,11 @@ def main():
         b3.value(o, s, sp)
         lead = b3.load(os.path.join(J, "lead", c + ".json"), {}) or {}
         try:
-            fill_co(c, rows, lead.get("about", ""))
+            fill_co(c, rows, lead.get("about", ""), last[c])
         except Exception as e:
             print("  기업 창 실패", c, e)
         items[c] = {k: v for k, v in o.items() if v is not None}
-    out = {"updated": datetime.now(b3.KST).strftime("%Y-%m-%d %H:%M"), "cq": TARGET, "n_universe": jx.get("n_universe"),
+    out = {"updated": datetime.now(b3.KST).strftime("%Y-%m-%d %H:%M"), "cq": max(list(last.values()) + [TARGET], key=b3.qord), "n_universe": jx.get("n_universe"),
            "jx_updated": jx.get("updated"), "items": items}
     dump(OUT, out)
     print(f"{TARGET} 판 {len(items)}곳 (기준 통과 {len(pas)} · 리포트 {len(rep)}) · qhist 보충 {len(added)} · 주가 받음 {len(got)}")
