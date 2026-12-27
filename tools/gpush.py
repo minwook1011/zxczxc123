@@ -87,7 +87,7 @@ def rebase():
     git("fetch", "-q", "origin", "main")
     for i in range(9):   # 같은 폴더의 다른 작업(동기화)이 파일을 쓰는 중이면 merge 가 안 됨 → 20초씩 기다림
         r = git("merge", "-q", "--no-edit", "-m", "merge: origin/main" + TAIL, "origin/main", ok=True)
-        if r.returncode == 0 or "would be overwritten" not in (r.stderr or ""):
+        if r.returncode == 0 or not any(w in (r.stderr or "") for w in ("would be overwritten", "stash failed", "index.lock")):   # 뒤 둘 = 다른 깃과 순간 겹침, 진짜 충돌 아님(2026-12-27)
             break
         if i >= 2:   # 1분 넘게 남아 있으면 주인 없는 변경(죽은 작업의 흔적) — 멀쩡한 파일만 커밋해 치움(2026-10-30, 14시부터 푸시가 막혔던 일)
             sweep()
