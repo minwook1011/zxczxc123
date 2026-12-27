@@ -1,7 +1,16 @@
 {
  "tk": "DLR",
  "at": "2026-12-24",
- "docs": [],
+ "docs": [
+  [
+   "디지털 리얼티 투자자 정보",
+   "https://investor.digitalrealty.com"
+  ],
+  [
+   "분기 보도자료(8-K)",
+   "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0001297996&type=8-K"
+  ]
+ ],
  "none": "",
  "drop": [],
  "c": [
