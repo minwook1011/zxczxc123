@@ -2826,6 +2826,16 @@
     if (m !== "trd") { try { if (history.scrollRestoration === "manual") history.scrollRestoration = "auto"; } catch (e) {} }   // 트레이딩만 위치를 직접 복원(ta.js), 나머지는 브라우저에 맡김
     if (m === "idx") { location.replace("#trd/idx" + (h[1] ? "/" + h[1] : "")); return; }   // 예전 주소 → 트레이딩 안의 지수 탭
     if (m === "kra") { closePanel(); S.mode = "kra"; if (window.KRA) window.KRA.route(h, app); return; }
+    // 한국 개별 종목(테마와 상관없이 혼자 오른 종목 달력, docs/solo.js) · 미국 흐름(미국판 트레이딩, docs/flow.js) — 2026-12-27 사용자
+    if (m === "solo" || m === "flow") {
+      closePanel(); S.mode = m;
+      var mod = m === "solo" ? window.SOLO : window.FLOW, sub = h.slice(1).join("/");
+      try { sub = decodeURIComponent(sub); } catch (e) {}
+      if (!mod || !mod.show) { app.innerHTML = '<div class="empty">화면을 불러오지 못했습니다. 새로고침해 주세요.</div>'; return; }
+      var box = document.getElementById(m + "-host");
+      if (!box) { app.innerHTML = '<div class="wrap" id="' + m + '-host"></div>'; box = document.getElementById(m + "-host"); }
+      mod.show(box, sub); return;
+    }
     if (m === "uscal") { closePanel(); S.mode = m; renderUSCal(); return; }
     // 2026-12-11 사용자: 한국·리서치룸·트래킹·일본 주요 전 종목·전 종목 실적 스크리닝 탭을 지움 — 옛 주소는 새 자리로
     if (m === "kr" || m === "room" || m === "jpa" || m === "track") { location.replace("#jp"); return; }
