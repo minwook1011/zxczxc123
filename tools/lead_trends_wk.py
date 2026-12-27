@@ -32,7 +32,7 @@ for f in sys.argv[1:]:
                 if it.get("id") != term and (it.get("kind") != "trends" or (it.get("term") or it.get("nm")) != term):
                     continue
                 it["wk"] = rows
-                tag = (it.get("pts") or [[None, None, "gt"]])[-1][2] if it.get("pts") else "gt"
+                tag = next((x[2] for x in reversed(it.get("pts") or []) if len(x) > 2 and x[2]), "gt")
                 by = defaultdict(list)
                 for d, v in rows:
                     by[d[:7]].append(v)
