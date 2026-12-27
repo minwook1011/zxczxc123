@@ -1,0 +1,109 @@
+{
+ "c": "674A",
+ "n": "비욘트",
+ "jp": "",
+ "en": "Beyondt",
+ "market": "",
+ "sec": "it/consult",
+ "fy": {
+  "end_month": 11,
+  "label": "11월 결산",
+  "rule": "YY.nQ = 20YY년 11월에 끝나는 회계연도의 n분기"
+ },
+ "updated": "2026-12-27",
+ "about": "대기업 직원에게 인공지능 활용을 가르치고, 그 고객의 인공지능 시스템 개발까지 맡는 회사. 매출의 대부분은 교육에서 나온다.",
+ "thesis": "대기업의 디지털 인력 투자가 매출을 정한다",
+ "tags": [
+  "AI 교육",
+  "AI 개발"
+ ],
+ "report": {
+  "html": "research/674A/stage2.html",
+  "written": "2026-12-27",
+  "title": "비욘트 기업분석",
+  "verdict": "교육 고객에게 AI 개발을 파는 모델은 커지지만, 올해 이익 예상의 절반이 4분기에 몰려 있다"
+ },
+ "next": {
+  "q": "",
+  "period": "",
+  "date": "2027-02-14",
+  "fixed": false,
+  "note": "예년 발표일 기준 추정"
+ },
+ "rel": {},
+ "refs": {
+  "gt": {
+   "date": "2026-11-16",
+   "t": "Google Trends",
+   "url": "https://trends.google.com/"
+  },
+  "nk": {
+   "date": "2026-12-02",
+   "t": "일본연금기구 厚生年金保険・健康保険 適用事業所検索(법인번호 직접 조회)",
+   "url": "https://www.nenkin.go.jp/do/search_section/"
+  }
+ },
+ "consensus": null,
+ "mkt": {
+  "shares": null,
+  "fc_eps": null
+ },
+ "series": {
+  "sales": {
+   "n": "매출",
+   "unit": "억엔",
+   "kind": "money",
+   "src": {
+    "doc": "결산단신",
+    "where": "売上高 누계 → 분기 차감",
+    "freq": "분기",
+    "auto": "자동",
+    "how": "jp_guidance(history=quarterly)"
+   },
+   "pts": []
+  }
+ },
+ "lead": {
+  "why": "회사 밖에서 매달 나오는 데이터 중 이 회사 매출을 먼저 보여 주는 것만 골랐다. 지표마다 이유가 붙어 있다.",
+  "caveat": "R은 분기로 묶어 잰 상관이라 분기 수가 적으면 참고용. 전년비(%) 지표는 매출 YoY 와 비교한다.",
+  "next": {
+   "date": "2027-01-05",
+   "basis": "2026-12-20",
+   "note": "일본연금기구 데이터 갱신일(매달 둘째 영업일 16:30 무렵, 드물게 셋째 영업일) — 그 전달 20일 무렵 기준 값이 나옴"
+  },
+  "items": [],
+  "macro": [
+   {
+    "id": "mhlw_new_openings_occ#it",
+    "name": "직업별 신규 구인 — 신규 구인: 정보처리·통신 기술자",
+    "why": "정보처리·통신 기술자 신규 구인은 기업이 디지털 인력을 얼마나 찾는지 보여 준다",
+    "rank": 1
+   },
+   {
+    "id": "boj_sppi_services#dev",
+    "name": "기업향 서비스 가격(IT 개발·운영·파견) — 수탁 소프트웨어 개발 가격",
+    "why": "수탁 소프트웨어 개발 가격은 AI 개발 단가와 이어진다",
+    "rank": 2
+   },
+   {
+    "id": "mic_service_prof_hr#tech",
+    "name": "기술·직업교육·인재 서비스 매출 — 기술서비스업 매출(건설 컨설턴트·측량·환경계량 등)",
+    "why": "기술서비스업 매출은 이 회사 고객 예산의 온도다",
+    "rank": 3
+   }
+  ],
+  "pick_note": ""
+ },
+ "ir": {
+  "tdnet": "https://www2.jpx.co.jp/disc/674A0/",
+  "docs": []
+ },
+ "note": "",
+ "log": [
+  {
+   "d": "2026-12-27",
+   "by": "사용자 요청",
+   "t": "2단계 리포트 회사로 선행지표 탭에 추가"
+  }
+ ]
+}

@@ -1,0 +1,104 @@
+{
+ "c": "657A",
+ "n": "하이조조파트너스",
+ "jp": "",
+ "en": "HiJoJo Partners",
+ "market": "",
+ "sec": "it/advisory",
+ "fy": {
+  "end_month": 10,
+  "label": "10월 결산",
+  "rule": "YY.nQ = 20YY년 10월에 끝나는 회계연도의 n분기"
+ },
+ "updated": "2026-12-27",
+ "about": "개인과 법인 투자자의 돈을 모아 스페이스X 같은 해외 비상장 기업에 투자하는 운용사. 투자처를 팔 때 받는 성공보수가 매출을 크게 흔든다.",
+ "thesis": "운용자산과 비상장 주식의 매각 시점이 매출을 정한다",
+ "tags": [
+  "비상장 투자",
+  "스페이스X",
+  "펀드"
+ ],
+ "report": {
+  "html": "research/657A/stage2.html",
+  "written": "2026-12-27",
+  "title": "하이조조파트너스 기업분석",
+  "verdict": "27년 이익은 스페이스X 매각으로 대부분 정해졌고, 28년을 채울 성공보수는 아직 약 41억 엔(편집 계산)"
+ },
+ "next": {
+  "q": "",
+  "period": "",
+  "date": "2027-02-14",
+  "fixed": false,
+  "note": "예년 발표일 기준 추정"
+ },
+ "rel": {},
+ "refs": {
+  "gt": {
+   "date": "2026-11-16",
+   "t": "Google Trends",
+   "url": "https://trends.google.com/"
+  },
+  "nk": {
+   "date": "2026-12-02",
+   "t": "일본연금기구 厚生年金保険・健康保険 適用事業所検索(법인번호 직접 조회)",
+   "url": "https://www.nenkin.go.jp/do/search_section/"
+  }
+ },
+ "consensus": null,
+ "mkt": {
+  "shares": null,
+  "fc_eps": null
+ },
+ "series": {
+  "sales": {
+   "n": "매출",
+   "unit": "억엔",
+   "kind": "money",
+   "src": {
+    "doc": "결산단신",
+    "where": "売上高 누계 → 분기 차감",
+    "freq": "분기",
+    "auto": "자동",
+    "how": "jp_guidance(history=quarterly)"
+   },
+   "pts": []
+  }
+ },
+ "lead": {
+  "why": "회사 밖에서 매달 나오는 데이터 중 이 회사 매출을 먼저 보여 주는 것만 골랐다. 지표마다 이유가 붙어 있다.",
+  "caveat": "R은 분기로 묶어 잰 상관이라 분기 수가 적으면 참고용. 전년비(%) 지표는 매출 YoY 와 비교한다.",
+  "next": {
+   "date": "2027-01-05",
+   "basis": "2026-12-20",
+   "note": "일본연금기구 데이터 갱신일(매달 둘째 영업일 16:30 무렵, 드물게 셋째 영업일) — 그 전달 20일 무렵 기준 값이 나옴"
+  },
+  "items": [],
+  "macro": [
+   {
+    "id": "toushin_nav#total",
+    "name": "투자신탁 순자산 — 투자신탁 순자산(공모+사모)",
+    "why": "투자신탁 순자산은 개인 투자 자금의 온도를 보여 준다",
+    "rank": 1
+   },
+   {
+    "id": "fx_jpy#usd",
+    "name": "엔화 환율(월평균) — 달러/엔(월평균)",
+    "why": "투자 대상이 미국 회사라 엔저면 운용자산의 엔화 금액이 커진다",
+    "rank": 2
+   }
+  ],
+  "pick_note": ""
+ },
+ "ir": {
+  "tdnet": "https://www2.jpx.co.jp/disc/657A0/",
+  "docs": []
+ },
+ "note": "",
+ "log": [
+  {
+   "d": "2026-12-27",
+   "by": "사용자 요청",
+   "t": "2단계 리포트 회사로 선행지표 탭에 추가"
+  }
+ ]
+}
