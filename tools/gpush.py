@@ -33,10 +33,10 @@ TAIL = "\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"
 
 
 def git(*a, ok=False):
-    for i in range(2):
+    for i in range(13):   # 다른 깃이 쓰는 중이면 2분까지 기다린다(2026-12-27, 10초 → 2분: 컴퓨터가 바쁠 때 자동 작업이 줄줄이 못 올림)
         r = subprocess.run(["git", *a], cwd=ROOT, capture_output=True, text=True, encoding="utf-8",
                            env={**os.environ, "GIT_EDITOR": "true"})
-        if "index.lock" in (r.stderr or "") and i == 0:
+        if "index.lock" in (r.stderr or "") and i < 12:
             time.sleep(10)
             continue
         break
