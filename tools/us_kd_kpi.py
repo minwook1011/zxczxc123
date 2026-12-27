@@ -885,7 +885,7 @@ def longer(codes):
     sg = load(lf, {}) or {}
     todo = codes or [t for t in sorted(os.path.basename(p)[:-5] for p in glob.glob(os.path.join(KPI, "pick", "*.json"))) if sg.get(t) != _sig(t)]
     n = m = 0
-    with ProcessPoolExecutor(2) as ex:
+    with ProcessPoolExecutor(int(os.environ.get("KPI_JOBS", 2))) as ex:
         for i, (tk, o) in enumerate(ex.map(_long, todo, chunksize=4)):
             sg[tk] = _sig(tk)
             if i % 40 == 39:
