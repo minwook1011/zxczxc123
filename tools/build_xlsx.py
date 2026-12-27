@@ -265,10 +265,13 @@ def months(a, b):
 
 
 def plabel(end, fsm):
-    off = (end.month - fsm) % 12
+    # 20일·15일에 마감하는 회사(조지루시 11/21~11/20)는 끝난 달이 시작한 달과 같아 연간 실적이 한 해 뒤로 밀렸다(2026-12-27) — 앞 달에 끝난 것으로 본다
+    mid = end.day <= 25
+    y, m = (end.year, end.month) if not mid else (end.year, end.month - 1) if end.month > 1 else (end.year - 1, 12)
+    off = (m - fsm) % 12
     q = off // 3 + 1
-    fy_start = end.year if end.month >= fsm else end.year - 1
-    fy_end = fy_start + (1 if fsm != 1 else 0)
+    fy_start = y if m >= fsm else y - 1
+    fy_end = fy_start + (1 if fsm != 1 or mid else 0)
     return fy_end, q
 
 
