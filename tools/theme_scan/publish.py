@@ -17,7 +17,7 @@ OUT = ROOT / "docs" / "theme-scan"
 
 
 SECTORS = json.loads((HERE / "sectors.json").read_text(encoding="utf-8"))
-JA = re.compile(r"[\u3040-\u30ff]")  # 히라가나·가타카나
+JA = re.compile(r"[\u3040-\u30ff]|[\u3400-\u9fff]{2,}")  # 가나, 두 글자 넘는 한자
 
 
 def check(bundle):
