@@ -532,14 +532,18 @@ def auto_themes(known_codes):
     for f in files:
         day = os.path.basename(f)[:10]
         d = load(f, {})
-        rows = ((d.get("screens") or {}).get("KR") or {}).get("rows") or []
+        # 2026-12-27 테마 스캔이 넓어짐(500위·조용한 날은 +5% 미만도) → 여기서는 예전 기준(거래대금 200위 안 +5%)만 쓴다
+        rows = {r["code"] for r in ((d.get("screens") or {}).get("KR") or {}).get("rows") or [] if r.get("pct", 0) >= 5 and r.get("rank", 999) <= 200}
         for t in (d.get("res_KR") or {}).get("themes", []):
             head = t["name"].split(" — ")[0].strip()
             if any(head.startswith(a) for a in ALIAS):
                 continue
+            stocks = [c for c in t.get("stocks", []) if c in rows]
+            if not stocks:
+                continue
             key = head.split(" ")[0]   # "2차전지"·"2차전지 소재" 하나로
             a = acc.setdefault(key, {"name": head, "codes": [], "why": "", "since": day, "days": [], "subs": []})
-            for c in t.get("stocks", []):
+            for c in stocks:
                 if c not in a["codes"]:
                     a["codes"].append(c)
             a["why"] = t.get("why") or a["why"]

@@ -56,7 +56,7 @@
   function declutter(svg) {
     if (!svg || !svg.isConnected) return;
     var all = [].slice.call(svg.querySelectorAll("text")).filter(function (t) { return t.textContent.trim() && t.style.display !== "none"; });
-    var fixed = function (t) { var c = (t.getAttribute("class") || "").replace(/\s*ta-\w+/g, "").trim(); return !c || /sub-ax|yax|q-lab|ann-lab|fg-t|fg-l|fg-x|axl|ax-/.test(c); };
+    var fixed = function (t) { var c = (t.getAttribute("class") || "").replace(/\s*ta-\w+/g, "").trim(); return !c || /sub-ax|yax|q-lab|ann-lab|fg-t|fg-l|fg-x|axl|ax-|^rx\b/.test(c); };
     var prio = function (t) { var c = t.getAttribute("class") || ""; return fixed(t) ? 0 : /est|ind-lab|fpe/.test(c) && /·|추정/.test(t.textContent) ? 1 : 2; };
     var order = all.map(function (t, i) { return [t, i]; }).sort(function (a, b) { return prio(a[0]) - prio(b[0]) || a[1] - b[1]; });
     var placed = [], H = (svg.viewBox && svg.viewBox.baseVal && svg.viewBox.baseVal.height) || 9999;
@@ -723,15 +723,15 @@
       '<div class="lwhy"><p id="lnote"></p></div>' + whyList(co) + '</div></section>';
     var whyBlk = '<div class="card-b lwhy"><p><b>주의</b> ' + esc(co.lead.caveat || "") + '</p></div>';
 
-    var price = '<div class="sec-t rv"><h2>주가 × 선행지표</h2><p>월간 선행지표를 주가 아래 띠에 겹쳐 보기 · 노란 점선 = 실적 발표일과 다음 날 주가 반응</p></div>' +
+    var price = '<div class="sec-t rv"><h2>주가 × 선행지표</h2><p>월간 선행지표를 주가 위에 겹쳐 보기 · 노란 점선 = 실적 발표일과 다음 날 주가 반응</p></div>' +
       '<section class="card rv" id="mc"><div class="card-h"><div class="ctl">' +
       '<span class="lab">겹칠 지표</span><div class="seg" id="ovsel">' + chipGroups(co, st, function (it) { return '<button data-v="' + it.id + '" aria-pressed="' + (st.ov === it.id) + '">' + (it === bestIt(co) ? '<em class="kd">키 데이터</em>' : "") + esc(it.short.replace("연금 가입자 · ", "")) + "</button>"; }, "ov") + '<button data-v="" aria-pressed="' + (!st.ov) + '">끄기</button></div></div><span class="sp"></span>' +
       '<div class="ctl">' +
       '<div class="seg" id="prange" role="group" aria-label="기간">' + ["3M", "6M", "1Y", "2Y", "3Y", "ALL"].map(function (r) { return '<button data-v="' + r + '" aria-pressed="' + (st.range === r) + '">' + (r === "ALL" ? "전체" : r) + "</button>"; }).join("") + "</div>" +
       '<div class="seg"><button id="zin" aria-label="확대" title="확대">＋</button><button id="zout" aria-label="축소" title="축소">－</button></div>' +
-      '<div class="seg"><button data-v="rel" id="prel" aria-pressed="' + st.rel + '">발표일</button></div></div></div>' +
+      ovChk(co, st) + '</div></div>' +
       '<div class="card-b"><div class="chart-wrap pan" id="cw"></div><div class="nav-wrap" id="nw"></div>' +
-      '<div class="legend"><span><i class="lg-up"></i>상승</span><span><i class="lg-dn"></i>하락</span><span><i class="lg-ind"></i><b id="lgname"></b> (월, 띠 안 막대)</span><span><i class="lg-ghost"></i>다음 지표 발표 자리</span><span><i class="lg-rel"></i>실적 발표일</span><span class="lg-fs">╌● 매출 YoY</span><span class="lg-fo">╌● 영업이익 YoY</span><span class="lg-fpe">╌● Forward PER(회사 예상 EPS, 자체 눈금)</span><span class="hint">(6개월 넘는 기간에서 표시)</span></div>' +
+      '<div class="legend"><span><i class="lg-up"></i>상승</span><span><i class="lg-dn"></i>하락</span><span><i class="lg-ind2"></i><b id="lgname"></b> (월, 자체 눈금)</span><span><i class="lg-ghost"></i>다음 지표 발표 자리</span><span><i class="lg-rel"></i>실적 발표일</span></div>' +
       '<p class="hint">차트 위에서 <b>마우스 휠</b> = 확대·축소, <b>끌기</b> = 앞뒤 이동, <b>두 번 클릭</b> = 1년으로. 아래 작은 차트는 아무 데나 누르면 그 자리로, 밝은 상자는 끌어서 이동, 양 끝을 잡으면 넓히기·좁히기. 2년 넘는 기간은 주봉.</p></div></section>';
 
     var band = '<div class="sec-t rv"><h2>Forward PER 밴드</h2><p>주가(주봉)와 「회사 예상 EPS × 배수」 선 · 회사가 예상을 바꿀 때마다 계단처럼 움직임</p></div><div class="card rv"><div class="card-b"><div id="fpb" class="fpb"></div><div class="legend" id="fpbl"></div></div></div>';
@@ -1607,17 +1607,24 @@
     pts.forEach(function (p, i) { el("circle", { cx: p[0], cy: p[1], r: 2.6, fill: "var(--l1)" }, svg); if (i === pts.length - 1) txt(svg, p[0], p[1] - 7, (p[2] > 0 ? "+" : "") + nf(p[2], 0) + "%", "fg-v", "middle"); });
     txt(svg, W - pR + 6, yy(ymax) + 4, nf(ymax, 0) + "%", "fg-a"); txt(svg, W - pR + 6, yy(ymin) + 4, nf(ymin, 0) + "%", "fg-a");
   }
+  // 주가 위에 겹쳐 보기 — 체크했을 때만 그림, 처음엔 YoY·PER 해제, 실적 발표 후 주가만 켜짐(2026-12-26 사용자). 알림 사진(lead_alert_send.py)도 이 기본 상태로 찍힘
+  function ovChk(co, st) {
+    var fin = (S.fin && S.fin[co.c]) || [], fpe = (S.fpe && S.fpe[co.c]) || [], ck = st.ck = st.ck || {};
+    var L = [["rel", "실적 발표 후 주가", "k-r", Object.keys(co.rel || {}).length > 0], ["sy", "매출 YoY", "k-s", fin.some(function (r) { return r.t && r.sy != null; })], ["oy", "영업이익 YoY", "k-o", fin.some(function (r) { return r.t && r.oy != null; })], ["per", "PER", "k-p", fpe.some(function (e) { return e.eps > 0; })]].filter(function (r) { return r[3]; });
+    if (!L.length) return "";
+    return '<div class="pxck" id="pxck" role="group" aria-label="주가에 겹쳐 보기">' + L.map(function (r) { return '<label class="' + r[2] + '" title="' + (r[0] === "per" ? "Forward PER — 회사 예상 EPS 기준, 자체 눈금" : r[0] === "rel" ? "1Q~4Q 발표일과 다음 날 주가 반응" : "결산 발표일 위치에 표시") + '"><input type="checkbox" data-k="' + r[0] + '"' + ((r[0] === "rel" ? st.rel : ck[r[0]]) ? " checked" : "") + ">" + r[1] + "</label>"; }).join("") + '<small id="pxckh" hidden>YoY는 6개월 넘는 기간에서 보임</small></div>';
+  }
   function finBand(co, L, x, from, xEnd, top, bot, pL, IW) {   // 주가 위에 매출 YoY(노랑)·영업이익 YoY(주황) 점선 겹치기 — 결산 발표일 위치
     var q = (S.fin && S.fin[co.c]) || []; if (!q.length) return;
     var vis = q.filter(function (r) { return r.t && r.t >= from - 20 * DAY && r.t <= xEnd; }); if (!vis.length) return;
     var CL = function (v) { return Math.max(-100, Math.min(150, v)); };
-    var all = []; vis.forEach(function (r) { ["sy", "oy"].forEach(function (k) { if (r[k] != null) all.push(CL(r[k])); }); });
+    var ck = S.st[co.c].ck || {}, all = []; vis.forEach(function (r) { ["sy", "oy"].forEach(function (k) { if (ck[k] && r[k] != null) all.push(CL(r[k])); }); });
     if (!all.length) return;
     var lo = Math.min.apply(null, all.concat([0])), hi = Math.max.apply(null, all.concat([0])), rg = (hi - lo) || 10; lo -= rg * 0.12; hi += rg * 0.12;
     var yy = function (v) { return top + (1 - (CL(v) - lo) / (hi - lo)) * (bot - top); };
     el("line", { x1: pL, x2: pL + IW, y1: yy(0), y2: yy(0), "class": "fin-0" }, L.ind);
     txt(L.lab, pL + 4, yy(0) - 4, "YoY 0%", "fin-0t");
-    var rows = [{ k: "sy", c: "fin-s", up: true }, { k: "oy", c: "fin-o", up: false }];
+    var rows = [{ k: "sy", c: "fin-s", up: true }, { k: "oy", c: "fin-o", up: false }].filter(function (rw) { return ck[rw.k]; });
     rows.forEach(function (rw) {
       var pts = vis.filter(function (r) { return r[rw.k] != null; }).map(function (r) { return [x(r.t), yy(r[rw.k]), r[rw.k]]; });
       if (pts.length > 1) el("path", { d: pts.map(function (p, i) { return (i ? "L" : "M") + p[0].toFixed(1) + "," + p[1].toFixed(1); }).join(""), "class": "fin-ln " + rw.c }, L.lab);
@@ -1669,9 +1676,11 @@
     var lo = Math.min.apply(null, bars.map(function (b) { return b.l; })), hi = Math.max.apply(null, bars.map(function (b) { return b.h; }));
     var padv = (hi - lo) * 0.06; lo -= padv; hi += padv;
     var spanD = (xEnd - from) / DAY, hasFin = S.fin && S.fin[co.c] && S.fin[co.c].length;
-    var finH = 0, finOn = hasFin && spanD >= 170;   // 실적 YoY는 주가 위에 겹침(넓은 기간일 때)
-    var ibot = bot - (finH ? finH + 10 : 0), iPH = ibot - pT;
-    var pTop = pT + 4, pBot = it ? ibot - iPH * 0.34 - 10 : ibot - 6;
+    var ck = st.ck || {}, yOn = !!(ck.sy || ck.oy), ckh = document.getElementById("pxckh");
+    if (ckh) ckh.hidden = !(yOn && spanD < 170);
+    var finH = 0, finOn = hasFin && yOn && spanD >= 170;   // 실적 YoY는 주가 위에 겹침(넓은 기간일 때)
+    var ibot = bot - (finH ? finH + 10 : 0);
+    var pTop = pT + 4, pBot = ibot - 6;
     var y = function (v) { return pTop + (1 - (v - lo) / (hi - lo)) * (pBot - pTop); };
     PC.cpr.setAttribute("x", pL); PC.cpr.setAttribute("width", IW);
     PC.M = { from: from, xEnd: xEnd, IW: IW, pL: pL, pR: pR, pTop: pTop, pBot: pBot, lo: lo, hi: hi, bars: bars, wk: wk, it: it };
@@ -1683,42 +1692,6 @@
     else {
       var stepM = span > 1500 ? 6 : span > 700 ? 3 : span > 300 ? 2 : 1, d0 = new Date(from), mt = Date.UTC(d0.getUTCFullYear(), d0.getUTCMonth() + 1, 1);
       for (; mt < xEnd;) { var dm = new Date(mt), mo = dm.getUTCMonth(); if (mo % stepM === 0) { var xx = x(mt); el("line", { x1: xx, x2: xx, y1: pT, y2: bot }, L.grid); txt(L.ax, xx, H - 6, mo === 0 ? String(dm.getUTCFullYear()) : String(dm.getUTCFullYear()).slice(2) + "." + pad(mo + 1), null, "middle"); } mt = Date.UTC(dm.getUTCFullYear(), mo + 1, 1); }
-    }
-
-    if (it) {   // 선행지표 띠(월 막대)
-      var bandTop = ibot - iPH * 0.34, bandBot = ibot - 2;
-      el("rect", { x: pL, y: bandTop, width: IW, height: bandBot - bandTop, "class": "ind-band" }, L.ind);
-      // 막대는 보이는 구간의 최소~최대로 눈금을 다시 잡아(별도 y축) 바닥에 깔리지 않게, YoY 선은 띠 위쪽 전용 줄에
-      var shown = it.pts.filter(function (p) { var t = ymT(p[0]); return t >= from - 15 * DAY && t <= xEnd + 15 * DAY; });
-      var isPct = it.unit === "%";
-      var py = isPct ? [] : shown.map(function (p) { var b = mm(it)[ymAdd(p[0], -12)]; return b && b[1] ? { x: x(ymT(p[0])), v: (p[1] / b[1] - 1) * 100 } : null; }).filter(Boolean);
-      var lineH = py.length ? (bandBot - bandTop) * 0.34 : 0, barTop = bandTop + lineH + 16;
-      var vs = (shown.length ? shown : it.pts).map(function (p) { return p[1]; }), vmax = Math.max.apply(null, vs), vmin = Math.min.apply(null, vs), rng = (vmax - vmin) || Math.abs(vmax) || 1;
-      var base = isPct ? vmin - rng * 0.12 : vmin - rng * 0.35, top = vmax + rng * (isPct ? 0.12 : 0.05);
-      var bh = function (v) { return Math.max(0, (v - base) / ((top - base) || 1)) * (bandBot - barTop); };
-      var bw = Math.max(2, Math.min(26, 30 * DAY / (xEnd - from) * IW * 0.62));
-      var every = Math.max(1, Math.ceil(34 / Math.max(1, IW / Math.max(1, shown.length))));
-      if (isPct) {   // 전년비(%) 지표는 꺾은선(2026-11-25 사용자 — 막대는 잘 안 보임)
-        if (base < 0 && top > 0) el("line", { x1: pL, x2: pL + IW, y1: bandBot - bh(0), y2: bandBot - bh(0), stroke: "var(--ink-4)", "stroke-dasharray": "2 3" }, L.ind);
-        if (shown.length > 1) el("path", { d: shown.map(function (p, i) { return (i ? "L" : "M") + x(ymT(p[0])).toFixed(1) + "," + (bandBot - bh(p[1])).toFixed(1); }).join(""), fill: "none", stroke: "var(--gx)", "stroke-width": 2, "stroke-linejoin": "round" }, L.ind);
-      }
-      shown.forEach(function (p, i) {
-        var cx = x(ymT(p[0])), h = Math.max(2, bh(p[1]));
-        if (isPct) el("circle", { cx: cx, cy: bandBot - bh(p[1]), r: shown.length > 40 ? 1.8 : 3, fill: "var(--gx)", stroke: "var(--panel)", "stroke-width": 1 }, L.ind);
-        else el("rect", { x: cx - bw / 2, y: bandBot - h, width: bw, height: h, rx: Math.min(3, bw / 4), "class": "ibar grow" + (i === shown.length - 1 && to >= lastT - 3 * DAY ? " now" : "") }, L.ind);
-        if (cx > pL + 16 && cx < pL + IW - 12 && ((shown.length - 1 - i) % every === 0)) txt(L.lab, cx, bandBot - h - 4, isPct ? pct(p[1], 1) : nf(p[1]), "ibar-lab fade", "middle");
-      });
-      [vmin, vmax].forEach(function (v) { txt(L.ax, W - pR + 8, bandBot - bh(v) + 3.5, isPct ? pct(v, 1) : nf(v), "ibar-lab"); });
-      if (py.length) {
-        var pv = py.map(function (d) { return d.v; }), plo = Math.min.apply(null, pv.concat([0])), phi = Math.max.apply(null, pv.concat([0])), pr = (phi - plo) || 1; plo -= pr * 0.1; phi += pr * 0.25;
-        var y5 = function (v) { return bandTop + 4 + (1 - (v - plo) / ((phi - plo) || 1)) * (lineH - 4); };
-        el("line", { x1: pL, x2: pL + IW, y1: y5(0), y2: y5(0), stroke: "var(--line)", "stroke-dasharray": "2 3" }, L.ind);
-        if (py.length > 1) el("path", { d: py.map(function (d, i) { return (i ? "L" : "M") + d.x.toFixed(1) + "," + y5(d.v).toFixed(1); }).join(""), fill: "none", stroke: "#FFFFFF", "stroke-width": 1.8 }, L.lab);
-        py.forEach(function (d, i) { el("circle", { cx: d.x, cy: y5(d.v), r: 3, fill: "#FFFFFF", stroke: "var(--panel)", "stroke-width": 1.5 }, L.lab); if ((py.length - 1 - i) % every === 0) txt(L.lab, d.x, y5(d.v) - 6, pct(d.v, 0), "ibar-lab cs", "middle"); });
-        txt(L.ax, W - pR + 8, bandTop + 12, "YoY", "ibar-lab cs");
-      }
-      var ny = ymAdd(it.pts[it.pts.length - 1][0], 1), nt = ymT(ny);
-      if (nt >= from && nt <= xEnd) { var gh = Math.max(8, bh(it.pts[it.pts.length - 1][1])), cx2 = x(nt); el("rect", { x: cx2 - bw / 2, y: bandBot - gh, width: bw, height: gh, rx: 3, fill: "none", stroke: "var(--ge)", "stroke-dasharray": "3 2" }, L.ind); if (bw > 14) { txt(L.lab, cx2, bandBot - gh + 14, md(nlead).slice(3), "ibar-lab cs", "middle"); } }
     }
 
     if (finOn) finBand(co, L, x, from, xEnd, pTop + 6, pBot - 4, pL, IW);
@@ -1747,8 +1720,29 @@
         } else el("path", { d: "M" + cx + "," + y(b.h) + "V" + y(b.l) + "M" + (cx - bw2 / 2) + "," + y(b.o) + "H" + cx + "M" + cx + "," + y(b.c) + "H" + (cx + bw2 / 2), "class": c + "-h", "stroke-width": bw2 > 4 ? 1.6 : 1.1 }, L.price);
       });
     }
+    if (it) {   // 선행지표 — 월 꺾은선을 주가 위에 겹침(자체 눈금, YoY 선 없음 · 2026-12-26 사용자)
+      var shown = it.pts.filter(function (p) { var t = ymT(p[0]); return p[1] != null && t >= from - 15 * DAY && t <= xEnd + 15 * DAY; }), isPct = it.unit === "%";
+      if (shown.length) {
+        var vs = shown.map(function (p) { return p[1]; }), vmax = Math.max.apply(null, vs), vmin = Math.min.apply(null, vs), rng = vmax - vmin;
+        var yI = function (v) { return rng ? pTop + 22 + (1 - (v - vmin) / rng) * (pBot - pTop - 46) : (pTop + pBot) / 2; };
+        var pts = shown.map(function (p) { return { t: ymT(p[0]), v: p[1], cx: x(ymT(p[0])), cy: yI(p[1]) }; }), seg = [], cur = [], la = pts[pts.length - 1];
+        pts.forEach(function (d, i) { if (i && !it.annual && (d.t - pts[i - 1].t) / DAY > 80) { seg.push(cur); cur = []; } cur.push(d); }); seg.push(cur);   // 석 달 넘게 빈 곳은 잇지 않음
+        seg.forEach(function (sg) { if (sg.length > 1) el("path", { d: sg.map(function (d, i) { return (i ? "L" : "M") + d.cx.toFixed(1) + "," + d.cy.toFixed(1); }).join(""), fill: "none", stroke: "var(--gx)", "stroke-width": 2.4, "stroke-linejoin": "round", "stroke-linecap": "round", "class": "ind-ln" + (anim ? " draw" : "") }, L.price); });
+        pts.forEach(function (d) { el("circle", { cx: d.cx, cy: d.cy, r: d === la ? 4.5 : pts.length > 40 ? 1.8 : 2.8, fill: "var(--gx)", stroke: "var(--panel)", "stroke-width": d === la ? 1.5 : 1 }, L.price); });
+        // 숫자는 최신·최고·최저만 — 주가와 겹쳐도 읽히게. 나머지는 마우스를 올리면 나온다
+        var put = [], seen = [la, pts.filter(function (d) { return d.v === vmax; }).pop(), pts.filter(function (d) { return d.v === vmin; }).pop()];
+        seen.forEach(function (d, k) {
+          if (seen.indexOf(d) !== k) return;
+          var s = isPct ? pct(d.v, 1) : nf(d.v), w = s.length * 7.6, cx = Math.max(pL + w / 2 + 2, Math.min(pL + IW - w / 2 - 2, d.cx)), ty = d.v === vmin && rng ? d.cy + 18 : d.cy - 9;
+          if (put.some(function (q) { return Math.abs(q.x - cx) < (q.w + w) / 2 + 4 && Math.abs(q.y - ty) < 15; })) return;
+          put.push({ x: cx, y: ty, w: w }); txt(L.lab, cx, ty, s, "ibar-lab ind-lab", "middle");
+        });
+        var lp = it.pts[it.pts.length - 1], nt = ymT(ymAdd(lp[0], 1));   // 다음 달 발표 자리 — 점선 동그라미 + 발표일
+        if (nt >= from && nt <= xEnd) { el("circle", { cx: x(nt), cy: yI(lp[1]), r: 5, fill: "none", stroke: "var(--ge)", "stroke-width": 1.4, "stroke-dasharray": "3 2" }, L.price); txt(L.lab, x(nt), yI(lp[1]) + (la.v === vmin ? -11 : 19), md(nlead).slice(3), "ibar-lab cs", "middle"); }
+      }
+    }
     // Forward PER(회사 통기 예상 EPS 기준) — 주가 칸 위에 자체 눈금 꺾은선(2026-12-02 사용자)
-    var fp = bars.map(function (b) { var e = fpeAt(co.c, b.t); return e && e.eps > 0 ? { x: x(wk ? b.t + 2 * DAY : b.t), v: b.c / e.eps } : null; });
+    var fp = !ck.per ? [] : bars.map(function (b) { var e = fpeAt(co.c, b.t); return e && e.eps > 0 ? { x: x(wk ? b.t + 2 * DAY : b.t), v: b.c / e.eps } : null; });
     var fpv = fp.filter(Boolean);
     if (fpv.length > 1) {
       var flo = Math.min.apply(null, fpv.map(function (d) { return d.v; })), fhi = Math.max.apply(null, fpv.map(function (d) { return d.v; })), fr = (fhi - flo) || fhi * 0.1 || 1;
@@ -1878,7 +1872,7 @@
     var st = S.st[co.c];
     document.querySelectorAll("#ovsel button[data-v]").forEach(function (b) { b.onclick = function () { st.ov = b.dataset.v; if (st.ov) st.li = st.ov; syncSel(); if (st.ov) drawLead(co, true); drawMain(co, true); }; });
     document.querySelectorAll("#prange button").forEach(function (b) { b.onclick = function () { setRange(co, b.dataset.v); markRange(co); drawMain(co, true); }; });
-    var rb = document.getElementById("prel"); rb.onclick = function () { st.rel = !st.rel; rb.setAttribute("aria-pressed", st.rel); drawMain(co, false); };
+    document.querySelectorAll("#pxck input").forEach(function (i) { i.onchange = function () { if (i.dataset.k === "rel") st.rel = i.checked; else st.ck[i.dataset.k] = i.checked; drawMain(co, false); }; });
     document.getElementById("zin").onclick = function () { zoomAt(co, st.to, 1 / 1.4); };
     document.getElementById("zout").onclick = function () { zoomAt(co, st.to, 1.4); };
   }

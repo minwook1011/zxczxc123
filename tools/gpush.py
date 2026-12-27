@@ -12,6 +12,8 @@
   - 강제 푸시·reset·stash 는 쓰지 않는다.
   - 한 컴퓨터에서 회차가 겹쳐도 git 작업은 한 번에 하나만(tools/gitlock.py 잠금, 2026-10-28).
     시작할 때 남은 rebase(다른 작업이 죽으며 남긴 것)가 있으면 abort 로 치우고 시작한다.
+  - 옛 내용으로 돌아갔거나 지워진 파일이 스무 개 넘게 섞여 있으면 커밋하지 않고 지금 판으로 되돌린다(2026-12-28,
+    남아 있던 삭제 970개·옛 내용 742개가 자동 커밋에 딸려 올라갔던 일). 정말 많이 지울 때만 환경변수 GPUSH_DELETE=1.
   - 커밋 안 된 다른 변경이 1분 넘게 rebase 를 막으면 그 파일들을 '남은 변경 자동 커밋'으로 치우고 계속한다(2026-10-30).
 """
 import json
@@ -46,13 +48,14 @@ def git(*a, ok=False):
 
 
 def show(stage, path):
-    r = git("show", f":{stage}:{path}", ok=True)
-    if r.returncode:
-        return {}
-    try:
-        return json.loads(r.stdout)
-    except ValueError:
-        return {}
+    """합치기 중인 파일의 한쪽 내용. 못 읽으면 예외 — 예전에는 {} 로 넘어가, 컴퓨터 자원이 모자라던 2026-12-27 22:38 에
+    리포트 목록 등 20개 파일이 빈 파일로 합쳐져 올라갔다."""
+    for i in range(4):
+        r = git("show", f":{stage}:{path}", ok=True)
+        if r.returncode == 0:
+            return json.loads(r.stdout)
+        time.sleep(5)
+    raise RuntimeError(f"합칠 원본을 못 읽음 {stage} {path}: {(r.stderr or '').strip()[:160]}")
 
 
 def merge(base, up, me):
@@ -81,14 +84,79 @@ def merge(base, up, me):
     return out
 
 
+MANY = 20   # 이만큼 넘게 한꺼번에 지워지거나 옛 내용으로 돌아가면 사람이 한 일이 아니라고 본다
+
+
+def names(*a):
+    return [f for f in git(*a, "-z").stdout.split("\0") if f]
+
+
+def feed(files, *a):
+    """파일 이름이 많아도 되게(윈도 명령 길이 제한) 표준 입력으로 넘긴다."""
+    r = subprocess.run(["git", *a, "--pathspec-from-file=-", "--pathspec-file-nul"], cwd=ROOT, capture_output=True,
+                       input="\0".join(files).encode("utf-8"))
+    if r.returncode:
+        raise RuntimeError(f"git {a[0]}: {r.stderr.decode('utf-8', 'replace').strip()[:300]}")
+
+
+def older(files):
+    """작업 폴더 내용이 같은 파일의 예전 커밋 내용과 똑같은 것(= 옛 내용으로 돌아간 파일)."""
+    r = subprocess.run(["git", "hash-object", "--stdin-paths"], cwd=ROOT, capture_output=True,
+                       input="\n".join(files).encode("utf-8"))
+    ids = r.stdout.decode().split()
+    if r.returncode or len(ids) != len(files):
+        return []
+    r = subprocess.run(["git", "cat-file", "--batch-check=%(objecttype)"], cwd=ROOT, capture_output=True, input="\n".join(ids).encode())
+    known = {f: i for f, i, t in zip(files, ids, r.stdout.decode().splitlines()) if t == "blob"}   # 새로 쓴 내용은 깃이 모르는 내용
+    if len(known) <= MANY:
+        return []
+    seen = set()
+    for ln in git("log", "--raw", "--no-abbrev", "--no-renames", "-z", "--format=", "--since=60.days", "HEAD").stdout.split("\0:"):
+        m, _, f = ln.lstrip(":\0\n").partition("\0")
+        m = m.split()
+        if len(m) >= 4:
+            f = f.split("\0")[0]
+            seen.update(((f, m[2]), (f, m[3])))
+    return [f for f, i in known.items() if (f, i) in seen]
+
+
+def guard(paths=()):
+    """커밋하기 전에: 남이 올려 둔 채 남은 것·한꺼번에 사라진 파일·옛 내용으로 돌아간 파일을 걸러 지금 판(HEAD)으로 되돌린다."""
+    pre = names("diff", "--cached", "--name-only", "--no-renames")
+    mine = [p.replace("\\", "/").rstrip("/") for p in paths]
+    extra = [f for f in pre if not any(f == p or f.startswith(p + "/") or p == "." for p in mine)]
+    if len(extra) > MANY:
+        feed(extra, "restore", "--staged")
+        print("남아 있던 올릴 목록 비움:", len(extra), "개")
+    if os.environ.get("GPUSH_DELETE") != "1":
+        gone = [f for f in names("diff", "HEAD", "--name-only", "--no-renames", "--diff-filter=D")
+                if not os.path.exists(os.path.join(ROOT, f))]
+        if len(gone) > MANY:
+            feed(gone, "restore", "--source=HEAD", "--staged", "--worktree")
+            print("한꺼번에 사라진 파일 되돌림:", len(gone), "개 (정말 지우려면 GPUSH_DELETE=1)")
+    mod = [f for f in names("diff", "HEAD", "--name-only", "--no-renames", "--diff-filter=M") if os.path.isfile(os.path.join(ROOT, f))]
+    if len(mod) > MANY:
+        old = older(mod)
+        if len(old) > MANY:
+            feed(old, "restore", "--source=HEAD", "--staged", "--worktree")
+            print("옛 내용으로 돌아간 파일 되돌림:", len(old), "개")
+
+
+def blocked():
+    """받아 올 파일을 여기서도 고친 채 커밋 안 했는가 — git merge 를 불렀다 실패하면 깃이 폴더를 되돌리는 중에 꼬일 수 있어 먼저 본다."""
+    inc = set(names("diff", "--name-only", "--no-renames", "HEAD...origin/main"))
+    return bool(inc & set(names("diff", "HEAD", "--name-only", "--no-renames")))
+
+
 def rebase():
     """받아 와 합친다. 2026-11-05부터 rebase 대신 merge — rebase 가 .git/rebase-merge 빈 폴더를 남기고
     샌드박스에서는 그 폴더를 못 지워 푸시가 몇 시간씩 막혔음(11/4·11/5). merge 는 .git 안에 폴더를 만들지 않는다."""
     git("fetch", "-q", "origin", "main")
     for i in range(9):   # 같은 폴더의 다른 작업(동기화)이 파일을 쓰는 중이면 merge 가 안 됨 → 20초씩 기다림
-        r = git("merge", "-q", "--no-edit", "-m", "merge: origin/main" + TAIL, "origin/main", ok=True)
-        if r.returncode == 0 or "would be overwritten" not in (r.stderr or ""):
-            break
+        if not blocked():
+            r = git("merge", "-q", "--no-edit", "-m", "merge: origin/main" + TAIL, "origin/main", ok=True)
+            if r.returncode == 0 or not any(w in (r.stderr or "") for w in ("would be overwritten", "stash failed", "index.lock")):   # 뒤 둘 = 다른 깃과 순간 겹침, 진짜 충돌 아님(2026-12-27)
+                break
         if i >= 2:   # 1분 넘게 남아 있으면 주인 없는 변경(죽은 작업의 흔적) — 멀쩡한 파일만 커밋해 치움(2026-10-30, 14시부터 푸시가 막혔던 일)
             sweep()
             continue
@@ -126,7 +194,15 @@ def rebase():
             else:
                 git("rm", "-q", "--", f)
             continue
-        m = merge(show(1, f), show(3, f), show(2, f))
+        try:
+            up_, me_ = show(3, f), show(2, f)
+            m = merge(show(1, f) if "1" in stages.get(f, set()) else {}, up_, me_)
+            if not m and (up_ or me_):
+                raise RuntimeError(f"합친 결과가 비었음 {f}")
+        except (RuntimeError, ValueError) as e:
+            git("merge", "--abort", ok=True)
+            print("보류:", e, "— 커밋은 남아 있고 다음 gpush 때 같이 올라감")
+            return False
         json.dump(m, open(os.path.join(ROOT, f), "w", encoding="utf-8"), ensure_ascii=False,
                   indent=1 if f == IDX else None)
         git("add", f)
@@ -138,8 +214,9 @@ def rebase():
 
 def sweep():
     """커밋 안 된 채 남은 변경(추적 중인 파일만)을 커밋한다. JSON 은 읽히는 것만(쓰는 도중 잘린 파일은 두고 다음에)."""
+    guard()
     ok = []
-    for ln in git("status", "--porcelain", "--untracked-files=no").stdout.splitlines():
+    for ln in git("-c", "core.quotepath=off", "status", "--porcelain", "--untracked-files=no").stdout.splitlines():
         f = ln[3:].strip().strip('"')
         if ln[:2].strip() not in ("M", "MM", "AM") or not os.path.isfile(os.path.join(ROOT, f)):
             continue
@@ -152,7 +229,10 @@ def sweep():
     if ok:
         for i in range(0, len(ok), 200):   # 한 번에 다 넘기면 윈도 명령 길이 제한(WinError 206)에 걸림(2026-12-27)
             git("add", "--", *ok[i:i + 200])
-        if git("commit", "-q", "-m", "data: 남은 변경 자동 커밋" + TAIL, ok=True).returncode == 0:
+        # 고른 파일만 커밋한다 — 경로 없이 커밋하면 누가 올려 둔 채 남긴 삭제까지 딸려 간다(2026-12-28)
+        r = subprocess.run(["git", "commit", "-q", "-m", "data: 남은 변경 자동 커밋" + TAIL, "--pathspec-from-file=-", "--pathspec-file-nul"],
+                           cwd=ROOT, capture_output=True, input="\0".join(ok).encode("utf-8"))
+        if r.returncode == 0:
             print("남은 변경 커밋:", len(ok), "개")
     time.sleep(5)
 
@@ -205,6 +285,7 @@ def run():
             paths += [p for p in json.load(open(pend, encoding="utf-8")) if p not in paths and os.path.exists(os.path.join(ROOT, p))]
         except ValueError:
             pass
+    guard(paths)
     git("add", "--", *paths)
     if os.path.exists(pend):
         os.remove(pend)
