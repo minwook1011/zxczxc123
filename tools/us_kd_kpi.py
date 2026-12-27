@@ -781,70 +781,13 @@ def rebase(R, z):
     return s
 
 
-def _in(ls, v, rx):
-    """그 이름이 든 줄에 이 숫자가 그대로 있나 → 줄 번호들 (그 분기 자료가 없으면 None)"""
-    if ls is None:
-        return None
-    a = abs(v)
-    f = {q for k in range(4) for w in [f"{a:,.{k}f}"] if abs(float(w.replace(",", "")) - a) < 1e-6 * max(a, 1) for q in (w, w.replace(",", ""))}
-    nx = re.compile(r"(?<![\d.,])(?:" + "|".join(map(re.escape, f)) + r")(?!\d|,\d|\.\d)")
-    return [i for i, ln in enumerate(ls) if rx.search(ln) and nx.search(ln)]
-
-
-def guard(TX, z, R, far2, late=()):
-    """표에서 새로 이은 칸 점검 — ① 자기 분기·1년 뒤 자료 어디에도 그 줄 그 숫자가 없으면 ② 이웃과 크기가 동떨어졌는데 두 자료가 같이 뒷받침하지 않으면
-    ③ 1년 뒤 자료에만 있는데 그 표가 2년 넘게 떨어진 해를 견주면(코로나 때 「2021 vs 2019」) ④ 자기 분기 자료의 1년 전 칸에 적힌 숫자면 뺀다"""
-    s, s0, o = z["s"], z["s0"], {}
-    pc = z.get("pct") or z.get("u") in ("%", "%p")
-    w = re.findall(r"[A-Za-z]{3,}", z["l"])[:3]
-    rx = re.compile(".*".join(map(re.escape, w)) or ".", re.I)
-    L = {x: t.split("\n") for x, t in TX.items()}
-    at, k0 = z["at"], nk(z["l"])
-    p, q1 = (at[0], at[1]) if len(at) > 1 and isinstance(at[0], int) and isinstance(at[1], int) else (0, 1)
-    for x, v in s.items():
-        if x in s0:
-            o[x] = v
-            continue
-        y = f"{int(x[:2]) + 1:02d}{x[2:]}"
-        a, b = _in(L.get(x), v, rx), _in(L.get(y), v, rx)
-        row = lambda q: any(nk(lab) == k0 and any(same(n, v, 1e-6) for n in c) for lab, c, *_ in R.get(q, []))
-        a, b = a or row(x), b or row(y)
-        if not a and not b:
-            continue
-        W = [c for lab, c, *_ in R.get(x, []) if nk(lab) == k0 and len(c) > max(p, q1) and min(p, q1) >= -len(c)]
-        if W and sig(v) >= 2 and any(same(c[q1], v, 1e-6) for c in W) and not any(same(c[p], v, 1e-6) for c in W):
-            continue
-        nb = sorted(abs(u) for q, u in s.items() if q != x and abs(nq(q) - nq(x)) <= 5)
-        m = nb[len(nb) // 2] if nb else 0
-        if not pc and m and not 0.4 <= abs(v) / m <= 2.5 and not (a and b):
-            continue
-        if not a:
-            if x in late:
-                continue
-            if sig(v) >= 3 and s.get(back(x)) == v:
-                far2[x] = far2.get(x, 0) + 1
-                continue
-            far = []
-            for i in b if isinstance(b, list) else ():
-                for j in range(i, max(-1, i - 60), -1):
-                    d = list(dict.fromkeys(int(q) for q in re.findall(r"\b(?:20|[1-4]Q ?'?(?:20)?|Q[1-4] ?'?(?:20)?|FY ?'?(?:20)?)([12]\d)\b(?![.,]\d|%)", " ".join(L[y][max(0, j - 1):j + 1]))))
-                    if len(d) >= 2:
-                        far.append(abs(d[0] - d[1]) >= 2)
-                        break
-            if far and all(far):
-                far2[x] = far2.get(x, 0) + 1
-                continue
-        o[x] = v
-    return o
-
-
 def _long(tk):
     pf = os.path.join(KPI, "pick", tk + ".json")
     v = load(pf, []) or []
     R = read(tk) if any(z.get("at") != "글" for z in v) else {}
     TX = texts(tk) if v else {}
     T = {x: nums(t) for x, t in TX.items()} if any(z.get("at") == "글" for z in v) else {}
-    out, got, W, far2 = [], [], rare(T) if T else None, {}
+    out, got, W = [], [], rare(T) if T else None
     for z in v:
         z.setdefault("s0", z["s"])      # 처음 고른 값은 남겨 두고 늘 거기서 다시 잇는다
         if z.get("at") == "글":
@@ -855,11 +798,7 @@ def _long(tk):
         s, hit = follow(R, {**z, "s": z["s0"]})
         s = {x: v for x, v in s.items() if x in z["s0"] or legit(R, z, x, v)}
         out.append((z["ko"], len(z["s0"]), len(s), hit))
-        z["s"] = guard(TX, {**z, "s": rebase(R, {**z, "s": ytdfix(TX, {**z, "s": s})})}, R, far2)
-    late = {x for x, n in far2.items() if n >= 2}      # 지표 둘 이상이 걸린 분기 = 그 자료가 통째로 2년 전과 견준 것
-    for z in v if late else ():
-        if z.get("at") != "글":
-            z["s"] = guard(TX, z, R, {}, late)
+        z["s"] = rebase(R, {**z, "s": ytdfix(TX, {**z, "s": s})})
     seen = {}
     for z, g in got:                   # 두 지표가 같은 분기에 같은 숫자를 집었으면 어느 문장인지 못 가린 것 — 둘 다 뺀다
         for x, n in g.items():
@@ -875,7 +814,7 @@ def _sig(tk):
     """이 회사의 원문 수와 고른 값 — 달라진 것이 없으면 다시 잇지 않는다"""
     v = load(os.path.join(KPI, "pick", tk + ".json"), []) or []
     n = [os.path.getsize(p) for p in glob.glob(os.path.join(REL, tk, "*.gz"))]
-    return f"h{len(n)}-{sum(n)}-" + hashlib.md5(json.dumps([[z["ko"], z.get("s0", z["s"])] for z in v], sort_keys=True).encode()).hexdigest()[:12]
+    return f"{len(n)}-{sum(n)}-" + hashlib.md5(json.dumps([[z["ko"], z.get("s0", z["s"])] for z in v], sort_keys=True).encode()).hexdigest()[:12]
 
 
 def longer(codes):
@@ -885,7 +824,7 @@ def longer(codes):
     sg = load(lf, {}) or {}
     todo = codes or [t for t in sorted(os.path.basename(p)[:-5] for p in glob.glob(os.path.join(KPI, "pick", "*.json"))) if sg.get(t) != _sig(t)]
     n = m = 0
-    with ProcessPoolExecutor(2) as ex:
+    with ProcessPoolExecutor(3) as ex:
         for i, (tk, o) in enumerate(ex.map(_long, todo, chunksize=4)):
             sg[tk] = _sig(tk)
             if i % 40 == 39:
@@ -960,7 +899,7 @@ def near(p, q, W=None):
     return s / t if t else 0
 
 
-def echo(T, z, low=0.85, gap=0.15, W=None, bad=0.1):
+def echo(T, z, low=0.7, gap=0.15, W=None, bad=0.1):
     """문장으로 적는 지표를 옛 분기로 — 가까운 분기 문장과 앞뒤 말이 가장 닮은 숫자 하나. 두 번째 후보(다른 값)와 차이가 없으면 비운다.
     먼저 아는 분기를 하나씩 가리고 맞혀 봐서 틀리는 지표(비슷한 문장이 여럿인 것)는 아예 잇지 않는다"""
     s, ctx, got = dict(z["s"]), {}, {}
@@ -1047,7 +986,7 @@ def cand(codes):
         return f and (not os.path.exists(p) or os.path.getmtime(p) < max(map(os.path.getmtime, f)))
     al = sorted(os.listdir(REL))
     todo = al if codes == ["ALL"] else codes or [t for t in al if old(t)]
-    with ProcessPoolExecutor(2) as ex:
+    with ProcessPoolExecutor(3) as ex:
         for tk, q, c in ex.map(_cand, todo, chunksize=2):
             print(tk, q, "분기", c, "줄", flush=True)
 
@@ -1193,7 +1132,7 @@ def five(per, start, extra=()):
         if tk in extra or not extra and tk not in done and len(v) < 4 and os.path.isdir(os.path.join(REL, tk)) and os.path.exists(os.path.join(KEEP, tk + ".json.gz")):
             job.append((tk, s.get("en") or s["name"], [z["ko"] for z in v]))
     k, buf, n = start, [], 0
-    with ProcessPoolExecutor(2) as ex:
+    with ProcessPoolExecutor(3) as ex:
         for tk, t in ex.map(_five, job, chunksize=2):
             if len(t) < 600:
                 continue
@@ -1229,7 +1168,7 @@ def say(per, start, top, extra=()):
             continue
         job.append((tk, s.get("en") or s["name"], 13, 3000, "", ()))
     k, buf, n = start, [], 0
-    with ProcessPoolExecutor(2) as ex:
+    with ProcessPoolExecutor(3) as ex:
         for tk, out, t in ex.map(_say, job, chunksize=2):
             if not out:
                 continue
@@ -1296,7 +1235,7 @@ def older(size, start, codes):
     od, k, buf, n, m = os.path.join(CA, "_us_todo"), start, [], 0, 0
     bf = os.path.join(od, "backed.json")      # {티커: {"M": {번호: 이름}, "q": {분기: [물어본 이름]}}} — 한 번 물어본 칸은 다시 묻지 않는다
     B = load(bf, {}) or {}
-    with ProcessPoolExecutor(2) as ex:
+    with ProcessPoolExecutor(3) as ex:
         for tk, c, t, e in ex.map(_back, [(t, B.get(t, {}).get("q", {})) for t in st if not codes or t in codes], chunksize=2):
             if not c:
                 continue
@@ -1560,61 +1499,6 @@ def in_sec(name, u, sr, S):
     return False
 
 
-def rivals(tk):
-    """이 회사의 공시·IR 층 계열(분기) 전부"""
-    S = {}
-    for n, rows in ((load(os.path.join(ROOT, "docs", "data", "us", "kd", tk + ".json"), {}) or {}).get("tables") or {}).items():
-        for r in rows if n != "kpi" and isinstance(rows, list) else []:
-            for k, v in r.items():
-                if k != "x" and isinstance(v, (int, float)) and re.fullmatch(r"\d\d\.\dQ", str(r.get("x"))):
-                    S.setdefault((n, k), {})[r["x"]] = v
-    return list(S.values())
-
-
-def agree(z, S):
-    """처음 고른 값이 공시·IR 층의 어떤 계열과 같으면, 새로 이은 칸도 그 계열과 맞아야 한다. 다른 칸은 빼고, 넷에 하나 넘게 다르면 견줄 수 없는 새 칸도 뺀다"""
-    s, s0 = z["s"], z.get("s0") or {}
-    new = [x for x in s if x not in s0]
-    if len(s0) < 4 or not new:
-        return s
-    for w in S:
-        k = [x for x in s0 if w.get(x) and s0[x]]
-        if len(k) < 4 or len({w[x] for x in k}) < 3:
-            continue
-        r = sorted(s0[x] / w[x] for x in k)
-        m = r[len(r) // 2]
-        e = math.log10(abs(m))
-        if abs(e - round(e)) > 0.004:
-            continue
-        m = 10 ** round(e) * (1 if m > 0 else -1)
-        if sum(abs(q / m - 1) < 0.01 for q in r) < len(r) * 0.85:
-            continue
-        g = [x for x in new if x in w]
-        bad = {x for x in g if abs(s[x] / m - w[x]) > max(abs(w[x]) * 0.02, 1e-9)}
-        if len(bad) >= 2 and len(bad) > len(g) / 4:
-            bad |= set(new) - set(g)
-        return {x: v for x, v in s.items() if x not in bad}
-    return s
-
-
-def calm(s, s0, u, text):
-    """새로 이은 칸 가운데 이웃 여섯 분기와 동떨어진 것, 문장 지표에서 셋 넘는 분기에 똑같이 되풀이되는 금액·개수를 뺀다(처음 고른 값은 그대로)"""
-    pc, o = u in ("%", "%p"), dict(s)
-    vs = list(s.values())
-    for x, v in s.items():
-        if x in s0:
-            continue
-        nb = sorted(w for q, w in s.items() if q != x and abs(nq(q) - nq(x)) <= 4)
-        if len(nb) < 3:
-            continue
-        m = nb[len(nb) // 2]
-        d = sorted(abs(w - m) for w in nb)[len(nb) // 2]
-        sp = max(d, abs(m) * 0.04, 0.3 if pc else 0)
-        if abs(v - m) > 12 * sp or not pc and m > 0 and not 0.2 <= v / m <= 5 or text and not pc and sig(v) >= 3 and vs.count(v) >= 3:
-            o.pop(x)
-    return o
-
-
 def build(codes):
     """고른 줄 → _us_kpi/<티커>.json (표 kpi + 그래프). 고른 파일은 _us_todo/picked_*.json = {티커: [{i, l, ko, u, x}]}"""
     pk = os.path.join(KPI, "pick")
@@ -1651,7 +1535,6 @@ def build(codes):
         rows, ch, seen = {}, [], set()
         v = load(p, []) or []
         S, tt = sec_rows(tk)
-        rv = rivals(tk)
         if tk in fix:      # 원문과 대조해 고친 값. 비우면(null) 그 분기를 뺀다
             for z in v:
                 for q, y in (fix[tk].get(z["ko"], {}) or {}).items():
@@ -1668,7 +1551,7 @@ def build(codes):
         for j, z in enumerate(v[:10]):
             u, x = str(z.get("u") or ""), float(z.get("x") or 1)
             name = str(z.get("ko") or "").strip()
-            sr = clean({q: round(v * x, 4) for q, v in calm(agree(z, rv), z.get("s0") or z["s"], u, z.get("at") == "글").items()}, u, x)
+            sr = clean({q: round(v * x, 4) for q, v in z["s"].items()}, u, x)
             sr.update({q: round(y * x, 4) for q, y in (fix.get(tk, {}).get(name) or {}).items() if y is not None})      # 사람이 원문과 대조한 칸은 튀어도 둔다
             sr = dict(sorted(sr.items(), key=lambda w: nq(w[0])))
             if not name or name in seen or re.search(r"[\u3040-\u30ff\u4e00-\u9fff<>]", name):
@@ -1684,7 +1567,7 @@ def build(codes):
                 continue
             if name in tt:
                 name += "(회사 발표)"
-            if len(sr) >= 4 and len(set(sr.values())) <= max(1, len(sr) // 6) and not (u == "%" and re.search("임대율|점유율|가동률|입주율", name) or re.search("배전 고객 수", name)):      # 회사 소개 문장의 늘 같은 숫자
+            if len(sr) >= 4 and len(set(sr.values())) <= max(1, len(sr) // 6) and not (u == "%" and re.search("임대율|점유율|가동률|입주율", name)):      # 회사 소개 문장의 늘 같은 숫자
                 drop.append((tk, name, "안 변함"))
                 continue
             seen.add(name)

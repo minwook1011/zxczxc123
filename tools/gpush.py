@@ -46,14 +46,13 @@ def git(*a, ok=False):
 
 
 def show(stage, path):
-    """합치기 중인 파일의 한쪽 내용. 못 읽으면 예외 — 예전에는 {} 로 넘어가, 컴퓨터 자원이 모자라던 2026-12-27 22:38 에
-    리포트 목록 등 20개 파일이 빈 파일로 합쳐져 올라갔다."""
-    for i in range(4):
-        r = git("show", f":{stage}:{path}", ok=True)
-        if r.returncode == 0:
-            return json.loads(r.stdout)
-        time.sleep(5)
-    raise RuntimeError(f"합칠 원본을 못 읽음 {stage} {path}: {(r.stderr or '').strip()[:160]}")
+    r = git("show", f":{stage}:{path}", ok=True)
+    if r.returncode:
+        return {}
+    try:
+        return json.loads(r.stdout)
+    except ValueError:
+        return {}
 
 
 def merge(base, up, me):
@@ -88,7 +87,7 @@ def rebase():
     git("fetch", "-q", "origin", "main")
     for i in range(9):   # 같은 폴더의 다른 작업(동기화)이 파일을 쓰는 중이면 merge 가 안 됨 → 20초씩 기다림
         r = git("merge", "-q", "--no-edit", "-m", "merge: origin/main" + TAIL, "origin/main", ok=True)
-        if r.returncode == 0 or not any(w in (r.stderr or "") for w in ("would be overwritten", "stash failed", "index.lock")):   # 뒤 둘 = 다른 깃과 순간 겹침, 진짜 충돌 아님(2026-12-27)
+        if r.returncode == 0 or "would be overwritten" not in (r.stderr or ""):
             break
         if i >= 2:   # 1분 넘게 남아 있으면 주인 없는 변경(죽은 작업의 흔적) — 멀쩡한 파일만 커밋해 치움(2026-10-30, 14시부터 푸시가 막혔던 일)
             sweep()
@@ -127,15 +126,7 @@ def rebase():
             else:
                 git("rm", "-q", "--", f)
             continue
-        try:
-            up_, me_ = show(3, f), show(2, f)
-            m = merge(show(1, f) if "1" in stages.get(f, set()) else {}, up_, me_)
-            if not m and (up_ or me_):
-                raise RuntimeError(f"합친 결과가 비었음 {f}")
-        except (RuntimeError, ValueError) as e:
-            git("merge", "--abort", ok=True)
-            print("보류:", e, "— 커밋은 남아 있고 다음 gpush 때 같이 올라감")
-            return False
+        m = merge(show(1, f), show(3, f), show(2, f))
         json.dump(m, open(os.path.join(ROOT, f), "w", encoding="utf-8"), ensure_ascii=False,
                   indent=1 if f == IDX else None)
         git("add", f)

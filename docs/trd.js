@@ -324,14 +324,12 @@
       '<section class="td-sec"><div class="td-sh"><h2>핵심 테마</h2></div><div class="td-tcs">' + core.map(themeCard).join("") + "</div></section>" +
       '<section class="td-sec"><div class="td-sh"><h2>최근 거래량 튄 테마</h2><span class="td-note">테마 스캔(평일 09:40)에서 최근 5일 잡힌 테마 포함 · 순위 순</span></div><div class="td-tcs">' + rest.map(themeCard).join("") + "</div></section>" +
       pastPicks() +
-      '<div id="solo-strip"></div>' +   // 오늘의 개별 종목(2026-12-27 사용자) — solo.js
       '<p class="td-foot">자료: 네이버 증권(일봉·투자자별 매매·종목 뉴스). 수급은 외국인·기관 순매수 수량 × 그날 종가로 계산한 억원. 테마 카드의 방향·고점저점 표시는 테마 지수 최근 60거래일 기준.</p>';
     bindHeat();
     bindCmp();
     bindTrend();
     if (window.IDX) IDX.bind(host);
     bindCharts(host);
-    if (window.SOLO && SOLO.strip) SOLO.strip(document.getElementById("solo-strip"));
     live();
   }
   /* ---------- 시장 체력 상세(2026-12-13 사용자: 카드를 누르면 내용을 제대로) — #trd/b/a200 · al5 · hl ---------- */
