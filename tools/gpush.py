@@ -46,13 +46,14 @@ def git(*a, ok=False):
 
 
 def show(stage, path):
-    r = git("show", f":{stage}:{path}", ok=True)
-    if r.returncode:
-        return {}
-    try:
-        return json.loads(r.stdout)
-    except ValueError:
-        return {}
+    """합치기 중인 파일의 한쪽 내용. 못 읽으면 예외 — 예전에는 {} 로 넘어가, 컴퓨터 자원이 모자라던 2026-12-27 22:38 에
+    리포트 목록 등 20개 파일이 빈 파일로 합쳐져 올라갔다."""
+    for i in range(4):
+        r = git("show", f":{stage}:{path}", ok=True)
+        if r.returncode == 0:
+            return json.loads(r.stdout)
+        time.sleep(5)
+    raise RuntimeError(f"합칠 원본을 못 읽음 {stage} {path}: {(r.stderr or '').strip()[:160]}")
 
 
 def merge(base, up, me):
@@ -126,7 +127,15 @@ def rebase():
             else:
                 git("rm", "-q", "--", f)
             continue
-        m = merge(show(1, f), show(3, f), show(2, f))
+        try:
+            up_, me_ = show(3, f), show(2, f)
+            m = merge(show(1, f) if "1" in stages.get(f, set()) else {}, up_, me_)
+            if not m and (up_ or me_):
+                raise RuntimeError(f"합친 결과가 비었음 {f}")
+        except (RuntimeError, ValueError) as e:
+            git("merge", "--abort", ok=True)
+            print("보류:", e, "— 커밋은 남아 있고 다음 gpush 때 같이 올라감")
+            return False
         json.dump(m, open(os.path.join(ROOT, f), "w", encoding="utf-8"), ensure_ascii=False,
                   indent=1 if f == IDX else None)
         git("add", f)
