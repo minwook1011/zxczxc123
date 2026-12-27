@@ -22,11 +22,25 @@ WEEKS = 157  # 3년
 TZ = {"US": -5, "KR": 9, "JP": 9}
 
 
+_lim = {"n": 0, "until": 0.0}  # 야후 429(속도 제한)가 이어지면 잠깐 아예 부르지 않는다 — 계속 부르면 차단이 길어짐(2026-12-27)
+
+
 def fetch(url):
+    yh = "finance.yahoo.com" in url
     for a in range(3):
+        if yh and time.time() < _lim["until"]:
+            raise RuntimeError("야후 속도 제한 중")
         try:
-            return urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": UA}), timeout=20).read()
-        except Exception:
+            b = urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": UA}), timeout=20).read()
+            if yh:
+                _lim["n"] = 0
+            return b
+        except Exception as e:
+            if yh and getattr(e, "code", None) == 429:
+                _lim["n"] += 1
+                if _lim["n"] >= 12:
+                    _lim.update(n=0, until=time.time() + 180)
+                    print("경고: 야후가 속도를 제한함(429) — 3분 동안 야후 일봉을 건너뜀", flush=True)
             if a == 2:
                 raise
             time.sleep(1 + 2 * a)

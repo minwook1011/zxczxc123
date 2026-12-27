@@ -4,13 +4,58 @@ python -X utf8 tools/theme_scan/publish.py <work_dir> <YYYY-MM-DD>
   work_dir 안의 screens.json + res_US.json·res_KR.json·res_JP.json 으로
   docs/theme-scan/<날짜>.html 을 만들고 docs/theme-scan/index.json 에 그날을 넣는다(최근 120일 유지).
   원본 JSON 도 docs/theme-scan/data/<날짜>.json 으로 남긴다(나중에 다시 그리거나 비교할 때).
+  종목별 3년 주간 종가는 docs/theme-scan/px/<날짜>.json (px.py). 빠진 이유·섹터·업종은 「경고」로 알린다.
 """
-import json, subprocess, sys
+import json, re, subprocess, sys
 from pathlib import Path
+
+import px
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent  # tools/theme_scan → 저장소 루트
 OUT = ROOT / "docs" / "theme-scan"
+
+
+SECTORS = json.loads((HERE / "sectors.json").read_text(encoding="utf-8"))
+JA = re.compile(r"[\u3040-\u30ff]")  # 히라가나·가타카나
+
+
+def check(bundle):
+    """화면에 꼭 필요한 칸이 빠졌는지 본다. 경고 문구 목록."""
+    w = []
+    for m, sc in bundle["screens"].items():
+        r = bundle.get(f"res_{m}")
+        if not sc.get("rows"):
+            continue
+        if not r:
+            w.append(f"{m} 리서치 파일 없음")
+            continue
+        codes = [x["code"] for x in sc["rows"]]
+        used = [c for t in r.get("themes", []) for c in t.get("stocks", [])] + [s.get("code") for s in r.get("singles", [])]
+        for label, bad in (("빠진 종목", [c for c in codes if c not in used]), ("두 번 나온 종목", sorted({c for c in used if used.count(c) > 1})),
+                           ("스크리닝에 없는 코드", [c for c in used if c not in codes])):
+            if bad:
+                w.append(f"{m} {label}: {bad}")
+        for t in r.get("themes", []):
+            if t.get("parent") not in SECTORS:
+                w.append(f"{m} 테마 '{t.get('name')}' parent 가 목록 밖: {t.get('parent')}")
+            no = [c for c in t.get("stocks", []) if not (t.get("notes") or {}).get(c)]
+            if no:
+                w.append(f"{m} 테마 '{t.get('name')}' notes 없음: {no}")
+        for s in r.get("singles", []):
+            if not s.get("sector"):
+                w.append(f"{m} {s.get('code')} sector 없음")
+            if s.get("parent") not in SECTORS:
+                w.append(f"{m} {s.get('code')} parent 가 목록 밖: {s.get('parent')}")
+            if not (s.get("why") or s.get("headline")):
+                w.append(f"{m} {s.get('code')} 이유 없음")
+        if m == "JP":
+            no = [c for c in codes if not (r.get("names") or {}).get(c)]
+            if no:
+                w.append(f"JP 한국어 이름(names) 없음: {no}")
+        if JA.search(json.dumps({k: v for k, v in r.items()}, ensure_ascii=False)):
+            w.append(f"{m} 글에 일본어 글자가 남아 있음")
+    return w
 
 
 def main():
@@ -34,6 +79,9 @@ def main():
         if p.exists():
             bundle[f"res_{m}"] = json.loads(p.read_text(encoding="utf-8"))
     (OUT / "data" / f"{day}.json").write_text(json.dumps(bundle, ensure_ascii=False, separators=(",", ":")), encoding="utf-8", newline="\n")
+
+    for w in check(bundle) + px.build(day):
+        print("경고:", w)
 
     ix_p = OUT / "index.json"
     ix = json.loads(ix_p.read_text(encoding="utf-8")) if ix_p.exists() else {"days": []}
