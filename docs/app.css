@@ -1142,3 +1142,10 @@ table.sm-ann td:first-child, table.sm-ann th:first-child { text-align: left; pos
 .rq-tabs button:hover{border-color:#5b8def}
 .rq-tabs button[aria-pressed="true"]{background:#3b6fd8;border-color:#3b6fd8;color:#fff}
 .rq-tabs .rq-off{opacity:.4;border-style:dashed;cursor:default}
+
+/* 일본 실적 목록 — 칸 폭 고정: 회사 이름 길이에 따라 분기·날짜마다 표 모양이 달라지던 것(2026-12-28 사용자) */
+@media (min-width: 1000px) {
+  .stg-t { table-layout: fixed; width: 100%; }
+  .stg-t .k-rk { width: 34px; } .stg-t .k-tk { width: 172px; } .stg-t .k-mc { width: 92px; } .stg-t .k-pe { width: 62px; } .stg-t .k-rv { width: 84px; } .stg-t .k-op { width: 100px; } .stg-t .k-d1 { width: 72px; } .stg-t .k-vr { width: 64px; } .stg-t .k-by { width: 82px; } .stg-t .k-rs { width: 118px; }
+  .stg-t .sp-td > .irc { display: flex; width: fit-content; margin: 0 0 6px auto; } .stg-t .sp-td > .spark { display: flex; width: fit-content; margin-left: auto; }
+}

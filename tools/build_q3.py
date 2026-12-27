@@ -167,6 +167,15 @@ def spark(code):
             "c1": rr(back(ld - timedelta(days=365))), "px": v[-1], "pd": rows[-1][0], "p0": pick[0][0]}
 
 
+def next_day(code, ann):
+    """발표 다음 거래일 등락(%) = 발표일 종가(쉬는 날이면 그 앞) → 다음 거래일 종가. 아직 다음 거래일이 없으면 None(2026-12-28 사용자: 새 실적으로 바로)."""
+    cl = [r for r in load(os.path.join(J, "px", f"{code}.json"), None) or [] if r[4]]
+    i = max((i for i, r in enumerate(cl) if r[0] <= (ann or "")), default=None)
+    if i is None or i + 1 >= len(cl):
+        return None
+    return round((cl[i + 1][4] / cl[i][4] - 1) * 100, 1)
+
+
 def value(o, x, sp):
     """시총(mc)·PER(pe)을 마지막 종가 기준으로 — x = scr.json 한 곳, sp = spark()"""
     if not sp or not sp.get("px"):
@@ -250,6 +259,7 @@ def main(only=None):
         if sp:
             o.update(sp)
         value(o, x, sp)
+        o["n1"] = next_day(c, o["d"])
         if o.get("mc") is None and sp and sp.get("px"):
             sh = shares(c)
             if sh:

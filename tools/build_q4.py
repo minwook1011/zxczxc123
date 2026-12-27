@@ -157,6 +157,7 @@ def main():
     added = fill_qhist(codes, qh, last)
     got = fill_px(codes)
     ev = b3.load(b3.EVT, {}) or {}
+    ko = b3.load(os.path.join(ROOT, "tools", "small_names_ko.json"), {}) or {}
     items = {}
     for c in codes:
         x = jit.get(c, {})
@@ -164,6 +165,8 @@ def main():
         nm, rt = x.get("n") or "", r2.get("title", "").replace(" 기업분석", "")
         if not nm or (rt and not any("가" <= ch <= "힣" for ch in nm)):   # 영어 이름뿐이면 리포트 제목의 한국어 이름
             nm = rt or nm or c
+        if not any("가" <= ch <= "힣" for ch in nm) and isinstance(ko.get(c), str):
+            nm = ko[c]
         o = {"n": html.unescape(nm), "d": max(x.get("d") or "", r2.get("ann") or "")}
         rows = b3.upto(qh.get(c), last[c]) if isinstance(qh.get(c), list) else []
         qs = b3.quarters(rows, {e.get("at"): e.get("note") for e in (ev.get(c) or []) if isinstance(e, dict)}) if rows else []
@@ -185,6 +188,7 @@ def main():
         if sp:
             o.update(sp)
         b3.value(o, s, sp)
+        o["n1"] = b3.next_day(c, o["d"])
         lead = b3.load(os.path.join(J, "lead", c + ".json"), {}) or {}
         try:
             fill_co(c, rows, lead.get("about", ""), last[c])
