@@ -158,7 +158,7 @@ def fill(codes, deep=None):
     step("스크리닝 표", build_scr.main, set(codes))
     step("분기 성장률", build_qyoy.main)
     step("3Q26 판", b3.main, set(codes))
-    if any(q == "4Q26" for c in codes for q, _ in b3.reports(res.get(c))):
+    if any(b3.qord(q) >= b3.qord("4Q26") for c in codes for q, _ in b3.reports(res.get(c)) if q):
         step("4Q26 판", b4.main)
     for c in codes:
         q = jl("q10", c + ".json").get("q") or []
@@ -206,7 +206,7 @@ def check(codes):
     for c in codes:
         v, m = res.get(c) or {}, []
         want, rows = rep_cq(v), qh.get(c) or []
-        s, co, b = scr.get(c) or {}, jl("co", c + ".json"), (q4 if want == "4Q26" else q3).get(c) or q4.get(c) or {}
+        s, co, b = scr.get(c) or {}, jl("co", c + ".json"), (q4 if want and b3.qord(want) >= b3.qord("4Q26") else q3).get(c) or q4.get(c) or {}
         for bad, t in ((not v.get("2q"), "분기 탭"), (not rows, "분기 실적"), (rows and want and order(top_cq(rows)) < order(want), "이번 분기 실적"),
                        (s.get("rev") is None, "표 매출"), (s.get("mc") is None, "시가총액"), (s.get("per") is None, "PER"),
                        (not qy.get(c), "분기 성장률"), (not fs.get(c), "분기 재무제표"), ("s" not in b, "판 카드 숫자"), ("sp" not in b, "판 주가"),

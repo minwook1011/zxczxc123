@@ -150,7 +150,8 @@ def sweep():
                 continue
         ok.append(f)
     if ok:
-        git("add", "--", *ok)
+        for i in range(0, len(ok), 200):   # 한 번에 다 넘기면 윈도 명령 길이 제한(WinError 206)에 걸림(2026-12-27)
+            git("add", "--", *ok[i:i + 200])
         if git("commit", "-q", "-m", "data: 남은 변경 자동 커밋" + TAIL, ok=True).returncode == 0:
             print("남은 변경 커밋:", len(ok), "개")
     time.sleep(5)
