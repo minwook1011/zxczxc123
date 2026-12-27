@@ -80,6 +80,9 @@ def facts(code):
     data, used, fsm = bx.collect(code)
     if not used:
         return None
+    if "数値データ" in used[0]["title"]:   # 숫자 파일만 나중에 덧붙인 공시 — 발표일·원문은 먼저 나온 결산단신 것으로(2026-12-27 IBIS)
+        per = lambda x: re.findall(r"\d{4}年\s*\d{1,2}月期(?:\s*第\s*\d\s*四半期)?", unicodedata.normalize("NFKC", x["title"]))[:1]
+        used = [x for x in _files(code) if "数値データ" not in x["title"] and per(x) == per(used[0])][:1] + used
     PL = data["PL"]
     rev, op = bx.pick(PL, bx.PLMAP["revenue"]), bx.pick(PL, bx.PLMAP["op"])
     if not rev:   # 회사 고유 매출 요소(도요타 co:TotalNetRevenuesIFRS 등) — 이름에 Revenue·Sales 가 든 멤버 없는 줄, Total 먼저
