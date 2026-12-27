@@ -238,7 +238,7 @@ def main():
                 ch = True
                 continue
             first = min(new)
-            ref = (it.get("pts") or [[None, None, "gt"]])[-1][2] if it.get("pts") else "gt"
+            ref = next((x[2] for x in reversed(it.get("pts") or []) if len(x) > 2 and x[2]), "gt")   # 꼬리표 없는 [달, 값] 지표(CELH)에서 멈춰 그 뒤가 전부 막혔다(2026-12-26~28)
             it["pts"] = [x for x in it.get("pts") or [] if x[0] < first] + [[k, v, ref or "gt"] for k, v in sorted(new.items())]
             it["wk"] = wk
             it["term"] = term
