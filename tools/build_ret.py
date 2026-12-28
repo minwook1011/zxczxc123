@@ -99,15 +99,17 @@ def main(args):
     items = old.get("items", {})
     todo = codes or targets()
     ok = 0
-    for c in todo:
+    import pfetch
+    for c, px, e in pfetch.each(closes, todo):   # 네 곳씩 동시에(2026-12-28)
         try:
-            r = ret(closes(c))
+            if e:
+                raise e
+            r = ret(px)
             if r:
                 items[c] = r
                 ok += 1
-        except Exception as e:   # 하나 실패해도 나머지는 계속
-            print("  야후 실패", c, e)
-        time.sleep(0.3)
+        except Exception as e2:   # 하나 실패해도 나머지는 계속
+            print("  야후 실패", c, e2)
     old = {"updated": now.strftime("%Y-%m-%d %H:%M"), "items": items}
     json.dump(old, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     print(f"수익률 {ok}/{len(todo)}곳 → docs/data/jp/ret.json")

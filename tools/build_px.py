@@ -160,10 +160,9 @@ def main():
     except (OSError, ValueError):
         idx = {"items": {}}
     ok = bad = 0
-    for code in codes:
-        try:
-            b = bars(code)
-        except Exception as e:
+    import pfetch
+    for code, b, e in pfetch.each(bars, codes):   # 네 곳씩 동시에(2026-12-28)
+        if e:
             print(f"  [skip] {code}: {e}")
             bad += 1
             continue
@@ -175,7 +174,6 @@ def main():
         put(os.path.join(OUT, f"{code}.json"), "[\n" + ",\n".join(rows) + "\n]\n")
         idx["items"][code] = judge(b)
         ok += 1
-        time.sleep(0.3)
     fill_mc(idx)
     idx["updated"] = datetime.now(KST).strftime("%Y-%m-%d %H:%M")
     json.dump(idx, open(idx_p, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
