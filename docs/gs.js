@@ -1,6 +1,6 @@
 /* 그래프 표준(2026-12-23 사용자 확정) — 분기·연간·월차 그래프는 모두 이 파일이 그린다. 새 기업·새 그래프도 자동으로 같은 모양.
  *  막대 파랑, 가장 최근만 노랑 · 숫자는 모두 같은 크기 · 가로축은 27.2Q, 가장 최근 칸 밑에만 (11/10) 발표일 · 계획·추정은 점선 막대
- *  전년 대비·이익률은 확대 창에서 위 칸 흰 선, 작은 그래프에서는 머리글 숫자로 · 비중은 꺾은선 + 선 끝 이름·값 · 외부 지표는 주홍
+ *  전년 대비는 확대 창에서 위 칸 흰 선, 작은 그래프에서는 머리글 숫자로 · 이익률은 막대에 겹친 흰 꺾은선(2026-12-28 사용자) · 비중은 꺾은선 + 선 끝 이름·값 · 외부 지표는 주홍
  *  이슈(data/issues.json)는 「이슈체크」를 켰을 때만 — 주가가 10% 넘게 뛴 이유를 그날 기사로 확인한 회사만 들어 있다
  *  GS.fig(S) → <figure> 문자열. S = { key "jp:5121", t, def, src, big, cats:[{x, e, est}], bars:[{n,u,v,f}], lines:[…], top:[{n,u,v,yoy,ext}], stack, base, min, max, ax }
  *  실제 그림은 <gs-plot> 이 화면에 붙어 폭이 정해질 때 그려진다(폭이 바뀌면 다시) — 글씨가 어느 칸에서나 13px */
@@ -116,9 +116,10 @@
     var x = ctx(S.key), small = !S.big, ph = W < 560, narrow = ph && !small, n0 = S.cats.length, from = 0;
     if (small) { var mx = { q: W < 370 ? 12 : 20, m: W < 370 ? 12 : 24 }[S.kind]; if (mx) from = Math.max(0, n0 - Math.max(mx + (n0 - 1 - S.last), 1)); }
     var cut = function (s) { return Object.assign({}, s, { v: s.v.slice(from) }); }, cats = S.cats.slice(from), bars = S.bars.map(cut), lines = S.lines.map(cut), top = S.top.map(cut), n = cats.length, last = S.last - from;
-    if (small && bars.length) top = top.filter(function (t) { return /이익률$/.test(t.n) && t.v.filter(ok).length > 1; });   // 작은 그래프는 막대만(전년 대비는 머리글에) — 이익률만은 막대 위에 선으로 늘 같이(2026-12-24 사용자)
+    var ov = bars.length ? top.filter(isM)[0] : null; if (ov) top = top.filter(function (t) { return t !== ov; });   // 이익률은 위 칸으로 빼지 않고 막대에 겹친다 — 막대가 칸을 꽉 채운다(2026-12-28 사용자)
+    if (small && bars.length) top = [];   // 작은 그래프는 막대만(전년 대비는 머리글에)
     var sub = cats[last] ? endOf(cats[last], x) : null, date = sub == null ? "" : S.kind === "m" ? (x.me === sub ? pmd(x.md) : "") : x.e != null && Math.abs(x.e - sub) <= x.w ? pmd(x.d) : ""; if (S.date) date = pmd(S.date);
-    var F = 13, H = S.h ? S.h : small ? (top.length && bars.length || S.tall ? 292 : 240) : ph ? 380 : 520, u0 = (bars[0] || lines[0] || {}).u || "", endN = lines.length > 1, hasE = last < n - 1;
+    var F = 13, H = S.h ? S.h : small ? (S.tall ? 292 : 240) : ph ? 380 : 520, u0 = (bars[0] || lines[0] || {}).u || "", endN = lines.length > 1, hasE = last < n - 1;
     /* 이슈 */
     var q = on() && x.is && /^[qmh]$/.test(S.kind) ? issue(cats, x) : null, bz = small || ph ? 13 : 15, bh = small ? 26 : 32, band = q ? bh + 14 : small ? 6 : 10;
     /* 세로 눈금 */
@@ -136,6 +137,7 @@
     var ends = [], ml = Math.ceil(Math.max.apply(null, tk.map(function (v) { return tw(tl(v), tz, 500); }).concat(top.length ? [tw("−100%", tz, 500)] : [18]))) + 12;
     var names = endN && !small && !ph, nmT = function (s, v) { return names ? cutT(s.n, Math.max(90, W * .16)) + " " + short(v, s.u) : short(v, s.u); };
     var mr = !lines.length ? (small || ph ? 8 : 16) : 0; lines.forEach(function (s) { var v = s.v[last]; if (ok(v)) mr = Math.max(mr, tw(nmT(s, v), F) + 18); }); mr = Math.ceil(mr || 16);
+    var oz = ov && zone(ov.v), ot = oz && !small ? nice(oz[0], oz[1], 3) : []; ot.forEach(function (v) { mr = Math.max(mr, Math.ceil(tw(tl(v) + "%", tz, 500)) + 12); });
     var cw = (W - ml - mr) / n, X = function (i) { return ml + cw * (i + .5); };
     var topH = top.length ? Math.round((H - band - 48) * (bars.length ? (small ? .32 : .28) : .42)) : 0, gap = topH ? 28 : 0, y0 = band + topH + gap + (topH ? 0 : 20), lab2 = S.kind === "c" && cats.some(function (c) { return tw(String(c.i.s || c.x), 13) > W / n - 6; }), yb = H - (date || lab2 ? (small ? 38 : 42) : 28);
     var Y = function (v) { return yb - (v - lo) / (hi - lo) * (yb - y0); };
@@ -175,6 +177,12 @@
         });
       });
       var yl = function (v) { return v >= 0 ? Y(v) - 6 : Y(v) + F + 2; };
+      if (ov) {   // 겹친 이익률 — 오른쪽 축. 검은 테두리를 둘러 막대 위에서도 또렷하게
+        var OY = function (v) { return yb - 8 - (Math.min(Math.max(v, oz[0]), oz[1]) - oz[0]) / (oz[1] - oz[0] || 1) * (yb - y0 - 14); };
+        path(ov.v, OY, C.bg, small || ph ? 5 : 6); path(ov.v, OY, "#FFFFFF", small || ph ? 2 : 2.5);
+        ov.v.forEach(function (v, i) { if (ok(v) && !ok(ov.v[i - 1]) && !ok(ov.v[i + 1])) dotAt(i, OY(v), "#FFFFFF", 3); });
+        ot.forEach(function (v) { T(W - mr + 8, OY(v) + 4, tl(v) + "%", { c: C.mu, z: tz }); }); if (ot.length) T(W, y0 - (topH ? 12 : 9), cutT(ov.n, 90, 12), { a: "end", c: "#fff", z: 12, w: 600 });
+      }
       if (g === 1) {
         var M = stack ? cats.map(function (c, i) { return bars.some(function (s) { return ok(s.v[i]); }) ? bars.reduce(function (a, s) { return a + (s.v[i] || 0); }, 0) : null; }) : bars[0].v, u = bars[0].u, lw = Math.max.apply(null, M.map(function (v) { return ok(v) ? tw(LB(v, u), F) : 0; }));
         if (ok(M[last])) put(X(last), yl(M[last]), LB(M[last], u), { c: "#fff" });
@@ -188,7 +196,14 @@
       }
     }
     /* 선 */
-    var path = function (v, YY, col, w) { var d = "", pen = 0; v.forEach(function (z, i) { if (!ok(z)) { pen = 0; return; } d += (pen ? "L" : "M") + X(i).toFixed(1) + "," + YY(z).toFixed(1); pen = 1; }); o += '<path d="' + d + '" fill="none" stroke="' + col + '" stroke-width="' + w + '" stroke-linejoin="round" stroke-linecap="round"/>'; };
+    if (ov) {   // 이익률 숫자 — 막대 숫자를 먼저 놓고 빈 자리에
+      var e5 = mm(ov.v), l5 = ok(ov.v[last]) ? last : e5[0];
+      (small ? [l5] : n <= 16 ? cats.map(function (c, i) { return i; }).reverse() : [l5, e5[0], e5[1]]).forEach(function (i, j) {
+        if (i < 0 || !ok(ov.v[i]) || j && i === l5) return; var y5 = OY(ov.v[i]), t5 = short(ov.v[i], "%");
+        dotAt(i, y5, "#FFFFFF", small ? 3.5 : 4); [-9, 20, -26, 36].some(function (d) { return y5 + d < yb - 2 && y5 + d > y0 - 14 && put(X(i), y5 + d, t5, { c: "#fff" }); });
+      });
+    }
+    function path (v, YY, col, w) { var d = "", pen = 0; v.forEach(function (z, i) { if (!ok(z)) { pen = 0; return; } d += (pen ? "L" : "M") + X(i).toFixed(1) + "," + YY(z).toFixed(1); pen = 1; }); o += '<path d="' + d + '" fill="none" stroke="' + col + '" stroke-width="' + w + '" stroke-linejoin="round" stroke-linecap="round"/>'; }
     lines.forEach(function (s, k) {
       var one = lines.length === 1, col = s.ext ? C.ext : LN[k % LN.length]; path(s.v, Y, col, small || ph ? 2 : 2.5);
       s.v.forEach(function (v, i) { if (ok(v) && !ok(s.v[i - 1]) && !ok(s.v[i + 1])) dotAt(i, Y(v), col, 3); });
@@ -243,6 +258,11 @@
     el._g = { S: S, ml: ml, cw: cw, n: n, from: from, W: W, band: band, X: X };
     side(el, S, x);
   }
+  function isM(t) { return /이익률$|^OPM$/.test(t.n) && t.u === "%" && !t.yoy && t.v.filter(ok).length > 1; }
+  function zone(v) {   // 겹친 이익률의 위아래 끝 — 한두 칸만 크게 튀면 나머지가 납작해지지 않게 그 점은 끝에 붙인다(숫자는 그대로)
+    var z = v.filter(ok).sort(function (a, b) { return a - b; }), n = z.length, p = z[Math.floor(n / 10)], q = z[n - 1 - Math.floor(n / 10)], a = Math.max(z[0], p - 4 * (q - p) - 5), b = Math.min(z[n - 1], q + 4 * (q - p) + 5), d = b - a || Math.abs(b) * .2 || 1;
+    return [a - d * .06, b + d * .06];
+  }
   function cutT(t, w, z) { t = String(t); z = z || 13; if (tw(t, z) <= w) return t; while (t.length > 1 && tw(t + "…", z) > w) t = t.slice(0, -1); return t + "…"; }
   function issue(cats, x) {
     var m = mon(x.is.d), n = cats.length, st = { q: 3, m: 1, h: 6 }[cats[0].i.k] || 3;
@@ -284,7 +304,7 @@
 
   function plot(S) { prep(S); if (!S.cats.length) return ""; var id = REG.push(S) - 1; return '<gs-plot data-g="' + id + '" data-k="' + esc(S.key || "") + '"' + (S.h ? ' class="fix"' : S.big ? ' class="big"' : "") + "></gs-plot>"; }
   function keyRow(S) {   // 범례 — 계열이 하나뿐이면 제목이 대신한다
-    var L = [], many = S.bars.length + S.lines.length > 1, top = S.big || !S.bars.length ? S.top : [];
+    var L = [], many = S.bars.length + S.lines.length > 1, top = S.big || !S.bars.length ? S.top : S.top.filter(isM);
     if (many || top.length) {
       S.bars.forEach(function (s, k) { L.push('<li><i class="b' + (s.f ? " f" : "") + '" data-c="' + (S.bars.length > 1 ? BC[k % BC.length] : C.bar) + '"></i>' + esc(s.n) + (s.u && s.u !== S.bars[0].u ? "(" + esc(unit(s.u)) + ")" : "") + "</li>"); });
       S.lines.concat(top).forEach(function (s, k) { var one = k >= S.lines.length && top.length === 1; L.push('<li><i data-c="' + (s.ext ? C.ext : one ? "#FFFFFF" : LN[k % LN.length]) + '"></i>' + esc(s.n) + "</li>"); });
