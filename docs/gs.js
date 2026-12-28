@@ -1,6 +1,6 @@
 /* 그래프 표준(2026-12-23 사용자 확정) — 분기·연간·월차 그래프는 모두 이 파일이 그린다. 새 기업·새 그래프도 자동으로 같은 모양.
  *  막대 파랑, 가장 최근만 노랑 · 숫자는 모두 같은 크기 · 가로축은 27.2Q, 가장 최근 칸 밑에만 (11/10) 발표일 · 계획·추정은 점선 막대
- *  전년 대비는 확대 창에서 위 칸 흰 선, 작은 그래프에서는 머리글 숫자로 · 이익률은 막대에 겹친 민트 꺾은선, 0% 는 막대 0선과 같은 높이. 그때 막대 숫자는 밑동 한 줄(2026-12-28 사용자) · 비중은 꺾은선 + 선 끝 이름·값 · 외부 지표는 주홍
+ *  전년 대비는 확대 창에서 위 칸 흰 선, 작은 그래프에서는 머리글 숫자로 · 이익률은 막대에 겹친 민트 꺾은선, 0% 는 막대 0선과 같은 높이. 그때도 막대 숫자는 막대 끝, 선이 지나가면 막대 안쪽 끝(2026-12-28 사용자) · 비중은 꺾은선 + 선 끝 이름·값 · 외부 지표는 주홍
  *  이슈(data/issues.json)는 「이슈체크」를 켰을 때만 — 주가가 10% 넘게 뛴 이유를 그날 기사로 확인한 회사만 들어 있다
  *  GS.fig(S) → <figure> 문자열. S = { key "jp:5121", t, def, src, big, cats:[{x, e, est}], bars:[{n,u,v,f}], lines:[…], top:[{n,u,v,yoy,ext}], stack, base, min, max, ax }
  *  실제 그림은 <gs-plot> 이 화면에 붙어 폭이 정해질 때 그려진다(폭이 바뀌면 다시) — 글씨가 어느 칸에서나 13px */
@@ -187,11 +187,13 @@
       }
       if (g === 1) {
         var M = stack ? cats.map(function (c, i) { return bars.some(function (s) { return ok(s.v[i]); }) ? bars.reduce(function (a, s) { return a + (s.v[i] || 0); }, 0) : null; }) : bars[0].v, u = bars[0].u, lw = Math.max.apply(null, M.map(function (v) { return ok(v) ? tw(LB(v, u), F) : 0; }));
-        var fz = function (t) { return Math.max(Math.min(F, F * (cw - 2) / tw(t, F, 700)), 10.5); }, kb = ov ? lw * 10.5 / F <= cw - 1 ? 1 : Math.ceil((lw + 2) / cw) : 9, foot = kb <= 2;   // 이익률이 겹친 그래프 — 막대 숫자는 밑동 한 줄(좁으면 하나 걸러)
+        var fz = function (t) { return Math.max(Math.min(F, F * (cw - 2) / tw(t, F, 700)), 10.5); }, kb = ov ? lw * 10.5 / F <= cw - 1 ? 1 : Math.ceil((lw + 2) / cw) : 9, foot = kb <= 2;   // 이익률이 겹친 그래프 — 막대 숫자는 막대 끝(좁으면 하나 걸러)
         if (foot) for (var f1 = n - 1; f1 >= 0; f1--) if (ok(M[f1]) && (last - f1) % kb === 0) {
-          var in1 = !cats[f1].est && M[f1] > 0 && Y(0) - Y(M[f1]) > 15, dn1 = ok(ov.v[f1]) && OY(ov.v[f1]) > Y(0) - 26 && OY(ov.v[f1]) < Y(0) + 4;
-          var z1 = kb > 1 ? F : fz(LB(M[f1], u)), ink1 = tw(LB(M[f1], u), z1, 700) <= bw + 1;   // 노란 막대보다 넓은 숫자는 검은 글씨가 바탕에 묻히므로 흰 글씨로
-          FT.push([X(f1), dn1 ? Y(0) + F + 3 : Y(0) - 6, LB(M[f1], u), in1 && !dn1 && f1 === last && fillNow && ink1 ? C.bg : cats[f1].est ? "#8FC0FF" : "#fff", in1 && !dn1 ? f1 === last && fillNow ? ink1 ? null : C.bg : "#0B2A5C" : C.bg, z1]);
+          var t1 = LB(M[f1], u), z1 = kb > 1 ? F : fz(t1), w1 = tw(t1, z1, 700), p1 = Y(Math.max(M[f1], 0)), big1 = !cats[f1].est && M[f1] > 0 && Y(0) - p1 > z1 + 10;
+          var hit1 = function (y) { var k = 0; ov.v.forEach(function (v, i) { if (i && ok(v) && ok(ov.v[i - 1]) && Math.abs(i - f1 - .5) < 1.6) for (var q1 = 0; q1 <= 12; q1++) { var a = X(i - 1) + cw * q1 / 12, b = OY(ov.v[i - 1]) + (OY(v) - OY(ov.v[i - 1])) * q1 / 12; if (Math.abs(a - X(f1)) < w1 / 2 + 1 && b > y - z1 * .8 - 3 && b < y + 4) k++; } }); return k + (y - z1 < y0 - 18 ? 99 : 0); };
+          var o1 = (M[f1] < 0 ? [[yl(M[f1]), 0, 0], [Y(0) - 6, 1.5, 0]] : [[p1 - 6, 0, 0], [p1 - 20, 2.5, 0]].concat(big1 ? [[p1 + z1 + 3, 1.5, 1]] : [])).map(function (c) { return [c[1] + hit1(c[0]), c[0], c[2]]; }).sort(function (a, b) { return a[0] - b[0]; })[0];
+          var ye1 = f1 === last && fillNow, ink1 = w1 <= bw + 1;   // 노란 막대보다 넓은 숫자는 검은 글씨가 바탕에 묻히므로 흰 글씨로
+          FT.push([X(f1), o1[1], t1, o1[2] && ye1 && ink1 ? C.bg : cats[f1].est ? "#8FC0FF" : "#fff", o1[2] ? ye1 ? ink1 ? null : C.bg : "#0B2A5C" : C.bg, z1]);
         }
         FT.forEach(function (t) { var w = tw(t[2], t[5], 700); box.push([t[0] - w / 2 - 1, t[0] + w / 2 + 1, t[1] - F, t[1] + 3]); });
         // 칸이 조금 모자라면(네 자리 숫자 등) 숫자를 빼지 않고 글씨만 줄여 전부 적는다

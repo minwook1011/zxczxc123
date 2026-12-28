@@ -54,9 +54,8 @@ table.cf-t { border-collapse: separate; border-spacing: 0; width: max-content; m
 /* 색·구분(2026-12-22) */
 .cf-w { border: 1px solid var(--k-box); border-radius: 8px !important; padding: 0; scrollbar-color: var(--k-line2) var(--k-well); } .cf-t th, .cf-t td { background: var(--k-panel); border-top-color: var(--k-line); } .cf-t thead th, .cf-t thead th:first-child { background: var(--k-band); border-bottom: 2px solid var(--k-line2); color: var(--k-ink); }
 .cf-t tr.s > * { color: var(--k-ink2); } .cf-t tr.m > * { border-top-color: var(--k-line2); } .cf-t .yr { border-left-color: var(--k-line2); } .cf-t tr.y > td { font-weight: 600; } .cf-t td.now { background: var(--k-hl); } .cf-t thead th.now { background: var(--k-op); color: #0C1626; } .cf-t thead th.now small { color: #0C1626; } .cf-t thead small { color: var(--k-ink2); font-size: 13px; }
-/* 전년비 = 흐름 물결 + 흰 숫자(2026-12-28 사용자). 그림은 cofin.js wv(), 스몰캡 목록도 같은 것 */
-svg.wv { display: block; overflow: visible; } svg.wv path { fill: none; stroke: none; vector-effect: non-scaling-stroke; } svg.wv .z { stroke: #4A5A73; stroke-width: 1; } svg.wv .uf { fill: #642832; } svg.wv .df { fill: #1D426C; } svg.wv .ul { stroke: #FF4D5E; stroke-width: 2.5; } svg.wv .dl { stroke: #3C94FF; stroke-width: 2.5; }
-.cf-t.cf-t td.yw { position: relative; padding-top: 40px; } .cf-t.cf-t tr.y > td.yw > b { font-weight: 700; color: #fff; } .cf-t.cf-t td.yw > svg.wv { position: absolute; left: -.5px; top: 2px; width: calc(100% + 1px); height: 36px; }
+/* 전년비 = 숫자와 색만(2026-12-28 사용자) */
+.cf-t.cf-t tr.y > td { font-weight: 700; } .cf-t.cf-t tr.y > td.up { color: var(--k-yu); } .cf-t.cf-t tr.y > td.dn { color: var(--k-yd); } :root { --k-yu: #FF5C67; --k-yd: #5AA9FF; }
 .cf-t tbody tr:hover > * { background: var(--k-hover); } .cf-t tbody tr:last-child > * { border-bottom: 0; }
 .cf-seg { background: var(--k-panel); overflow: hidden; border-radius: 8px !important; } .cf-seg button { border-radius: 0 !important; color: var(--k-ink2); } .cf-seg button[aria-pressed="true"] { background: var(--k-acc); color: var(--k-on); }
 .cf-c { border: 1px solid var(--k-box); border-radius: 8px !important; overflow: hidden; background: var(--k-well); }
@@ -94,7 +93,7 @@ html.zm-on { overflow: hidden; }
 .fs-b .cf-t tr:has(+ tr.s) > * { padding-bottom: .1em; } .fs-b .cf-t tr.s:has(+ tr.s) > * { padding-bottom: .1em; }
 .fs-b .cf-t th:first-child { position: static; padding-left: .5em; } .fs-b .cf-t tr.s > th:first-child { font-size: .88em; padding-left: 1.2em; }
 .fs-b .cf-t thead th { font-size: 1em; padding: .25em .4em; position: static; } .fs-b .cf-t thead th:first-child { font-size: .85em; } .fs-b .cf-t thead small { font-size: .78em; line-height: 1.25; }
-.fs-b .cf-t.cf-t td.yw { padding-top: 1.85em; } .fs-b .cf-t.cf-t td.yw > svg.wv { top: .1em; height: 1.75em; } .fs-b svg.wv :is(.ul, .dl) { stroke-width: 2; } .fs-b .cf-t.cf-t td.x { border: 0; padding: 0; background: none; }
+.fs-b .cf-t.cf-t td.x { border: 0; padding: 0; background: none; width: auto; height: auto; }
 @media (max-width: 760px) { .zm:has(.zm-f.fs) { padding: 0; } .zm-w:has(.zm-f.fs) { padding: 8px; } .zm-f.fs { width: auto; } }
 @media (max-width: 760px) { .zm .legend { max-width: calc(100vw - 24px); position: sticky; left: 0; flex-wrap: wrap; } }
 @media (max-width: 760px) { .zm { padding: 0; } .zm-b { height: 100%; border: 0; border-radius: 0; } .zm-t { padding: 8px; gap: 6px; flex-wrap: wrap; } .zm-r { order: 9; display: flex; flex: 1 0 100%; } .zm-r button { flex: 1; min-width: 0; padding: 0 4px; } .zm-w { padding: 12px; } .zm-f { width: max-content; } .zm-h, .zm .kd-fig figcaption, .zm .kd-def, .zm .kd-src { position: sticky; left: 0; width: max-content; max-width: calc(100vw - 24px); } }
