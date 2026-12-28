@@ -99,6 +99,17 @@ def nasdaq_mcap(t):
         return None, None
 
 
+def mcaps(need):
+    """시총 여러 곳. 처음 4곳이 모두 안 되면 나스닥이 막은 것이라 이번 회차는 더 묻지 않는다 — 전에 받은 주식 수를 그대로 쓴다.
+    (2026-12-28: 473곳을 회차마다 다시 물어 9분씩 헛돌았음)"""
+    with ThreadPoolExecutor(4) as ex:
+        out = list(zip(need[:4], ex.map(nasdaq_mcap, need[:4])))
+        if len(need) > 4 and not any(r[0] for _, r in out):
+            print(f"나스닥 시총 막힘 — {len(need)}곳은 전에 받은 주식 수 그대로", flush=True)
+            return out
+        return out + list(zip(need[4:], ex.map(nasdaq_mcap, need[4:])))
+
+
 SEC_UA = {"User-Agent": "VantageResearch earnings-screen (research@vantage-archive.local)"}
 
 
@@ -283,8 +294,8 @@ def main():
 
     sh = load(SHARES, {})
     need = [t for t in univ if t not in T and bars.get(t) and (t not in sh or sh[t].get("at", "") < (now - timedelta(days=7)).strftime("%Y-%m-%d"))]
-    with ThreadPoolExecutor(4) as ex:
-        for t, (mc, sec) in zip(need, ex.map(nasdaq_mcap, need)):
+    if need:
+        for t, (mc, sec) in mcaps(need):
             if mc:
                 sh[t] = {"n": mc / bars[t][-1][1], "sec": sec, "at": now.strftime("%Y-%m-%d")}
     # 나스닥 요약이 비는 스크리닝 통과 소형주 → SEC 발행주식 수로 시총, SEC 업종 코드로 업종

@@ -229,10 +229,9 @@ def main():
                     continue
             items[c]["up"] = {"day": k.get("day"), "pts": k.get("pts"), "stop": k.get("stop", False), "pts_px": k.get("pts_px")}
     else:
-        for c in sorted(U):
-            try:
-                rows = bars(c)
-            except Exception as e:
+        import pfetch
+        for c, rows, e in pfetch.each(bars, sorted(U)):   # 네 곳씩 동시에(2026-12-28)
+            if e:
                 print(f"  [skip] {c}: {e}")
                 bad += 1
                 continue
@@ -247,7 +246,6 @@ def main():
                 up = {"day": k.get("day", j.get("chg") if (j.get("chg") or 0) >= UP else None), "pts": k.get("pts"), "stop": k.get("stop", False), "pts_px": k.get("pts_px")}
             j["up"] = up
             items[c] = j
-            time.sleep(0.25)
     # 판에 걸린 종목만 남김
     keep = {}
     for c, j in items.items():
