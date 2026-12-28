@@ -738,7 +738,7 @@ def us_basis(d, rev, out, gross):
     us_match(rev, out, lambda e: us_cand(R, e), cand, "매출총이익" if gross else "영업이익")
 
 
-SGA = (["SellingGeneralAndAdministrativeExpense"], ("SellingAndMarketingExpense", "GeneralAndAdministrativeExpense"))      # 판관비, 또는 판매비 + 일반관리비
+US_SGA = (["SellingGeneralAndAdministrativeExpense"], ("SellingAndMarketingExpense", "GeneralAndAdministrativeExpense"))      # 판관비, 또는 판매비 + 일반관리비
 
 
 def us_same(d, rev, out, tags, name, pair=None, year=False):
@@ -892,7 +892,7 @@ def us_fund(t, cik, raw=None):
     us_basis(d, rev, gp, True)
     us_basis(d, rev, op, False)
     sg0 = set(sg)
-    us_same(d, rev, sg, SGA[0], "판관비", SGA[1])
+    us_same(d, rev, sg, US_SGA[0], "판관비", US_SGA[1])
     if tk in FUELCOST:
         own = US.snap(Q("GrossProfit"), ends)
         gp = {e: v for e, v in gp.items() if e in own}
