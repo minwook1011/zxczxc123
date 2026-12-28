@@ -16,8 +16,8 @@
     var a = Math.abs(v), t = a.toFixed(d == null ? 0 : d), z = +t === 0;
     return '<span class="' + (z ? "" : v > 0 ? "up" : "dn") + '"' + (a >= 1000 ? ' title="' + (v > 0 ? "+" : "−") + Math.round(a).toLocaleString("ko-KR") + '%"' : "") + ">" + (z ? "" : v > 0 ? "+" : "−") + (a >= 1000 ? "999↑" : t) + "</span>";
   }
-  function qc(v, st) {   // 분기 칸 — 흰 숫자 + 밑줄 막대(2026-12-28). 길이가 크기 · 빨강 증가 · 파랑 감소
-    if (st) return '<span class="' + (st === "흑전" ? "up yc h10" : st === "적전" ? "dn yc h10" : "dn yc h4") + '">' + st + "</span>";
+  function qc(v, st) {   // 분기 칸 — 크기만큼 차오르는 네모 + 흰 숫자(2026-12-28). 100% 이상이면 가득 · 빨강 증가 · 파랑 감소
+    if (st) return '<span class="' + (st === "흑전" ? "up yc h20" : st === "적전" ? "dn yc h20" : "dn yc h0") + '">' + st + "</span>";
     if (v == null) return '<span class="z">–</span>';
     var r = (v < 0 ? -1 : 1) * Math.round(Math.abs(v)), a = Math.abs(r), n = COFIN.ht(r);
     return '<span class="' + (r > 0 ? "up" : r < 0 ? "dn" : "") + " yc h" + n + '"' + (a >= 1000 ? ' title="' + (r > 0 ? "+" : "−") + a.toLocaleString("ko-KR") + '%"' : "") + ">" + (r > 0 ? "+" : r < 0 ? "−" : "") + (a >= 1000 ? "999↑" : a + "%") + "</span>";
