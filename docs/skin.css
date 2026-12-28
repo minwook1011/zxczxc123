@@ -257,6 +257,9 @@ html .tvcard.tvcard { background: var(--k-well); border: 1px solid var(--k-box);
 .art.art { background: none; border-color: var(--k-acc); color: var(--k-acc); }
 .x-seg button.on, .td-seg button.on { background: var(--k-acc) !important; color: var(--k-on) !important; }
 .q3-t.q3-t .q3r { color: var(--k-acc); }
+/* 스크리닝에 걸린 회사의 리포트 자리 — 안 썼으면 꺼진 등, 써지면 켜진 등(2026-12-28 사용자) */
+.q3-t.q3-t .q3r.off, .q3-t.q3-t .q3r.lit { white-space: nowrap; } .q3-t.q3-t .q3r.off { color: var(--k-dim); text-decoration: none; cursor: default; }
+.q3r.off::before, .q3r.lit::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; box-sizing: border-box; border: 1px solid var(--k-dim); } .q3r.lit::before { border: 0; background: #FFD23F; box-shadow: 0 0 7px 1px rgba(255, 210, 63, .75); }
 .q3h.q3h i.hx.e { background: none; border: 0; }
 .x-asof { font: 500 12px var(--jsans); color: var(--k-ink2); margin-left: 8px; }
 /* 실적 목록 — 회사와 회사 사이는 바탕을 띄우고, 이름 줄은 띠로 */

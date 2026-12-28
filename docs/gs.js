@@ -133,8 +133,8 @@
     else { hi = hi > 0 ? hi * 1.12 : 0; lo = lo < 0 ? lo - Math.max(-lo * .14, (hi - lo) * 21 / Math.max(80, H - 90)) : 0; }   // 마이너스 숫자가 축 글자에 닿지 않게 아래도 한 줄 비움
     if (S.min != null && bars.length) lo = Math.min(S.min, Math.min.apply(null, V)); if (S.max && S.max >= Math.max.apply(null, V)) hi = S.max;
     if (hi <= lo) hi = lo + 1;
-    var oz = ov && zone(ov.v); if (ov) {   // 이익률 적자가 더 깊으면 0선 아래를 칸의 1/4까지 넓힌다. 0% 근처 점이 있으면 숫자 비켜 줄 자리만
-      lo = Math.min(lo, 0); hi = Math.max(hi, 0); var ng = Math.max(-lo / (hi - lo), Math.min(-oz[0] / (oz[1] - oz[0] || 1), .25)); if (oz[0] < 0 || ov.v.some(function (v) { return ok(v) && v < oz[1] * .1; })) ng = Math.max(ng, 26 / (H - 70));
+    var oz = ov && zone(ov.v); if (ov) {   // 이익률 적자가 더 깊으면 0선 아래를 칸의 1/4까지 넓힌다. 0% 근처 점이 있으면 숫자 비켜 줄 자리만. 거의 다 적자여도 0선 위에 24px 은 남긴다(없으면 배율이 음수가 돼 선이 뒤집혀 솟음 — 2026-12-28 ACSL)
+      lo = Math.min(lo, 0); hi = Math.max(hi, 0); if (oz[1] > 0) hi = Math.max(hi, -lo * 24 / (H - 94)); var ng = Math.max(-lo / (hi - lo), Math.min(-oz[0] / (oz[1] - oz[0] || 1), .25)); if (oz[0] < 0 || ov.v.some(function (v) { return ok(v) && v < oz[1] * .1; })) ng = Math.max(ng, 26 / (H - 70));
       if (hi > 0) lo = -hi * ng / (1 - ng);
     }
     var tk = nice(lo, hi, small ? 2 : 3), tz = ph || small ? 11.5 : 12, tl = function (v) { return Math.abs(v) >= 10000 ? short(v, u0) : fx(v, Math.abs(v % 1) < 1e-9 ? 0 : Math.abs(v * 10 % 1) < 1e-6 ? 1 : 2) + (pct ? "%" : ""); };
@@ -181,7 +181,7 @@
       });
       var yl = function (v) { return v >= 0 ? Y(v) - 6 : Y(v) + F + 2; };
       if (ov) {   // 겹친 이익률 — 0% 를 막대 0선에 맞춘다(적자가 흑자처럼 보이지 않게). 검은 테두리를 둘러 막대 위에서도 또렷하게
-        var ko = Math.min(oz[1] > 0 ? (Y(0) - y0 - 12) / oz[1] : 1e9, oz[0] < 0 ? Math.max(yb - Y(0) - 28, 6) / -oz[0] : 1e9), OY = function (v) { return Y(0) - Math.min(Math.max(v, oz[0]), oz[1]) * ko; };
+        var ko = Math.min(oz[1] > 0 ? Math.max(Y(0) - y0 - 12, 6) / oz[1] : 1e9, oz[0] < 0 ? Math.max(yb - Y(0) - 28, 6) / -oz[0] : 1e9), OY = function (v) { return Y(0) - Math.min(Math.max(v, oz[0]), oz[1]) * ko; };
         path(ov.v, OY, C.bg, small || ph ? 6 : 7.5); path(ov.v, OY, C.om, small || ph ? 2.6 : 3.4);
         if (cw >= 13) ov.v.forEach(function (v, i) { if (ok(v)) dotAt(i, OY(v), C.om, small ? 3.2 : 4); });
       }

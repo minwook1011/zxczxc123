@@ -1,8 +1,8 @@
 {
  "c": "3333",
  "n": "아사히",
- "asof": "2026-12-25",
- "latest": "2027년 1월기 4분기(연간)",
+ "asof": "2026-12-28",
+ "latest": "2027년 2월기 3분기",
  "unit": "금액 억엔",
  "annual_rows": [
   [
@@ -43,7 +43,7 @@
   ]
  ],
  "annual_src": "결산단신(연간 실적), 마지막 행은 회사 계획",
- "note": "비연결. 자전거 전문점 '사이클베이스 아사히' 체인(직영 541·FC 19곳), 자전거 단일 부문이라 부문 차트 없음, 2월 20일 결산. 1분기(3~5월)가 성수기라 분기 실적 계절성이 큼. 무차입",
+ "note": "비연결. 자전거 전문점 '사이클베이스 아사히' 체인(직영 539·FC 19곳), 자전거 단일 부문이라 부문 차트 없음, 2월 20일 결산. 1분기(3~5월)가 성수기라 분기 실적 계절성이 큼. 무차입",
  "charts": [
   {
    "sec": "key",
@@ -67,7 +67,7 @@
      "r": 1
     }
    ],
-   "src": "결산단신(비연결) · 27.4Q 177.1억엔(+3%), 1분기가 봄 성수기"
+   "src": "결산단신(비연결) · 27.3Q 174.4억엔(-4.2%), 1분기가 봄 성수기"
   },
   {
    "sec": "key",
@@ -91,7 +91,7 @@
      "r": 1
     }
    ],
-   "src": "결산단신(비연결) · 상반기 32.3억엔(-14.0%), 임금 인상·출점 비용"
+   "src": "결산단신(비연결) · 27.3Q -2.0억엔(전년 5.6억엔), 임금 인상·판매 대수 감소 · 27.3Q 결산단신·결산설명자료 p7·p10"
   },
   {
    "sec": "key",
@@ -170,7 +170,7 @@
    "sec": "점포",
    "t": "점포 수(분기말)",
    "d": "q",
-   "src": "결산단신 본문·회사 월차 점포 수 · 빈 칸은 자료 없음",
+   "src": "결산단신 본문·회사 월차 점포 수 · 빈 칸은 자료 없음 · 27.3Q 결산단신·결산설명자료 p7·p10",
    "lines": [
     {
      "k": "stores",
@@ -227,7 +227,7 @@
      "c": 0
     }
    ],
-   "src": "결산설명자료 출퇴점 현황"
+   "src": "결산설명자료 출퇴점 현황 · 27.3Q 결산단신·결산설명자료 p7·p10"
   },
   {
    "sec": "점포",
@@ -428,7 +428,7 @@
      "c": 3
     }
    ],
-   "src": "결산설명자료(TDnet, 27.2기 1Q·2Q) · 27.2기부터 품목 구분이 바뀌어(신차·부품서비스·주변 사업) 구 구분과 잇지 않음"
+   "src": "결산설명자료(TDnet, 27.2기 1Q·2Q) · 27.2기부터 품목 구분이 바뀌어(신차·부품서비스·주변 사업) 구 구분과 잇지 않음 · 27.3Q 결산단신·결산설명자료 p7·p10"
   },
   {
    "sec": "품목",
@@ -916,7 +916,7 @@
      "r": 1
     }
    ],
-   "src": "결산단신(비연결)"
+   "src": "결산단신(비연결) · 27.3Q 결산단신·결산설명자료 p7·p10"
   },
   {
    "sec": "재무",
@@ -940,7 +940,7 @@
      "r": 1
     }
    ],
-   "src": "결산단신(비연결)"
+   "src": "결산단신(비연결) · 27.3Q 결산단신·결산설명자료 p7·p10"
   },
   {
    "sec": "재무",
@@ -960,7 +960,7 @@
      "c": 1
     }
    ],
-   "src": "결산단신(비연결) · 분기말"
+   "src": "결산단신(비연결) · 분기말 · 27.3Q 결산단신·결산설명자료 p7·p10"
   }
  ],
  "tables": {
@@ -1382,70 +1382,35 @@
     "x": "27.3Q",
     "sales": 174.37,
     "gp": 88.05,
-    "sga": null,
-    "op": null,
-    "ord": null,
-    "net": null,
-    "cash": null,
-    "equity": null,
-    "total_assets": null,
-    "st_debt": null,
-    "lt_debt": null,
-    "debt_total": null,
+    "sga": 90.09,
+    "op": -2.04,
+    "ord": -1.25,
+    "net": -1.47,
+    "cash": 136.64,
+    "equity": 409.47,
+    "total_assets": 551.91,
+    "st_debt": 0,
+    "lt_debt": 0,
+    "debt_total": 0,
     "lease": null,
     "cogs": 86.32,
     "gpm": 50.5,
-    "opm": null,
-    "inventory": null,
-    "sga_ratio": null,
+    "opm": -1.2,
+    "inventory": 142.53,
+    "sga_ratio": 51.7,
     "sales_yoy": -4.2,
     "gp_yoy": -3.9,
-    "sga_yoy": null,
-    "op_yoy": null,
-    "ord_yoy": null,
-    "net_yoy": null,
-    "cash_yoy": null,
-    "inventory_yoy": null,
+    "sga_yoy": 4.8,
+    "op_yoy": -136.2,
+    "ord_yoy": -121.3,
+    "net_yoy": -149.3,
+    "cash_yoy": -1.4,
+    "inventory_yoy": 7.7,
     "debt_total_yoy": null,
-    "stores": null,
-    "direct": null,
-    "stores_yoy": null,
-    "direct_yoy": null
-   },
-   {
-    "q": "27.4Q",
-    "x": "27.4Q",
-    "sales": 177.07,
-    "gp": 81.49,
-    "sga": null,
-    "op": null,
-    "ord": null,
-    "net": null,
-    "cash": null,
-    "equity": null,
-    "total_assets": null,
-    "st_debt": null,
-    "lt_debt": null,
-    "debt_total": null,
-    "lease": null,
-    "cogs": 95.58,
-    "gpm": 46.0,
-    "opm": null,
-    "inventory": null,
-    "sga_ratio": null,
-    "sales_yoy": 2.6,
-    "gp_yoy": 0.1,
-    "sga_yoy": null,
-    "op_yoy": null,
-    "ord_yoy": null,
-    "net_yoy": null,
-    "cash_yoy": null,
-    "inventory_yoy": null,
-    "debt_total_yoy": null,
-    "stores": null,
-    "direct": null,
-    "stores_yoy": null,
-    "direct_yoy": null
+    "stores": 558,
+    "direct": 539,
+    "stores_yoy": 1.1,
+    "direct_yoy": 0.9
    }
   ],
   "a": [
@@ -1522,30 +1487,18 @@
     "net_yoy": -36.2
    },
    {
-    "year": "2027",
-    "x": "2027",
-    "sales": 813.75,
-    "op": 39.38,
-    "ord": 41.7,
-    "net": 22.69,
-    "opm": 4.8,
-    "sales_yoy": 0.0,
-    "op_yoy": 0.0,
-    "net_yoy": 0.0
-   },
-   {
-    "year": "2028 계획",
-    "x": "2028 계획",
-    "plan": 1,
-    "kind": "회사 계획",
+    "year": "2027 계획",
+    "x": "2027 계획",
     "sales": 801.98,
     "op": 19.07,
     "ord": 21.21,
-    "net": null,
+    "net": 4.56,
     "opm": 2.4,
     "sales_yoy": -1.4,
     "op_yoy": -51.6,
-    "net_yoy": null
+    "net_yoy": -79.9,
+    "plan": 1,
+    "kind": "회사 계획"
    }
   ],
   "m": [
@@ -1899,7 +1852,12 @@
     "brand_yoy": 1.0,
     "store_yoy": -3.7,
     "ec_yoy": 23.9,
-    "other_yoy": 6.3
+    "other_yoy": 6.3,
+    "nb": 115.15,
+    "ea2": 51.7,
+    "ps": 60.16,
+    "pe": 6.78,
+    "se": 175.31
    },
    {
     "x": "26.4Q",
@@ -1957,6 +1915,20 @@
     "ea2_yoy": 0.6,
     "ps_yoy": 0.7,
     "pe_yoy": 8.3
+   },
+   {
+    "x": "27.3Q",
+    "nb": 108.52,
+    "nb_yoy": -5.8,
+    "ea2": 49.74,
+    "ea2_yoy": -3.8,
+    "ps": 59.21,
+    "ps_yoy": -1.6,
+    "pe": 6.63,
+    "pe_yoy": -2.2,
+    "urban": 15,
+    "se": 167.74,
+    "se_yoy": -4.3
    }
   ],
   "ba": [
