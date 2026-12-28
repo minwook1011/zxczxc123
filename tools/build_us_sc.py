@@ -139,11 +139,16 @@ def unshift(d):
 
 
 def facts_of(d, tag):
-    out = []
+    out, px, have = [], [], set()
     for f in (((d.get("facts") or {}).get("us-gaap") or {}).get(tag) or {}).get("units", {}).get("USD", []):
         if f.get("start") and f.get("end") and f.get("val") is not None:
-            out.append((f["start"], f["end"], float(f["val"]), f.get("filed", "")))
-    return out
+            r = (f["start"], f["end"], float(f["val"]), f.get("filed", ""))
+            if "14A" in (f.get("form") or ""):      # 주주총회 안내서 — 백만 단위로 잘못 태그한 곳이 많다(온투 4분기 순이익이 0 − 9개월). 보고서 값이 있으면 버린다
+                px.append(r)
+            else:
+                out.append(r)
+                have.add(r[1])
+    return out + [r for r in px if not any(abs((_d(r[1]) - _d(e)).days) <= 10 for e in have)]
 
 
 def merge(tags, d):
