@@ -6,6 +6,10 @@
   추가  10-K 가 아직 없는 최신 분기는 extra(실적 보도자료 숫자)로 덧붙인다
   단위  백만 달러(EPS 는 달러, 주식수는 백만 주)
 
+  화면과 같게  매출·매출총이익·판관비·영업이익·순이익은 회사 창의 10년 분기표(docs/data/us/q10)와, 연구개발비·현금흐름·연간 값은 데이터 탭(docs/data/us/kd)과
+        같은 값을 쓴다(2026-12-28). 사업을 떼어 낸 회사는 매출과 비용의 보고서 기준이 달라, 화면에서 바꾸거나 비운 칸이 엑셀에만 옛 값으로 남던 것.
+        → build_q10.py · us_kd.py 를 먼저 돌리고 이걸 돌린다. 화면 표가 없는 회사는 SEC 값 그대로
+
   python tools/us_xlsx.py DHI LEN           (CIK·추가 분기는 아래 COS 에)
 """
 import json
@@ -142,14 +146,67 @@ def qlabel(end, fye):
     return f"FY{str(fy)[2:]} {q}Q", f"{str(e.year)[2:]}.{e.month}말"
 
 
+def shown(tk, sub):
+    p = os.path.join(ROOT, "docs", "data", "us", sub, tk + ".json")
+    return json.load(open(p, encoding="utf-8")) if os.path.exists(p) else {}
+
+
+def same_as_site(tk, cik, G, ends, data, how):
+    """분기 값을 화면과 같게 — 화면 표에 있는 값이 기준. 1.2% 안에서 같으면 반올림 안 된 SEC 값을 그대로 둔다"""
+    import build_q10 as Q10
+    q10 = shown(tk, "q10")
+    if not q10.get("q"):
+        return
+    raw, F = {}, {"facts": {"us-gaap": G}}
+    Q10.us_fund(tk, cik, raw)
+    mon, by = Q10.us_ends(ends), {r["e"]: r for r in q10["q"]}
+    kd = {r["e"]: r for r in (shown(tk, "kd").get("tables") or {}).get("q", [])}
+    near = lambda a, b: a is not None and b is not None and abs(a - b) <= max(abs(a), abs(b)) * 0.012 + 6e5
+    sga_tag = any(r.get("sg") is not None or r.get("ns") for r in q10["q"])      # 화면에 판관비 합계가 있는 회사
+
+    def put(key, e, v, exact=None):
+        now = data.get((key, e))
+        if v is None:
+            data[(key, e)], how[(key, e)] = None, ""
+        elif not near(now, v):
+            data[(key, e)], how[(key, e)] = exact if near(exact, v) else v, "누계 차감(계산) — 화면과 같은 값"
+    for e in ends:
+        r, x, k = by.get(mon[e]), raw.get(mon[e], {}), kd.get(mon[e], {})
+        if not r:
+            continue
+        for a, key in (("s", "rev"), ("g", "gp"), ("n", "ni"), *((("o", "op"),) if not q10.get("ob") else ())):
+            put(key, e, None if r.get(a) is None else r[a] * 1e8, x.get(a))
+        if r.get("sg") is not None or sga_tag:      # 판관비 합계를 안 내는 회사는 일반관리비를 그대로
+            put("sga", e, None if r.get("sg") is None else r["sg"] * 1e8, x.get("sg"))
+        a, b = data.get(("rev", e)), data.get(("gp", e))
+        put("cogs", e, a - b if a is not None and b is not None else None)
+        if k:
+            put("rnd", e, None if k.get("rnd") is None else k["rnd"] * 1e8)
+        for key, c in (("ocf", "ocf"), ("capex", "capex"), ("buyback", "bb"), ("div", "div")):
+            if k.get(c) is not None:
+                put(key, e, k[c] * 1e8)
+    S = {e: data[("rev", e)] for e in ends if data.get(("rev", e)) and by.get(mon[e])}
+    for key, ko, tags, kind, _ in ITEMS:      # 화면에 없는 줄도 매출과 같은 보고서 기준만
+        if key in ("mkt", "costs", "pretax", "tax") or (key == "sga" and not sga_tag):
+            o = {e: data[(key, e)] for e in S if data.get((key, e)) is not None and not how[(key, e)].startswith("FY")}
+            n = dict(o)
+            Q10.us_same(F, S, n, tags, ko)
+            for e in o:
+                if n.get(e) != o[e]:
+                    data[(key, e)], how[(key, e)] = n.get(e), "누계 차감(계산)" if e in n else ""
+
+
 def build(tk):
     co = COS[tk]
-    G = facts(co["cik"])
+    import build_us_sc as US
+    G = US.unshift({"facts": {"us-gaap": facts(co["cik"])}})["facts"]["us-gaap"]      # 날짜를 1년 밀어 적은 보고서 빼기 — 화면과 같게
     ends = [e for e in qends(G) if True]
     for e in co["extra"]:
         if e not in ends:
             ends.append(e)
-    ends = sorted(ends)[-40:]
+    ends = sorted(ends)
+    q = [r["e"] for r in shown(tk, "q10").get("q", [])]      # 결산월을 바꾼 회사(페덱스·퍼거슨)는 옛 결산월 분기와 새 분기가 한 달 차로 겹친다 — 화면에 있는 쪽만
+    ends = [e for e in ends if e[:7] in q or not any(x != e and x[:7] in q and abs((d(x) - d(e)).days) < 60 for x in ends)][-40:]
     data, how, tagused = {}, {}, {}
     for key, ko, tags, kind, _ in ITEMS:
         if not tags:
@@ -169,6 +226,7 @@ def build(tk):
     for e in ends:   # 매출총이익 공시가 없으면 매출 − 매출원가(계산)
         if data.get(("gp", e)) is None and data.get(("rev", e)) is not None and data.get(("cogs", e)) is not None:
             data[("gp", e)], how[("gp", e)] = data[("rev", e)] - data[("cogs", e)], "누계 차감(계산) — 매출 − 매출원가"
+    same_as_site(tk, co["cik"], G, ends, data, how)
     # 연간 10개년
     ni, _ = series(G, ["NetIncomeLoss", "ProfitLoss"], "USD")  # 킨드릴처럼 ProfitLoss 만 쓰는 회사
     fys = sorted({e for (s, e) in ni if s and 350 <= (d(e) - d(s)).days <= 380})[-10:]
@@ -236,9 +294,18 @@ def build(tk):
     ws = wb.active; ws.title = "분기 재무(40)"
     sheet(ws, ends, lambda k, e: (data.get((k, e)), how.get((k, e), "")), f"분기 재무제표 {len(ends)}개 분기", lambda e: qlabel(e, co["fye"]))
 
+    T = shown(tk, "kd").get("tables") or {}
+    ya = {r["e"]: {**{c: r.get(c) for c in ("rnd", "ocf", "capex", "bb", "div")}} for r in T.get("y", [])}
+    for r in T.get("a", []):
+        ya.setdefault(r["e"], {}).update({c: r.get(c) for c in ("sales", "gp", "sga", "op", "net")})
+    SITE = {"rev": "sales", "gp": "gp", "sga": "sga", "op": "op", "ni": "net", "rnd": "rnd", "ocf": "ocf", "capex": "capex", "buyback": "bb", "div": "div"}
+
     def av(k, e):
         S, kind = data[("_S", k)]
         v = annual_val(S, e, kind)
+        w = next((r.get(SITE[k]) for m, r in ya.items() if k in SITE and abs((d(m + "-28") - d(e)).days) <= 12), None)
+        if w is not None and (v is None or abs(v - w * 1e8) > abs(w * 1e8) * 0.012 + 6e5):      # 데이터 탭의 연간 값과 같게
+            return w * 1e8, "공시"
         return v, "공시" if v is not None else ""
     ws2 = wb.create_sheet("연간(10년)")
     sheet(ws2, fys, av, f"연간 재무제표 {len(fys)}개년", lambda e: (f"FY{e[:4]}", f"~{e[2:4]}.{int(e[5:7])}말"))
@@ -250,6 +317,8 @@ def build(tk):
             ["분기 값", ("분기 값은 회사가 SEC 에 낸 6-K 실적 보도자료 표의 3개월 값. 연간·누계에만 있는 항목은 비움" if rel else "") or "10-Q 의 3개월 값을 그대로. 3개월 값이 없는 분기(대개 회계 4분기)와 현금흐름 2·3·4분기는 같은 회계연도 누계끼리 뺀 계산값(회색). 누계 차감 EPS 는 비움"],
             ["재무상태표", "분기 말 시점 값(" + doc + ")"],
             ["빈 칸", "SEC 표준 원장(us-gaap)에 없는 항목은 비움 — 회사 고유 태그로 공시하는 항목(예: 레나의 주택 판매 원가·재고자산·차입금)과 홈빌더가 따로 내지 않는 영업이익. 매출총이익은 매출 − 매출원가로 계산(회색)"]]
+    if shown(tk, "q10").get("q"):
+        rows.insert(4, ["사이트와 같은 값", "사업을 떼어 낸 회사는 매출만 새 기준으로 다시 실리는 분기가 있어, 매출과 같은 보고서 기준의 비용·이익이 없으면 비움(사이트 회사 창과 같음)"])
     for e, ex in co["extra"].items():
         rows.append([f"보도자료 값 {e}", ex["_src"] + " — 매출·세전이익·순이익만(주황)"])
     rows.append(["", ""]); rows.append(["항목", "쓴 XBRL 태그(앞에 있는 것이 우선)"])
@@ -265,7 +334,8 @@ def build(tk):
     out = os.path.join(OUT, tk + ".xlsx")
     wb.save(out)
     have = sum(1 for e in ends if data.get(("rev", e)) is not None)
-    print(f"{tk}: {out} · 분기 {len(ends)}개({qlabel(ends[0], co['fye'])[0]}~{qlabel(ends[-1], co['fye'])[0]}, 매출 있는 분기 {have}) · 연간 {len(fys)}개")
+    span = f"({qlabel(ends[0], co['fye'])[0]}~{qlabel(ends[-1], co['fye'])[0]}, 매출 있는 분기 {have})" if ends else ""      # 분기 보고서를 안 내는 회사는 연간만
+    print(f"{tk}: {out} · 분기 {len(ends)}개{span} · 연간 {len(fys)}개")
 
 
 def add_button(src, tk):

@@ -179,6 +179,22 @@ def own(d):
     return c or "USD"
 
 
+def same_basis(d, rev, F, year=False):
+    """연구개발비를 매출과 같은 보고서 기준으로(build_q10.us_same, 없으면 비움). 현금흐름 줄(주식보상·영업현금흐름·설비투자)은 회사 전체가 실제로 쓴 돈이고
+    보고서마다 떼어 낸 사업을 넣고 빼는 방식이 달라 금액은 손대지 않고, 기준이 다른 기간의 매출 대비 비율만 빼게 적어 둔다 → {기간 끝: [비율을 뺄 항목]}"""
+    nr = {}
+    if not rev:
+        return nr
+    Q10.us_same(d, rev, F["rnd"], FLOW["rnd"], "연구개발비", year=year)
+    for k, out in (("sbc", ("sbc",)), ("ocf", ("fcf",)), ("capex", ("capex", "fcf"))):
+        m = dict(F[k])
+        Q10.us_same(d, rev, m, FLOW[k], k, year=year)
+        for e in F[k]:
+            if m.get(e) is None or abs(m[e] - F[k][e]) > abs(F[k][e]) * 0.03:
+                nr.setdefault(e, []).extend(x for x in out if x not in nr.get(e, []))
+    return nr
+
+
 def one_facts(t, cik):
     q10 = load(os.path.join(DUS, "q10", t + ".json"), {}) or {}
     d = US.sec_get(f"https://data.sec.gov/api/xbrl/companyfacts/CIK{int(cik):010d}.json")
@@ -215,11 +231,15 @@ def one_facts(t, cik):
             F[k] = US.snap(US.merge(tags, d), ends)
     for k, tags in FLOW.items():
         F[k] = US.snap(US.merge(tags, d), ends)
+    S = {r["e"]: r["s"] * 1e8 for r in q10.get("q", []) if r.get("s")}
+    nr = same_basis(d, {e: S[mon[e]] for e in ends if mon[e] in S}, F)
     for k, tags in STOCK.items():
         F[k] = stock(d, tags, ends)
     for k, m in F.items():
         for e, v in m.items():
             rows[e][k] = v
+    for e, v in nr.items():
+        rows[e]["nr"] = v
     # 회계연도
     fy = annual(d, ["NetIncomeLoss", "ProfitLoss"])
     fye = fiscal_ends(fy, d)[-11:]
@@ -233,8 +253,19 @@ def one_facts(t, cik):
     A["sales"] = sales
     for k, tags in FLOW.items():
         A[k] = annual(d, tags)
+    chk = dict(A["rnd"])
+    for k in ("op", "gp", "sga", "rnd", "sbc", "ocf", "capex"):      # 연간 매출은 태그 가운데 큰 쪽(대개 처음 보고서)이라 비용도 그 보고서 것으로(다나허 2017년 매출 183 ↔ 판관비 50 · 61)
+        m = US.snap(A[k], sorted(sales))
+        A[k] = {**{e: v for e, v in A[k].items() if not any(abs((D(e) - D(x)).days) <= 10 for x in m)}, **m}
+    for k, tg in (("op", "OperatingIncomeLoss"), ("gp", "GrossProfit"), ("sga", "SellingGeneralAndAdministrativeExpense")):
+        Q10.us_same(d, sales, A[k], [tg], "연간 " + k, year=True)
+    nr = same_basis(d, sales, A, year=True)
     for e in fye:
         r = {"end": e}
+        if near_get(nr, e):
+            r["nr"] = near_get(nr, e)
+        if near_get(chk, e) != near_get(A["rnd"], e):      # 분기 넷의 합을 맞춰 보는 데는(us_kd_make.screen) 바꾸기 전 값
+            r["rnd0"] = near_get(chk, e)
         for k, m in A.items():
             v = near_get(m, e)
             if v is not None:

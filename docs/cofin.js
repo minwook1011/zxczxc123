@@ -23,7 +23,7 @@
     base.forEach(function (r) {
       var e = mon(r), x = e == null ? by[r.p] : em[e] || em[e - 1] || em[e + 1];   // 분기 끝 달을 알면 달로 맞춘다(달력 분기 ↔ 결산기 분기)
       if (!x) { out.push(Object.assign({}, r)); return; }
-      Object.keys(r).forEach(function (k) { if (x[k] == null) x[k] = r[k]; });
+      Object.keys(r).forEach(function (k) { if (x[k] == null && !(k === "sg" && x.ns)) x[k] = r[k]; });   // ns = 매출과 보고서 기준이 달라 일부러 비운 판관비(build_q10.py)
     });
     return out.sort(function (a, b) { return (ord(a.p) || 0) - (ord(b.p) || 0); });
   }
@@ -53,7 +53,7 @@
     // 빈 판관비 = 매출총이익 − 영업이익. 공시된 분기에서 이 셈이 안 맞는 회사(연구개발비를 따로 내는 회사)는 다른 비용이 섞이므로 채우지 않는다
     var sgF = rows.filter(function (r) { return !r.plan && ok(r.sg) && ok(r.g) && ok(r.o) && r.s; });
     var sgX = sgF.filter(function (r) { return Math.abs(r.g - r.sg - r.o) > 0.02 * Math.abs(r.s); }).length * 2 > sgF.length;
-    if (!opt.ob && !sgX) rows.forEach(function (r) { if (r.sg == null && ok(r.g) && ok(r.o)) r.sg = +(r.g - r.o).toFixed(4); });
+    if (!opt.ob && !sgX) rows.forEach(function (r) { if (r.sg == null && !r.ns && ok(r.g) && ok(r.o)) r.sg = +(r.g - r.o).toFixed(4); });
     var has = function (k) { return rows.some(function (r) { return ok(r[k]); }); };
     var rate = function (k) { return function (r) { return ok(r[k]) && r.s ? [pct(r[k] / r.s * 100), 0, r[k] / r.s * 100] : ["—", 0]; }; };
     var val = function (k) { return function (r) { return [amt(r[k]), ok(r[k]) && r[k] < 0 ? "neg" : 0, r[k]]; }; };

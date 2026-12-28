@@ -655,6 +655,7 @@ FUELCOST = {"ATO", "CHRD", "CNP", "COP", "CVX", "DINO", "DVN", "EQT", "HPK", "KM
 #   사업을 떼어 낸 새 기준 연간(17.77)을 뺀 값 → 2023년 연간 보고서의 옛 기준 연간 20.35 − 15.49, 원가 13.21 − 10.11
 #   같은 분기의 매출은 옛 기준, 이익은 사업을 떼어 낸 뒤(또는 합병 뒤) 기준이던 곳 — 둘 다 실린 나중 보고서의 값으로: 펜테어·리비티·나이트스위프트·
 #   어스트라나·로리에이트. 에퀴닉스 23.1Q·CCC 22.3Q 는 나중 보고서가 다른 분기 매출에 날짜를 잘못 붙인 것 → 원래 보고서 값
+#   에이티앤티 17.1~17.3Q 는 2019년 연간 보고서가 2018년 분기 값에 2017년 날짜를 붙인 것 → 그 전 보고서 값(영업이익은 us_basis 가 맞춘다). 매출총이익은 단말기 원가만 뺀 값이라 뺀다
 #   L3해리스 25.4Q 원가는 연간 값 · 스타벅스 19.3Q 는 원가 정의가 바뀜 · 시보 16.4Q 는 합병 전후 기준이 섞임 · 코드에너지 25.1Q 는 원가 일부만
 ONEOFF = {("PM", "16.4Q"): {"s": 69.7}, ("CR", "22.4Q"): {"s": 4.86, "g": 1.75, "o": 0.486},
           ("PNR", "17.1Q"): {"s": 6.83, "g": 2.24, "sg": None, "o": 0.619, "n": 0.877},
@@ -662,6 +663,7 @@ ONEOFF = {("PM", "16.4Q"): {"s": 69.7}, ("CR", "22.4Q"): {"s": 4.86, "g": 1.75, 
           ("KNX", "16.4Q"): {"s": 2.89, "o": 0.2247}, ("ASTH", "17.1Q"): {"s": 0.8534, "g": 0.2573, "o": 0.1568},
           ("LAUR", "19.1Q"): {"s": 2.12, "g": None, "o": -0.5486}, ("LAUR", "19.2Q"): {"s": 3.71, "g": None, "o": 0.5198},
           ("EQIX", "23.1Q"): {"s": 20.0, "g": 9.92, "o": 3.84}, ("CCC", "22.3Q"): {"s": 1.99, "g": 1.46, "o": 0.1705},
+          ("T", "17.1Q"): {"s": 393.65, "n": 34.69}, ("T", "17.2Q"): {"s": 398.37, "n": 39.15}, ("T", "17.3Q"): {"s": 396.68, "g": None, "n": 30.29}, ("T", "18.3Q"): {"g": None},
           ("LHX", "25.4Q"): {"g": None}, ("SBUX", "19.3Q"): {"g": None}, ("CBOE", "16.4Q"): {"g": None}, ("CHRD", "25.1Q"): {"g": None}}
 
 
@@ -697,36 +699,64 @@ def us_cand(F, e):
     return o
 
 
-def us_basis(d, rev, out, gross):
-    """매출과 이익이 **같은 보고서 기준**인지 — 사업을 판 회사는 옛 분기 매출이 새 기준으로 다시 실리는데 원가·이익은 옛 기준만 남아
-    엑스피오 24% · 하니웰 66% 같은 이익률이 나왔다(2026-12-28). 이익이 실린 보고서의 매출이 지금 매출과 3% 넘게 다르면,
-    지금 매출이 실린 보고서의 이익으로 바꾸고 없으면 비운다"""
-    import build_us_sc as US
-    R = [f for t in dict.fromkeys(US.REV_TAGS + US.BANK_TAGS) for f in US.facts_of(d, t)]
-    G = [US.facts_of(d, "GrossProfit" if gross else "OperatingIncomeLoss")]
-    C = [US.facts_of(d, t) for t in US.COST_TAGS] if gross else []
+def us_match(rev, out, R, cand, name):
+    """매출과 같은 보고서의 값인지 — out 의 값이 실린 보고서들의 매출이 지금 매출과 모두 3% 넘게 다르면, 지금 매출이 실린 보고서의 값으로 바꾸고 없으면 비운다.
+    R(e) = 매출 후보, cand(e, 매출) = (지금 값이 나올 수 있는 후보, 바꿔 넣을 수 있는 후보), 후보는 [(값, 보고서)]."""
     pct = sorted(v / rev[e] for e, v in out.items() if rev.get(e))
     mid = pct[len(pct) // 2] if pct else 0
     for e in list(out):
-        S, rc = rev.get(e), us_cand(R, e)
+        S, rc = rev.get(e), R(e)
         ok, al = {b for v, b in rc if S and abs(v - S) <= abs(S) * 0.006}, {}
         for v, b in rc:
             al.setdefault(b, []).append(v)
         if not ok:
             continue
-        c = [(v, b) for F in G for v, b in us_cand(F, e)]
-        full = c + [(S - v, b) for F in C[:2] + (C[2:] if C and not (C[2] and C[3]) else []) for v, b in us_cand(F, e)]
-        c = full + [(S - v, b) for F in C[2:] for v, b in us_cand(F, e)]
+        c, full = cand(e, S)
         hit = [b for v, b in c if abs(v - out[e]) <= max(abs(out[e]) * 0.006, 6e4)]
         if not hit or any(b in ok or b not in al for b in hit) or min(abs(v / S - 1) for b in hit for v in al[b]) <= 0.03:
             continue
-        good = [(max(b[0]), v) for v, b in full if b in ok]      # 가장 나중 보고서, 그 안에서는 평소 이익률에 가까운 쪽
+        good = [(max(b[0]), v) for v, b in full if b in ok]      # 가장 나중 보고서, 그 안에서는 평소 비율에 가까운 쪽
         v = max(good, key=lambda x: (x[0], -abs(x[1] / S - mid)))[1] if good else None
-        log(f"us {'매출총이익' if gross else '영업이익'} 기준 다름: {e} {out[e] / 1e6:.0f} → {'빈칸' if v is None else f'{v / 1e6:.0f}'}")
-        if v is None:
-            del out[e]
-        else:
+        log(f"us {name} 기준 다름: {e} {out[e] / 1e6:.0f} → {'빈칸' if v is None else f'{v / 1e6:.0f}'}")
+        if v is not None:
             out[e] = v
+        else:
+            del out[e]
+
+
+def us_basis(d, rev, out, gross):
+    """매출과 이익이 **같은 보고서 기준**인지 — 사업을 판 회사는 옛 분기 매출이 새 기준으로 다시 실리는데 원가·이익은 옛 기준만 남아
+    엑스피오 24% · 하니웰 66% 같은 이익률이 나왔다(2026-12-28)"""
+    import build_us_sc as US
+    R = [f for t in dict.fromkeys(US.REV_TAGS + US.BANK_TAGS) for f in US.facts_of(d, t)]
+    G = US.facts_of(d, "GrossProfit" if gross else "OperatingIncomeLoss")
+    C = [US.facts_of(d, t) for t in US.COST_TAGS] if gross else []
+
+    def cand(e, S):
+        full = us_cand(G, e) + [(S - v, b) for F in C[:2] + (C[2:] if C and not (C[2] and C[3]) else []) for v, b in us_cand(F, e)]
+        return full + [(S - v, b) for F in C[2:] for v, b in us_cand(F, e)], full
+    us_match(rev, out, lambda e: us_cand(R, e), cand, "매출총이익" if gross else "영업이익")
+
+
+SGA = (["SellingGeneralAndAdministrativeExpense"], ("SellingAndMarketingExpense", "GeneralAndAdministrativeExpense"))      # 판관비, 또는 판매비 + 일반관리비
+
+
+def us_same(d, rev, out, tags, name, pair=None, year=False):
+    """판관비·연구개발비 같은 비용도 매출과 같은 보고서 기준으로 — 델 20.1Q 매출은 VM웨어를 뗀 200.8 인데 판관비는 떼기 전 48.9 라
+    매출총이익 47.1 보다 컸다(2026-12-28). year=True 면 연간 값"""
+    import build_us_sc as US
+    D = date.fromisoformat
+    of = us_cand if not year else lambda F, e: [(v, ((fl,), (365,))) for a, b, v, fl in F if 350 <= (D(b) - D(a)).days <= 380 and abs((D(b) - D(e)).days) <= 10]
+    R = [f for t in dict.fromkeys(US.REV_TAGS + US.BANK_TAGS) for f in US.facts_of(d, t)]
+    F = [US.facts_of(d, t) for t in tags]
+    P = [US.facts_of(d, t) for t in pair] if pair else []
+
+    def cand(e, S):
+        c = [x for f in F for x in of(f, e)]
+        if P and all(P):
+            c += [(v + w, b) for v, b in of(P[0], e) for w, x in of(P[1], e) if x == b]
+        return c, c
+    us_match(rev, out, lambda e: of(R, e), cand, name)
 
 
 def us_outlier(rev, d, tags):
@@ -779,8 +809,8 @@ def us_ends(ends):
     return out
 
 
-def us_fund(t, cik):
-    """build_us_sc.fund 와 같은 규칙 — 분기 40개, 판관비 추가"""
+def us_fund(t, cik, raw=None):
+    """build_us_sc.fund 와 같은 규칙 — 분기 40개, 판관비 추가. raw 에 dict 를 주면 {분기 끝 달: 반올림 전 값(달러)}를 담아 준다(엑셀이 화면과 같은 값을 쓰게)"""
     import build_us_sc as US
     tk = t                             # 아래에서 t 를 태그 이름으로도 쓴다
     US.quarters = us_quarters          # merge 도 같은 기준끼리 빼게(이 실행 안에서만)
@@ -855,28 +885,39 @@ def us_fund(t, cik):
                 if y and m:
                     out[e] = y[0] - m[0]
                     break
+    last, lab = us_ends(ends), US.labels(ends)      # 분기 이름은 fs.json 과 같은 방식(2026-12-22)
+    one = lambda e: ONEOFF.get((tk, US.fs_p(lab[e])), {})
+    for e in ends:
+        rev[e] = one(e)["s"] * 1e8 if one(e).get("s") else rev[e]
     us_basis(d, rev, gp, True)
     us_basis(d, rev, op, False)
+    sg0 = set(sg)
+    us_same(d, rev, sg, SGA[0], "판관비", SGA[1])
     if tk in FUELCOST:
         own = US.snap(Q("GrossProfit"), ends)
         gp = {e: v for e, v in gp.items() if e in own}
     for e in [e for e in gp if e[:7] <= PARTCOST.get(tk, "") or e[:7] >= NOGROSS.get(tk, "9")]:
         del gp[e]
-    rows, last, lab = [], us_ends(ends), US.labels(ends)   # 분기 이름은 fs.json 과 같은 방식(2026-12-22)
+    rows = []
     for e in ends:
         if rev[e] is None or rev[e] <= 0:
             continue
-        v = {k: US.amt(x) for k, x in (("s", rev[e]), ("g", gp.get(e)), ("sg", sg.get(e)), ("o", op.get(e)), ("n", ni.get(e)))}
+        w = {"s": rev[e], "g": gp.get(e), "sg": sg.get(e), "o": op.get(e), "n": ni.get(e)}
+        w.update({k: x if x is None else x * 1e8 for k, x in one(e).items()})
+        v = {k: US.amt(x) for k, x in w.items()}
         if v["g"] is not None and v["g"] > v["s"] * 1.001:      # 매출과 다른 기준의 줄
             v["g"] = None
         if v["sg"] is not None and v["sg"] < 0:
             v["sg"] = None
-        v.update(ONEOFF.get((tk, US.fs_p(lab[e])), {}))
-        rows.append({"p": US.fs_p(lab[e]), "e": last[e], **{k: x + 0.0 if x is not None else None for k, x in v.items()}})
+        if raw is not None:
+            raw[last[e]] = {k: x if v[k] is not None else None for k, x in w.items()}
+        ns = {"ns": 1} if v["sg"] is None and (e in sg0 and e not in sg or "sg" in one(e)) else {}      # 매출과 기준이 달라 비운 판관비 — 화면(cofin.js)이 매출총이익 − 영업이익으로 채우지 않게
+        rows.append({"p": US.fs_p(lab[e]), "e": last[e], **{k: x + 0.0 if x is not None else None for k, x in v.items()}, **ns})
     # 결산월을 바꾼 회사(페덱스 5월 → 12월, 퍼거슨 7월 → 12월)는 같은 이름의 분기가 두 줄(8월 끝·9월 끝) — 지금 결산월과 맞는 쪽만(2026-12-28)
     for r in [r for r in rows if sum(x["p"] == r["p"] for x in rows) > 1]:
         if (int(r["e"][5:]) - int(rows[-1]["e"][5:])) % 3:
             rows.remove(r)
+            (raw or {}).pop(r["e"], None)
     return rows, ob
 
 
