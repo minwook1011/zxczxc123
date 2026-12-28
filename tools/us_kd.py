@@ -242,7 +242,9 @@ def one_facts(t, cik):
         rows[e]["nr"] = v
     # 회계연도
     fy = annual(d, ["NetIncomeLoss", "ProfitLoss"])
-    fye = fiscal_ends(fy, d)[-11:]
+    fye = fill_years(fiscal_ends(fy, d), d)
+    fy = net_years(fye, fy, d, q10.get("q") or [])
+    fye = fye[-11:]
     ya = []
     A = {"net": fy, "op": annual(d, ["OperatingIncomeLoss"]), "gp": annual(d, ["GrossProfit"]), "sga": annual(d, ["SellingGeneralAndAdministrativeExpense"])}
     sales = {}
@@ -259,6 +261,13 @@ def one_facts(t, cik):
         A[k] = {**{e: v for e, v in A[k].items() if not any(abs((D(e) - D(x)).days) <= 10 for x in m)}, **m}
     for k, tg in (("op", "OperatingIncomeLoss"), ("gp", "GrossProfit"), ("sga", "SellingGeneralAndAdministrativeExpense")):
         Q10.us_same(d, sales, A[k], [tg], "연간 " + k, year=True)
+    for e, v in list(A["op"].items()):      # 부호를 거꾸로 낸 연간 영업이익(온투 2020·2021년) — 분기 넷의 합과 크기가 같고 부호만 반대일 때만
+        m = Q10.us_ends([e])[e]
+        z = [r for r in sorted(q10.get("q", []), key=lambda r: r["e"]) if r["e"] <= m][-4:]
+        if len(z) == 4 and z[-1]["e"] == m and all(r.get("o") is not None for r in z):
+            t4 = sum(r["o"] for r in z) * 1e8
+            if v * t4 < 0 and abs(v + t4) <= abs(v) * 0.02:
+                A["op"][e] = -v
     nr = same_basis(d, sales, A, year=True)
     for e in fye:
         r = {"end": e}
@@ -297,6 +306,59 @@ def fiscal_ends(fy, d):
         return es
     m = max(n, key=n.get)
     return [e for e in es if Q10.us_ends([e])[e][5:] == m]
+
+
+def fill_years(es, d):
+    """순이익 태그가 없는 회계연도 되살리기 — 부킹 2016~2020년처럼 다른 이름으로 낸 해는 매출까지 통째로 빠졌다.
+    중간이 빈 회사만, 매출과 영업현금흐름이 둘 다 있고 결산 달이 같은 해만 넣는다"""
+    if not any((D(b) - D(a)).days > 400 for a, b in zip(es, es[1:])):
+        return es
+    sale = {}
+    for tg in REV_A:
+        sale.update(annual(d, [tg]))
+    ocf = annual(d, FLOW["ocf"])
+    add = []
+    for e in sorted(sale):
+        if not es[0] < e < es[-1] or near_get(ocf, e) is None or any(abs((D(e) - D(x)).days) < 300 for x in es + add):
+            continue
+        if min(abs((D(e) - D(x)).days % 365.25 - k) for x in es for k in (0, 365.25)) > 10:
+            continue
+        add.append(e)
+    return sorted(es + add)
+
+
+def net_years(fye, fy, d, q):
+    """연간 순이익 — 주주총회 안내서(DEF 14A)의 「보수와 성과」 표는 백만 단위로 태그한 곳이 많아 연간 보고서 값을 덮어썼다(아리스타 2021~2025년이 0).
+    연간 보고서의 순이익이 있으면 그것. 없는 해는 안내서 값·보통주 순이익·전체 순이익 가운데 분기 넷의 합과 2% 안에서 맞는 것.
+    분기 넷이 없는 해는 보통주 순이익이 다른 해에 두 번 이상 맞고 한 번도 어긋나지 않은 회사만 그것으로"""
+    def pick(tag, proxy):
+        g = ((d.get("facts") or {}).get("us-gaap") or {}).get(tag) or {}
+        u = {k: [r for r in v if ("14A" in (r.get("form") or "")) == proxy] for k, v in (g.get("units") or {}).items()}
+        return annual({"facts": {"us-gaap": {tag: {**g, "units": u}}}}, [tag])
+    own10, px = pick("NetIncomeLoss", False), pick("NetIncomeLoss", True)
+    alt, pl = pick("NetIncomeLossAvailableToCommonStockholdersBasic", False), pick("ProfitLoss", False)
+    q = sorted((r for r in q if r.get("e")), key=lambda r: r["e"])
+
+    def four(e):
+        m = Q10.us_ends([e])[e]
+        z = [r for r in q if r["e"] <= m][-4:]
+        return sum(r["n"] for r in z) * 1e8 if len(z) == 4 and z[-1]["e"] == m and all(r.get("n") is not None for r in z) else None
+    fit = lambda v, t: v is not None and t is not None and abs(v - t) <= max(abs(t) * 0.02, 2.1e6)
+    S = {e: four(e) for e in fye}
+    hit = [fit(near_get(alt, e), t) for e, t in S.items() if t is not None and near_get(alt, e) is not None]
+    out = {}
+    for e in fye:
+        v = near_get(own10, e)
+        if v is None:
+            t = S[e]
+            v = next((x for x in (near_get(px, e), near_get(alt, e), near_get(pl, e)) if fit(x, t)), None)
+            if v is None and near_get(px, e) is None:
+                v = near_get(pl, e)
+            if v is None and t is None and len(hit) >= 2 and all(hit):
+                v = near_get(alt, e)
+        if v is not None:
+            out[e] = v
+    return out
 
 
 def tickers():
