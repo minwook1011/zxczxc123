@@ -639,18 +639,29 @@ def us_rev(d, tk=""):
     return out
 
 
-OPBASE = {"APLD", "HON", "RTX"}      # 영업이익도 매출과 같은 보고서 기준인지 보는 회사 — 사업을 떼어 낸 뒤 매출만 새 기준이던 곳
 # 매출원가 태그에 원가의 일부만 적던 때(이 달까지) — 센틴은 의료비를 뺀 서비스 원가만, 아이큐비아는 대신 낸 비용(매출에는 들어 있음)을 뺀 원가만
 PARTCOST = {"CNC": "2021-12", "IQV": "2018-12"}
 # 매출총이익 태그가 총매출이 아닌 일부 사업 것이라 비우는 회사와 첫 달 — 비글라리는 식당 원가만, 테라울프는 원가를 빼도 공시 매출총이익과 안 맞음
-NOGROSS = {"BH": "0", "WULF": "2024-07"}
+#   나이소스는 총매출과 같은 값을 매출총이익 태그에 적음
+NOGROSS = {"BH": "0", "NI": "0", "WULF": "2024-07"}
+# 매출원가 태그가 연료비·전력 구입비·원유 구입비·운송비 같은 일부 비용뿐인 전력·에너지 회사(손익계산서 줄 이름을 하나씩 확인, 2026-12-28) — 회사가
+# 매출총이익을 따로 적은 분기만 남기고 비운다. 정유사 CVI·DK·VLO·MPC, 발전사 NRG, 유전 서비스·폐기물 회사는 운영비까지 든 총원가라 그대로 둔다
+FUELCOST = {"ATO", "CHRD", "CNP", "COP", "CVX", "DINO", "DVN", "EQT", "HPK", "KMI", "KNTK", "LNG", "LNT", "MUR", "OKE", "OXY",
+            "PEG", "PNW", "PSX", "REI", "SMC", "SO", "TRGP", "WEC", "WES"}
 
 
 # 한 분기만 어긋난 곳 — 원문 값을 하나씩 확인해 적음(억달러, None = 비움)
 #   필립모리스 16.4Q 매출은 소비세를 포함한 값 → 매출원가 24.99 + 매출총이익 44.72 = 소비세를 뺀 순매출. 크레인 22.4Q 는 옛 기준 9개월(15.49)에서
 #   사업을 떼어 낸 새 기준 연간(17.77)을 뺀 값 → 2023년 연간 보고서의 옛 기준 연간 20.35 − 15.49, 원가 13.21 − 10.11
+#   같은 분기의 매출은 옛 기준, 이익은 사업을 떼어 낸 뒤(또는 합병 뒤) 기준이던 곳 — 둘 다 실린 나중 보고서의 값으로: 펜테어·리비티·나이트스위프트·
+#   어스트라나·로리에이트. 에퀴닉스 23.1Q·CCC 22.3Q 는 나중 보고서가 다른 분기 매출에 날짜를 잘못 붙인 것 → 원래 보고서 값
 #   L3해리스 25.4Q 원가는 연간 값 · 스타벅스 19.3Q 는 원가 정의가 바뀜 · 시보 16.4Q 는 합병 전후 기준이 섞임 · 코드에너지 25.1Q 는 원가 일부만
-ONEOFF = {("PM", "16.4Q"): {"s": 69.7}, ("CR", "22.4Q"): {"s": 4.86, "g": 1.75},
+ONEOFF = {("PM", "16.4Q"): {"s": 69.7}, ("CR", "22.4Q"): {"s": 4.86, "g": 1.75, "o": 0.486},
+          ("PNR", "17.1Q"): {"s": 6.83, "g": 2.24, "sg": None, "o": 0.619, "n": 0.877},
+          ("RVTY", "21.1Q"): {"s": 10.3, "g": 6.93, "sg": None, "o": 4.55}, ("RVTY", "21.2Q"): {"s": 9.11, "g": 5.74, "sg": None, "o": 3.08},
+          ("KNX", "16.4Q"): {"s": 2.89, "o": 0.2247}, ("ASTH", "17.1Q"): {"s": 0.8534, "g": 0.2573, "o": 0.1568},
+          ("LAUR", "19.1Q"): {"s": 2.12, "g": None, "o": -0.5486}, ("LAUR", "19.2Q"): {"s": 3.71, "g": None, "o": 0.5198},
+          ("EQIX", "23.1Q"): {"s": 20.0, "g": 9.92, "o": 3.84}, ("CCC", "22.3Q"): {"s": 1.99, "g": 1.46, "o": 0.1705},
           ("LHX", "25.4Q"): {"g": None}, ("SBUX", "19.3Q"): {"g": None}, ("CBOE", "16.4Q"): {"g": None}, ("CHRD", "25.1Q"): {"g": None}}
 
 
@@ -771,6 +782,7 @@ def us_ends(ends):
 def us_fund(t, cik):
     """build_us_sc.fund 와 같은 규칙 — 분기 40개, 판관비 추가"""
     import build_us_sc as US
+    tk = t                             # 아래에서 t 를 태그 이름으로도 쓴다
     US.quarters = us_quarters          # merge 도 같은 기준끼리 빼게(이 실행 안에서만)
     d = US.sec_get(f"https://data.sec.gov/api/xbrl/companyfacts/CIK{int(cik):010d}.json")
     if not d:
@@ -844,9 +856,11 @@ def us_fund(t, cik):
                     out[e] = y[0] - m[0]
                     break
     us_basis(d, rev, gp, True)
-    if t in OPBASE:
-        us_basis(d, rev, op, False)
-    for e in [e for e in gp if e[:7] <= PARTCOST.get(t, "") or e[:7] >= NOGROSS.get(t, "9")]:
+    us_basis(d, rev, op, False)
+    if tk in FUELCOST:
+        own = US.snap(Q("GrossProfit"), ends)
+        gp = {e: v for e, v in gp.items() if e in own}
+    for e in [e for e in gp if e[:7] <= PARTCOST.get(tk, "") or e[:7] >= NOGROSS.get(tk, "9")]:
         del gp[e]
     rows, last, lab = [], us_ends(ends), US.labels(ends)   # 분기 이름은 fs.json 과 같은 방식(2026-12-22)
     for e in ends:
@@ -857,8 +871,12 @@ def us_fund(t, cik):
             v["g"] = None
         if v["sg"] is not None and v["sg"] < 0:
             v["sg"] = None
-        v.update(ONEOFF.get((t, US.fs_p(lab[e])), {}))
+        v.update(ONEOFF.get((tk, US.fs_p(lab[e])), {}))
         rows.append({"p": US.fs_p(lab[e]), "e": last[e], **{k: x + 0.0 if x is not None else None for k, x in v.items()}})
+    # 결산월을 바꾼 회사(페덱스 5월 → 12월, 퍼거슨 7월 → 12월)는 같은 이름의 분기가 두 줄(8월 끝·9월 끝) — 지금 결산월과 맞는 쪽만(2026-12-28)
+    for r in [r for r in rows if sum(x["p"] == r["p"] for x in rows) > 1]:
+        if (int(r["e"][5:]) - int(rows[-1]["e"][5:])) % 3:
+            rows.remove(r)
     return rows, ob
 
 

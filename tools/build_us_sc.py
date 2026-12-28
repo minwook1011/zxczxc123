@@ -325,15 +325,18 @@ def as_q10(t, f):
     if not f or not M:
         return f
     most = {k: sum(r.get(k) is not None for r in d["q"][-12:]) * 2 > len(d["q"][-12:]) for k in "on"}      # 거의 안 적는 회사는 손대지 않음
-    out = []
-    for x in f.get("q", []):
-        x, e = list(x), _d(x[0])
-        r = M.get(((e - timedelta(days=8)) if e.day <= 7 else e).strftime("%Y-%m"))
+    out, F = [], f.get("q", [])
+    stop = F and F[-1][2] is None and not any(r.get("o") is not None for r in d["q"][-12:])      # 세전이익 태그까지 끊긴 회사(레이먼드제임스) — 옛 분기만 채워 두지 않음
+    at = lambda x: M.get(((_d(x[0]) - timedelta(days=8)) if _d(x[0]).day <= 7 else _d(x[0])).strftime("%Y-%m"))
+    for x in F:
+        x, r = list(x), at(x)
+        if not r and any(y[0] != x[0] and abs((_d(y[0]) - _d(x[0])).days) <= 45 and at(y) for y in F):
+            continue                   # 결산월을 바꾼 회사의 겹치는 분기 — 창에서 고른 쪽만
         if r and x[1] is not None:
             for i, k in ((1, "s"), (2, "o"), (3, "n"), (4, "g")):
                 v = r.get(k)
                 if v is None:
-                    if k == "g" or (k == "o" and most["o"] and not d.get("ob")):
+                    if k == "g" or (k == "o" and (stop or most["o"] and not d.get("ob"))):
                         x[i] = None
                 elif x[i] is None or abs(v * 1e8 - x[i]) > max(abs(v), abs(x[i] / 1e8)) * 1.2e6 + 6e5:
                     x[i] = v * 1e8
