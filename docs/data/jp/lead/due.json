@@ -1,7 +1,7 @@
 {
-"updated": "2026-12-28T10:31+09:00",
+"updated": "2026-12-28T11:14+09:00",
 "n": 1667,
-"late": 64,
+"late": 63,
 "items": [
 {
 "key": "m:jraia_pac.json",
@@ -1190,29 +1190,6 @@
 "src": "経済産業省 生産動態統計(ゴム製品月報) 歯付ゴムベルト+その他のゴムベルト",
 "url": "https://www.meti.go.jp/statistics/tyo/seidou/",
 "rule": "経産省 鉱工業指数·生産動態·商業動態 速報 — 다음 달 마지막 영업일 무렵 08:50(확보는 두 달 뒤 중순 13:30) · next 2027-01-중순(11월분)",
-"slot": 10,
-"at": "08:50",
-"pub": "iip",
-"rel": "2026-12-28",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-29",
-"late": true,
-"days": 0
-},
-{
-"key": "m:meti_iip.json",
-"type": "공용",
-"own": true,
-"n": "광공업 생산",
-"cos": [
-"3064",
-"9830"
-],
-"file": "docs/data/jp/lead/macro/meti_iip.json",
-"src": "経済産業省 鉱工業指数 2020年基準 業種別 季節調整済指数 月次 付加価値額生産(b2020_gsm1j.xlsx)",
-"url": "https://www.meti.go.jp/statistics/tyo/iip/b2020_result-2.html",
-"rule": "経産省 鉱工業指数·生産動態·商業動態 速報 — 다음 달 마지막 영업일 무렵 08:50(확보는 두 달 뒤 중순 13:30) · next 2026-12-28(예상, 11월분)",
 "slot": 10,
 "at": "08:50",
 "pub": "iip",
