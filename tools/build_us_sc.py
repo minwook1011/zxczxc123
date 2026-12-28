@@ -35,6 +35,7 @@ from datetime import date, datetime, timedelta, timezone
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import us_6k  # noqa: E402
+from us_alias import NO_SEC, sym  # noqa: E402
 from build_px import judge  # noqa: E402  (일본 판정 규칙 그대로)
 from us_screen import quarters, REV_TAGS, COST_TAGS, PRE_TAGS  # noqa: E402
 
@@ -98,7 +99,43 @@ def sec_get(url):
         time.sleep(0.02)
     d = fetch(url, SEC_UA, timeout=90)
     m = re.search(r"companyfacts/CIK(\d+)\.json", url)
-    return us_6k.apply(d, m.group(1)) if m else d      # 10-Q 를 안 내는 외국 회사(SILC)는 보도자료 분기 값을 끼워 넣음
+    return unshift(us_6k.apply(d, m.group(1))) if m else d      # 10-Q 를 안 내는 외국 회사(SILC)는 보도자료 분기 값을 끼워 넣음
+
+
+SHIFT = {"매출": REV_TAGS + ["RevenuesNetOfInterestExpense"], "순이익": ["NetIncomeLoss", "ProfitLoss"], "매출총이익": ["GrossProfit"], "영업이익": ["OperatingIncomeLoss"]}
+
+
+def unshift(d):
+    """보고서 한 건이 3개월 칸들의 날짜를 통째로 1년(또는 한 분기) 밀어 적은 것을 뺀다 — 트림블 2018년·머큐리 2019년 연간 보고서의 분기 표(2026-12-28).
+    그 보고서의 값이 다른 보고서의 같은 분기와는 다르고 1년 뒤(앞) 분기와 똑같은 칸이 2개 이상이고, 제대로 맞는 칸보다 많을 때만. 빈 분기는 누계 차로 채워진다"""
+    g = ((d or {}).get("facts") or {}).get("us-gaap") or {}
+    O = lambda s: date.fromisoformat(s).toordinal()
+    three = lambda f: f.get("start") and f.get("end") and f.get("filed") and 80 <= O(f["end"]) - O(f["start"]) <= 100
+    ev = {}
+    for tags in SHIFT.values():
+        by = {}
+        for t in tags:
+            for f in (g.get(t) or {}).get("units", {}).get("USD", []):
+                if three(f) and f.get("val"):
+                    by.setdefault(O(f["end"]), set()).add((f["val"], f["filed"]))
+        near = lambda e, fl: [v for k in range(e - 8, e + 9) for v, x in by.get(k, ()) if x != fl]
+        for e, L in by.items():
+            for v, fl in L:
+                ref = near(e, fl)
+                ok = any(abs(x - v) <= abs(v) * 0.003 for x in ref)
+                for o in (364, -364, 91, -91):
+                    c = ev.setdefault((fl, o), [0, 0])
+                    if ok:
+                        c[1] += 1
+                    elif ref and any(abs(x - v) <= abs(v) * 0.0005 for x in near(e + o, fl)):
+                        c[0] += 1
+    bad = {fl for (fl, _), (a, b) in ev.items() if a >= 2 and a > b}
+    for t in g.values() if bad else ():
+        for u, l in t.get("units", {}).items():
+            t["units"][u] = [f for f in l if not (f.get("filed") in bad and three(f))]
+    if bad:
+        d["shifted"] = sorted(bad)
+    return d
 
 
 def facts_of(d, tag):
@@ -199,7 +236,7 @@ def fund(cik):
 
 # ---------- 주가(야후) ----------
 def bars(t):
-    j = fetch(f"https://query1.finance.yahoo.com/v8/finance/chart/{t.replace('.', '-')}?range=5y&interval=1d", Y_UA, timeout=25)
+    j = fetch(f"https://query1.finance.yahoo.com/v8/finance/chart/{sym(t)}?range=5y&interval=1d", Y_UA, timeout=25)
     try:
         r = j["chart"]["result"][0]
         off = r["meta"].get("gmtoffset", -18000)
@@ -277,6 +314,36 @@ def pct(a, b):
 
 def amt(v):
     return None if v is None else round(v / 1e8, 4 if abs(v) < 1e8 else 2 if abs(v) < 1e9 else 1)   # 1억 달러 미만은 넷째 자리까지 — 둘째 자리로 자르면 작은 회사(SILC) 이익률이 어긋남. 화면 표시는 그대로
+
+
+def as_q10(t, f):
+    """회사 창의 40분기 표(q10, build_q10.py)와 같은 값으로 — 총매출이 아닌 태그·보고서 기준이 섞인 이익을 거기서 고치거나 비웠는데
+    스크리닝 표에는 옛 값이 남아(아메리칸익스프레스 26.3Q 112 ↔ 201억 달러) 창의 빈칸까지 옛 값으로 메워지던 것(2026-12-28).
+    1.2% 안에서 같으면 원래 값을 그대로 둔다"""
+    d = load(os.path.join(US, "q10", t + ".json"), {}) or {}
+    M = {r["e"]: r for r in d.get("q", [])}
+    if not f or not M:
+        return f
+    most = {k: sum(r.get(k) is not None for r in d["q"][-12:]) * 2 > len(d["q"][-12:]) for k in "on"}      # 거의 안 적는 회사는 손대지 않음
+    out, F = [], f.get("q", [])
+    stop = F and F[-1][2] is None and not any(r.get("o") is not None for r in d["q"][-12:])      # 세전이익 태그까지 끊긴 회사(레이먼드제임스) — 옛 분기만 채워 두지 않음
+    at = lambda x: M.get(((_d(x[0]) - timedelta(days=8)) if _d(x[0]).day <= 7 else _d(x[0])).strftime("%Y-%m"))
+    for x in F:
+        x, r = list(x), at(x)
+        if not r and any(y[0] != x[0] and abs((_d(y[0]) - _d(x[0])).days) <= 45 and at(y) for y in F):
+            continue                   # 결산월을 바꾼 회사의 겹치는 분기 — 창에서 고른 쪽만
+        if r and x[1] is not None:
+            for i, k in ((1, "s"), (2, "o"), (3, "n"), (4, "g")):
+                v = r.get(k)
+                if v is None:
+                    if k == "g" or (k == "o" and (stop or most["o"] and not d.get("ob"))):
+                        x[i] = None
+                elif x[i] is None or abs(v * 1e8 - x[i]) > max(abs(v), abs(x[i] / 1e8)) * 1.2e6 + 6e5:
+                    x[i] = v * 1e8
+                    if k == "o":
+                        x[6] = 1 if d.get("ob") else 0
+        out.append(x)
+    return {**f, "q": out}
 
 
 def series(f):
@@ -362,8 +429,8 @@ def main():
         for o in lst:
             if dd < tet or (dd == tet and datetime.now(ET).hour >= 17):
                 ann.setdefault(o["t"], []).append(dd)
-    cik = {t: o.get("cik") for t, o in scr.items() if o.get("cik")}
-    miss = [s["tk"] for s in stocks if s["tk"] not in cik]
+    cik = {t: o.get("cik") for t, o in scr.items() if o.get("cik") and t not in NO_SEC}
+    miss = [s["tk"] for s in stocks if s["tk"] not in cik and s["tk"] not in NO_SEC]
     if miss:
         tk = fetch("https://www.sec.gov/files/company_tickers.json", SEC_UA) or {}
         m = {v["ticker"].upper(): v["cik_str"] for v in tk.values()}
@@ -436,7 +503,7 @@ def main():
         t = s["tk"]
         if only and t not in only and not calc:
             continue
-        q = series(F.get(t))
+        q = series(as_q10(t, F.get(t)))
         b = B.get(t)
         o = {"n": s.get("name") or t, "en": s.get("en"), "cat": s.get("sector"), "mc": s.get("mcap"), "pe": s.get("per")}
         sc = scr.get(t) or {}

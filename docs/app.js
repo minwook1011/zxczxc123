@@ -1549,6 +1549,7 @@
     panel.focus();
   }
   /* 카드 맨 위 링크 줄(2026-11-13 사용자): 트레이딩뷰 · 카부탄 · (M/D) 실적설명회 PDF · 한글 번역 — PDF 목록은 data/jp/pdf.json(tools/pdf_index.py) */
+  var US_ADR = { ASM: "ASMIY" };   // 미국 거래소의 같은 티커가 다른 회사인 곳 — tools/us_alias.py 와 같은 표
   function docChips(c) {
     var ce = encodeURIComponent(c), p = (S.pdf.items || {})[c], h = "";
     if (MK.m === "kr") {   // 한국: 네이버 증권 · 트레이딩뷰 · DART 공시
@@ -1559,9 +1560,9 @@
         '<a class="chip" href="https://dart.fss.or.kr/dsab007/main.do?option=corp&amp;textCrpNm=' + encodeURIComponent(ok.n || c) + '" target="_blank" rel="noopener noreferrer">DART 공시 ↗</a>';
     }
     if (MK.m === "us") {   // 미국: 트레이딩뷰 · 야후 · SEC 공시
-      var o = S.cos[c] || {};
-      return '<a class="chip" href="https://www.tradingview.com/chart/?symbol=' + encodeURIComponent(c.replace(".", "_")) + '" target="_blank" rel="noopener noreferrer">트레이딩뷰 ↗</a>' +
-        '<a class="chip" href="https://finance.yahoo.com/quote/' + encodeURIComponent(c.replace(".", "-")) + '" target="_blank" rel="noopener noreferrer">야후 ↗</a>' +
+      var o = S.cos[c] || {}, y = US_ADR[c];
+      return '<a class="chip" href="https://www.tradingview.com/chart/?symbol=' + encodeURIComponent(y ? "OTC:" + y : c.replace(".", "_")) + '" target="_blank" rel="noopener noreferrer">트레이딩뷰 ↗</a>' +
+        '<a class="chip" href="https://finance.yahoo.com/quote/' + encodeURIComponent(y || c.replace(".", "-")) + '" target="_blank" rel="noopener noreferrer">야후 ↗</a>' +
         (o.cik ? '<a class="chip" href="https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&amp;CIK=' + encodeURIComponent(o.cik) + '&amp;type=10-Q" target="_blank" rel="noopener noreferrer">SEC 10-Q ↗</a>' : "");
     }
     h += '<a class="chip" href="https://www.tradingview.com/chart/?symbol=TSE%3A' + ce + '" target="_blank" rel="noopener noreferrer">트레이딩뷰 ↗</a>';
@@ -2839,8 +2840,8 @@
     pin.innerHTML = '<div class="ptop"><div><div class="dtk">' + esc(t) + "</div>" +
       '<h2 class="dnm" id="d-title">' + esc(s.name || (o && o.n) || t) + (s.en && s.en !== s.name ? "<small>" + esc(s.en) + "</small>" : "") + "</h2>" +
       '<div class="chips">' + (s.sector ? '<span class="chip k">' + esc(s.sector) + "</span>" : "") + (s.ai ? '<span class="chip">' + esc(s.ai) + "</span>" : "") +
-      '<a class="chip" href="https://finance.yahoo.com/quote/' + encodeURIComponent(t.replace(".", "-")) + '" target="_blank" rel="noopener noreferrer">야후 ↗</a>' +
-      '<a class="chip" href="https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&amp;type=8-K&amp;CIK=' + encodeURIComponent(t) + '" target="_blank" rel="noopener noreferrer">SEC 8-K ↗</a></div>' +
+      '<a class="chip" href="https://finance.yahoo.com/quote/' + encodeURIComponent(US_ADR[t] || t.replace(".", "-")) + '" target="_blank" rel="noopener noreferrer">야후 ↗</a>' +
+      (US_ADR[t] ? "" : '<a class="chip" href="https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&amp;type=8-K&amp;CIK=' + encodeURIComponent(t) + '" target="_blank" rel="noopener noreferrer">SEC 8-K ↗</a>') + '</div>' +
       (s.about ? '<p class="note">' + esc(s.about) + "</p>" : "") +
       '</div><button class="x" id="px" aria-label="닫기">✕</button></div>' +
       (s.c ? '<div class="dsec">6개월 주가<span class="hint">' + esc(S.ua.as_of) + " 종가</span></div>" + '<div class="uc-big">' + uspark(s.c, 600, 120) + "</div>" : "") +

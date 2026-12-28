@@ -99,7 +99,7 @@
   function prep(S) {
     S.bars = S.bars || []; S.lines = S.lines || []; S.top = S.top || [];
     S.cats.forEach(function (c) { c.i = c.i || info(c.x); if (!c.est && EST.test(c.x)) c.est = EST.exec(c.x)[0]; });
-    var all = S.bars.concat(S.lines, S.top), keep = S.cats.map(function (c, i) { return all.some(function (s) { return ok(s.v[i]); }); });
+    var all = S.bars.concat(S.lines, S.top), keep = S.cats.map(function (c, i) { return c.gap || all.some(function (s) { return ok(s.v[i]); }); });
     if (keep.indexOf(false) >= 0) { S.cats = S.cats.filter(function (c, i) { return keep[i]; }); all.forEach(function (s) { s.v = s.v.filter(function (v, i) { return keep[i]; }); if (s.amt) s.amt = s.amt.filter(function (v, i) { return keep[i]; }); }); }
     S.last = -1; S.cats.forEach(function (c, i) { if (!c.est) S.last = i; }); if (S.last < 0) S.last = S.cats.length - 1;
     if (!S.cats.length) return S;

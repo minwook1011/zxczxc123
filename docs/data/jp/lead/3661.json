@@ -11711,9 +11711,20 @@
       "fes": true,
       "tour": "Xnterstellar Music Festival 2026",
       "src": "https://www.oneokrock.com/jp/past-tour/"
+     },
+     {
+      "d": "2027-10-16",
+      "venue": "Las Vegas Festival Grounds",
+      "city": "Las Vegas",
+      "country": "US",
+      "cap": 85000,
+      "cap_src": "https://en.wikipedia.org/wiki/Las_Vegas_Festival_Grounds",
+      "fes": true,
+      "tour": "When We Were Young 2027(여러 팀)",
+      "src": "https://www.oneokrock.com/en/tour/"
      }
     ],
-    "notes": "공식 TOUR·NEWS 2026-12-14 기준 예정 없음(마지막 공지 10-30 음원), 2027 미발표. 홍콩·상하이 공연은 취소돼 제외.",
+    "notes": "2027년은 공식 TOUR 페이지의 라스베이거스 페스(When We Were Young, 10-16) 1회뿐, 단독 공연 미발표(2026-12-28). 홍콩·상하이 공연은 취소돼 제외.",
     "x": "@ONEOKROCK_japan",
     "youtube": "@oneokrock"
    },
@@ -12161,7 +12172,7 @@
       "src": "https://www.twicejapan.com/news/detail/1923"
      }
     ],
-    "notes": "twicejapan.com 기준 2026년 일본 공연은 국립경기장 3회뿐, 2027년 일본 공연 미발표(2026-12-14)",
+    "notes": "twicejapan.com 기준 2026년 일본 공연은 국립경기장 3회뿐, TWICE의 2027년 일본 공연 미발표(2026-12-28). 유닛 MISAMO의 2027년 투어(12-24 발표)는 TWICE 공연이 아니라 제외.",
     "x": "@JYPETWICE_JAPAN",
     "youtube": "@twicejapan_official"
    },
@@ -12862,14 +12873,25 @@
       "fes": false,
       "tour": "DOME LIVE in NAGOYA「全ては＝LOVE」",
       "src": "https://equal-love.jp/news/detail/12515"
+     },
+     {
+      "d": "2027-03-27",
+      "venue": "Kアリーナ横浜",
+      "city": "Yokohama",
+      "country": "JP",
+      "cap": 20033,
+      "cap_src": "https://ja.wikipedia.org/wiki/Kアリーナ横浜",
+      "fes": true,
+      "tour": "CDTVライブ！ライブ！春の大感謝祭2027 DAY1",
+      "src": "https://equal-love.jp/news/detail/12552"
      }
     ],
-    "notes": "단독 공연·페스는 공식 뉴스 기준. 소규모 홀 발매 기념 라이브·무료 이벤트·TV 음악방송은 제외. 2027-02-25 뒤 발표 없음(2026-12-14)",
+    "notes": "단독 공연·페스는 공식 뉴스 기준. 소규모 홀 발매 기념 라이브·무료 이벤트·TV 음악방송은 제외. 2027-03-27 뒤 발표 없음(2026-12-28)",
     "x": "@equal_love_12",
     "youtube": "UCv7VutirxDn3RWIJXI68n_A"
    }
   ],
-  "asof": "2026-12-14",
+  "asof": "2026-12-28",
   "note": "일본 공연 기준(ONE OK ROCK·back number는 해외 공연도 포함, 국가 표시). 페스·합동 공연은 여러 팀이 나오는 무대라 관객이 그 팀만의 것이 아님. 소규모 발매 기념 라이브·TV 음악방송·무료 이벤트는 뺌. 공연장 최대 관객은 위키백과·공연장 공식 수용 인원(좌석 기준이라 실제 공연 배치와 다를 수 있음)."
  },
  "artist_note": "팬이 많은 6팀(미세스 그린 애플·ONE OK ROCK·back number·TWICE·櫻坂46·=LOVE)만 묶음 — 엠업 매출은 수십 팀 유료 회원 합계지만 나머지 팀은 하나하나가 작아 지표를 거의 움직이지 않음"

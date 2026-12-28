@@ -582,6 +582,153 @@ def us_quarters(facts):
     return q
 
 
+PART = ("SalesRevenueGoodsNet", "SalesRevenueServicesNet")      # 총매출이 아니라 제품·서비스 한쪽만일 수 있는 태그
+
+
+# 「고객 계약 매출」 태그가 총매출의 일부뿐인 회사(같은 보고서의 총매출 Revenues 가 5% 넘게 큼) — 총매출 태그를 본으로.
+# 유니언퍼시픽은 화물 매출만, 아이언마운틴은 서비스 매출만, 인터랙티브브로커스는 수수료만 들어 있었고 팩트셋은 단위가 틀린 태그였다(2026-12-28 SEC 원자료로 확인)
+TOTAL = {"APLD", "BH", "CREX", "EQPT", "FDS", "IREN", "IRM", "MSGE", "RITM", "RJET", "SRE", "TLN", "UNP", "VICR", "VNOM", "WULF"}
+
+
+# 「고객 계약 매출」이 수수료·관리비뿐인 금융회사와 임대 리츠 — 순이익이 매출보다 크게 나오던 곳(2026-12-28). FEE 는 순영업수익, RENT 는 임대 매출을 쓴다
+FEE = {"AXP", "HBAN", "IBKR", "MTB", "NTRS"}
+RENT = {"CPT"}
+
+
+def us_rev(d, tk=""):
+    """US.merge(REV_TAGS) 와 같되, 빈 분기를 제품·서비스 매출 태그로 채우게 됐는데 총매출 태그에도 값이 있으면 본 태그의 가까운 분기들과 크기가 맞는 쪽으로
+    — 넷앱은 2017년 1·4월 분기에, 핼리버튼·티모바일 등은 2016년 4분기에 제품 매출만 총매출로 들어가 있었음(2026-12-28).
+    코카콜라처럼 제품 매출 태그가 곧 총매출인 회사는 그대로다"""
+    import build_us_sc as US
+    qs = [(t, us_quarters(US.facts_of(d, t))) for t in US.REV_TAGS]
+    qs = sorted([x for x in qs if x[1]], key=lambda x: (max(x[1]), len(x[1])), reverse=True)
+    if not qs:
+        return {}
+    if tk in TOTAL:
+        qs.sort(key=lambda x: x[0] != "Revenues")
+        reg = us_quarters(US.facts_of(d, "RegulatedAndUnregulatedOperatingRevenue"))      # 셈프라 — 2025년부터 총매출을 이 태그로 적는다
+        if reg and max(reg) >= max(max(q) for _, q in qs):
+            qs.insert(0, ("RegulatedAndUnregulatedOperatingRevenue", reg))
+    day = lambda e: date.fromisoformat(e).toordinal()
+    base = [(day(e), v) for e, v in qs[0][1].items() if v and v > 0]
+    out, have = dict(qs[0][1]), {day(e) for e in qs[0][1]}
+
+    def fit(q):      # 본 태그와 겹치는 분기에서 얼마나 다른가(중간값). 겹치는 분기가 없으면 None
+        r = sorted(abs(v / b - 1) for e, v in q.items() for k, b in base if abs(day(e) - k) <= 10 and v)
+        return r[len(r) // 2] if r else None
+    for n, (t, q) in enumerate(qs[1:], 1):
+        for e, v in q.items():
+            k = day(e)
+            if any(abs(k - h) <= 10 for h in have):
+                continue
+            if t in PART and v and v > 0:
+                alt = [(fit(q2), w) for t2, q2 in qs[n + 1:] if t2 not in PART for x, w in q2.items() if abs(day(x) - k) <= 10 and w and w > 0]
+                near = sorted(base, key=lambda b: abs(b[0] - k))[:4]
+                if alt and near:
+                    m, alt = sorted(b[1] for b in near)[len(near) // 2], [(fit(q), v)] + alt
+                    rest = [w for t2, q2 in qs if t2 in PART and t2 != t for x, w in q2.items() if abs(day(x) - k) <= 10 and w]
+                    both = [w for _, w in alt[1:] if any(abs(v + r - w) <= w * 0.01 for r in rest)]
+                    if both:      # 제품 + 서비스 = 총매출이면 한쪽만 든 것이 확실하다
+                        v = both[0]
+                    elif all(f is not None for f, _ in alt) and max(f for f, _ in alt) > 0.005:      # 겹치는 분기가 있으면 그 분기에 본 태그와 더 같은 쪽
+                        v = min(alt, key=lambda z: z[0])[1]
+                    else:
+                        v = min(alt, key=lambda z: max(z[1] / m, m / z[1]))[1]
+            out[e] = v
+            have.add(k)
+    return out
+
+
+# 매출원가 태그에 원가의 일부만 적던 때(이 달까지) — 센틴은 의료비를 뺀 서비스 원가만, 아이큐비아는 대신 낸 비용(매출에는 들어 있음)을 뺀 원가만
+PARTCOST = {"CNC": "2021-12", "IQV": "2018-12"}
+# 매출총이익 태그가 총매출이 아닌 일부 사업 것이라 비우는 회사와 첫 달 — 비글라리는 식당 원가만, 테라울프는 원가를 빼도 공시 매출총이익과 안 맞음
+#   나이소스는 총매출과 같은 값을 매출총이익 태그에 적음
+NOGROSS = {"BH": "0", "NI": "0", "WULF": "2024-07"}
+# 매출원가 태그가 연료비·전력 구입비·원유 구입비·운송비 같은 일부 비용뿐인 전력·에너지 회사(손익계산서 줄 이름을 하나씩 확인, 2026-12-28) — 회사가
+# 매출총이익을 따로 적은 분기만 남기고 비운다. 정유사 CVI·DK·VLO·MPC, 발전사 NRG, 유전 서비스·폐기물 회사는 운영비까지 든 총원가라 그대로 둔다
+FUELCOST = {"ATO", "CHRD", "CNP", "COP", "CVX", "DINO", "DVN", "EQT", "HPK", "KMI", "KNTK", "LNG", "LNT", "MUR", "OKE", "OXY",
+            "PEG", "PNW", "PSX", "REI", "SMC", "SO", "TRGP", "WEC", "WES"}
+
+
+# 한 분기만 어긋난 곳 — 원문 값을 하나씩 확인해 적음(억달러, None = 비움)
+#   필립모리스 16.4Q 매출은 소비세를 포함한 값 → 매출원가 24.99 + 매출총이익 44.72 = 소비세를 뺀 순매출. 크레인 22.4Q 는 옛 기준 9개월(15.49)에서
+#   사업을 떼어 낸 새 기준 연간(17.77)을 뺀 값 → 2023년 연간 보고서의 옛 기준 연간 20.35 − 15.49, 원가 13.21 − 10.11
+#   같은 분기의 매출은 옛 기준, 이익은 사업을 떼어 낸 뒤(또는 합병 뒤) 기준이던 곳 — 둘 다 실린 나중 보고서의 값으로: 펜테어·리비티·나이트스위프트·
+#   어스트라나·로리에이트. 에퀴닉스 23.1Q·CCC 22.3Q 는 나중 보고서가 다른 분기 매출에 날짜를 잘못 붙인 것 → 원래 보고서 값
+#   L3해리스 25.4Q 원가는 연간 값 · 스타벅스 19.3Q 는 원가 정의가 바뀜 · 시보 16.4Q 는 합병 전후 기준이 섞임 · 코드에너지 25.1Q 는 원가 일부만
+ONEOFF = {("PM", "16.4Q"): {"s": 69.7}, ("CR", "22.4Q"): {"s": 4.86, "g": 1.75, "o": 0.486},
+          ("PNR", "17.1Q"): {"s": 6.83, "g": 2.24, "sg": None, "o": 0.619, "n": 0.877},
+          ("RVTY", "21.1Q"): {"s": 10.3, "g": 6.93, "sg": None, "o": 4.55}, ("RVTY", "21.2Q"): {"s": 9.11, "g": 5.74, "sg": None, "o": 3.08},
+          ("KNX", "16.4Q"): {"s": 2.89, "o": 0.2247}, ("ASTH", "17.1Q"): {"s": 0.8534, "g": 0.2573, "o": 0.1568},
+          ("LAUR", "19.1Q"): {"s": 2.12, "g": None, "o": -0.5486}, ("LAUR", "19.2Q"): {"s": 3.71, "g": None, "o": 0.5198},
+          ("EQIX", "23.1Q"): {"s": 20.0, "g": 9.92, "o": 3.84}, ("CCC", "22.3Q"): {"s": 1.99, "g": 1.46, "o": 0.1705},
+          ("LHX", "25.4Q"): {"g": None}, ("SBUX", "19.3Q"): {"g": None}, ("CBOE", "16.4Q"): {"g": None}, ("CHRD", "25.1Q"): {"g": None}}
+
+
+def us_cost(d, ends):
+    """매출원가. 총원가 태그가 없고 제품 원가와 서비스 원가를 따로 적은 분기는 둘을 더한다
+    — 핼리버튼은 제품 원가만 빠져 매출총이익률이 77~81% 로 나왔음(2026-12-28)"""
+    import build_us_sc as US
+    q = {t: {e: v for e, v in US.snap(us_quarters(US.facts_of(d, t)), ends).items() if v > 0} for t in US.COST_TAGS}
+    out = US.snap(US.merge(US.COST_TAGS, d), ends)
+    (a, b, g, s) = (q[t] for t in US.COST_TAGS)
+    for e in ends:
+        if e in g and e in s and e not in a and e not in b and abs(g[e] - s[e]) > g[e] * 0.001:      # 같은 값이면 한 원가를 두 태그로 적은 것
+            out[e] = g[e] + s[e]
+        elif e in out and out[e] <= 0:
+            v = [x[e] for x in (a, b, g, s) if e in x]
+            out.pop(e)
+            if v:
+                out[e] = v[0]
+    return out
+
+
+def us_cand(F, e):
+    """분기 끝 e 의 값 후보 [(값, (보고서들, 기간들))] — 3개월치, 그리고 연간·누계에서 앞 누계를 뺀 것"""
+    D, o = date.fromisoformat, []
+    for a, b, v, fl in F:
+        if abs((D(b) - D(e)).days) > 10:
+            continue
+        n = (D(b) - D(a)).days
+        if 80 <= n <= 100:
+            o.append((v, ((fl,), (n,))))
+        elif n > 150:
+            o += [(v - v2, ((fl, f2), (n, (D(b2) - D(a2)).days))) for a2, b2, v2, f2 in F if a2 == a and 80 <= (D(b) - D(b2)).days <= 102]
+    return o
+
+
+def us_basis(d, rev, out, gross):
+    """매출과 이익이 **같은 보고서 기준**인지 — 사업을 판 회사는 옛 분기 매출이 새 기준으로 다시 실리는데 원가·이익은 옛 기준만 남아
+    엑스피오 24% · 하니웰 66% 같은 이익률이 나왔다(2026-12-28). 이익이 실린 보고서의 매출이 지금 매출과 3% 넘게 다르면,
+    지금 매출이 실린 보고서의 이익으로 바꾸고 없으면 비운다"""
+    import build_us_sc as US
+    R = [f for t in dict.fromkeys(US.REV_TAGS + US.BANK_TAGS) for f in US.facts_of(d, t)]
+    G = [US.facts_of(d, "GrossProfit" if gross else "OperatingIncomeLoss")]
+    C = [US.facts_of(d, t) for t in US.COST_TAGS] if gross else []
+    pct = sorted(v / rev[e] for e, v in out.items() if rev.get(e))
+    mid = pct[len(pct) // 2] if pct else 0
+    for e in list(out):
+        S, rc = rev.get(e), us_cand(R, e)
+        ok, al = {b for v, b in rc if S and abs(v - S) <= abs(S) * 0.006}, {}
+        for v, b in rc:
+            al.setdefault(b, []).append(v)
+        if not ok:
+            continue
+        c = [(v, b) for F in G for v, b in us_cand(F, e)]
+        full = c + [(S - v, b) for F in C[:2] + (C[2:] if C and not (C[2] and C[3]) else []) for v, b in us_cand(F, e)]
+        c = full + [(S - v, b) for F in C[2:] for v, b in us_cand(F, e)]
+        hit = [b for v, b in c if abs(v - out[e]) <= max(abs(out[e]) * 0.006, 6e4)]
+        if not hit or any(b in ok or b not in al for b in hit) or min(abs(v / S - 1) for b in hit for v in al[b]) <= 0.03:
+            continue
+        good = [(max(b[0]), v) for v, b in full if b in ok]      # 가장 나중 보고서, 그 안에서는 평소 이익률에 가까운 쪽
+        v = max(good, key=lambda x: (x[0], -abs(x[1] / S - mid)))[1] if good else None
+        log(f"us {'매출총이익' if gross else '영업이익'} 기준 다름: {e} {out[e] / 1e6:.0f} → {'빈칸' if v is None else f'{v / 1e6:.0f}'}")
+        if v is None:
+            del out[e]
+        else:
+            out[e] = v
+
+
 def us_outlier(rev, d, tags):
     """이웃 분기와 자릿수가 다른 매출 — **같은 태그** 안의 다른 공시 조합(다른 보고서의 3개월치, 연간 − 9개월)이 이웃과 맞으면 그것으로.
     맞는 조합이 없으면 실제 급변(코로나 등)으로 보고 그대로 두되, 3개월치로 공시된 적이 없는 값이면 뺀다. → {분기 끝: (연간 제출일, 9개월 제출일)}"""
@@ -635,6 +782,7 @@ def us_ends(ends):
 def us_fund(t, cik):
     """build_us_sc.fund 와 같은 규칙 — 분기 40개, 판관비 추가"""
     import build_us_sc as US
+    tk = t                             # 아래에서 t 를 태그 이름으로도 쓴다
     US.quarters = us_quarters          # merge 도 같은 기준끼리 빼게(이 실행 안에서만)
     d = US.sec_get(f"https://data.sec.gov/api/xbrl/companyfacts/CIK{int(cik):010d}.json")
     if not d:
@@ -647,7 +795,12 @@ def us_fund(t, cik):
                 g.setdefault(tag, {"units": {}})["units"].setdefault(un, []).extend(l)
     Q = lambda tag: us_quarters(US.facts_of(d, tag))
     ni = US.merge(["NetIncomeLoss", "ProfitLoss", "NetIncomeLossAvailableToCommonStockholdersBasic"], d)
-    rev = US.merge(US.REV_TAGS, d)
+    rev = us_rev(d, t)
+    if t in FEE:                       # 순영업수익 = 회사가 적은 값, 없는 분기는 순이자이익 + 비이자이익
+        x, y = Q("InterestIncomeExpenseNet"), Q("NoninterestIncome")
+        rev = {**{e: x[e] + y[e] for e in x if e in y}, **US.merge(BANK_REV, d)} or rev
+    elif t in RENT:
+        rev = US.merge(["RealEstateRevenueNet", "OperatingLeaseLeaseIncome"], d) or rev
     late = lambda r: not r or (ni and (date.fromisoformat(max(ni)) - date.fromisoformat(max(r))).days > 60)
     if late(rev):                      # 매출 태그가 끊긴 회사(은행·전력·리츠) — 은행은 순영업수익, 없으면 순이자이익 + 비이자이익
         b = US.merge(BANK_REV, d)
@@ -676,7 +829,7 @@ def us_fund(t, cik):
     ni = US.snap(ni, ends)
     gp = US.snap(Q("GrossProfit"), ends)
     if len(gp) < len(ends):            # 매출총이익 줄이 없는 분기 — 매출 − 매출원가(둘 다 공시값). 겹치는 분기가 맞을 때만 섞음
-        cost = US.snap(US.merge(US.COST_TAGS, d), ends)
+        cost = us_cost(d, ends)
         both = [e for e in gp if e in cost]
         if len(gp) < len(ends) // 2 or (both and all(abs(rev[e] - cost[e] - gp[e]) <= abs(rev[e]) * 0.005 for e in both)):
             for e in ends:
@@ -702,6 +855,13 @@ def us_fund(t, cik):
                 if y and m:
                     out[e] = y[0] - m[0]
                     break
+    us_basis(d, rev, gp, True)
+    us_basis(d, rev, op, False)
+    if tk in FUELCOST:
+        own = US.snap(Q("GrossProfit"), ends)
+        gp = {e: v for e, v in gp.items() if e in own}
+    for e in [e for e in gp if e[:7] <= PARTCOST.get(tk, "") or e[:7] >= NOGROSS.get(tk, "9")]:
+        del gp[e]
     rows, last, lab = [], us_ends(ends), US.labels(ends)   # 분기 이름은 fs.json 과 같은 방식(2026-12-22)
     for e in ends:
         if rev[e] is None or rev[e] <= 0:
@@ -711,7 +871,12 @@ def us_fund(t, cik):
             v["g"] = None
         if v["sg"] is not None and v["sg"] < 0:
             v["sg"] = None
+        v.update(ONEOFF.get((tk, US.fs_p(lab[e])), {}))
         rows.append({"p": US.fs_p(lab[e]), "e": last[e], **{k: x + 0.0 if x is not None else None for k, x in v.items()}})
+    # 결산월을 바꾼 회사(페덱스 5월 → 12월, 퍼거슨 7월 → 12월)는 같은 이름의 분기가 두 줄(8월 끝·9월 끝) — 지금 결산월과 맞는 쪽만(2026-12-28)
+    for r in [r for r in rows if sum(x["p"] == r["p"] for x in rows) > 1]:
+        if (int(r["e"][5:]) - int(rows[-1]["e"][5:])) % 3:
+            rows.remove(r)
     return rows, ob
 
 
@@ -733,6 +898,7 @@ def us_one(a):
 
 def us(codes, mode=""):
     import build_us_sc as US
+    from us_alias import NO_SEC
     tg = [c for c in load(os.path.join(DATA, "us", "sc", "fs.json"), {}) if not c.startswith("_")]
     cik = {t: o["cik"] for t, o in ((load(os.path.join(DATA, "us", "scr.json"), {}) or {}).get("items", {})).items() if o.get("cik")}
     if any(t not in cik for t in codes or tg):
@@ -742,7 +908,7 @@ def us(codes, mode=""):
             if c:
                 cik[t] = c
     todo = codes or [t for t in tg if mode == "all" or not os.path.exists(path("us", t))]
-    return run("us", us_one, [(t, cik[t]) for t in todo if t in cik], ThreadPoolExecutor(3))
+    return run("us", us_one, [(t, cik[t]) for t in todo if t in cik and t not in NO_SEC], ThreadPoolExecutor(3))
 
 
 # ==================== 한국 ====================

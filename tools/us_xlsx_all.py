@@ -18,6 +18,7 @@ from datetime import datetime, timedelta, timezone
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import us_xlsx as ux  # noqa: E402
+from us_alias import NO_SEC  # noqa: E402
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -66,6 +67,7 @@ def fye_of(G):
 def main():
     stocks = json.load(open(os.path.join(DUS, "all.json"), encoding="utf-8"))["stocks"]
     stocks.sort(key=lambda s: -(s.get("mcap") or 0))
+    stocks = [s for s in stocks if s["tk"] not in NO_SEC]      # SEC 의 같은 티커가 다른 회사(us_alias.py)
     want = [a.upper() for a in sys.argv[1:]]
     if want:
         stocks = [s for s in stocks if s["tk"] in want]

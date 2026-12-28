@@ -32,6 +32,34 @@ def rate(a, b):
     return round((a / b - 1) * 100, 1) if a is not None and b and b > 0 else None
 
 
+def fill(rows):
+    """분기 줄 사이에 빠진 분기를 빈 줄({"x", "e", "gap": 1})로 — 떨어진 분기가 그래프에서 붙어 보이지 않게(2026-12-28).
+    빈 곳은 달 수가 아니라 xq 가 준 분기 이름으로 센다(52·53주 결산·결산월 변경으로 달이 한 칸 어긋나도 분기 이름은 이어진다). 앞뒤로는 늘리지 않는다.
+    한 해에 한두 번만 내는 자료는 채우면 거의 빈 그래프가 되므로 그대로: 이웃한 값의 절반 이상이 바로 다음 분기이고, 값이 있는 칸이 30% 이상일 때만 채운다"""
+    ix = [int(r["x"][:2]) * 4 + int(r["x"][3]) - 1 for r in rows]
+    st = [b - a for a, b in zip(ix, ix[1:])]
+    if not st or min(st) < 1 or max(st) == 1:      # 겹치거나 순서가 어긋나면 손대지 않는다
+        return rows
+    if sum(s == 1 for s in st) * 2 < len(st) or len(ix) < (ix[-1] - ix[0] + 1) * 0.3:
+        return rows
+    out = rows[:1]
+    for r, i, s in zip(rows[1:], ix, st):
+        y, m = int(out[-1]["e"][:4]), int(out[-1]["e"][5:7])
+        for k in range(1, s):
+            n = y * 12 + m - 1 + 3 * k
+            out.append({"x": f"{(i + k) // 4:02d}.{(i + k) % 4 + 1}Q", "e": f"{n // 12}-{n % 12 + 1:02d}", "gap": 1})
+        out.append(r)
+    return out
+
+
+def cut(rows, n=40):
+    """마지막 n 분기 — 잘린 자리가 빈 줄이면 값이 있는 줄부터"""
+    rows = rows[-n:]
+    while rows and rows[0].get("gap"):
+        rows = rows[1:]
+    return rows
+
+
 def apply(tk, T, C, xq):
     """표 T·그래프 C 에 IR 데이터를 더한다. 앞에 놓는다(회사 고유 데이터가 먼저)"""
     d = load(tk)
@@ -76,7 +104,7 @@ def apply(tk, T, C, xq):
                     r["y0"] = g
             if any("y0" in r for r in rows):
                 o["lines"] = [{"k": "y0", "l": "YoY", "u": "%", "c": 0, "yoy": 1, "r": 1}]
-        T[o["d"]] = rows[-40:] if f == "q" else rows
+        T[o["d"]] = cut(fill(rows)) if f == "q" else rows
         new.append(o)
     t = {c["t"] for c in new}
     return T, new + [c for c in C if c["t"] not in drop and not (c["sec"] == "사업 지표" and c["t"] in t)]

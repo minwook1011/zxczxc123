@@ -92,7 +92,7 @@ def fill_px(codes):
             if not b["d"]:
                 continue
             rows = [json.dumps([b["d"][i], b["o"][i], b["h"][i], b["l"][i], b["c"][i], b["v"][i]]) for i in range(len(b["d"]))]
-            open(os.path.join(bp.OUT, f"{c}.json"), "w", encoding="utf-8").write("[\n" + ",\n".join(rows) + "\n]\n")
+            bp.put(os.path.join(bp.OUT, f"{c}.json"), "[\n" + ",\n".join(rows) + "\n]\n")
             idx["items"][c] = bp.judge(b)
             time.sleep(0.3)
         dump(idx_p, idx)
