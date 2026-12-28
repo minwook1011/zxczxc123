@@ -1,0 +1,16 @@
+/* 휴대폰 글씨 단계(2026-12-28 사용자: 제목이 너무 커서 읽기 나쁨) — 전 화면 공용, 맨 마지막에 읽는다. 컴퓨터 화면에는 영향 없음
+   화면 제목·회사 이름 20 · 구역 제목 17 · 카드 제목 16 · 큰 숫자 20 · 보통 숫자 17. 본문은 그대로. 새 화면을 만들면 여기에 이름만 더한다 */
+@media (max-width: 760px) {
+  html body :is(h1, .us-wrap > h2, h2.dnm, .nt-title, .fl-art h2) { font-size: 20px !important; line-height: 1.35 !important; }
+  html body :is(.x-sh h2, .td-sh h2, .so-hd h2, .sec-t h2, .ea-hd h2, .hc-h h2, .nt-head h2, .dp-h h2, .cp-t h2, #ts-ex h2, main section > h2, .cf-h h3, .ind-l h3, .m-head h3, .fl .fl-h, .fl-new.first h3, .zm-h b), html body .dsec.dsec { font-size: 17px !important; line-height: 1.4 !important; }
+  html body .dsec.dsec > span { font-size: inherit; }
+  html body :is(.x-ch h2, .td-ch h2, .td-pk h3, .ts-id h3, .ts-tm h3, .hcard .hn a, .us-top b, .fl-t1 h3, .fl-why header h3, .fl-art section h3, .nt-sec h3, .nt-th-h h3, .btm-h h3, .pc-top h3, .fl-head, .x-row-n b, .so-nm, .so-pc, .u10a-t b, .x-cons-m, h3.dsub, .fl-new:not(.first) h3, .td-ld-h b, .md h1, .pxm-tt b) { font-size: 16px !important; line-height: 1.45 !important; }
+  /* 숫자 */
+  html body .qp-q { font-size: 30px !important; } html body .qp-wm { font-size: 130px !important; } html body .qp-card { min-height: 0; }
+  html body :is(.td-gn b, .x-bignum > b, .kr-sc0-n b) { font-size: 32px !important; line-height: 1.15 !important; }
+  html body .price > b { font-size: 26px !important; }
+  html body :is(.td-brb-h b, .td-brb-h b *, .x-row-p strong, .x-verdict b, .qp-st b, .st-avg b, .hstat b, .wl-pp > b, .star.big) { font-size: 20px !important; }
+  html body :is(.td-mk-h b, .x-tile-p strong, .so-st b, .td-tc-d, .td-ld-sc b, .ls-k b, .ls-k b span, .ls-box b, .nd-kpi b, .nd-tile b, .jm .kpi b, .tl .d b, .wl-pn b, .x-bignum > i, .kr-amk button b) { font-size: 18px !important; }
+  html body :is(.stat b, .qv b, .hky em, .ts-ch b, .fl-stats b, .fl-new-k, .td-pk-ret div, .td-bm b:nth-child(2), .nt-mk b, .irc .th.none, .btm-k b, .ev-v b, .b-val, .rank, .mo-sum b, .mt .v, .nd-board .bc b, .jpm-cat b, .jpm-cat b span) { font-size: 17px !important; }
+  html body :is(.jpm-l td.big, .jpm-l td.last > span, .kt-v, .td-ld-p > b, .kr-rc-v b, .nt-nums b, .pc-top .px b, .price > .chg) { font-size: 16px !important; }
+}
