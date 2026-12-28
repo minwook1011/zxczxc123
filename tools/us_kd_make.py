@@ -616,7 +616,8 @@ def screen(Q, A):
             continue
         for k in FL:
             v = [r.get(k) for r in Q[i - 3:i + 1]]
-            if a.get(k) and all(x is not None for x in v) and abs(sum(v) - a[k]) > max(abs(a[k]) * 0.1, 1e7):
+            tot = a.get(k + "0", a.get(k))      # rnd0 = 매출 기준에 맞추기 전 연간 연구개발비(us_kd.py)
+            if tot and all(x is not None for x in v) and abs(sum(v) - tot) > max(abs(tot) * 0.1, 1e7):
                 for r in Q[i - 3:i + 1]:
                     r.pop(k)
     for k in ST:
@@ -712,7 +713,7 @@ def fin_rows(src, qx, sales):
             o["fcf"] = amt(r["ocf"] - r["capex"])
         s = sales(o["x"])
         for k in ("rnd", "sbc", "capex", "fcf"):
-            if o.get(k) is not None and s:
+            if o.get(k) is not None and s and k not in (r.get("nr") or ()):      # nr = 매출과 보고서 기준이 달라 비율을 낼 수 없는 분기
                 o[k + "_r"] = pc(o[k], s)
         out.append({k: v for k, v in o.items() if v is not None})
     dips(out, "debt_total")
