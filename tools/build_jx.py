@@ -8,8 +8,7 @@
   기준  발송(하나라도) ① 매출 +20%↑ & 영업이익 전년 이상 ② 영업이익 +30%↑ & 매출 +5%↑
         ③ 영업이익 +10~30% & 증가율이 직전 분기보다 20%p↑ ④ 매출 +10%↑ & 흑자 전환(전년 같은 분기 적자, 또는 직전 2개 분기 연속 적자)
         ⑤ 수주잔고 가속 — 설명회 자료 숫자라 아직 자동 판정 안 함
-        제외 ⓐ 매출·영업이익 증가율 둘 다 직전 분기보다 낮아짐 ⓑ 매출 2개 분기 연속 전 분기보다 감소 ⓒ GPM 20% 미만 ⓓ 분기 영업이익 1억 엔 미만
-        예외 SW(정보·통신업)는 분기 매출 5억 엔 이상이면 ⓓ 안 봄
+        제외 조건 없음 — ⓐ 증가율 둔화 ⓑ 매출 2분기 연속 감소 ⓒ GPM 20% 미만 ⓓ 영업이익 1억 엔 미만은 모두 뺐다(2026-12-28 사용자)
         제외 섹터 은행·증권·보험·기타 금융 · 의약품 · 철강 · 펄프·종이 · 목재 · 화학(반도체 소재·생활용품·화장품은 남김)
   겹침  docs/data/jp/px/q3.json(일본 스크리닝 3Q26 판)에 있던 회사는 prev 로 표시.
   결과  docs/data/jp/jx.json
@@ -143,18 +142,8 @@ def judge(f, info, ind):
         hit.append(3)
     if gs is not None and gs >= 10 and O[0] > 0 and ((O[4] is not None and O[4] < 0) or (O[1] is not None and O[2] is not None and O[1] < 0 and O[2] < 0)):
         hit.append(4)
-    drop = []
-    if gs is not None and gs1 is not None and gs < gs1 and (go is None or go1 is None or go < go1) and not (go is None and go1 is None):
-        drop.append("a")
-    if None not in (S[0], S[1], S[2]) and S[0] < S[1] < S[2]:
-        drop.append("b")
-    if r["gpm"] is not None and r["gpm"] < 20:
-        drop.append("c")
-    sw = ind == "情報・通信業"
-    if O[0] < 100 and not (sw and S[0] >= 500):
-        drop.append("d")
-    r["hit"], r["drop"] = hit, drop
-    r["st"] = "pass" if hit and not drop else "drop" if hit else "none"
+    r["hit"] = hit
+    r["st"] = "pass" if hit else "none"
     return r
 
 

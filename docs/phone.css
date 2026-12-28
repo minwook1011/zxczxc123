@@ -14,3 +14,8 @@
   html body :is(.stat b, .qv b, .hky em, .ts-ch b, .fl-stats b, .fl-new-k, .td-pk-ret div, .td-bm b:nth-child(2), .nt-mk b, .irc .th.none, .btm-k b, .ev-v b, .b-val, .rank, .mo-sum b, .mt .v, .nd-board .bc b, .jpm-cat b, .jpm-cat b span) { font-size: 17px !important; }
   html body :is(.jpm-l td.big, .jpm-l td.last > span, .kt-v, .td-ld-p > b, .kr-rc-v b, .nt-nums b, .pc-top .px b, .price > .chg) { font-size: 16px !important; }
 }
+/* 스크리닝 카드 — 휴대폰에도 리포트 등(켜짐·꺼짐) (2026-12-28 사용자) */
+@media (max-width: 760px) {
+  html.lk .q3-t.q3-t tbody tr { grid-template-areas: "nm nm nm nm sp sp" "dd dd dd mc mc rp" "a b c d e f" "h h h h h h"; }
+  html.lk .q3-t.q3-t td:nth-child(14) { display: block; grid-area: rp; justify-self: end; text-align: right; }
+}
