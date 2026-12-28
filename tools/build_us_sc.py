@@ -98,7 +98,43 @@ def sec_get(url):
         time.sleep(0.02)
     d = fetch(url, SEC_UA, timeout=90)
     m = re.search(r"companyfacts/CIK(\d+)\.json", url)
-    return us_6k.apply(d, m.group(1)) if m else d      # 10-Q 를 안 내는 외국 회사(SILC)는 보도자료 분기 값을 끼워 넣음
+    return unshift(us_6k.apply(d, m.group(1))) if m else d      # 10-Q 를 안 내는 외국 회사(SILC)는 보도자료 분기 값을 끼워 넣음
+
+
+SHIFT = {"매출": REV_TAGS + ["RevenuesNetOfInterestExpense"], "순이익": ["NetIncomeLoss", "ProfitLoss"], "매출총이익": ["GrossProfit"], "영업이익": ["OperatingIncomeLoss"]}
+
+
+def unshift(d):
+    """보고서 한 건이 3개월 칸들의 날짜를 통째로 1년(또는 한 분기) 밀어 적은 것을 뺀다 — 트림블 2018년·머큐리 2019년 연간 보고서의 분기 표(2026-12-28).
+    그 보고서의 값이 다른 보고서의 같은 분기와는 다르고 1년 뒤(앞) 분기와 똑같은 칸이 2개 이상이고, 제대로 맞는 칸보다 많을 때만. 빈 분기는 누계 차로 채워진다"""
+    g = ((d or {}).get("facts") or {}).get("us-gaap") or {}
+    O = lambda s: date.fromisoformat(s).toordinal()
+    three = lambda f: f.get("start") and f.get("end") and f.get("filed") and 80 <= O(f["end"]) - O(f["start"]) <= 100
+    ev = {}
+    for tags in SHIFT.values():
+        by = {}
+        for t in tags:
+            for f in (g.get(t) or {}).get("units", {}).get("USD", []):
+                if three(f) and f.get("val"):
+                    by.setdefault(O(f["end"]), set()).add((f["val"], f["filed"]))
+        near = lambda e, fl: [v for k in range(e - 8, e + 9) for v, x in by.get(k, ()) if x != fl]
+        for e, L in by.items():
+            for v, fl in L:
+                ref = near(e, fl)
+                ok = any(abs(x - v) <= abs(v) * 0.003 for x in ref)
+                for o in (364, -364, 91, -91):
+                    c = ev.setdefault((fl, o), [0, 0])
+                    if ok:
+                        c[1] += 1
+                    elif ref and any(abs(x - v) <= abs(v) * 0.0005 for x in near(e + o, fl)):
+                        c[0] += 1
+    bad = {fl for (fl, _), (a, b) in ev.items() if a >= 2 and a > b}
+    for t in g.values() if bad else ():
+        for u, l in t.get("units", {}).items():
+            t["units"][u] = [f for f in l if not (f.get("filed") in bad and three(f))]
+    if bad:
+        d["shifted"] = sorted(bad)
+    return d
 
 
 def facts_of(d, tag):

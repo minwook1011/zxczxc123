@@ -7,10 +7,12 @@
   var CACHE = {};
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (m) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]; }); }
   function n(v) { return v == null || v === "" || isNaN(+v) ? null : +v; }
+  function fx(v, d) { var s = v.toFixed(d); return +s === 0 ? s.replace("-", "") : s; }
   function fmt(v, u) {
     if (v == null) return "—";
     var a = Math.abs(v), d = u === "%" ? (a < 10 && Math.round(a * 100) % 10 ? 2 : 1) : u === "개월" || (a < 100 && v % 1) ? (a < 10 ? 2 : 1) : 0;
     if (/^억/.test(u) && a < 100) d = 2;
+    if (+v.toFixed(d) === 0) v = 0;      // 「-0.0」 대신 「0.0」
     return v.toLocaleString("ko-KR", { minimumFractionDigits: d, maximumFractionDigits: d });
   }
   function mtable(ch, rows, big) {   // 표 차트(table:1, 2026-11-16 사용자 — 월차 24개월 표) — 행 = 달(최신 위), 열 = cols[{k,l,u}]
@@ -19,7 +21,7 @@
     if (!rows.length) return "";
     function cell(c, v) {
       var cl = c.yoy100 && v != null ? (v > 100 ? " up" : v < 100 ? " dn" : "") : c.yoy && v != null ? (v > 0 ? " up" : v < 0 ? " dn" : "") : "";
-      return '<td class="n' + cl + '">' + (v == null ? "—" : esc(c.yoy100 || c.u === "%" ? v.toFixed(!c.yoy100 && Math.abs(v) < 10 && Math.round(Math.abs(v) * 100) % 10 ? 2 : 1) : fmt(v, c.u))) + "</td>";
+      return '<td class="n' + cl + '">' + (v == null ? "—" : esc(c.yoy100 || c.u === "%" ? fx(v, !c.yoy100 && Math.abs(v) < 10 && Math.round(Math.abs(v) * 100) % 10 ? 2 : 1) : fmt(v, c.u))) + "</td>";
     }
     if (/^\d{2}\.\d{2}$/.test(rows[0].x)) {   // 월차: 달을 가로(열, 최신 오른쪽), 항목을 세로(행)로 (2026-11-16 사용자)
       var hc = cols.filter(function (c) { return rows.some(function (r) { return n(r[c.k]) != null; }); });
@@ -38,7 +40,7 @@
       rows.map(function (r) {
         return "<tr><td>" + esc(r.x) + "</td>" + cols.map(function (c) {
           var v = n(r[c.k]), cl = c.yoy100 && v != null ? (v > 100 ? " up" : v < 100 ? " dn" : "") : c.yoy && v != null ? (v > 0 ? " up" : v < 0 ? " dn" : "") : "";
-          return '<td class="n' + cl + '">' + (v == null ? "—" : esc(c.yoy100 || c.u === "%" ? v.toFixed(!c.yoy100 && Math.abs(v) < 10 && Math.round(Math.abs(v) * 100) % 10 ? 2 : 1) : fmt(v, c.u))) + "</td>";
+          return '<td class="n' + cl + '">' + (v == null ? "—" : esc(c.yoy100 || c.u === "%" ? fx(v, !c.yoy100 && Math.abs(v) < 10 && Math.round(Math.abs(v) * 100) % 10 ? 2 : 1) : fmt(v, c.u))) + "</td>";
         }).join("") + "</tr>";
       }).join("") + "</tbody></table></div>" +
       '<p class="kd-src">출처: ' + esc(ch.src || "") + "</p></figure>";
@@ -81,14 +83,25 @@
     return [];
   }
   /* 분기별 매출 비중은 늘 꺾은선(2026-12-22 사용자) — 분기 매출을 부문별로 쌓은 막대는 비중(%)으로 바꿔 선으로, 비중(%) 막대도 선으로. 금액은 마우스 올리면 나온다.
-     수주·이익·차입·인원처럼 매출이 아닌 것, 음수가 있는 것은 그대로 */
+     수주·이익·차입·인원처럼 매출이 아닌 것, 음수가 있는 것은 그대로.
+     더해서 전체가 되지 않는 묶음(목표와 실제, 전체와 그중 일부, 새 기준과 옛 기준 …)도 비중이 아니므로 금액 그대로(2026-12-28) */
+  function apart(ch, b, rows) {
+    var L = b.map(function (s) { return s.l || ""; });
+    if (/목표|(^|[^송배])전망|예상|가이던스|증감|구입비|남은 계약|남은 이행|잡지 않은|앞으로 받을/.test(ch.t || "")) return true;
+    if (L.some(function (l) { return /목표|(^|[^송배])전망|예상|가이던스|실제|하단|상단|아래쪽|위쪽|상한|하한|전체|전 세계|그중|총매출|새 주문|연료비|^(새|옛) 기준$|\(20\d\d/.test(l) || /포함\)/.test(l) && !/기타/.test(l); })) return true;
+    // 한 줄이 나머지의 합이면 합계 줄이 섞인 것
+    var full = rows.filter(function (r) { return b.every(function (s) { return n(r[s.k]) != null; }); });
+    return b.length > 2 && full.length > 3 && b.some(function (s) {
+      return full.every(function (r) { var o = 0; b.forEach(function (z) { if (z !== s) o += n(r[z.k]); }); return o > 0 && Math.abs(n(r[s.k]) - o) <= o * 0.02; });
+    });
+  }
   function mix(ch, rows) {
-    var b = ch.bars || [], xk = ch.x || "x", q = rows.filter(function (r) { return /^\d\d\.\dQ/.test(String(r[xk])); }).length;
+    var b = ch.bars || [], xk = ch.x || "x", q = rows.filter(function (r) { return /^\d\d\.\dQ/.test(String(r[xk])); }).length;   // gap = 값이 없는 분기(빈칸으로 자리만)
     if (!b.length || q < 3 || q < rows.length / 2) return null;
     if (b.every(function (s) { return s.u === "%"; })) return /비중|구성비/.test(ch.t || "") && !(ch.lines || []).length ? [Object.assign({}, ch, { bars: null, stack: 0, mix: 1, lines: b }), rows] : null;
     var w = (ch.t || "") + (ch.stack ? "" : " " + (ch.def || ""));
     if (b.length < 2 || (ch.lines || []).length || !/엔|원|달러/.test(b[0].u || "") || b.some(function (s) { return s.u !== b[0].u; })) return null;
-    if (/수주|차입|부채|이익|비용|원가|현금|자산|선급|EBITDA/.test(w) || !(ch.stack || /매출/.test(w)) || rows.some(function (r) { return b.some(function (s) { return n(r[s.k]) < 0; }); })) return null;
+    if (/수주|차입|부채|이익|비용|원가|현금|자산|선급|EBITDA/.test(w) || !(ch.stack || /매출/.test(w)) || rows.some(function (r) { return b.some(function (s) { return n(r[s.k]) < 0; }); }) || apart(ch, b, rows)) return null;
     var seen = {}, out = rows.map(function (r) {
       var o = Object.assign({}, r), hole = false, sum = 0;
       b.forEach(function (s) { var v = n(r[s.k]); if (v == null) hole = hole || seen[s.k]; else { seen[s.k] = 1; sum += v; } });   // 앞 분기엔 있던 부문이 비면 합이 틀리므로 그 분기는 비운다
@@ -104,7 +117,7 @@
     if (ch.table) return mtable(ch, rows, big);
     var xk = ch.x || "x", bars = ch.bars || [], lines = ch.lines || [];
     if (ch.noplan) rows = rows.filter(function (r) { return !r.plan; });
-    rows = trim(ch, rows.filter(function (r) { return bars.concat(lines).some(function (s) { return n(r[s.k]) != null; }); }));
+    rows = trim(ch, rows.filter(function (r) { return r.gap || bars.concat(lines).some(function (s) { return n(r[s.k]) != null; }); }));
     if (!rows.length) return "";
     if (bars.length && lines.length && bars.every(function (b) { return b.f; })) { bars = []; lines = lines.map(function (l) { return Object.assign({}, l, { r: 0 }); }); }   // 이익률 그래프 — 뒤에 옅게 깔던 매출 막대는 뺀다(매출 그래프가 따로 있다)
     var left = lines.filter(function (l) { return !l.r; }), top = lines.filter(function (l) { return l.r; });
@@ -112,7 +125,7 @@
     var u0 = (bars[0] || left[0]).u, off = left.filter(function (l) { return l.u !== u0; }); left = left.filter(function (l) { return l.u === u0; }); top = off.concat(top);   // 단위가 다른 선은 위 칸으로
     var ser = function (s, ln) { return { n: s.l, u: s.u || "", yoy: s.yoy, au: s.amt, v: rows.map(function (r) { return ln && r.plan && !s.plan ? null : n(r[s.k]); }), amt: s.amt ? rows.map(function (r) { return n(r[s.k + "$"]); }) : null }; };   // 계획 칸에는 선을 잇지 않는다
     return GS.fig({ key: ch.key, hi: ch.hi, tall: ch.tall, t: ch.t, def: ch.def, src: ch.src, big: big, stack: ch.stack, min: ch.min, max: ch.max, base: u0 === "전년=100" ? 100 : null,
-      cats: rows.map(function (r) { var x = String(r[xk]) + (ch.xs || ""); return { x: x, e: r.e, est: r.plan ? (/목표|예상|예측|추정/.exec(x) || [ch.mutedL || "계획"])[0] : ch.muted && r[ch.muted] ? ch.mutedL || "중간" : null }; }),
+      cats: rows.map(function (r) { var x = String(r[xk]) + (ch.xs || ""); return { x: x, e: r.e, gap: r.gap, est: r.plan ? (/목표|예상|예측|추정/.exec(x) || [ch.mutedL || "계획"])[0] : ch.muted && r[ch.muted] ? ch.mutedL || "중간" : null }; }),
       bars: bars.map(function (s) { return ser(s); }), lines: left.map(function (s) { return ser(s, 1); }), top: top.map(function (s) { return ser(s, 1); }) });
   }
 
@@ -233,7 +246,7 @@
   }
   function live(ch, rows) {   // 그래프에 실제로 그려지는 행(확대 창 기간 단추가 세는 것)
     var s = (ch.bars || []).concat(ch.lines || [], ch.cols || []);
-    rows = rows.filter(function (r) { return !(ch.noplan && r.plan) && s.some(function (x) { return n(r[x.k]) != null; }); });
+    rows = rows.filter(function (r) { return r.gap || !(ch.noplan && r.plan) && s.some(function (x) { return n(r[x.k]) != null; }); });
     return ch.table ? rows : trim(ch, rows);
   }
   function spans(ch, rows) {   // 1·3·5·10년 가운데 자료보다 짧은 것 + 끝에 전체(10년이면 「10년」)

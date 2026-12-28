@@ -1,12 +1,12 @@
 /* 그래프 표준(2026-12-23 사용자 확정) — 분기·연간·월차 그래프는 모두 이 파일이 그린다. 새 기업·새 그래프도 자동으로 같은 모양.
  *  막대 파랑, 가장 최근만 노랑 · 숫자는 모두 같은 크기 · 가로축은 27.2Q, 가장 최근 칸 밑에만 (11/10) 발표일 · 계획·추정은 점선 막대
- *  전년 대비·이익률은 확대 창에서 위 칸 흰 선, 작은 그래프에서는 머리글 숫자로 · 비중은 꺾은선 + 선 끝 이름·값 · 외부 지표는 주홍
+ *  전년 대비는 확대 창에서 위 칸 흰 선, 작은 그래프에서는 머리글 숫자로 · 이익률은 막대에 겹친 민트 꺾은선, 0% 는 막대 0선과 같은 높이. 그때 막대 숫자는 밑동 한 줄(2026-12-28 사용자) · 비중은 꺾은선 + 선 끝 이름·값 · 외부 지표는 주홍
  *  이슈(data/issues.json)는 「이슈체크」를 켰을 때만 — 주가가 10% 넘게 뛴 이유를 그날 기사로 확인한 회사만 들어 있다
  *  GS.fig(S) → <figure> 문자열. S = { key "jp:5121", t, def, src, big, cats:[{x, e, est}], bars:[{n,u,v,f}], lines:[…], top:[{n,u,v,yoy,ext}], stack, base, min, max, ax }
  *  실제 그림은 <gs-plot> 이 화면에 붙어 폭이 정해질 때 그려진다(폭이 바뀌면 다시) — 글씨가 어느 칸에서나 13px */
 (function () {
   "use strict";
-  var C = { bar: "#2D74E6", now: "#FFD400", bar2: "#8FD0FF", est: "#6CA6FF", ext: "#FF6A3D", is: "#1FC2AE", bub: "#0F7A6D", ax: "#C3CAD6", mu: "#AEB6C2", gr: "#2A3340", ze: "#7C889A", bg: "#0E131A" };
+  var C = { bar: "#2D74E6", now: "#FFD400", bar2: "#8FD0FF", est: "#6CA6FF", ext: "#FF6A3D", is: "#1FC2AE", bub: "#0F7A6D", ax: "#C3CAD6", mu: "#AEB6C2", gr: "#2A3340", ze: "#7C889A", bg: "#0E131A", om: "#4DF5C3" };
   var BC = [C.bar, C.bar2, "#C6AE92", "#DB78CB", "#C3E86B", "#3FA36B", "#64789A"];
   var LN = ["#FFFFFF", "#3D8BFF", "#FF6A3D", "#8FD0FF", "#FFD400", "#DB78CB", "#C3E86B", "#C6AE92", "#3FC48A", "#F0B02E", "#8FB0D8"];
   var REG = [], CTX = {}, J = {}, KEY = "gs-iss";
@@ -90,7 +90,7 @@
       if (box) L.push("<b>" + x + "</b>");
       (box ? o : o.slice(0, share ? 1 : 2)).forEach(function (q, k) { L.push((k || box ? "" : x + " ") + esc(q[0].n) + " <b>" + withU(q[1], q[0].u) + "</b>" + (q[0].amt && ok(q[0].amt[i]) ? " (" + withU(q[0].amt[i], q[0].au) + ")" : "")); });
     }
-    S.top.forEach(function (t) { if (ok(t.v[i])) L.push(esc(t.yoy && all.length === 1 ? "전년 대비" : t.n) + " " + (t.yoy ? sgH(t.v[i]) : "<b>" + withU(t.v[i], t.u) + "</b>")); });
+    S.top.forEach(function (t) { if (ok(t.v[i])) L.push(esc(t.yoy && all.length === 1 ? "전년 대비" : t.n) + " " + (t.yoy ? sgH(t.v[i]) : "<b" + (isM(t) && S.bars.length ? ' class="om"' : "") + ">" + withU(t.v[i], t.u) + "</b>")); });
     if (!L.length) L.push(x + " 값 없음");
     return box ? L.map(function (t) { return "<div>" + t + "</div>"; }).join("") : L.map(function (t, k) { return "<span>" + t + (k < L.length - 1 ? " ·" : "") + "</span>"; }).join(" ");
   }
@@ -99,7 +99,7 @@
   function prep(S) {
     S.bars = S.bars || []; S.lines = S.lines || []; S.top = S.top || [];
     S.cats.forEach(function (c) { c.i = c.i || info(c.x); if (!c.est && EST.test(c.x)) c.est = EST.exec(c.x)[0]; });
-    var all = S.bars.concat(S.lines, S.top), keep = S.cats.map(function (c, i) { return all.some(function (s) { return ok(s.v[i]); }); });
+    var all = S.bars.concat(S.lines, S.top), keep = S.cats.map(function (c, i) { return c.gap || all.some(function (s) { return ok(s.v[i]); }); });
     if (keep.indexOf(false) >= 0) { S.cats = S.cats.filter(function (c, i) { return keep[i]; }); all.forEach(function (s) { s.v = s.v.filter(function (v, i) { return keep[i]; }); if (s.amt) s.amt = s.amt.filter(function (v, i) { return keep[i]; }); }); }
     S.last = -1; S.cats.forEach(function (c, i) { if (!c.est) S.last = i; }); if (S.last < 0) S.last = S.cats.length - 1;
     if (!S.cats.length) return S;
@@ -116,9 +116,10 @@
     var x = ctx(S.key), small = !S.big, ph = W < 560, narrow = ph && !small, n0 = S.cats.length, from = 0;
     if (small) { var mx = { q: W < 370 ? 12 : 20, m: W < 370 ? 12 : 24 }[S.kind]; if (mx) from = Math.max(0, n0 - Math.max(mx + (n0 - 1 - S.last), 1)); }
     var cut = function (s) { return Object.assign({}, s, { v: s.v.slice(from) }); }, cats = S.cats.slice(from), bars = S.bars.map(cut), lines = S.lines.map(cut), top = S.top.map(cut), n = cats.length, last = S.last - from;
-    if (small && bars.length) top = top.filter(function (t) { return /이익률$/.test(t.n) && t.v.filter(ok).length > 1; });   // 작은 그래프는 막대만(전년 대비는 머리글에) — 이익률만은 막대 위에 선으로 늘 같이(2026-12-24 사용자)
+    var ov = bars.length ? top.filter(isM)[0] : null; if (ov) top = top.filter(function (t) { return t !== ov; });   // 이익률은 위 칸으로 빼지 않고 막대에 겹친다 — 막대가 칸을 꽉 채운다(2026-12-28 사용자)
+    if (small && bars.length) top = [];   // 작은 그래프는 막대만(전년 대비는 머리글에)
     var sub = cats[last] ? endOf(cats[last], x) : null, date = sub == null ? "" : S.kind === "m" ? (x.me === sub ? pmd(x.md) : "") : x.e != null && Math.abs(x.e - sub) <= x.w ? pmd(x.d) : ""; if (S.date) date = pmd(S.date);
-    var F = 13, H = S.h ? S.h : small ? (top.length && bars.length || S.tall ? 292 : 240) : ph ? 380 : 520, u0 = (bars[0] || lines[0] || {}).u || "", endN = lines.length > 1, hasE = last < n - 1;
+    var F = 13, H = S.h ? S.h : small ? (S.tall ? 292 : 240) : ph ? 380 : 520, u0 = (bars[0] || lines[0] || {}).u || "", endN = lines.length > 1, hasE = last < n - 1;
     /* 이슈 */
     var q = on() && x.is && /^[qmh]$/.test(S.kind) ? issue(cats, x) : null, bz = small || ph ? 13 : 15, bh = small ? 26 : 32, band = q ? bh + 14 : small ? 6 : 10;
     /* 세로 눈금 */
@@ -128,10 +129,14 @@
     var lo = Math.min.apply(null, V), hi = Math.max.apply(null, V), rg = hi - lo || Math.abs(hi) * .1 || 1, pct = u0 === "%";
     if (S.base != null) { var p0 = Math.max(4, rg * .12); lo = Math.min(lo, S.base) - p0 * .5; hi = Math.max(hi, S.base) + p0; }
     else if (!bars.length) { var l0 = lo; lo -= rg * .16; hi += rg * .16; if (l0 >= 0) lo = Math.max(0, lo); }   // 선은 값 범위에 맞춰(납작해지지 않게)
-    else if (!stack && lo > 0 && lo / hi > .6 && !S.max) { lo = Math.max(0, lo - rg * .8); hi += rg * .22; }
+    else if (!ov && !stack && lo > 0 && lo / hi > .6 && !S.max) { lo = Math.max(0, lo - rg * .8); hi += rg * .22; }
     else { hi = hi > 0 ? hi * 1.12 : 0; lo = lo < 0 ? lo - Math.max(-lo * .14, (hi - lo) * 21 / Math.max(80, H - 90)) : 0; }   // 마이너스 숫자가 축 글자에 닿지 않게 아래도 한 줄 비움
     if (S.min != null && bars.length) lo = Math.min(S.min, Math.min.apply(null, V)); if (S.max && S.max >= Math.max.apply(null, V)) hi = S.max;
     if (hi <= lo) hi = lo + 1;
+    var oz = ov && zone(ov.v); if (ov) {   // 이익률 적자가 더 깊으면 0선 아래를 칸의 1/4까지 넓힌다. 0% 근처 점이 있으면 숫자 비켜 줄 자리만
+      lo = Math.min(lo, 0); hi = Math.max(hi, 0); var ng = Math.max(-lo / (hi - lo), Math.min(-oz[0] / (oz[1] - oz[0] || 1), .25)); if (oz[0] < 0 || ov.v.some(function (v) { return ok(v) && v < oz[1] * .1; })) ng = Math.max(ng, 26 / (H - 70));
+      if (hi > 0) lo = -hi * ng / (1 - ng);
+    }
     var tk = nice(lo, hi, small ? 2 : 3), tz = ph || small ? 11.5 : 12, tl = function (v) { return Math.abs(v) >= 10000 ? short(v, u0) : fx(v, Math.abs(v % 1) < 1e-9 ? 0 : Math.abs(v * 10 % 1) < 1e-6 ? 1 : 2) + (pct ? "%" : ""); };
     var ends = [], ml = Math.ceil(Math.max.apply(null, tk.map(function (v) { return tw(tl(v), tz, 500); }).concat(top.length ? [tw("−100%", tz, 500)] : [18]))) + 12;
     var names = endN && !small && !ph, nmT = function (s, v) { return names ? cutT(s.n, Math.max(90, W * .16)) + " " + short(v, s.u) : short(v, s.u); };
@@ -158,7 +163,7 @@
     var mm = function (v) { var a = -1, b = -1; v.forEach(function (z, i) { if (!ok(z) || cats[i].est) return; if (a < 0 || z > v[a]) a = i; if (b < 0 || z < v[b]) b = i; }); return [a, b]; };
     /* 막대 */
     if (bars.length) {
-      var g = stack ? 1 : bars.length, bw = Math.max(Math.min(cw * (g > 1 ? .78 : .64), g > 1 ? g * 34 : 46), Math.min(3, cw * .8)), sw = g > 1 ? (bw - (g - 1) * Math.min(2, bw * .04)) / g : bw, st = g > 1 ? (bw - sw) / (g - 1) : 0, rd = cw < 10 ? 1 : 3;
+      var FT = [], fillNow = bars.length === 1 && S.kind !== "c", g = stack ? 1 : bars.length, bw = Math.max(Math.min(cw * (g > 1 ? .78 : .82), g > 1 ? g * 34 : 72), Math.min(3, cw * .8)), sw = g > 1 ? (bw - (g - 1) * Math.min(2, bw * .04)) / g : bw, st = g > 1 ? (bw - sw) / (g - 1) : 0, rd = cw < 10 ? 1 : 3;
       var rect = function (px, w, v0, v1, fill, e, op) {
         var a = Y(Math.max(v0, v1)), b = Y(Math.min(v0, v1)), h = Math.max(b - a, 1), r = Math.min(rd, h, w / 2), L = px.toFixed(1), R = (px + w).toFixed(1); b = a + h;
         var d = v1 >= v0 ? "M" + L + "," + b.toFixed(1) + "V" + (a + r).toFixed(1) + "Q" + L + "," + a.toFixed(1) + " " + (px + r).toFixed(1) + "," + a.toFixed(1) + "H" + (px + w - r).toFixed(1) + "Q" + R + "," + a.toFixed(1) + " " + R + "," + (a + r).toFixed(1) + "V" + b.toFixed(1) + "Z"
@@ -175,11 +180,27 @@
         });
       });
       var yl = function (v) { return v >= 0 ? Y(v) - 6 : Y(v) + F + 2; };
+      if (ov) {   // 겹친 이익률 — 0% 를 막대 0선에 맞춘다(적자가 흑자처럼 보이지 않게). 검은 테두리를 둘러 막대 위에서도 또렷하게
+        var ko = Math.min(oz[1] > 0 ? (Y(0) - y0 - 12) / oz[1] : 1e9, oz[0] < 0 ? Math.max(yb - Y(0) - 28, 6) / -oz[0] : 1e9), OY = function (v) { return Y(0) - Math.min(Math.max(v, oz[0]), oz[1]) * ko; };
+        path(ov.v, OY, C.bg, small || ph ? 6 : 7.5); path(ov.v, OY, C.om, small || ph ? 2.6 : 3.4);
+        if (cw >= 13) ov.v.forEach(function (v, i) { if (ok(v)) dotAt(i, OY(v), C.om, small ? 3.2 : 4); });
+      }
       if (g === 1) {
         var M = stack ? cats.map(function (c, i) { return bars.some(function (s) { return ok(s.v[i]); }) ? bars.reduce(function (a, s) { return a + (s.v[i] || 0); }, 0) : null; }) : bars[0].v, u = bars[0].u, lw = Math.max.apply(null, M.map(function (v) { return ok(v) ? tw(LB(v, u), F) : 0; }));
-        if (ok(M[last])) put(X(last), yl(M[last]), LB(M[last], u), { c: "#fff" });
-        cats.forEach(function (c, i) { if (c.est && ok(M[i])) { var t = LB(M[i], u), wd = (c.est === true ? "계획" : c.est) + " " + t; put(X(i), yl(M[i]), tw(wd, F) < cw * 1.5 || i === n - 1 && i - last === 1 && !small ? wd : t, { c: "#8FC0FF" }); } });
-        var e2 = mm(M), want = (n <= 16 && cw >= lw + 5) || S.kind === "c" ? M.map(function (v, i) { return i; }).reverse() : small ? [] : narrow ? [e2[0]] : [last - yr, e2[0], e2[1]];
+        var fz = function (t) { return Math.max(Math.min(F, F * (cw - 2) / tw(t, F, 700)), 10.5); }, kb = ov ? lw * 10.5 / F <= cw - 1 ? 1 : Math.ceil((lw + 2) / cw) : 9, foot = kb <= 2;   // 이익률이 겹친 그래프 — 막대 숫자는 밑동 한 줄(좁으면 하나 걸러)
+        if (foot) for (var f1 = n - 1; f1 >= 0; f1--) if (ok(M[f1]) && (last - f1) % kb === 0) {
+          var in1 = !cats[f1].est && M[f1] > 0 && Y(0) - Y(M[f1]) > 15, dn1 = ok(ov.v[f1]) && OY(ov.v[f1]) > Y(0) - 26 && OY(ov.v[f1]) < Y(0) + 4;
+          var z1 = kb > 1 ? F : fz(LB(M[f1], u)), ink1 = tw(LB(M[f1], u), z1, 700) <= bw + 1;   // 노란 막대보다 넓은 숫자는 검은 글씨가 바탕에 묻히므로 흰 글씨로
+          FT.push([X(f1), dn1 ? Y(0) + F + 3 : Y(0) - 6, LB(M[f1], u), in1 && !dn1 && f1 === last && fillNow && ink1 ? C.bg : cats[f1].est ? "#8FC0FF" : "#fff", in1 && !dn1 ? f1 === last && fillNow ? ink1 ? null : C.bg : "#0B2A5C" : C.bg, z1]);
+        }
+        FT.forEach(function (t) { var w = tw(t[2], t[5], 700); box.push([t[0] - w / 2 - 1, t[0] + w / 2 + 1, t[1] - F, t[1] + 3]); });
+        // 칸이 조금 모자라면(네 자리 숫자 등) 숫자를 빼지 않고 글씨만 줄여 전부 적는다
+        var fit = !foot && S.kind !== "c" && !hasE && n > 6 && cw < lw + (n <= 16 ? 5 : 3) && lw * 10.5 / F <= cw - 1;
+        if (fit) M.forEach(function (v, i) { if (ok(v)) { var t = LB(v, u), z2 = fz(t), w = tw(t, z2, 700); T(X(i), yl(v), t, { a: "middle", c: "#fff", z: z2.toFixed(1), w: 700, h: 1 }); box.push([X(i) - w / 2 - 1, X(i) + w / 2 + 1, yl(v) - F, yl(v) + 3]); } });
+        foot = foot || fit;
+        if (!foot && ok(M[last])) put(X(last), yl(M[last]), LB(M[last], u), { c: "#fff" });
+        if (!foot) cats.forEach(function (c, i) { if (c.est && ok(M[i])) { var t = LB(M[i], u), wd = (c.est === true ? "계획" : c.est) + " " + t; put(X(i), yl(M[i]), tw(wd, F) < cw * 1.5 || i === n - 1 && i - last === 1 && !small ? wd : t, { c: "#8FC0FF" }); } });
+        var e2 = mm(M), want = foot ? [] : cw >= lw + (n <= 16 ? 5 : 3) || S.kind === "c" ? M.map(function (v, i) { return i; }).reverse() : small ? [] : narrow ? [e2[0]] : [last - yr, e2[0], e2[1]];
         want.forEach(function (i) { if (i !== last && ok(M[i]) && cats[i] && !cats[i].est) put(X(i), yl(M[i]), LB(M[i], u), { c: "#fff" }); });
       } else {
         var some = S.kind === "c" || n <= 16 && !small && !narrow ? cats.map(function (c, i) { return i; }).reverse() : [last];
@@ -188,7 +209,26 @@
       }
     }
     /* 선 */
-    var path = function (v, YY, col, w) { var d = "", pen = 0; v.forEach(function (z, i) { if (!ok(z)) { pen = 0; return; } d += (pen ? "L" : "M") + X(i).toFixed(1) + "," + YY(z).toFixed(1); pen = 1; }); o += '<path d="' + d + '" fill="none" stroke="' + col + '" stroke-width="' + w + '" stroke-linejoin="round" stroke-linecap="round"/>'; };
+    if (ov) {   // 이익률 숫자 — 막대 숫자를 먼저 놓고 빈 자리에
+      var e5 = mm(ov.v), l5 = ok(ov.v[last]) ? last : e5[0], tx5 = function (i) { return ov.v[i] >= 1000 || ov.v[i] <= -1000 ? short(ov.v[i], "") : fx(ov.v[i], Math.abs(ov.v[i]) < 100 ? 1 : 0); }, w5 = Math.max.apply(null, ov.v.map(function (v, i) { return ok(v) ? tw(tx5(i), F, 700) : 0; })), fit5 = w5 * 10.5 / F <= cw - 1;
+      var must = [l5, e5[0], e5[1]], all5 = must.concat(fit5 ? cats.map(function (c, i) { return i; }).reverse() : []), ln5 = [];
+      for (var i5 = 1; i5 < n; i5++) if (ok(ov.v[i5]) && ok(ov.v[i5 - 1])) for (var q5 = 0; q5 <= 10; q5++) ln5.push([X(i5 - 1) + cw * q5 / 10, OY(ov.v[i5 - 1]) + (OY(ov.v[i5]) - OY(ov.v[i5 - 1])) * q5 / 10]);
+      all5.forEach(function (i, j) {
+        if (i < 0 || !ok(ov.v[i]) || all5.indexOf(i) !== j) return;
+        var y5 = OY(ov.v[i]), t5 = tx5(i) + (cw >= w5 + 14 || !fit5 ? "%" : "") + (ov.v[i] < oz[0] ? "↓" : ov.v[i] > oz[1] ? "↑" : ""), z5 = fit5 ? Math.max(Math.min(F, F * (cw - 2) / tw(t5, F, 700)), 10.5) : F, w6 = tw(t5, z5, 700), nb = [i - 1, i + 1].filter(function (k) { return ok(ov.v[k]); }).map(function (k) { return OY(ov.v[k]); }), lowS = nb.length && y5 > nb.reduce(function (a, b) { return a + b; }, 0) / nb.length + .5, U = lowS ? [21, -11] : [-11, 21], best = null;
+        if (i === l5) dotAt(i, y5, C.om, small ? 5 : 6);
+        [[0, U[0]], [0, U[1]], [9, U[0]], [-9, U[0]], [9, U[1]], [-9, U[1]], [0, 35], [0, -26], [w6 / 2 + 9, 5], [-w6 / 2 - 9, 5]].forEach(function (d, c) {   // 글자끼리 → 선 순으로 덜 부딪치는 자리
+          var x5 = Math.min(Math.max(X(i) + d[0], w6 / 2), W - w6 / 2), b = [x5 - w6 / 2 - 1, x5 + w6 / 2 + 1, y5 + d[1] - F + 2, y5 + d[1] + 2];
+          var h5 = box.filter(function (p) { return b[0] < p[1] && b[1] > p[0] && b[2] < p[3] && b[3] > p[2]; }).length, s5 = h5 * 100 + c * 1.5 + 4 * ln5.filter(function (p) { return p[0] > b[0] && p[0] < b[1] && p[1] > b[2] - 1 && p[1] < b[3] + 1; }).length + (b[2] < y0 - 16 || b[3] > yb ? 300 : 0);
+          if (!best || s5 < best[0]) best = [s5, x5, y5 + d[1], b, h5];
+        });
+        if (best[4] && i !== l5) return; var B = best[3], v5 = stack ? null : bars[0].v[i]; box.push(B);
+        if (ok(v5) && B[3] > Y(Math.max(v5, 0)) && B[2] < Y(Math.min(v5, 0))) o += '<rect x="' + (B[0] - 1.5).toFixed(1) + '" y="' + (B[2] - 2).toFixed(1) + '" width="' + (w6 + 5).toFixed(1) + '" height="' + (F + 4) + '" rx="3" fill="' + C.bg + '" opacity=".86"/>';
+        T(best[1], best[2], t5, { a: "middle", c: C.om, z: z5, w: 700, h: 1 });
+      });
+      FT.forEach(function (t) { o += '<text x="' + t[0].toFixed(1) + '" y="' + t[1].toFixed(1) + '" text-anchor="middle" font-size="' + t[5].toFixed(1) + '" font-weight="700" fill="' + t[3] + '"' + (t[4] ? ' paint-order="stroke" stroke="' + t[4] + '" stroke-width="3.5" stroke-linejoin="round"' : "") + ">" + esc(t[2]) + "</text>"; });
+    }
+    function path (v, YY, col, w) { var d = "", pen = 0; v.forEach(function (z, i) { if (!ok(z)) { pen = 0; return; } d += (pen ? "L" : "M") + X(i).toFixed(1) + "," + YY(z).toFixed(1); pen = 1; }); o += '<path d="' + d + '" fill="none" stroke="' + col + '" stroke-width="' + w + '" stroke-linejoin="round" stroke-linecap="round"/>'; }
     lines.forEach(function (s, k) {
       var one = lines.length === 1, col = s.ext ? C.ext : LN[k % LN.length]; path(s.v, Y, col, small || ph ? 2 : 2.5);
       s.v.forEach(function (v, i) { if (ok(v) && !ok(s.v[i - 1]) && !ok(s.v[i + 1])) dotAt(i, Y(v), col, 3); });
@@ -243,6 +283,11 @@
     el._g = { S: S, ml: ml, cw: cw, n: n, from: from, W: W, band: band, X: X };
     side(el, S, x);
   }
+  function isM(t) { return /이익률$|^OPM$/.test(t.n) && t.u === "%" && !t.yoy && t.v.filter(ok).length > 1; }
+  function zone(v) {   // 겹친 이익률의 위아래 끝 — 한두 칸만 크게 튀면 나머지가 납작해지지 않게 그 점은 끝에 붙인다(숫자는 그대로)
+    var z = v.filter(ok).sort(function (a, b) { return a - b; }), n = z.length, p = z[Math.floor(n / 10)], q = z[n - 1 - Math.floor(n / 10)];
+    return [Math.min(Math.max(z[0], p - 3 * (q - p) - 5), 0), Math.max(Math.min(z[n - 1], q + 3 * (q - p) + 5), 0)];
+  }
   function cutT(t, w, z) { t = String(t); z = z || 13; if (tw(t, z) <= w) return t; while (t.length > 1 && tw(t + "…", z) > w) t = t.slice(0, -1); return t + "…"; }
   function issue(cats, x) {
     var m = mon(x.is.d), n = cats.length, st = { q: 3, m: 1, h: 6 }[cats[0].i.k] || 3;
@@ -284,10 +329,10 @@
 
   function plot(S) { prep(S); if (!S.cats.length) return ""; var id = REG.push(S) - 1; return '<gs-plot data-g="' + id + '" data-k="' + esc(S.key || "") + '"' + (S.h ? ' class="fix"' : S.big ? ' class="big"' : "") + "></gs-plot>"; }
   function keyRow(S) {   // 범례 — 계열이 하나뿐이면 제목이 대신한다
-    var L = [], many = S.bars.length + S.lines.length > 1, top = S.big || !S.bars.length ? S.top : [];
+    var L = [], many = S.bars.length + S.lines.length > 1, top = S.big || !S.bars.length ? S.top : S.top.filter(isM);
     if (many || top.length) {
       S.bars.forEach(function (s, k) { L.push('<li><i class="b' + (s.f ? " f" : "") + '" data-c="' + (S.bars.length > 1 ? BC[k % BC.length] : C.bar) + '"></i>' + esc(s.n) + (s.u && s.u !== S.bars[0].u ? "(" + esc(unit(s.u)) + ")" : "") + "</li>"); });
-      S.lines.concat(top).forEach(function (s, k) { var one = k >= S.lines.length && top.length === 1; L.push('<li><i data-c="' + (s.ext ? C.ext : one ? "#FFFFFF" : LN[k % LN.length]) + '"></i>' + esc(s.n) + "</li>"); });
+      S.lines.concat(top).forEach(function (s, k) { var one = k >= S.lines.length && top.length === 1; L.push('<li><i data-c="' + (s.ext ? C.ext : isM(s) ? C.om : one ? "#FFFFFF" : LN[k % LN.length]) + '"></i>' + esc(s.n) + "</li>"); });
     }
     if (S.cats.some(function (c) { return c.est; }) && S.bars.length) { var w = S.cats.filter(function (c) { return c.est; })[0].est; L.push('<li><i class="e"></i>' + esc(w === true ? "계획" : w) + "</li>"); }
     return L.length ? '<ul class="gs-key">' + L.join("") + "</ul>" : "";

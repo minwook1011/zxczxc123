@@ -582,6 +582,60 @@ def us_quarters(facts):
     return q
 
 
+PART = ("SalesRevenueGoodsNet", "SalesRevenueServicesNet")      # 총매출이 아니라 제품·서비스 한쪽만일 수 있는 태그
+
+
+# 「고객 계약 매출」 태그가 총매출의 일부뿐인 회사(같은 보고서의 총매출 Revenues 가 5% 넘게 큼) — 총매출 태그를 본으로.
+# 유니언퍼시픽은 화물 매출만, 아이언마운틴은 서비스 매출만, 인터랙티브브로커스는 수수료만 들어 있었고 팩트셋은 단위가 틀린 태그였다(2026-12-28 SEC 원자료로 확인)
+TOTAL = {"APLD", "BH", "CREX", "EQPT", "FDS", "IREN", "IRM", "MSGE", "RJET", "SRE", "TLN", "UNP", "VICR", "VNOM", "WULF"}
+
+
+# 「고객 계약 매출」이 수수료·관리비뿐인 금융회사와 임대 리츠 — 순이익이 매출보다 크게 나오던 곳(2026-12-28). FEE 는 순영업수익, RENT 는 임대 매출을 쓴다
+FEE = {"AXP", "HBAN", "IBKR", "MTB", "NTRS"}
+RENT = {"CPT"}
+
+
+def us_rev(d, tk=""):
+    """US.merge(REV_TAGS) 와 같되, 빈 분기를 제품·서비스 매출 태그로 채우게 됐는데 총매출 태그에도 값이 있으면 본 태그의 가까운 분기들과 크기가 맞는 쪽으로
+    — 넷앱은 2017년 1·4월 분기에, 핼리버튼·티모바일 등은 2016년 4분기에 제품 매출만 총매출로 들어가 있었음(2026-12-28).
+    코카콜라처럼 제품 매출 태그가 곧 총매출인 회사는 그대로다"""
+    import build_us_sc as US
+    qs = [(t, us_quarters(US.facts_of(d, t))) for t in US.REV_TAGS]
+    qs = sorted([x for x in qs if x[1]], key=lambda x: (max(x[1]), len(x[1])), reverse=True)
+    if not qs:
+        return {}
+    if tk in TOTAL:
+        qs.sort(key=lambda x: x[0] != "Revenues")
+    day = lambda e: date.fromisoformat(e).toordinal()
+    base = [(day(e), v) for e, v in qs[0][1].items() if v and v > 0]
+    out, have = dict(qs[0][1]), {day(e) for e in qs[0][1]}
+
+    def fit(q):      # 본 태그와 겹치는 분기에서 얼마나 다른가(중간값). 겹치는 분기가 없으면 None
+        r = sorted(abs(v / b - 1) for e, v in q.items() for k, b in base if abs(day(e) - k) <= 10 and v)
+        return r[len(r) // 2] if r else None
+    for n, (t, q) in enumerate(qs[1:], 1):
+        for e, v in q.items():
+            k = day(e)
+            if any(abs(k - h) <= 10 for h in have):
+                continue
+            if t in PART and v and v > 0:
+                alt = [(fit(q2), w) for t2, q2 in qs[n + 1:] if t2 not in PART for x, w in q2.items() if abs(day(x) - k) <= 10 and w and w > 0]
+                near = sorted(base, key=lambda b: abs(b[0] - k))[:4]
+                if alt and near:
+                    m, alt = sorted(b[1] for b in near)[len(near) // 2], [(fit(q), v)] + alt
+                    rest = [w for t2, q2 in qs if t2 in PART and t2 != t for x, w in q2.items() if abs(day(x) - k) <= 10 and w]
+                    both = [w for _, w in alt[1:] if any(abs(v + r - w) <= w * 0.01 for r in rest)]
+                    if both:      # 제품 + 서비스 = 총매출이면 한쪽만 든 것이 확실하다
+                        v = both[0]
+                    elif all(f is not None for f, _ in alt) and max(f for f, _ in alt) > 0.005:      # 겹치는 분기가 있으면 그 분기에 본 태그와 더 같은 쪽
+                        v = min(alt, key=lambda z: z[0])[1]
+                    else:
+                        v = min(alt, key=lambda z: max(z[1] / m, m / z[1]))[1]
+            out[e] = v
+            have.add(k)
+    return out
+
+
 def us_outlier(rev, d, tags):
     """이웃 분기와 자릿수가 다른 매출 — **같은 태그** 안의 다른 공시 조합(다른 보고서의 3개월치, 연간 − 9개월)이 이웃과 맞으면 그것으로.
     맞는 조합이 없으면 실제 급변(코로나 등)으로 보고 그대로 두되, 3개월치로 공시된 적이 없는 값이면 뺀다. → {분기 끝: (연간 제출일, 9개월 제출일)}"""
@@ -647,7 +701,12 @@ def us_fund(t, cik):
                 g.setdefault(tag, {"units": {}})["units"].setdefault(un, []).extend(l)
     Q = lambda tag: us_quarters(US.facts_of(d, tag))
     ni = US.merge(["NetIncomeLoss", "ProfitLoss", "NetIncomeLossAvailableToCommonStockholdersBasic"], d)
-    rev = US.merge(US.REV_TAGS, d)
+    rev = us_rev(d, t)
+    if t in FEE:                       # 순영업수익 = 회사가 적은 값, 없는 분기는 순이자이익 + 비이자이익
+        x, y = Q("InterestIncomeExpenseNet"), Q("NoninterestIncome")
+        rev = {**{e: x[e] + y[e] for e in x if e in y}, **US.merge(BANK_REV, d)} or rev
+    elif t in RENT:
+        rev = US.merge(["RealEstateRevenueNet", "OperatingLeaseLeaseIncome"], d) or rev
     late = lambda r: not r or (ni and (date.fromisoformat(max(ni)) - date.fromisoformat(max(r))).days > 60)
     if late(rev):                      # 매출 태그가 끊긴 회사(은행·전력·리츠) — 은행은 순영업수익, 없으면 순이자이익 + 비이자이익
         b = US.merge(BANK_REV, d)

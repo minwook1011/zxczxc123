@@ -390,6 +390,10 @@ def thin(R, n, qs, got, add, own, fresh, past):
 ADDT = load(ADD, {}) or {}
 
 
+TOTAL = {"APLD", "BH", "CREX", "EQPT", "FDS", "IREN", "IRM", "MSGE", "RJET", "SRE", "TLN", "UNP", "VICR", "VNOM", "WULF",
+         "AXP", "CPT", "HBAN", "IBKR", "MTB", "NTRS"}      # build_q10.TOTAL·FEE·RENT 와 같게 — 총매출과 고객 계약 매출이 다른 회사
+
+
 def axis_tables(tk, tb, xq, dic, qs=None, axes=AX):
     """축별 표·그래프"""
     T, C = {}, []
@@ -499,19 +503,24 @@ def axis_tables(tk, tb, xq, dic, qs=None, axes=AX):
                 end = max((r["x"] for r in tb_rows if r.get("r0") is not None), default="")
                 stale = unit == "q" and qs and end and (lambda n: n(max(qs)) - n(end))(lambda x: int(x[:2]) * 4 + int(x[3])) >= 4
                 off, chk = set(), 0      # 전사 매출과 합이 2% 넘게 다른 분기
+                part = {xq(e)[0]: amt(v) for e, v in quarters(tot, tot).items()} if tk in TOTAL and unit == "q" else {}      # 제품 표가 「고객 계약 매출」까지만 나누는 회사는 그 합과 맞으면 된다
+                deal = 0
                 if unit == "q" and ok and not cut:
                     for r in tb_rows:
                         vs, S0 = [r.get(f"r{i}") for i in range(len(g))], (qs or {}).get(r["x"])
                         if S0 and all(v is not None for v in vs):
                             chk += 1
                             if not fits(sum(vs), S0, 0.02):
-                                off.add(r["x"])
+                                if part.get(r["x"]) and fits(sum(vs), part[r["x"]], 0.02):
+                                    deal += 1
+                                else:
+                                    off.add(r["x"])
                 tie = not (off and len(off) > chk * 0.3)
                 rec = [r["x"] for r in tb_rows if all(r.get(f"r{i}") is not None for i in range(len(g)))][-12:]      # 옛 분기만 안 맞으면 맞는 분기로 비중을 그린다
                 tie2 = tie or (len(rec) >= 3 and sum(x in off for x in rec) <= len(rec) * 0.3)
                 U = "(분기)" if unit == "q" else "(연간)"
                 nm = name if gi == 0 else name + "(다른 구분)" if gi < now or all(rows[k].get(last) for k in g) else name + "(옛 구분)"
-                src = (o.get("src") or "분기·연간 보고서의 " + name + " 주석") + (" · 4분기 = 연간 − 9개월" if unit == "q" else " · 회계연도") + ("" if ok and tie else " · 줄끼리 겹치거나 빠진 줄이 있어 전사 매출과 다름") + (" · 일부 분기는 전사 매출과 합이 다름" if off and tie else "") + (" · 큰 순서 8개" if cut else "") + (f" · {end} 뒤 분기는 공시에 이 구분이 없음" if stale else "")
+                src = (o.get("src") or "분기·연간 보고서의 " + name + " 주석") + (" · 4분기 = 연간 − 9개월" if unit == "q" else " · 회계연도") + (" · 고객 계약 매출 안에서 나눈 것(전사 매출에는 다른 수입이 더 있음)" if deal else "") + ("" if ok and tie else " · 줄끼리 겹치거나 빠진 줄이 있어 전사 매출과 다름") + (" · 일부 분기는 전사 매출과 합이 다름" if off and tie else "") + (" · 큰 순서 8개" if cut else "") + (f" · {end} 뒤 분기는 공시에 이 구분이 없음" if stale else "")
                 L = lambda p, u: [{"k": f"{p}{i}", "l": lab[f"r{i}"], "u": u, "c": i} for i in range(len(g)) if sum(r.get(f"{p}{i}") is not None for r in tb_rows) >= (3 if unit == "q" else 2) or p in "rs" and g[i] in fresh and (tb_rows[-1].get(f"r{i}") or 0) >= 0.05 * sum(tb_rows[-1].get(f"r{j}") or 0 for j in range(len(g)))]
                 a = L("r", "억달러")
                 if not a:
@@ -809,15 +818,14 @@ def fine(q10, f):
 
 def one(tk, meta, dic):
     TICK[0] = tk
-    if tk in OTHER:
-        return None
-    f = load(os.path.join(KEEP, tk + ".json.gz"))
+    alien = tk in OTHER      # SEC 자료가 다른 회사 것 — 회사가 직접 낸 자료(us_kd_foreign.json·us_ir)만 쓴다
+    f = None if alien else load(os.path.join(KEEP, tk + ".json.gz"))
     if f and tk in START:
         f["a"] = [r for r in f["a"] if r["end"] >= START[tk]]
     fr = FRN.get(tk)
     if fr:
         f = dict(f or {"a": []}, cur=fr["cur"], q=foreign_q(fr, (f or {}).get("q") or ()))
-    q10 = fine(load(os.path.join(DUS, "q10", tk + ".json"), {}) or {}, f)
+    q10 = {} if alien else fine(load(os.path.join(DUS, "q10", tk + ".json"), {}) or {}, f)
     if f and f.get("q") and q10.get("q"):      # SEC 숫자 창구에 늦는 최신 분기 — 실적 발표문 손익표 값(us_kd_kpi.py late, 1년 전 칸으로 확인한 것)
         for x, r in sorted((LATE.get(tk) or {}).items()):
             if x > f["q"][-1]["x"]:
@@ -829,8 +837,8 @@ def one(tk, meta, dic):
     if not q10.get("q") and any(r.get("sales") for r in (f or {}).get("q", [])):
         q10 = {"q": [{"p": r["x"], "e": r["e"], **{a: amt(r.get(b)) for a, b in (("s", "sales"), ("g", "gp"), ("sg", "sga"), ("o", "op"), ("n", "net"))}} for r in f["q"]]}
     FX[0] = tk in FIX or tk in ADDT
-    tb = tables(tk, cur)
-    if not f and not tb:
+    tb = {} if alien else tables(tk, cur)
+    if not f and not tb and not us_ir.load(tk):      # 바탕 자료가 없어도 회사 IR 자료가 있으면 그것만으로 만든다
         return None
     for o in tb.values() if fr else ():      # 분기 표는 아래 foreign_kd 가 만든다. 연간 줄 이름만 바로잡는다
         for k in ("rev", "op"):
@@ -998,7 +1006,7 @@ def one(tk, meta, dic):
     add("재무", "자기자본", "equity", [B("equity", "자기자본")])
     add("주주환원", "자사주 매입·배당", "bb", [B("bb", "자사주 매입"), B("div", "배당")])
     add("주주환원", "연간 자사주 매입·배당", "bb", [B("bb", "자사주 매입"), B("div", "배당")], d="y")
-    kp = load(os.path.join(KPI, tk + ".json"))
+    kp = None if alien else load(os.path.join(KPI, tk + ".json"))
     if kp:
         T.update(kp["tables"])
         C = [c for c in kp["charts"] if not same(kp["tables"]["kpi"], c, T, C)] + C
@@ -1024,7 +1032,8 @@ def one(tk, meta, dic):
     lq = (q or [{}])[-1].get("x") or max((r["x"] for t in T.values() for r in t if "Q" in r["x"]), default="")
     fm = int(fye[-1][5:7]) if fye else None
     doc = {"c": tk, "m": "us", "n": meta.get("name") or tk, "asof": datetime.now(KST).strftime("%Y-%m-%d"), "latest": lq or "연간", "unit": "금액 억달러",
-            "annual_src": "연간 보고서(SEC)" + (f" · {int(xq(fye[-1])[2][5:7])}월 결산" if fye else ""), "tables": T, "charts": C}
+            "annual_src": ("회사 발표 자료" if alien else "연간 보고서(SEC)") + (f" · {int(xq(fye[-1])[2][5:7])}월 결산" if fye else ""), "tables": T, "charts": C}
+    doc = plus0(doc)
     if cur != "USD":
         doc = json.loads(json.dumps(doc, ensure_ascii=False).replace("억달러", CUR.get(cur, "억" + cur)))
     return doc
@@ -1034,7 +1043,8 @@ LESS = {"판관비율", "매출채권", "자기자본", "자기자본(연말)", 
 
 
 def same(K, c, T, C):
-    """발표 자료에서 뽑은 금액 줄이 부문·제품 매출이나 손익에 이미 있나 — 겹치는 최근 분기가 전부 1.2% 안이면 같은 줄"""
+    """발표 자료에서 뽑은 금액 줄이 부문·제품 매출이나 손익에 이미 있나 — 겹치는 최근 분기가 전부 1.2% 안이면 같은 줄.
+    그 줄이 먼저 끊겨서 최근 두 분기 이상을 발표 자료만 갖고 있으면 지우지 않는다(LSF, 2026-12-28)"""
     b = (c.get("bars") or [{}])[0]
     if b.get("u") != "억달러":
         return False
@@ -1045,9 +1055,18 @@ def same(K, c, T, C):
         for z in (o.get("bars") or []) + (o.get("lines") or []):
             w = {r["x"]: r.get(z["k"]) for r in T[o["d"]] if "Q" in r["x"]}
             q = sorted(x for x in v if w.get(x))[-6:]
-            if len(q) >= 4 and all(abs(v[x] - w[x]) <= abs(w[x]) * 0.012 + 0.006 for x in q):
+            if len(q) >= 4 and sum(x > q[-1] for x in v) < 2 and all(abs(v[x] - w[x]) <= abs(w[x]) * 0.012 + 0.006 for x in q):
                 return True
     return False
+
+
+def plus0(o):
+    """-0.0 → 0.0 (아주 작은 음수를 반올림하면 생긴다)"""
+    if isinstance(o, dict):
+        return {k: plus0(v) for k, v in o.items()}
+    if isinstance(o, list):
+        return [plus0(v) for v in o]
+    return 0.0 if isinstance(o, float) and o == 0 else o
 
 
 def work(a):
@@ -1086,7 +1105,7 @@ def main(codes):
             none.append(tk)
             continue
         old = load(p)
-        if old and {k: v for k, v in old.items() if k != "asof"} == {k: v for k, v in d.items() if k != "asof"}:
+        if old and repr({k: v for k, v in old.items() if k != "asof"}) == repr({k: v for k, v in d.items() if k != "asof"}):      # repr — -0.0 과 0.0 도 다르게 본다
             d = old
         else:
             json.dump(d, open(p, "w", encoding="utf-8", newline="\n"), ensure_ascii=False, separators=(",", ":"))
