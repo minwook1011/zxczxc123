@@ -25,6 +25,9 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from us_alias import ADR, sym as ysym  # noqa: E402  (ASM = ASM인터내셔널, 아비노 아님)
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "docs", "data", "us")
 SHARES = os.path.join(ROOT, "tools", "us_shares.json")
@@ -64,10 +67,6 @@ def load(p, d):
         return json.load(open(p, encoding="utf-8"))
     except Exception:
         return d
-
-
-def ysym(t):
-    return t.replace(".", "-")
 
 
 def chart(t, rng="1y"):
@@ -185,7 +184,7 @@ def tv_dates():
     et = timezone(timedelta(hours=-5))
     tm = {-1: "pre", 1: "after"}
     body = {"columns": ["earnings_release_date", "earnings_release_time", "earnings_release_next_date", "earnings_release_next_time",
-                        "earnings_per_share_forecast_next_fq"], "range": [0, 9000], "markets": ["america"],
+                        "earnings_per_share_forecast_next_fq", "market_cap_basic", "price_earnings_ttm"], "range": [0, 9000], "markets": ["america"],
             "sort": {"sortBy": "market_cap_basic", "sortOrder": "desc"}}
     try:
         r = urllib.request.Request("https://scanner.tradingview.com/america/scan", data=json.dumps(body).encode(),
@@ -200,14 +199,19 @@ def tv_dates():
         t = x["s"].split(":")[1]
         if t in out:
             continue
-        a, at, b, bt, eps = x["d"]
-        o = {}
+        a, at, b, bt, eps, mc, pe = x["d"]
+        o = {"mc": mc, "pe": pe} if t in ADR.values() else {}
         if a:
             o["last"] = {"date": day(a), "time": tm.get(at, "na")}
         if b:
             o["next"] = {"date": day(b), "time": tm.get(bt, "na"), "src": "tradingview",
                          "eps_fc": None if eps is None else f"${eps:.2f}" if eps >= 0 else f"(${-eps:.2f})"}
         out[t] = o
+    for t, y in ADR.items():      # 같은 티커의 다른 회사 것을 버리고 예탁증권 줄로
+        out[t] = out.get(y) or {}
+        for k in ("last", "next"):
+            if k in out[t]:
+                out[t][k]["time"] = "na"      # 본국(네덜란드) 시각이라 장 전·후로 볼 수 없다. 다음 발표일은 예상일로 표시된다
     return out
 
 
@@ -220,6 +224,8 @@ def fresh_dates(D, src, ec, univ, now):
     out = {}
     for t in univ:
         e, v, c = dict(D.get(t) or {}), tv.get(t) or tv.get(t.replace("-", ".")) or {}, ec.get(t) or {}
+        if t in ADR:                   # 100억 발표일도 티커로 받은 다른 회사 것
+            e, c = {k: x for k, x in e.items() if k not in ("last", "next", "yahoo")}, {}
         cd = c.get("next_earnings_date") or ""
         nx = v.get("next") or {}
         nx = nx if nx.get("date", "") >= today else {}
@@ -298,6 +304,9 @@ def main():
         if s:
             mc = s["mcap"] * 10 * m["price"] / s["price"] if s.get("price") else (s.get("mcap") or 0) * 10   # 100억 ta 는 10억달러 → 억달러
             nm, en, sec, about, per = s.get("name"), s.get("en"), s.get("sector"), s.get("about"), s.get("per")
+            if t in ADR:                       # 100억 주가·PER 은 다른 회사 것이라 비율을 쓰지 않는다
+                v = tv.get(t) or {}
+                mc, per = v["mc"] / 1e8 if v.get("mc") else (s.get("mcap") or 0) * 10, round(v["pe"], 1) if v.get("pe") else None
             if not re.search("[가-힣]", nm or "") and ko.get(t):   # 100억 이름이 영문이면 한국어 사전
                 nm = ko[t]
         else:
@@ -362,6 +371,8 @@ def calendar(rows, bars, D, ec, ko, univ, now, src, tv, src_at):
 
     for d, lst in old.items():           # 지난 날짜는 이어받음
         for o in lst:
+            if o["t"] in ADR and d not in [(D.get(o["t"], {}).get(k) or {}).get("date") for k in ("last", "next")]:
+                continue                 # 전에 다른 회사 발표일로 적어 둔 것
             days.setdefault(d, []).append(dict(o))
     today = now.strftime("%Y-%m-%d")
     for d in list(days):   # 멈춘 원본이 남긴 예정일(원본 시각 뒤 ~ 어제) 가운데 실제 발표일과 다른 것
@@ -386,7 +397,7 @@ def calendar(rows, bars, D, ec, ko, univ, now, src, tv, src_at):
                 rx, rxd = reaction(bars[o["t"]], d, o["tm"])
                 if rx is not None:
                     o["rx"], o["rxd"] = rx, rxd
-                s = surprise((ec.get(o["t"]) or {}).get("eps_history"), d)
+                s = surprise(None if o["t"] in ADR else (ec.get(o["t"]) or {}).get("eps_history"), d)
                 if s:
                     o.update(s)
             r = R.get(o["t"])

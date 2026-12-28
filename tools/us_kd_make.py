@@ -390,7 +390,7 @@ def thin(R, n, qs, got, add, own, fresh, past):
 ADDT = load(ADD, {}) or {}
 
 
-TOTAL = {"APLD", "BH", "CREX", "EQPT", "FDS", "IREN", "IRM", "MSGE", "RJET", "SRE", "TLN", "UNP", "VICR", "VNOM", "WULF",
+TOTAL = {"APLD", "BH", "CREX", "EQPT", "FDS", "IREN", "IRM", "MSGE", "RITM", "RJET", "SRE", "TLN", "UNP", "VICR", "VNOM", "WULF",
          "AXP", "CPT", "HBAN", "IBKR", "MTB", "NTRS"}      # build_q10.TOTAL·FEE·RENT 와 같게 — 총매출과 고객 계약 매출이 다른 회사
 
 
@@ -910,6 +910,12 @@ def one(tk, meta, dic):
                     del r[k]
     Ya = (f or {}).get("a", [])[-10:]
     ysales = {xq(r["end"])[1]: amt(r.get("sales")) for r in Ya}
+    if tk in TOTAL:      # 연간 매출도 고객 계약 매출만일 수 있다 — 같은 달에 끝나는 분기 넷의 합(총매출)과 다르면 그 합으로
+        for r in Ya:
+            x = xq(r["end"])
+            e4 = [z for z in q10.get("q", []) if z["e"] <= x[2]][-4:]
+            if len(e4) == 4 and e4[-1]["e"] == x[2] and all(z.get("s") for z in e4) and ysales[x[1]] and abs(sum(z["s"] for z in e4) / ysales[x[1]] - 1) > 0.04:
+                ysales[x[1]] = amt(sum(z["s"] for z in e4) * 1e8)
     y = fin_rows(Ya, lambda r: {"x": xq(r["end"])[1], "e": xq(r["end"])[2]}, lambda x: ysales.get(x))
     # 연간 재무제표 — 분기 넷의 합(q10)과 1% 안에서 맞는 해가 2개 이상이고 어긋난 해가 없을 때만
     a, bad, good = [], 0, 0

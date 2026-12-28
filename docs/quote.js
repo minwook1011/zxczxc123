@@ -9,7 +9,7 @@
   "use strict";
   var MK = {
     jp: { u: "japan", ex: ["TSE", "NAG", "SAPSE", "FSE"], dl: "20분 지연", n: "일본" },
-    us: { u: "america", ex: ["NASDAQ", "NYSE", "AMEX", "CBOE"], dl: "15분 지연", n: "미국" }
+    us: { u: "america", ex: ["NASDAQ", "NYSE", "AMEX", "CBOE", "OTC"], dl: "15분 지연", n: "미국" }
   };
   var COL = ["name", "close", "change", "open", "high", "low", "volume", "time", "exchange"];
   var ST = { jp: { q: {}, at: 0, ask: {} }, us: { q: {}, at: 0, ask: {} } };
@@ -23,7 +23,8 @@
     var now = new Date(), t = new Date(now.getTime() + (m === "jp" ? 9 : usDst(now) ? -4 : -5) * 3600e3), k = t.getUTCHours() * 60 + t.getUTCMinutes(), w = t.getUTCDay();
     return w >= 1 && w <= 5 && (m === "jp" ? k >= 540 && k < 955 : k >= 570 && k < 980);
   }
-  function key(c) { return String(c).replace("-", "."); }
+  var ALT = { ASM: "ASMIY" };   // 미국 거래소의 같은 티커가 다른 회사(아비노 실버)인 곳 — ASM인터내셔널은 장외 예탁증권으로(tools/us_alias.py 와 같은 표)
+  function key(c) { return ALT[c] || String(c).replace("-", "."); }
   /* codes 의 시세 → 받은 뒤 true. 장중 55초, 장 밖 10분 안에는 다시 받지 않는다 */
   function load(m, codes) {
     var M = MK[m], s = ST[m]; if (!M) return Promise.resolve(false);
@@ -37,6 +38,7 @@
       .then(function (j) {
         (j.data || []).forEach(function (x) {
           var d = x.d || [], o = s.q[d[0]]; if (!(d[1] > 0) || !d[7]) return;
+          if (d[8] === "OTC" && d[0] !== "ASMIY") return;
           if (o && o.ex === M.ex[0] && d[8] !== M.ex[0]) return;   // 같은 코드가 두 거래소에 있으면 도쿄 것
           s.q[d[0]] = { p: d[1], ch: d[2], o: d[3], h: d[4], l: d[5], v: d[6], d: new Date(d[7] * 1000).toISOString().slice(0, 10), ex: d[8] };
         });

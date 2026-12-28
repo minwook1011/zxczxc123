@@ -587,7 +587,7 @@ PART = ("SalesRevenueGoodsNet", "SalesRevenueServicesNet")      # 총매출이 �
 
 # 「고객 계약 매출」 태그가 총매출의 일부뿐인 회사(같은 보고서의 총매출 Revenues 가 5% 넘게 큼) — 총매출 태그를 본으로.
 # 유니언퍼시픽은 화물 매출만, 아이언마운틴은 서비스 매출만, 인터랙티브브로커스는 수수료만 들어 있었고 팩트셋은 단위가 틀린 태그였다(2026-12-28 SEC 원자료로 확인)
-TOTAL = {"APLD", "BH", "CREX", "EQPT", "FDS", "IREN", "IRM", "MSGE", "RJET", "SRE", "TLN", "UNP", "VICR", "VNOM", "WULF"}
+TOTAL = {"APLD", "BH", "CREX", "EQPT", "FDS", "IREN", "IRM", "MSGE", "RITM", "RJET", "SRE", "TLN", "UNP", "VICR", "VNOM", "WULF"}
 
 
 # 「고객 계약 매출」이 수수료·관리비뿐인 금융회사와 임대 리츠 — 순이익이 매출보다 크게 나오던 곳(2026-12-28). FEE 는 순영업수익, RENT 는 임대 매출을 쓴다
@@ -637,6 +637,85 @@ def us_rev(d, tk=""):
             out[e] = v
             have.add(k)
     return out
+
+
+OPBASE = {"APLD", "HON", "RTX"}      # 영업이익도 매출과 같은 보고서 기준인지 보는 회사 — 사업을 떼어 낸 뒤 매출만 새 기준이던 곳
+# 매출원가 태그에 원가의 일부만 적던 때(이 달까지) — 센틴은 의료비를 뺀 서비스 원가만, 아이큐비아는 대신 낸 비용(매출에는 들어 있음)을 뺀 원가만
+PARTCOST = {"CNC": "2021-12", "IQV": "2018-12"}
+# 매출총이익 태그가 총매출이 아닌 일부 사업 것이라 비우는 회사와 첫 달 — 비글라리는 식당 원가만, 테라울프는 원가를 빼도 공시 매출총이익과 안 맞음
+NOGROSS = {"BH": "0", "WULF": "2024-07"}
+
+
+# 한 분기만 어긋난 곳 — 원문 값을 하나씩 확인해 적음(억달러, None = 비움)
+#   필립모리스 16.4Q 매출은 소비세를 포함한 값 → 매출원가 24.99 + 매출총이익 44.72 = 소비세를 뺀 순매출. 크레인 22.4Q 는 옛 기준 9개월(15.49)에서
+#   사업을 떼어 낸 새 기준 연간(17.77)을 뺀 값 → 2023년 연간 보고서의 옛 기준 연간 20.35 − 15.49, 원가 13.21 − 10.11
+#   L3해리스 25.4Q 원가는 연간 값 · 스타벅스 19.3Q 는 원가 정의가 바뀜 · 시보 16.4Q 는 합병 전후 기준이 섞임 · 코드에너지 25.1Q 는 원가 일부만
+ONEOFF = {("PM", "16.4Q"): {"s": 69.7}, ("CR", "22.4Q"): {"s": 4.86, "g": 1.75},
+          ("LHX", "25.4Q"): {"g": None}, ("SBUX", "19.3Q"): {"g": None}, ("CBOE", "16.4Q"): {"g": None}, ("CHRD", "25.1Q"): {"g": None}}
+
+
+def us_cost(d, ends):
+    """매출원가. 총원가 태그가 없고 제품 원가와 서비스 원가를 따로 적은 분기는 둘을 더한다
+    — 핼리버튼은 제품 원가만 빠져 매출총이익률이 77~81% 로 나왔음(2026-12-28)"""
+    import build_us_sc as US
+    q = {t: {e: v for e, v in US.snap(us_quarters(US.facts_of(d, t)), ends).items() if v > 0} for t in US.COST_TAGS}
+    out = US.snap(US.merge(US.COST_TAGS, d), ends)
+    (a, b, g, s) = (q[t] for t in US.COST_TAGS)
+    for e in ends:
+        if e in g and e in s and e not in a and e not in b and abs(g[e] - s[e]) > g[e] * 0.001:      # 같은 값이면 한 원가를 두 태그로 적은 것
+            out[e] = g[e] + s[e]
+        elif e in out and out[e] <= 0:
+            v = [x[e] for x in (a, b, g, s) if e in x]
+            out.pop(e)
+            if v:
+                out[e] = v[0]
+    return out
+
+
+def us_cand(F, e):
+    """분기 끝 e 의 값 후보 [(값, (보고서들, 기간들))] — 3개월치, 그리고 연간·누계에서 앞 누계를 뺀 것"""
+    D, o = date.fromisoformat, []
+    for a, b, v, fl in F:
+        if abs((D(b) - D(e)).days) > 10:
+            continue
+        n = (D(b) - D(a)).days
+        if 80 <= n <= 100:
+            o.append((v, ((fl,), (n,))))
+        elif n > 150:
+            o += [(v - v2, ((fl, f2), (n, (D(b2) - D(a2)).days))) for a2, b2, v2, f2 in F if a2 == a and 80 <= (D(b) - D(b2)).days <= 102]
+    return o
+
+
+def us_basis(d, rev, out, gross):
+    """매출과 이익이 **같은 보고서 기준**인지 — 사업을 판 회사는 옛 분기 매출이 새 기준으로 다시 실리는데 원가·이익은 옛 기준만 남아
+    엑스피오 24% · 하니웰 66% 같은 이익률이 나왔다(2026-12-28). 이익이 실린 보고서의 매출이 지금 매출과 3% 넘게 다르면,
+    지금 매출이 실린 보고서의 이익으로 바꾸고 없으면 비운다"""
+    import build_us_sc as US
+    R = [f for t in dict.fromkeys(US.REV_TAGS + US.BANK_TAGS) for f in US.facts_of(d, t)]
+    G = [US.facts_of(d, "GrossProfit" if gross else "OperatingIncomeLoss")]
+    C = [US.facts_of(d, t) for t in US.COST_TAGS] if gross else []
+    pct = sorted(v / rev[e] for e, v in out.items() if rev.get(e))
+    mid = pct[len(pct) // 2] if pct else 0
+    for e in list(out):
+        S, rc = rev.get(e), us_cand(R, e)
+        ok, al = {b for v, b in rc if S and abs(v - S) <= abs(S) * 0.006}, {}
+        for v, b in rc:
+            al.setdefault(b, []).append(v)
+        if not ok:
+            continue
+        c = [(v, b) for F in G for v, b in us_cand(F, e)]
+        full = c + [(S - v, b) for F in C[:2] + (C[2:] if C and not (C[2] and C[3]) else []) for v, b in us_cand(F, e)]
+        c = full + [(S - v, b) for F in C[2:] for v, b in us_cand(F, e)]
+        hit = [b for v, b in c if abs(v - out[e]) <= max(abs(out[e]) * 0.006, 6e4)]
+        if not hit or any(b in ok or b not in al for b in hit) or min(abs(v / S - 1) for b in hit for v in al[b]) <= 0.03:
+            continue
+        good = [(max(b[0]), v) for v, b in full if b in ok]      # 가장 나중 보고서, 그 안에서는 평소 이익률에 가까운 쪽
+        v = max(good, key=lambda x: (x[0], -abs(x[1] / S - mid)))[1] if good else None
+        log(f"us {'매출총이익' if gross else '영업이익'} 기준 다름: {e} {out[e] / 1e6:.0f} → {'빈칸' if v is None else f'{v / 1e6:.0f}'}")
+        if v is None:
+            del out[e]
+        else:
+            out[e] = v
 
 
 def us_outlier(rev, d, tags):
@@ -738,7 +817,7 @@ def us_fund(t, cik):
     ni = US.snap(ni, ends)
     gp = US.snap(Q("GrossProfit"), ends)
     if len(gp) < len(ends):            # 매출총이익 줄이 없는 분기 — 매출 − 매출원가(둘 다 공시값). 겹치는 분기가 맞을 때만 섞음
-        cost = US.snap(US.merge(US.COST_TAGS, d), ends)
+        cost = us_cost(d, ends)
         both = [e for e in gp if e in cost]
         if len(gp) < len(ends) // 2 or (both and all(abs(rev[e] - cost[e] - gp[e]) <= abs(rev[e]) * 0.005 for e in both)):
             for e in ends:
@@ -764,6 +843,11 @@ def us_fund(t, cik):
                 if y and m:
                     out[e] = y[0] - m[0]
                     break
+    us_basis(d, rev, gp, True)
+    if t in OPBASE:
+        us_basis(d, rev, op, False)
+    for e in [e for e in gp if e[:7] <= PARTCOST.get(t, "") or e[:7] >= NOGROSS.get(t, "9")]:
+        del gp[e]
     rows, last, lab = [], us_ends(ends), US.labels(ends)   # 분기 이름은 fs.json 과 같은 방식(2026-12-22)
     for e in ends:
         if rev[e] is None or rev[e] <= 0:
@@ -773,6 +857,7 @@ def us_fund(t, cik):
             v["g"] = None
         if v["sg"] is not None and v["sg"] < 0:
             v["sg"] = None
+        v.update(ONEOFF.get((t, US.fs_p(lab[e])), {}))
         rows.append({"p": US.fs_p(lab[e]), "e": last[e], **{k: x + 0.0 if x is not None else None for k, x in v.items()}})
     return rows, ob
 
@@ -795,6 +880,7 @@ def us_one(a):
 
 def us(codes, mode=""):
     import build_us_sc as US
+    from us_alias import NO_SEC
     tg = [c for c in load(os.path.join(DATA, "us", "sc", "fs.json"), {}) if not c.startswith("_")]
     cik = {t: o["cik"] for t, o in ((load(os.path.join(DATA, "us", "scr.json"), {}) or {}).get("items", {})).items() if o.get("cik")}
     if any(t not in cik for t in codes or tg):
@@ -804,7 +890,7 @@ def us(codes, mode=""):
             if c:
                 cik[t] = c
     todo = codes or [t for t in tg if mode == "all" or not os.path.exists(path("us", t))]
-    return run("us", us_one, [(t, cik[t]) for t in todo if t in cik], ThreadPoolExecutor(3))
+    return run("us", us_one, [(t, cik[t]) for t in todo if t in cik and t not in NO_SEC], ThreadPoolExecutor(3))
 
 
 # ==================== 한국 ====================

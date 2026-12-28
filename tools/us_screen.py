@@ -25,6 +25,9 @@ import time
 import urllib.request
 from datetime import datetime, timedelta, timezone
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from us_alias import NO_SEC  # noqa: E402
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "docs", "data", "us", "scr.json")
 SIC_CACHE = os.path.join(ROOT, "tools", "us_sic.json")
@@ -246,6 +249,8 @@ def main():
         sys.exit("SEC 종목 목록을 못 받음 — 아무것도 안 바꿈")
     uni = {}
     for cik, name, tk, ex in tick["data"]:
+        if tk in NO_SEC:      # 사이트의 같은 티커는 다른 회사(us_alias.py)
+            continue
         if ex not in ("Nasdaq", "NYSE") or not tk or re.search(r"[-.^/]", tk):
             continue
         if cik not in uni or len(tk) < len(uni[cik][0]):   # 같은 회사 여러 종목이면 짧은(보통) 티커
