@@ -1,76 +1,8 @@
 {
-"updated": "2026-12-28T13:42+09:00",
+"updated": "2026-12-28T14:20+09:00",
 "n": 1667,
-"late": 60,
+"late": 58,
 "items": [
-{
-"key": "m:jraia_pac.json",
-"type": "공용",
-"own": true,
-"n": "업무용 에어컨 국내 출하",
-"cos": [
-"4192"
-],
-"file": "docs/data/jp/lead/macro/jraia_pac.json",
-"src": "一般社団法人日本冷凍空調工業会 自主統計「業務用エアコン（パッケージエアコン）国内出荷実績」",
-"url": "https://www.jraia.or.jp/statistic/detail.html?ca=1&ca2=3",
-"rule": "日本冷凍空調工業会 · next 사이트 재개 후",
-"slot": 14,
-"at": "14:00",
-"pub": "jraia",
-"rel": "2026-11-27",
-"want": "2026-10",
-"last": "2026-06",
-"next": "2026-12-28",
-"late": true,
-"days": 31
-},
-{
-"key": "i:9699:x1",
-"type": "원장",
-"own": true,
-"n": "대형 50개사 미착공 공사 잔고(일본 건설)",
-"cos": [
-"9699"
-],
-"file": "docs/data/jp/lead/9699.json",
-"item": "x1",
-"src": "国土交通省 建設工事受注動態統計 大手50社(手持ち工事高)",
-"url": "",
-"rule": "国交省 建築着工·建設工事受注(大手50社) — 다음 달 말 14:00",
-"slot": 14,
-"at": "14:00",
-"pub": "chakko",
-"rel": "2026-11-30",
-"want": "2026-10",
-"last": "2026-09",
-"next": "2026-12-28",
-"late": true,
-"days": 28
-},
-{
-"key": "i:9699:x0",
-"type": "원장",
-"own": true,
-"n": "대형 50개사 시공액(일본 건설)",
-"cos": [
-"9699"
-],
-"file": "docs/data/jp/lead/9699.json",
-"item": "x0",
-"src": "国土交通省 建設工事受注動態統計 大手50社 時系列(e-Stat 0003126275 施工高)",
-"url": "",
-"rule": "国交省 建築着工·建設工事受注(大手50社) — 다음 달 말 14:00",
-"slot": 14,
-"at": "14:00",
-"pub": "chakko",
-"rel": "2026-11-30",
-"want": "2026-10",
-"last": "2026-09",
-"next": "2026-12-28",
-"late": true,
-"days": 28
-},
 {
 "key": "i:7803:r1",
 "type": "원장",
@@ -1040,75 +972,6 @@
 "days": 3
 },
 {
-"key": "i:9045:r2",
-"type": "원장",
-"own": true,
-"n": "교토시 주요 호텔",
-"cos": [
-"9045"
-],
-"file": "docs/data/jp/lead/9045.json",
-"item": "r2",
-"src": "京都市観光協会 データ月報(ホテル統計) https://www.kyokanko.or.jp/report/hotelYYYYMM",
-"url": "",
-"rule": "京都市観光協会",
-"slot": 14,
-"at": "14:00",
-"pub": "kyoto",
-"rel": "2026-12-25",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-27",
-"late": true,
-"days": 3
-},
-{
-"key": "i:9045:r4",
-"type": "원장",
-"own": true,
-"n": "교토시 주요 호텔",
-"cos": [
-"9045"
-],
-"file": "docs/data/jp/lead/9045.json",
-"item": "r4",
-"src": "京都市観光協会 データ月報(ホテル統計) https://www.kyokanko.or.jp/report/hotelYYYYMM",
-"url": "",
-"rule": "京都市観光協会",
-"slot": 14,
-"at": "14:00",
-"pub": "kyoto",
-"rel": "2026-12-25",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-27",
-"late": true,
-"days": 3
-},
-{
-"key": "i:9045:r6",
-"type": "원장",
-"own": true,
-"n": "교토시 주요 호텔 숙박",
-"cos": [
-"9045"
-],
-"file": "docs/data/jp/lead/9045.json",
-"item": "r6",
-"src": "京都市観光協会 データ月報(ホテル統計) https://www.kyokanko.or.jp/report/hotelYYYYMM",
-"url": "",
-"rule": "京都市観光協会",
-"slot": 14,
-"at": "14:00",
-"pub": "kyoto",
-"rel": "2026-12-25",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-27",
-"late": true,
-"days": 3
-},
-{
 "key": "m:mlit_rail_kinki.json",
 "type": "공용",
 "own": true,
@@ -1178,6 +1041,29 @@
 "days": 0
 },
 {
+"key": "i:5038:x0",
+"type": "원장",
+"own": true,
+"n": "개호보험(요개호, 서비스 월 기준)",
+"cos": [
+"5038"
+],
+"file": "docs/data/jp/lead/5038.json",
+"item": "x0",
+"src": "厚労省 介護給付費等実態統計(年度 第55表·月報 第12表, 審査月−1 = 서비스 월)",
+"url": "",
+"rule": "厚労省 介護給付費等実態統計 — 심사월 3~4개월 뒤 월말, 시각 없음",
+"slot": 14,
+"at": "14:00",
+"pub": "kaigo",
+"rel": "2026-12-28",
+"want": "2026-09",
+"last": "2026-08",
+"next": "2027-01-29",
+"late": true,
+"days": 0
+},
+{
 "key": "m:meti_rubber_belt.json",
 "type": "공용",
 "own": true,
@@ -1196,6 +1082,52 @@
 "rel": "2026-12-28",
 "want": "2026-11",
 "last": "2026-10",
+"next": "2027-01-29",
+"late": true,
+"days": 0
+},
+{
+"key": "i:9699:x1",
+"type": "원장",
+"own": true,
+"n": "대형 50개사 미착공 공사 잔고(일본 건설)",
+"cos": [
+"9699"
+],
+"file": "docs/data/jp/lead/9699.json",
+"item": "x1",
+"src": "国土交通省 建設工事受注動態統計 大手50社(手持ち工事高)",
+"url": "",
+"rule": "国交省 建築着工·建設工事受注(大手50社) — 다음 달 말 14:00",
+"slot": 14,
+"at": "14:00",
+"pub": "chakko",
+"rel": "2026-12-28",
+"want": "2026-11",
+"last": "2026-09",
+"next": "2027-01-29",
+"late": true,
+"days": 0
+},
+{
+"key": "i:9699:x0",
+"type": "원장",
+"own": true,
+"n": "대형 50개사 시공액(일본 건설)",
+"cos": [
+"9699"
+],
+"file": "docs/data/jp/lead/9699.json",
+"item": "x0",
+"src": "国土交通省 建設工事受注動態統計 大手50社 時系列(e-Stat 0003126275 施工高)",
+"url": "",
+"rule": "国交省 建築着工·建設工事受注(大手50社) — 다음 달 말 14:00",
+"slot": 14,
+"at": "14:00",
+"pub": "chakko",
+"rel": "2026-12-28",
+"want": "2026-11",
+"last": "2026-09",
 "next": "2027-01-29",
 "late": true,
 "days": 0
@@ -1220,6 +1152,28 @@
 "want": "2026-11",
 "last": "2026-10",
 "next": "2027-01-29",
+"late": true,
+"days": 0
+},
+{
+"key": "m:jraia_pac.json",
+"type": "공용",
+"own": true,
+"n": "업무용 에어컨 국내 출하",
+"cos": [
+"4192"
+],
+"file": "docs/data/jp/lead/macro/jraia_pac.json",
+"src": "一般社団法人日本冷凍空調工業会 自主統計「業務用エアコン（パッケージエアコン）国内出荷実績」",
+"url": "https://www.jraia.or.jp/statistic/detail.html?ca=1&ca2=3",
+"rule": "日本冷凍空調工業会 · next 사이트 재개 후",
+"slot": 14,
+"at": "14:00",
+"pub": "jraia",
+"rel": "2026-12-28",
+"want": "2026-11",
+"last": "2026-06",
+"next": "2027-01-28",
 "late": true,
 "days": 0
 },
