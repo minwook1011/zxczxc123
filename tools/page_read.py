@@ -3,7 +3,9 @@
 """
 page_read.py — 회사 IR 자료실처럼 자바스크립트로 그려지는 페이지 읽기 (2026-12-28 사용자: 어사이드로 돌릴 수 있는 것은 돌리기)
 
-  python -X utf8 tools/page_read.py <주소> [<주소> …] [--pdf] [--find 말|말] [--max 3000]
+  python -X utf8 tools/page_read.py <주소> [<주소> …] [--pdf] [--find 말|말] [--article] [--max 3000]
+
+  --article 은 기사 본문만(메뉴·짧은 줄은 버린다). 구글 뉴스 링크도 열린다.
 
   1) 먼저 그냥 받는다(0.3초). 글이 있으면 거기서 끝. --pdf 는 PDF 링크가 있어야 읽힌 것으로 본다.
   2) 비어 있으면 어사이드(켜져 있을 때) → 안 되면 화면 없는 크롬으로 그려서 읽는다(한 쪽 15~50초).
@@ -177,6 +179,7 @@ def main():
     a.add_argument("urls", nargs="+")
     a.add_argument("--pdf", action="store_true")
     a.add_argument("--find", default="")
+    a.add_argument("--article", action="store_true")
     a.add_argument("--max", type=int, default=3000)
     o = a.parse_args()
     if any(not re.match(r"https?://", u) for u in o.urls):
@@ -197,6 +200,8 @@ def main():
                     break
         if not o.pdf:
             ls = r["t"].split("\n")
+            if o.article:
+                ls = [x.strip() for x in ls if len(x.strip()) >= 40]
             if pat:
                 hit = sorted({j for i, s in enumerate(ls) if pat.search(s) for j in range(max(0, i - 2), min(len(ls), i + 3))})
                 ls = [ls[j] for j in hit]
