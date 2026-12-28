@@ -138,6 +138,19 @@ def fill_mc(idx):
     json.dump(sh, open(SHARES, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 
 
+def put(path, text):
+    """파일 쓰기 — 다른 프로그램이 잠깐 잡고 있으면 다시(2026-12-28, 7201.json 하나 때문에 10시 회차가 통째로 멈춤)"""
+    for i in range(6):
+        try:
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(text)
+            return
+        except OSError:
+            if i == 5:
+                raise
+            time.sleep(2)
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     codes = sys.argv[1:] or targets()
@@ -159,7 +172,7 @@ def main():
             continue
         # 하루 한 줄(깃이 늘어난 줄만 차이로 저장하게) — [날짜, 시, 고, 저, 종, 거래량]
         rows = [json.dumps([b["d"][i], b["o"][i], b["h"][i], b["l"][i], b["c"][i], b["v"][i]]) for i in range(len(b["d"]))]
-        open(os.path.join(OUT, f"{code}.json"), "w", encoding="utf-8").write("[\n" + ",\n".join(rows) + "\n]\n")
+        put(os.path.join(OUT, f"{code}.json"), "[\n" + ",\n".join(rows) + "\n]\n")
         idx["items"][code] = judge(b)
         ok += 1
         time.sleep(0.3)

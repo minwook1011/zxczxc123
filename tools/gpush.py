@@ -18,8 +18,10 @@
 """
 import json
 import os
+import re
 import subprocess
 import sys
+import tempfile
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -148,6 +150,29 @@ def blocked():
     return bool(inc & set(names("diff", "HEAD", "--name-only", "--no-renames")))
 
 
+VER = re.compile(r"([\w./-]+\.(?:js|css))\?v=(\d+)")
+
+
+def ver_only(f):
+    """HTML 이 파일 버전 줄(app.js?v=192)에서만 부딪혔으면 합친 내용을 돌려준다. 아니면 None(사람이 봄).
+    양쪽이 다 올린 파일은 큰 수 + 1, 한쪽만 올렸으면 그 수 — 2026-12-28, 두 폴더가 각자 버전을 올려 한 시간 막혔던 일."""
+    raw = [subprocess.run(["git", "show", f":{i}:{f}"], cwd=ROOT, capture_output=True).stdout.decode("utf-8") for i in (1, 2, 3)]
+    if not all(raw):
+        return None
+    v = [{k: int(n) for k, n in VER.findall(t)} for t in raw]
+    def pick(m):
+        b, me, up = (d.get(m[1]) for d in v)
+        top = max(x for x in (b, me, up) if x is not None)
+        return f"{m[1]}?v={top + 1 if None not in (b, me, up) and me != b and up != b else top}"
+    with tempfile.TemporaryDirectory() as d:
+        ps = []
+        for i, t in enumerate(raw):
+            ps.append(os.path.join(d, str(i)))
+            open(ps[-1], "w", encoding="utf-8", newline="").write(VER.sub(pick, t))
+        r = subprocess.run(["git", "merge-file", "-p", ps[1], ps[0], ps[2]], cwd=ROOT, capture_output=True)
+    return r.stdout.decode("utf-8") if r.returncode == 0 and r.stdout else None
+
+
 def rebase():
     """받아 와 합친다. 2026-11-05부터 rebase 대신 merge — rebase 가 .git/rebase-merge 빈 폴더를 남기고
     샌드박스에서는 그 폴더를 못 지워 푸시가 몇 시간씩 막혔음(11/4·11/5). merge 는 .git 안에 폴더를 만들지 않는다."""
@@ -171,6 +196,7 @@ def rebase():
     #   JSON → 키별로 합침(2026-10-30)
     #   docs/data/ 안의 JSON 이 아닌 파일(매번 다시 만드는 데이터) → 받아 온 쪽
     #   한쪽이 지운 파일 → docs/data/ 안이면 받아 온 쪽(있으면 그 내용, 저쪽도 지웠으면 지움)
+    #   HTML 의 파일 버전 줄(?v=숫자)만 부딪힘 → 큰 수로 합침(2026-12-28)
     #   코드 등 그 밖 파일 → 지금처럼 멈춤(사람이 봄)
     stages = {}
     for line in git("ls-files", "-u", "-z").stdout.split("\0"):
@@ -181,12 +207,19 @@ def rebase():
         return f.startswith("docs/data/")
     def one_side(f):
         return not {"2", "3"} <= stages.get(f, set())
-    stop = [f for f in bad if not data(f) and (one_side(f) or not f.endswith(".json"))]
+    vers = {f: ver_only(f) for f in bad if f.endswith(".html") and not data(f) and not one_side(f)}
+    vers = {f: t for f, t in vers.items() if t}
+    stop = [f for f in bad if not data(f) and f not in vers and (one_side(f) or not f.endswith(".json"))]
     if not bad or stop:
         git("merge", "--abort", ok=True)
         print("멈춤: 합칠 수 없는 충돌 —", ", ".join(stop or bad) or ((r.stderr or "") + (r.stdout or "")).strip()[:200])
         return False
     for f in bad:   # merge 중에는 :2 = 내 쪽(HEAD), :3 = 받아 온 쪽
+        if f in vers:
+            open(os.path.join(ROOT, f), "w", encoding="utf-8", newline="").write(vers[f])
+            git("add", "--", f)
+            print("버전 줄 충돌 풀었음:", f)
+            continue
         if one_side(f) or not f.endswith(".json"):
             if "3" in stages.get(f, set()):
                 git("checkout", "--theirs", "--", f)
