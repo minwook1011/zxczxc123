@@ -34,7 +34,7 @@
       else if (t === "path") P = new Path2D(n.getAttribute("d") || "");
       else { g.beginPath(); for (var i = 0; i < n.points.numberOfItems; i++) { var q = n.points.getItem(i); g[i ? "lineTo" : "moveTo"](q.x, q.y); } if (t === "polygon") g.closePath(); }
       if (f) { g.globalAlpha = op * fo; P ? g.fill(P) : g.fill(); }
-      if (k) { g.globalAlpha = op * so; P ? g.stroke(P) : g.stroke(); }
+      if (k) { g.globalAlpha = op * so; if (P && s.vectorEffect === "non-scaling-stroke") { var M = new DOMMatrix([m.a, m.b, m.c, m.d, m.e - ox, m.f - oy]), Q = new Path2D(); Q.addPath(P, M); M = M.inverse(); g.transform(M.a, M.b, M.c, M.d, M.e, M.f); g.stroke(Q); } else P ? g.stroke(P) : g.stroke(); }
       g.restore();
     });
   }

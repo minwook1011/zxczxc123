@@ -26,7 +26,7 @@ table.ls-t { width: 100%; border-collapse: separate; border-spacing: 0; }
 .ls-t .v { border-left: 1px solid var(--k-line); } .ls-t thead .v { border-left-color: var(--k-line2); }
 .ls-t tbody tr[data-c] { cursor: pointer; content-visibility: auto; }
 .ls-t tbody tr[data-c]:hover > td { background: var(--k-hover); }
-.ls-t td.nm { white-space: normal; min-width: 190px; max-width: 260px; font-family: var(--jsans); }
+.ls-t td.nm { display: table-cell; white-space: normal; min-width: 190px; max-width: 260px; font-family: var(--jsans); }
 .ls-t td.nm b { display: block; font-size: 16px; line-height: 1.4; font-weight: 700; color: #fff; }
 .ls-t td.nm small, .ls-t td small { font: 400 13px var(--jsans); color: var(--k-mute); } .ls-t td small { display: block; }
 .ls-t td.st { padding: 0; width: 40px; } .ls-star { width: 40px; height: 44px; border: 0; background: none; color: var(--k-dim); font-size: 19px; cursor: pointer; } .ls-star:hover { color: #fff; } .ls-star.on { color: var(--k-y); }
@@ -74,5 +74,6 @@ html .ls-x:has(> table) { border: 1px solid var(--k-box); border-radius: 10px !i
 @media (max-width: 1180px) { html .ls-x:has(> table) { overflow-x: auto; } .ls-t.ls-t td.nm { background: var(--k-panel); } }
 .ls-t.ls-t td small { margin-left: 0; } .ls-t.ls-t td.zw > span { display: block; margin-left: 2px; margin-right: 2px; } .ls-seg.ls-seg button[aria-pressed="true"] { color: var(--k-on); }
 .ls-t.ls-t td.zw > span > span { display: block; height: 22px; line-height: 22px; } .ls-k b span { font-size: inherit; color: inherit; } .ls-k b .up { color: var(--k-up); } .ls-k b .dn { color: var(--k-dn); }
-/* 분기 흐름 칸 = 크기만큼 차오르는 네모 + 흰 숫자(2026-12-28). 색·높이 변수는 cofin.css */
-.ls-t.ls-t td.ls-two.zw .yc { display: block; width: 58px; height: 22px; margin: 0 auto; line-height: 22px; text-align: center; color: #fff; font-size: 14px; font-weight: 700; text-shadow: 0 0 2px var(--ys), 0 0 3px var(--ys), 0 1px 2px var(--ys); border-radius: 4px !important; background: linear-gradient(90deg, var(--yf) calc(var(--h, 0) * 5%), var(--yt) 0); box-shadow: inset 0 0 0 1px var(--yl); }
+/* 분기 흐름 칸 = 흐름 물결 + 흰 숫자(2026-12-28). 물결 색은 cofin.css svg.wv */
+.ls-t.ls-t td.ls-two.zw { padding: 4px 0; } .ls-t.ls-t td.ls-two.zw.ls-lab { padding: 4px 6px 4px 10px; } .ls-t.ls-t td.ls-two.zw > span { height: 35px; line-height: 35px; margin: 0; } .ls-t.ls-t td.ls-two.zw > span + span { margin-top: 4px; }
+.ls-t.ls-t td.ls-two.zw .yq { display: block; height: 35px; line-height: 17px; color: #fff; font-size: 14px; } .ls-t.ls-t td.ls-two.zw .yq.z { line-height: 35px; } .ls-t.ls-t .yq > svg.wv { width: calc(100% + 1px); height: 18px; margin-left: -.5px; } .ls-t.ls-t .yq > b { display: block; font-size: 14px; font-weight: 700; line-height: 17px; color: #fff; } .ls-t .yq svg.wv :is(.ul, .dl) { stroke-width: 2; }

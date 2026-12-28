@@ -45,7 +45,27 @@
   /* 증감 칸 단계(전 탭 하나로, 2026-12-22) — 0 빈칸 · 1 · 2 · 3. 실적·연초·3년 10/30/100, 월차·1일·3일·1주 3/7/15, 1·3개월 10/20/40. 값은 화면에 보이는 자리로 반올림해 넘긴다 */
   var STEP = { fin: [10, 30, 100], mon: [3, 7, 15], mid: [10, 20, 40] };
   function lv(v, k) { var a = Math.abs(v || 0), n = 0; (STEP[k] || STEP.fin).forEach(function (x) { if (a >= x) n++; }); return n; }
-  function ht(v) { var a = Math.abs(v); return a < .05 ? 0 : Math.max(1, Math.min(20, Math.round(a / 5))); }   // 네모가 차오른 폭 0~20(한 칸 5%) — 100% 이상이면 가득(봇 그림과 같은 자)
+  /* 전년비 = 흐름 물결 + 흰 숫자(2026-12-28 사용자가 10개 샘플에서 고름) — 봇 그림(jp-surp-bot figs.py)과 같은 자. 0선 위 빨강 증가 · 아래 파랑 감소
+     wm(값, 흑전|적전|적지) = 물결 높이 −1~1. 100% 를 넘어도 평평해지지 않게 눌러 담는다(10% .20 · 50% .67 · 100% .89) */
+  function wm(v, st) { return st === "흑전" ? 1 : st === "적전" ? -1 : st === "적지" ? -.6 : !ok(v) ? null : Math.abs(v) < .05 ? 0 : (v < 0 ? -1 : 1) * (1 - Math.exp(-Math.abs(v) / 45)); }
+  /* wv(앞, 지금, 뒤, 마디) = 한 칸 몫의 물결. 옆 칸과 이어지게 칸 경계와 0선에서 정확히 잘라 그린다(이미지 복사는 자르기를 모른다). 마디 = 칸 안에서 숫자 가운데 자리 0~1 */
+  function wv(a, b, c, nd) {
+    var out = { u: ["", ""], d: ["", ""] }, N = nd * 100, F = function (v) { return +v.toFixed(2); };
+    function seg(x, p, q) {   // x = 앞 마디 자리, p → q
+      if (p == null || q == null) return;
+      var X = [x, x + 50, x + 50, x + 100], Y = [20 - p * 17, 20 - p * 17, 20 - q * 17, 20 - q * 17];
+      var at = function (P, r, s, t) { var m = function (g, h, k) { return g + (h - g) * k; }, a1 = m(P[0], P[1], r), b1 = m(P[1], P[2], r), c1 = m(P[2], P[3], r); return m(m(a1, b1, s), m(b1, c1, s), t); };
+      var root = function (P, v) { var l = 0, h = 1, up = P[3] > P[0]; for (var i = 0; i < 24; i++) { var k = (l + h) / 2; if ((at(P, k, k, k) < v) === up) l = k; else h = k; } return (l + h) / 2; };
+      var T = [x < 0 ? root(X, 0) : 0, x + 100 > 100 ? root(X, 100) : 1]; if (p * q < 0) { var z = root(Y, 20); if (z > T[0] && z < T[1]) T.splice(1, 0, z); }
+      for (var i = 0; i + 1 < T.length; i++) {
+        var s = T[i], e = T[i + 1], P = [[s, s, s], [s, s, e], [s, e, e], [e, e, e]].map(function (k) { return F(at(X, k[0], k[1], k[2])) + " " + F(at(Y, k[0], k[1], k[2])); }), mid = (s + e) / 2, o = out[at(Y, mid, mid, mid) <= 20 ? "u" : "d"];
+        var line = "M" + P[0] + "C" + P[1] + " " + P[2] + " " + P[3]; o[1] += line; o[0] += line + "L" + P[3].split(" ")[0] + " 20L" + P[0].split(" ")[0] + " 20Z";
+      }
+    }
+    if (b != null) { seg(N - 100, a, b); seg(N, b, c); }
+    var one = b != null && a == null && c == null ? '<path class="' + (b < 0 ? "d" : "u") + 'l" d="M' + F(N - 8) + " " + F(20 - b * 17) + "H" + F(N + 8) + '"/>' : "";
+    return '<svg class="wv" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="z" d="M0 20H100"/>' + ["u", "d"].map(function (k) { return out[k][1] ? '<path class="' + k + 'f" d="' + out[k][0] + '"/><path class="' + k + 'l" d="' + out[k][1] + '"/>' : ""; }).join("") + one + "</svg>";
+  }
   function fsHtml(rows, opt, cut) {   // cut = {a, b, l, r} — a~b 번째 분기만, 왼쪽 l칸·오른쪽 r칸은 비움(확대 창이 여러 단으로 나눌 때). 증감은 늘 전체 자료로 계산
     var by = {}; rows.forEach(function (r) { var o = ord(r.p); if (r.plan) return; if (o != null) by[o] = r; var e = mon(r); if (e != null) by["e" + e] = r; });
     var last = -1; rows.forEach(function (r, i) { if (!r.plan) last = i; });
@@ -69,10 +89,11 @@
       return '<th class="n' + cls(r, i) + '">' + (r.plan ? "<small>" + esc(opt.plan || "컨센서스") + "</small>" : r.m ? '<small class="mg" title="' + esc(r.m) + '">인수</small>' : "") + esc(r.p) + (r.x ? '<i title="회계기준이 바뀐 때라 앞뒤 분기와 기준이 다를 수 있음">*</i>' : "") + (r.e ? "<small>" + esc(String(r.e).slice(0, 7).replace("-", ".")) + "</small>" : "") + "</th>";
     }) + "</tr>";
     var body = R.map(function (q) {
+      var Y = /y/.test(q[1]) ? rows.map(function (r) { var v = q[2](r); return wm(v[2], v[0]); }) : null;
       return '<tr class="' + q[1] + '"><th>' + q[0] + "</th>" + each(function (r, i) {
         var v = q[2](r), t = v[1] === "neg" ? " neg" : /y/.test(q[1]) && v[1] ? (v[1] > 0 ? " up" : " dn") : "";
-        var w = /y/.test(q[1]) && v[0] !== "—" ? /흑전|적전/.test(v[0]) ? 20 : /적지/.test(v[0]) ? 0 : ok(v[2]) ? ht(v[2]) : 0 : null;   // YoY = 크기만큼 왼쪽부터 차오르는 네모 + 흰 숫자(2026-12-28 사용자)
-        return '<td class="n' + cls(r, i) + t + (w != null ? " yb h" + w : "") + '"' + (ok(v[2]) ? ' data-v="' + (+(+v[2]).toFixed(2)) + '"' : "") + ">" + (w != null ? "<b>" + v[0] + "</b>" : v[0]) + "</td>";
+        var w = Y && Y[i] != null;
+        return '<td class="n' + cls(r, i) + t + (Y ? " yw" : "") + '"' + (ok(v[2]) ? ' data-v="' + (+(+v[2]).toFixed(2)) + '"' : "") + ">" + (w ? wv(Y[i - 1], Y[i], Y[i + 1], cut && cut.nd || .6) + "<b>" + v[0] + "</b>" : v[0]) + "</td>";
       }) + "</tr>";
     }).join("");
     return '<table class="cf-t"><thead>' + head + "</thead><tbody>" + body + "</tbody></table>";
@@ -97,8 +118,8 @@
       if (!long && zw >= 11.5) long = { n: n, per: per, z: Math.min(15, zw) };
     }
     if (best.z < 10 && long) best = long;                // 다 넣으면 너무 작아지는 화면(휴대폰)
-    var out = "";
-    for (var i = 0; i < best.n; i++) { var e = act - i * best.per, b = Math.max(a0, e - best.per); out = '<div class="fs-1">' + fsHtml(rows, LAY.opt, { a: b, b: i ? e : rows.length, l: best.per - (e - b), r: i ? plan : 0 }) + "</div>" + out; }
+    var out = "", nd = Math.max(.5, 1 - 1.85 * best.z * (best.per + plan) / Math.max(1, W - lab * best.z / B));   // 물결 마디 = 오른쪽에 붙은 숫자의 가운데
+    for (var i = 0; i < best.n; i++) { var e = act - i * best.per, b = Math.max(a0, e - best.per); out = '<div class="fs-1">' + fsHtml(rows, LAY.opt, { a: b, b: i ? e : rows.length, l: best.per - (e - b), r: i ? plan : 0, nd: nd }) + "</div>" + out; }
     host.style.fontSize = Math.floor(best.z * 10) / 10 + "px"; host.classList.add("on"); host.innerHTML = out;
     host.querySelectorAll("tr > th:first-child").forEach(function (c) { c.style.width = Math.ceil(lab * best.z / B) + "px"; });
     for (var g = 0, z2 = best.z; best !== long && g < 6 && w.scrollHeight > w.clientHeight + 1; g++) {   // 줄 테두리는 글씨와 같이 줄지 않아 조금 넘칠 때
@@ -241,5 +262,5 @@
       el.querySelectorAll(".cf-seg button").forEach(function (b) { b.onclick = function () { range(+b.dataset.n); el.querySelectorAll(".cf-seg button").forEach(function (x) { x.setAttribute("aria-pressed", x === b); }); }; });
     }
   }
-  window.COFIN = { lv: lv, ht: ht, q10: q10, fs: fs, px: px, btn: btn, copyTable: copyTable, daily: daily };
+  window.COFIN = { lv: lv, wm: wm, wv: wv, q10: q10, fs: fs, px: px, btn: btn, copyTable: copyTable, daily: daily };
 })();

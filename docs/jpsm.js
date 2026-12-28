@@ -16,11 +16,11 @@
     var a = Math.abs(v), t = a.toFixed(d == null ? 0 : d), z = +t === 0;
     return '<span class="' + (z ? "" : v > 0 ? "up" : "dn") + '"' + (a >= 1000 ? ' title="' + (v > 0 ? "+" : "−") + Math.round(a).toLocaleString("ko-KR") + '%"' : "") + ">" + (z ? "" : v > 0 ? "+" : "−") + (a >= 1000 ? "999↑" : t) + "</span>";
   }
-  function qc(v, st) {   // 분기 칸 — 크기만큼 차오르는 네모 + 흰 숫자(2026-12-28). 100% 이상이면 가득 · 빨강 증가 · 파랑 감소
-    if (st) return '<span class="' + (st === "흑전" ? "up yc h20" : st === "적전" ? "dn yc h20" : "dn yc h0") + '">' + st + "</span>";
-    if (v == null) return '<span class="z">–</span>';
-    var r = (v < 0 ? -1 : 1) * Math.round(Math.abs(v)), a = Math.abs(r), n = COFIN.ht(r);
-    return '<span class="' + (r > 0 ? "up" : r < 0 ? "dn" : "") + " yc h" + n + '"' + (a >= 1000 ? ' title="' + (r > 0 ? "+" : "−") + a.toLocaleString("ko-KR") + '%"' : "") + ">" + (r > 0 ? "+" : r < 0 ? "−" : "") + (a >= 1000 ? "999↑" : a + "%") + "</span>";
+  function qc(v, st, a, b) {   // 분기 칸 — 흐름 물결 + 흰 숫자(2026-12-28). a·b = 앞뒤 분기의 물결 높이
+    var m = COFIN.wm(v == null ? null : Math.round(v), st), t = st;
+    if (m == null) return '<span class="z yq">–</span>';
+    if (!st) { var r = (v < 0 ? -1 : 1) * Math.round(Math.abs(v)), n = Math.abs(r); t = (r > 0 ? "+" : r < 0 ? "−" : "") + (n >= 1000 ? "999↑" : n + "%"); }
+    return '<span class="yq"' + (!st && n >= 1000 ? ' title="' + (r > 0 ? "+" : "−") + n.toLocaleString("ko-KR") + '%"' : "") + ">" + COFIN.wv(a, m, b, .5) + "<b>" + t + "</b></span>";
   }
   function spark(a, up) {
     if (!a || a.length < 5) return '<span class="z">—</span>';
@@ -69,7 +69,7 @@
         "<td>" + (x.mc == null ? "—" : Math.round(x.mc).toLocaleString("ko-KR")) + "</td><td>" + (x.per == null ? "—" : x.per.toFixed(1)) + "</td>" +
         '<td class="v kn">' + pc(x.r, null, 1) + '</td><td class="kn">' + pc(x.o, x.ot, 1) + "</td><td>" + (x.opm == null ? "—" : (x.opm < 0 ? "−" : "") + Math.abs(x.opm).toFixed(1) + "%") + (x.dm == null ? "" : '<small class="' + (x.dm >= 1 ? "up" : x.dm <= -1 ? "dn" : "") + '">' + (x.dm > 0 ? "+" : x.dm < 0 ? "−" : "") + Math.abs(x.dm).toFixed(1) + "%p</small>") + "</td>" +
         '<td class="v l ls-two ls-lab zw"><span>매출</span><span>이익</span></td>' +
-        cols.map(function (k) { var r = x.by[k]; return '<td class="ls-two zw' + (k === x.lq ? " last" : "") + '"><span>' + (r ? qc(r[2]) : "&nbsp;") + "</span><span>" + (r ? qc(r[5], r[6]) : "&nbsp;") + "</span></td>"; }).join("") +
+        cols.map(function (k, i) { var r = x.by[k], w = function (j, a, b) { var q = x.by[cols[j]]; return q ? COFIN.wm(q[a] == null ? null : Math.round(q[a]), b ? q[b] : null) : null; }; return '<td class="ls-two zw' + (k === x.lq ? " last" : "") + '"><span>' + (r ? qc(r[2], null, w(i - 1, 2), w(i + 1, 2)) : "&nbsp;") + "</span><span>" + (r ? qc(r[5], r[6], w(i - 1, 5, 6), w(i + 1, 5, 6)) : "&nbsp;") + "</span></td>"; }).join("") +
         '<td class="v">' + pc(x.tm, null, 1) + "</td><td>" + pc(KEY.ty(x), null, 1) + "</td><td>" + pc(x.c3, null, 0) + "</td><td>" + spark(x.sp, x.c3) + "</td>" +
         '<td class="v">' + (x.ld ? (+x.ld.slice(5, 7)) + "/" + (+x.ld.slice(8)) : "—") + "<small>" + esc(x.lq || "") + "</small></td></tr>";
     }).join("");
