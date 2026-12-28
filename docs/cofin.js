@@ -45,6 +45,7 @@
   /* 증감 칸 단계(전 탭 하나로, 2026-12-22) — 0 빈칸 · 1 · 2 · 3. 실적·연초·3년 10/30/100, 월차·1일·3일·1주 3/7/15, 1·3개월 10/20/40. 값은 화면에 보이는 자리로 반올림해 넘긴다 */
   var STEP = { fin: [10, 30, 100], mon: [3, 7, 15], mid: [10, 20, 40] };
   function lv(v, k) { var a = Math.abs(v || 0), n = 0; (STEP[k] || STEP.fin).forEach(function (x) { if (a >= x) n++; }); return n; }
+  function ht(v) { var a = Math.abs(v); return a < .05 ? 0 : Math.max(1, Math.min(10, Math.round(Math.log(1 + a / 25) / Math.log(17) * 10))); }   // 기둥 높이 0~10 — 400% 에서 꽉 찬다(봇 그림과 같은 자)
   function fsHtml(rows, opt, cut) {   // cut = {a, b, l, r} — a~b 번째 분기만, 왼쪽 l칸·오른쪽 r칸은 비움(확대 창이 여러 단으로 나눌 때). 증감은 늘 전체 자료로 계산
     var by = {}; rows.forEach(function (r) { var o = ord(r.p); if (r.plan) return; if (o != null) by[o] = r; var e = mon(r); if (e != null) by["e" + e] = r; });
     var last = -1; rows.forEach(function (r, i) { if (!r.plan) last = i; });
@@ -68,10 +69,11 @@
       return '<th class="n' + cls(r, i) + '">' + (r.plan ? "<small>" + esc(opt.plan || "컨센서스") + "</small>" : r.m ? '<small class="mg" title="' + esc(r.m) + '">인수</small>' : "") + esc(r.p) + (r.x ? '<i title="회계기준이 바뀐 때라 앞뒤 분기와 기준이 다를 수 있음">*</i>' : "") + (r.e ? "<small>" + esc(String(r.e).slice(0, 7).replace("-", ".")) + "</small>" : "") + "</th>";
     }) + "</tr>";
     var body = R.map(function (q) {
-      return '<tr class="' + q[1] + '"><th>' + q[0] + "</th>" + each(function (r, i) {
+      var dn = /y/.test(q[1]) && rows.some(function (r) { return q[2](r)[1] < 0; });   // 감소가 하나도 없는 줄은 선 아래를 비우지 않는다
+      return '<tr class="' + q[1] + (dn ? " yd" : "") + '"><th>' + q[0] + "</th>" + each(function (r, i) {
         var v = q[2](r), t = v[1] === "neg" ? " neg" : /y/.test(q[1]) && v[1] ? (v[1] > 0 ? " up" : " dn") : "";
-        var w = /y/.test(q[1]) && v[1] && v[1] !== "neg" ? /흑전|적전/.test(v[0]) ? 3 : /적지/.test(v[0]) ? "j" : ok(v[2]) ? lv(Math.round(v[2] * 10) / 10) : 0 : 0;
-        return '<td class="n' + cls(r, i) + t + (w ? " w" + w : "") + '"' + (ok(v[2]) ? ' data-v="' + (+(+v[2]).toFixed(2)) + '"' : "") + ">" + (w ? "<b>" + v[0] + "</b>" : v[0]) + "</td>";
+        var w = /y/.test(q[1]) && v[0] !== "—" ? /흑전|적전/.test(v[0]) ? 10 : /적지/.test(v[0]) ? 4 : ok(v[2]) ? ht(v[2]) : 0 : null;   // YoY = 작은 기둥 + 흰 숫자(2026-12-28 사용자: 색칠한 칸은 투박하다)
+        return '<td class="n' + cls(r, i) + t + (w != null ? " yb h" + w : "") + '"' + (ok(v[2]) ? ' data-v="' + (+(+v[2]).toFixed(2)) + '"' : "") + ">" + (w != null ? "<b>" + v[0] + "</b>" : v[0]) + "</td>";
       }) + "</tr>";
     }).join("");
     return '<table class="cf-t"><thead>' + head + "</thead><tbody>" + body + "</tbody></table>";
@@ -240,5 +242,5 @@
       el.querySelectorAll(".cf-seg button").forEach(function (b) { b.onclick = function () { range(+b.dataset.n); el.querySelectorAll(".cf-seg button").forEach(function (x) { x.setAttribute("aria-pressed", x === b); }); }; });
     }
   }
-  window.COFIN = { lv: lv, q10: q10, fs: fs, px: px, btn: btn, copyTable: copyTable, daily: daily };
+  window.COFIN = { lv: lv, ht: ht, q10: q10, fs: fs, px: px, btn: btn, copyTable: copyTable, daily: daily };
 })();

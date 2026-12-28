@@ -74,3 +74,7 @@ html .ls-x:has(> table) { border: 1px solid var(--k-box); border-radius: 10px !i
 @media (max-width: 1180px) { html .ls-x:has(> table) { overflow-x: auto; } .ls-t.ls-t td.nm { background: var(--k-panel); } }
 .ls-t.ls-t td small { margin-left: 0; } .ls-t.ls-t td.zw > span { display: block; margin-left: 2px; margin-right: 2px; } .ls-seg.ls-seg button[aria-pressed="true"] { color: var(--k-on); }
 .ls-t.ls-t td.zw > span > span { display: block; height: 22px; line-height: 22px; } .ls-k b span { font-size: inherit; color: inherit; } .ls-k b .up { color: var(--k-up); } .ls-k b .dn { color: var(--k-dn); }
+/* 분기 흐름 칸 = 흰 숫자 + 밑줄 막대(2026-12-28). 길이가 크기(400% 에서 꽉 참) · 빨강 증가 · 파랑 감소 */
+.ls-t.ls-t td.ls-two.zw .yc { display: block; position: relative; width: 56px; height: 22px; margin: 0 auto; line-height: 18px; text-align: center; color: #fff; font-size: 14px; font-weight: 600; }
+.ls-t .yc::after, .ls-t .yc::before { content: ""; position: absolute; left: 2px; bottom: 0; height: 3px; border-radius: 2px; } .ls-t .yc::after { right: 2px; background: #1D2736; } .ls-t .yc::before { z-index: 1; width: calc(var(--h, 0) * 5.2px); }
+.ls-t .yc.up::before { background: linear-gradient(90deg, #D42339, #FF6E7B); } .ls-t .yc.dn::before { background: linear-gradient(90deg, #2467E0, #7DB8FF); }

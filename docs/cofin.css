@@ -54,7 +54,12 @@ table.cf-t { border-collapse: separate; border-spacing: 0; width: max-content; m
 /* 색·구분(2026-12-22) */
 .cf-w { border: 1px solid var(--k-box); border-radius: 8px !important; padding: 0; scrollbar-color: var(--k-line2) var(--k-well); } .cf-t th, .cf-t td { background: var(--k-panel); border-top-color: var(--k-line); } .cf-t thead th, .cf-t thead th:first-child { background: var(--k-band); border-bottom: 2px solid var(--k-line2); color: var(--k-ink); }
 .cf-t tr.s > * { color: var(--k-ink2); } .cf-t tr.m > * { border-top-color: var(--k-line2); } .cf-t .yr { border-left-color: var(--k-line2); } .cf-t tr.y > td { font-weight: 600; } .cf-t td.now { background: var(--k-hl); } .cf-t thead th.now { background: var(--k-op); color: #0C1626; } .cf-t thead th.now small { color: #0C1626; } .cf-t thead small { color: var(--k-ink2); font-size: 13px; }
-.cf-t td > b { display: inline-block; min-width: 62px; padding: 1px 6px; margin-right: -6px; text-align: right; font-weight: 600; color: #fff; border-radius: 4px !important; } .cf-t .up.w1 > b { background: var(--u1); } .cf-t .up.w2 > b { background: var(--u2); } .cf-t .up.w3 > b { background: var(--u3); } .cf-t .dn.w1 > b { background: var(--d1); } .cf-t .dn.w2 > b { background: var(--d2); } .cf-t .dn.w3 > b { background: var(--d3); } .cf-t .wj > b { outline: 1px solid var(--k-dn); outline-offset: -1px; color: var(--k-dn); } .cf-t.cf-t td:is(.w1, .w2, .w3, .wj) { background: var(--k-panel); }
+/* YoY = 작은 기둥 + 흰 숫자(2026-12-28). 줄 가운데 선 위 빨강이 증가, 아래 파랑이 감소. 높이 단계 h0~h10 은 cofin.js ht() */
+.cf-t.cf-t tr.y > td { position: relative; padding-top: 1.85em; color: #fff; } .cf-t.cf-t tr.yd > td { padding-top: 3em; } .cf-t.cf-t tr.y > th { vertical-align: bottom; }
+.cf-t tr.y > td:not(.x)::after { content: ""; position: absolute; left: 0; right: 0; top: 1.5em; height: 1px; background: #3E4C63; }
+.cf-t td.yb > b { font-weight: 600; color: #fff; } .cf-t td.yb > b::before { content: ""; position: absolute; z-index: 1; right: 1.35em; width: 1.35em; height: calc(var(--h, 0) * .125em + .12em); }
+.cf-t td.yb.up > b::before { bottom: calc(100% - 1.5em); border-radius: .28em .28em 0 0; background: linear-gradient(#FF6E7B, #D42339); } .cf-t td.yb.dn > b::before { top: 1.5em; border-radius: 0 0 .28em .28em; background: linear-gradient(#2467E0, #7DB8FF); }
+.h0 { --h: 0; } .h1 { --h: 1; } .h2 { --h: 2; } .h3 { --h: 3; } .h4 { --h: 4; } .h5 { --h: 5; } .h6 { --h: 6; } .h7 { --h: 7; } .h8 { --h: 8; } .h9 { --h: 9; } .h10 { --h: 10; }
 .cf-t tbody tr:hover > * { background: var(--k-hover); } .cf-t tbody tr:last-child > * { border-bottom: 0; }
 .cf-seg { background: var(--k-panel); overflow: hidden; border-radius: 8px !important; } .cf-seg button { border-radius: 0 !important; color: var(--k-ink2); } .cf-seg button[aria-pressed="true"] { background: var(--k-acc); color: var(--k-on); }
 .cf-c { border: 1px solid var(--k-box); border-radius: 8px !important; overflow: hidden; background: var(--k-well); }
@@ -92,7 +97,7 @@ html.zm-on { overflow: hidden; }
 .fs-b .cf-t tr:has(+ tr.s) > * { padding-bottom: .1em; } .fs-b .cf-t tr.s:has(+ tr.s) > * { padding-bottom: .1em; }
 .fs-b .cf-t th:first-child { position: static; padding-left: .5em; } .fs-b .cf-t tr.s > th:first-child { font-size: .88em; padding-left: 1.2em; }
 .fs-b .cf-t thead th { font-size: 1em; padding: .25em .4em; position: static; } .fs-b .cf-t thead th:first-child { font-size: .85em; } .fs-b .cf-t thead small { font-size: .78em; line-height: 1.25; }
-.fs-b .cf-t td > b { min-width: 0; padding: 0 .3em; margin-right: -.3em; } .fs-b .cf-t td.x { border-left: 0; }
+.fs-b .cf-t td > b { min-width: 0; padding: 0 .3em; margin-right: -.3em; } .fs-b .cf-t.cf-t td.x { border: 0; padding: 0; background: none; }
 @media (max-width: 760px) { .zm:has(.zm-f.fs) { padding: 0; } .zm-w:has(.zm-f.fs) { padding: 8px; } .zm-f.fs { width: auto; } }
 @media (max-width: 760px) { .zm .legend { max-width: calc(100vw - 24px); position: sticky; left: 0; flex-wrap: wrap; } }
 @media (max-width: 760px) { .zm { padding: 0; } .zm-b { height: 100%; border: 0; border-radius: 0; } .zm-t { padding: 8px; gap: 6px; flex-wrap: wrap; } .zm-r { order: 9; display: flex; flex: 1 0 100%; } .zm-r button { flex: 1; min-width: 0; padding: 0 4px; } .zm-w { padding: 12px; } .zm-f { width: max-content; } .zm-h, .zm .kd-fig figcaption, .zm .kd-def, .zm .kd-src { position: sticky; left: 0; width: max-content; max-width: calc(100vw - 24px); } }

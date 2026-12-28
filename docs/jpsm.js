@@ -16,11 +16,11 @@
     var a = Math.abs(v), t = a.toFixed(d == null ? 0 : d), z = +t === 0;
     return '<span class="' + (z ? "" : v > 0 ? "up" : "dn") + '"' + (a >= 1000 ? ' title="' + (v > 0 ? "+" : "−") + Math.round(a).toLocaleString("ko-KR") + '%"' : "") + ">" + (z ? "" : v > 0 ? "+" : "−") + (a >= 1000 ? "999↑" : t) + "</span>";
   }
-  function qc(v, st) {   // 분기 칸 — 10 · 30 · 100% 넘을 때마다 진하게. 흑전·적전은 가장 진한 칸, 적지는 테두리만
-    if (st) return '<span class="' + (st === "흑전" ? "up w3" : st === "적전" ? "dn w3" : "dn wj") + '">' + st + "</span>";
+  function qc(v, st) {   // 분기 칸 — 흰 숫자 + 밑줄 막대(2026-12-28). 길이가 크기 · 빨강 증가 · 파랑 감소
+    if (st) return '<span class="' + (st === "흑전" ? "up yc h10" : st === "적전" ? "dn yc h10" : "dn yc h4") + '">' + st + "</span>";
     if (v == null) return '<span class="z">–</span>';
-    var r = (v < 0 ? -1 : 1) * Math.round(Math.abs(v)), a = Math.abs(r), n = COFIN.lv(r);
-    return '<span class="' + (r > 0 ? "up" : r < 0 ? "dn" : "") + (n ? " w" + n : "") + '"' + (a >= 1000 ? ' title="' + (r > 0 ? "+" : "−") + a.toLocaleString("ko-KR") + '%"' : "") + ">" + (r > 0 ? "+" : r < 0 ? "−" : "") + (a >= 1000 ? "999↑" : a) + "</span>";
+    var r = (v < 0 ? -1 : 1) * Math.round(Math.abs(v)), a = Math.abs(r), n = COFIN.ht(r);
+    return '<span class="' + (r > 0 ? "up" : r < 0 ? "dn" : "") + " yc h" + n + '"' + (a >= 1000 ? ' title="' + (r > 0 ? "+" : "−") + a.toLocaleString("ko-KR") + '%"' : "") + ">" + (r > 0 ? "+" : r < 0 ? "−" : "") + (a >= 1000 ? "999↑" : a + "%") + "</span>";
   }
   function spark(a, up) {
     if (!a || a.length < 5) return '<span class="z">—</span>';
@@ -59,7 +59,7 @@
     host.querySelectorAll("[data-f]").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.f === V.f); b.querySelector("i").textContent = pick(b.dataset.f).length; });
     var h = function (k, t, cls, rs) { return "<th" + (rs ? ' rowspan="2"' : "") + ' class="' + (cls || "") + '"' + (V.k === k ? ' aria-sort="' + (V.d < 0 ? "descending" : "ascending") + '"' : "") + '><button type="button" data-k="' + k + '">' + t + "</button></th>"; };
     var head = '<tr><th rowspan="2" class="st"></th>' + h("n", "종목", "l", 1) + h("mc", "시총<br>억엔", "", 1) + h("per", "PER<br>배", "", 1) +
-      '<th class="g ge" colspan="3">최근 분기 <small>전년 대비 %</small></th><th class="g ge" colspan="' + (cols.length + 1) + '">분기 흐름 <small>전년 대비 %</small><span class="lvk"><i class="u1"></i>10<i class="u2"></i>30<i class="u3"></i>100% 넘음</span></th><th class="g gp" colspan="4">주가 <small>%</small></th>' + h("ld", "발표일", "v", 1) + "</tr>" +
+      '<th class="g ge" colspan="3">최근 분기 <small>전년 대비 %</small></th><th class="g ge" colspan="' + (cols.length + 1) + '">분기 흐름 <small>전년 대비 %</small></th><th class="g gp" colspan="4">주가 <small>%</small></th>' + h("ld", "발표일", "v", 1) + "</tr>" +
       "<tr>" + h("r", "매출", "v") + h("o", "영업이익") + h("opm", "이익률") + '<th class="v"></th>' + cols.map(function (k) { return '<th class="c">' + k + "</th>"; }).join("") + h("tm", "1개월", "v") + h("ty", "연초") + h("c3", "3년") + "<th>흐름</th></tr>";
     SEQ = L.map(function (x) { return x.c; });
     var body = L.slice(0, V.n).map(function (x) {
