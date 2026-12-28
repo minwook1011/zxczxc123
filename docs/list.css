@@ -74,6 +74,5 @@ html .ls-x:has(> table) { border: 1px solid var(--k-box); border-radius: 10px !i
 @media (max-width: 1180px) { html .ls-x:has(> table) { overflow-x: auto; } .ls-t.ls-t td.nm { background: var(--k-panel); } }
 .ls-t.ls-t td small { margin-left: 0; } .ls-t.ls-t td.zw > span { display: block; margin-left: 2px; margin-right: 2px; } .ls-seg.ls-seg button[aria-pressed="true"] { color: var(--k-on); }
 .ls-t.ls-t td.zw > span > span { display: block; height: 22px; line-height: 22px; } .ls-k b span { font-size: inherit; color: inherit; } .ls-k b .up { color: var(--k-up); } .ls-k b .dn { color: var(--k-dn); }
-/* 분기 흐름 칸 = 흐름 물결 + 흰 숫자(2026-12-28). 물결 색은 cofin.css svg.wv */
-.ls-t.ls-t td.ls-two.zw { padding: 4px 0; } .ls-t.ls-t td.ls-two.zw.ls-lab { padding: 4px 6px 4px 10px; } .ls-t.ls-t td.ls-two.zw > span { height: 35px; line-height: 35px; margin: 0; } .ls-t.ls-t td.ls-two.zw > span + span { margin-top: 4px; }
-.ls-t.ls-t td.ls-two.zw .yq { display: block; height: 35px; line-height: 17px; color: #fff; font-size: 14px; } .ls-t.ls-t td.ls-two.zw .yq.z { line-height: 35px; } .ls-t.ls-t .yq > svg.wv { width: calc(100% + 1px); height: 18px; margin-left: -.5px; } .ls-t.ls-t .yq > b { display: block; font-size: 14px; font-weight: 700; line-height: 17px; color: #fff; } .ls-t .yq svg.wv :is(.ul, .dl) { stroke-width: 2; }
+/* 분기 흐름 칸 = 숫자와 색만(2026-12-28 사용자) */
+.ls-t.ls-t td.ls-two.zw > span > span { font-size: 14.5px; font-weight: 700; color: #fff; } .ls-t.ls-t td.ls-two.zw > span > .up { color: #FF5C67; } .ls-t.ls-t td.ls-two.zw > span > .dn { color: #5AA9FF; } .ls-t.ls-t td.ls-two.zw > span > .z { color: var(--k-dim); font-weight: 500; }
