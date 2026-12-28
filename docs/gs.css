@@ -32,3 +32,4 @@ gs-plot text { font-family: "Noto Sans KR", sans-serif; font-variant-numeric: ta
   .gs-fig.big { width: calc(100vw - 24px); } .gs-read { display: block; } .big > .gs-bar .gs-sub { font-size: 14px; }
   .gs-ck { min-height: 34px; }
 }
+.gs-fig b.om.om { color: #4DF5C3; }   /* 겹친 이익률 선과 같은 색 */
