@@ -9,7 +9,7 @@
                        new = 한 달 z≥2.5 or 기울기 z≥1.5 (2026-11-30 백테스트 후보)
          그리고(2026-12-26 사용자: 전년비만으로는 너무 많이 잡힘) 전월비 z≥2 — 전월비에서 「지난 1~3년 같은 달 전월비의 중앙값」을
                뺀 값이 평소의 2배 이상(연말처럼 해마다 오르는 달에 안 울리게). 백테스트(317곳, 최근 1년): 주 6.5건 → 1.0건, 3개월 뒤 초과수익 중앙값 −0.9% → −0.1%
-         기울기 급증은 여기에 더해 이번 값 ≥ 직전 달 값 × 2(SL_X) — 둘을 합쳐 주 0.8건, 3개월 초과수익 중앙값 −0.5%. 기울기만으로 걸린 건 10년에 3건
+               (기울기 급증에 「직전 달 값의 2배」도 넣어 봤다가 2026-12-26 사용자가 뺌)
          거름  매출 일치율 65%↑ · 최근 20거래일 TOPIX 대비 +5% 미만(이미 오른 건 늦음) · 반도체(semi)·소재(mats) 제외
                마지막 달이 3개월보다 오래된 지표 제외 · 한 번 보낸 (기업, 지표, 달)은 다시 안 보냄(tools/lead_alert_sent.json)
          「가속 중」 = 기울기가 3개월 연속 커짐(백테스트에서 이게 겹친 알림 성과가 더 좋았음) → 표시만, 기준 아님
@@ -55,7 +55,6 @@ SENT = os.path.join(ROOT, "tools", "lead_alert_sent.json")
 OUTD = os.path.join(ROOT, "tools", "lead_alert_out")
 SITE = "https://minwook1011.github.io/zxczxc123/lead.html#c/"
 RULESET = {"now": (3.0, 2.0), "new": (2.5, 1.5)}   # (한 달 z 문턱, 기울기 z 문턱)
-SL_X = 2.0    # 기울기 급증은 이번 값이 직전 달 값의 2배 이상이어야 함(2026-12-26 사용자). 원가 지표는 절반 이하
 MOM_Z = 2.0   # 전월비 z 문턱(둘 중 하나에 더해 꼭 넘어야 함)
 RN = {"Z": "한 달 급등", "SL": "기울기 급증"}
 # 연금 가입자 수(후생연금) — 기준과 상관없이 새 달이 들어오면 늘 보냄, 베이커런트·노스샌드가 맨 먼저(2026-12-01 사용자: 「이건 중요하니까」)
@@ -106,8 +105,7 @@ def signal(x, sgn, zt, st_):
           for j in m3 if (j - 3) in m3 and (not pos or (m3[j] > 0 and m3[j - 3] > 0))}
     if k in sl and sl[k] > 0:
         z = R.zl([sl[j] for j in sorted(sl) if j < k], sl[k])
-        jump = pos and (k - 1) in x and (x[k] / x[k - 1] if sgn > 0 else x[k - 1] / x[k]) >= SL_X
-        if z is not None and z >= st_ and jump:
+        if z is not None and z >= st_:
             hits.append(("SL", z))
     if not hits:
         return None
