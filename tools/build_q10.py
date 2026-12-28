@@ -606,6 +606,9 @@ def us_rev(d, tk=""):
         return {}
     if tk in TOTAL:
         qs.sort(key=lambda x: x[0] != "Revenues")
+        reg = us_quarters(US.facts_of(d, "RegulatedAndUnregulatedOperatingRevenue"))      # 셈프라 — 2025년부터 총매출을 이 태그로 적는다
+        if reg and max(reg) >= max(max(q) for _, q in qs):
+            qs.insert(0, ("RegulatedAndUnregulatedOperatingRevenue", reg))
     day = lambda e: date.fromisoformat(e).toordinal()
     base = [(day(e), v) for e, v in qs[0][1].items() if v and v > 0]
     out, have = dict(qs[0][1]), {day(e) for e in qs[0][1]}
