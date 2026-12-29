@@ -1,5 +1,5 @@
 {
-"updated": "2026-12-28 16:37",
+"updated": "2026-12-29 16:06",
 "items": {
 "1301": {
 "via": "tdnet",
@@ -174,6 +174,13 @@
 "ok": true,
 "note": "IR 라이브러리에 분기 결산 프레젠테이션(p+날짜) PDF",
 "latest": "https://www.sekisuihouse.co.jp/company/financial/library/ir_document/2026/2026_kessan/p20260910.pdf"
+},
+"192A": {
+"last": "140120261225504012",
+"via": "tdnet",
+"n": 5,
+"title": "2027年５月期 第２四半期 決算説明資料",
+"at": "2026-12-28"
 },
 "1930": {
 "via": "ir",
@@ -851,6 +858,9 @@
 "via": "none",
 "ir": "https://www.primex.co.jp/ir/library/"
 },
+"2796": {
+"via": "none"
+},
 "2801": {
 "via": "ir",
 "lib": "https://www.kikkoman.com/jp/ir/lib/presentation/",
@@ -1085,6 +1095,13 @@
 "n": 3,
 "title": "2027年３月期　第２四半期決算説明会資料",
 "at": "2026-11-05"
+},
+"3035": {
+"last": "140120261228504346",
+"via": "tdnet",
+"n": 5,
+"title": "2027年8月期 第1四半期決算説明資料",
+"at": "2026-12-28"
 },
 "3038": {
 "via": "tdnet",
@@ -3569,6 +3586,13 @@
 "title": "2027年３月期第２四半期（中間期）決算説明資料",
 "at": "2026-11-13",
 "ir": "https://www.okm-net.jp/ir/ir-library/results-briefing-materials/"
+},
+"6232": {
+"last": "140120261113579067",
+"via": "tdnet",
+"n": 4,
+"title": "2026年12月期 第3四半期決算説明資料",
+"at": "2026-11-13"
 },
 "6237": {
 "via": "tdnet",
@@ -6772,6 +6796,9 @@
 "at": "2026-07-08",
 "ir": "https://www.yoshinoya-holdings.com/ir/library/seminar/",
 "last": "140120260708589385"
+},
+"9872": {
+"via": "none"
 },
 "9882": {
 "via": "ir",
