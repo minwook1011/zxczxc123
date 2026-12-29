@@ -688,6 +688,112 @@
      "why": "시가총액이 가장 큰 보안·클라우드 대표주. 키움 수익률 상위 고객의 지난주 순매수 4위"
     }
    ]
+  },
+  "a1decd094": {
+   "name": "벤처캐피털",
+   "d": "20261229",
+   "note": "트레이더들은 이 테마를 스페이스X에 투자한 아주IB투자·미래에셋벤처투자 중심으로 보고, 정책자금이나 AI 투자 재료가 나오면 SV인베스트먼트·DSC인베스트먼트를 같이 묶는다. 구성이 2종목뿐이라 반복해서 같이 나온 두 종목만 더했다. 미래에셋증권은 스페이스X 관련주로 자주 나오지만 대형 증권주라 넣지 않았고, 스피어·에이치브이엠·세아베스틸지주 같은 소재 회사는 우주항공 쪽이라 넣지 않았다. 중소형 창투사는 「벤처캐피탈(창투사)」에서 다룬다",
+   "add": [
+    {
+     "c": "289080",
+     "n": "SV인베스트먼트",
+     "why": "12/14 리벨리온 투자 관련주로 미래에셋벤처투자와 함께 급등(+21.4%), 12/24 아주IB투자 특징주 기사에서도 정책자금·스페이스X 재료의 동반 상승 종목으로 묶임",
+     "src": [
+      "https://www.yna.co.kr/view/AKR20261214049151008",
+      "https://www.widedaily.com/news/articleView.html?idxno=306849",
+      "https://www.widedaily.com/news/articleView.html?idxno=306306"
+     ]
+    },
+    {
+     "c": "241520",
+     "n": "DSC인베스트먼트",
+     "why": "11/26 스페이스X 재료 때 창업투자 업종의 동반 매수 종목으로 거론, 11/27 창투사 강세 기사에서 아주IB투자와 함께 상승을 이끈 종목, 12/14 특징주 기사에서도 같이 묶임",
+     "src": [
+      "https://www.widedaily.com/news/articleView.html?idxno=304786",
+      "https://www.pinpointnews.co.kr/news/articleView.html?idxno=508863",
+      "https://www.widedaily.com/news/articleView.html?idxno=306306"
+     ]
+    }
+   ],
+   "del": [],
+   "lead_view": [
+    {
+     "c": "027360",
+     "n": "아주IB투자",
+     "why": "12/24 +25.2%, 12/29에도 거래가 가장 많이 몰림. 스페이스X·창투사 특징주 기사에서 가장 먼저 불림"
+    },
+    {
+     "c": "100790",
+     "n": "미래에셋벤처투자",
+     "why": "스페이스X 투자사로 11/16·11/26·12/3·12/24 특징주에 반복해서 나옴. 업종 안 시가총액이 가장 큼"
+    }
+   ]
+  },
+  "aa7910304": {
+   "name": "벤처캐피탈(창투사)",
+   "d": "20261229",
+   "note": "특징주 기사는 벤처투자 정책과 투자금 회수 기대가 나올 때 창투사를 넓게 묶는다. 11/13·12/10·12/14에 반복해서 같이 오른 네 종목을 더했다. 나우IB·대성창투·캡스톤파트너스·GMI벤처·TS인베스트먼트는 같이 거론되지만 29일 거래대금이 2억원에 못 미쳐 넣지 않았다. 스틱인베스트먼트는 사모펀드 운용사로 11/27 업종이 오를 때 따로 내려 제외했다",
+   "add": [
+    {
+     "c": "100790",
+     "n": "미래에셋벤처투자",
+     "why": "11/13 대통령의 벤처투자 회수 개선 발언 때 창투사로 동반 상승(장중 +9.2%), 12/10·12/14 창투사 특징주 기사에 반복해서 묶임",
+     "src": [
+      "https://www.newspim.com/news/view/20261113000661",
+      "https://www.widedaily.com/news/articleView.html?idxno=306118",
+      "https://www.widedaily.com/news/articleView.html?idxno=306306",
+      "https://www.pinpointnews.co.kr/news/articleView.html?idxno=508863"
+     ]
+    },
+    {
+     "c": "289080",
+     "n": "SV인베스트먼트",
+     "why": "11/13 창투사 동반 상승, 12/10 장중 +16.9%, 12/14 리벨리온 투자 재료로 +21.4%",
+     "src": [
+      "https://www.newspim.com/news/view/20261113000661",
+      "https://www.widedaily.com/news/articleView.html?idxno=306118",
+      "https://www.yna.co.kr/view/AKR20261214049151008"
+     ]
+    },
+    {
+     "c": "330730",
+     "n": "스톤브릿지벤처스",
+     "why": "11/13 창투사 동반 상승(장중 +10.1%), 12/10과 12/14 장중 18~20% 급등하며 창투사 특징주의 주인공이 됨. 12/29에는 4.5% 하락",
+     "src": [
+      "https://www.newspim.com/news/view/20261113000661",
+      "https://www.widedaily.com/news/articleView.html?idxno=306118",
+      "https://www.widedaily.com/news/articleView.html?idxno=306375"
+     ]
+    },
+    {
+     "c": "307930",
+     "n": "컴퍼니케이",
+     "why": "11/13 창투사 동반 상승(장중 +11.7%), 11/27 창투사 강세 기사 제목에 오름, 12/10에도 함께 상승. 거래대금이 작아 변동이 크다",
+     "src": [
+      "https://www.newspim.com/news/view/20261113000661",
+      "https://www.pinpointnews.co.kr/news/articleView.html?idxno=508863",
+      "https://www.widedaily.com/news/articleView.html?idxno=306118"
+     ]
+    }
+   ],
+   "del": [],
+   "lead_view": [
+    {
+     "c": "027360",
+     "n": "아주IB투자",
+     "why": "12/24 급등과 12/29 창투사 기사에서 상승을 주도한 종목으로 불림"
+    },
+    {
+     "c": "241520",
+     "n": "DSC인베스트먼트",
+     "why": "11/13 창투사 가운데 상한가, 12/28~29 이틀 연속 상승"
+    },
+    {
+     "c": "289080",
+     "n": "SV인베스트먼트",
+     "why": "12/14 리벨리온 재료로 창투사 상승을 이끔"
+    }
+   ]
   }
  }
 }
