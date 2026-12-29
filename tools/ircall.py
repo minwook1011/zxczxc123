@@ -102,6 +102,11 @@ def patch(c, text):
                         'border-radius:999px;border:1.5px solid #c62828;color:#c62828;font:600 13px/1 system-ui,"Malgun Gothic",'
                         'sans-serif;vertical-align:1px}</style><div class="es-tanshin-bar">', 1)
     if s2 != s:
+        d = os.path.dirname(h)
+        for f in os.listdir(d):      # 같은 내용의 분기판(stage2_4Q26.html)도 같이 — 사이트는 이쪽을 연다(2026-12-29)
+            q = os.path.join(d, f)
+            if f.startswith("stage2_") and f.endswith(".html") and open(q, encoding="utf-8").read() == s:
+                open(q, "w", encoding="utf-8").write(s2)
         open(h, "w", encoding="utf-8").write(s2)
 
 
