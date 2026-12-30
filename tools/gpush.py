@@ -144,6 +144,27 @@ def guard(paths=()):
             print("옛 내용으로 돌아간 파일 되돌림:", len(old), "개")
 
 
+def unbroken():
+    """올릴 목록에서 못 읽는 JSON 을 뺀다. 2분 넘게 그대로인 것은 쓰다 죽은 흔적이라 지금 판(HEAD)으로 되돌린다
+    (2026-12-31, 디스크가 꽉 차 빈 파일이 된 선행지표 6곳이 사이트에 올라갔던 일)."""
+    bad = []
+    for f in names("diff", "--cached", "--name-only", "--no-renames", "--diff-filter=AM"):
+        p = os.path.join(ROOT, f)
+        if f.endswith(".json") and os.path.isfile(p):
+            try:
+                json.load(open(p, encoding="utf-8-sig"))
+            except ValueError:
+                bad.append(f)
+    if not bad:
+        return
+    feed(bad, "restore", "--staged")
+    old = [f for f in bad if time.time() - os.path.getmtime(os.path.join(ROOT, f)) > 120
+           and git("cat-file", "-e", f"HEAD:{f}", ok=True).returncode == 0]
+    if old:
+        feed(old, "restore", "--source=HEAD", "--worktree")
+    print("깨진 JSON 은 안 올림:", len(bad), "개, 되돌림", len(old), "개 —", ", ".join(bad[:5]))
+
+
 def blocked():
     """받아 올 파일을 여기서도 고친 채 커밋 안 했는가 — git merge 를 불렀다 실패하면 깃이 폴더를 되돌리는 중에 꼬일 수 있어 먼저 본다."""
     inc = set(names("diff", "--name-only", "--no-renames", "HEAD...origin/main"))
@@ -320,6 +341,7 @@ def run():
             pass
     guard(paths)
     git("add", "--", *paths)
+    unbroken()
     if os.path.exists(pend):
         os.remove(pend)
     if git("diff", "--cached", "--quiet", ok=True).returncode == 0:
