@@ -26,7 +26,8 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from us_alias import ADR, sym as ysym  # noqa: E402  (ASM = ASM인터내셔널, 아비노 아님)
+import us_gap  # noqa: E402
+from us_alias import ADR, BOND, NO_SEC, sym as ysym  # noqa: E402  (ASM = ASM인터내셔널, 아비노 아님)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "docs", "data", "us")
@@ -113,7 +114,7 @@ def mcaps(need):
 SEC_UA = {"User-Agent": "VantageResearch earnings-screen (research@vantage-archive.local)"}
 
 
-def sec_shares(cik):
+def sec_shares(cik, days=None):
     """SEC 표지의 발행주식 수(dei:EntityCommonStockSharesOutstanding) 최신값 — 나스닥 요약이 비는 소형주 시총용"""
     try:
         with urllib.request.urlopen(urllib.request.Request(f"https://data.sec.gov/api/xbrl/companyconcept/CIK{int(cik):010d}/dei/EntityCommonStockSharesOutstanding.json", headers=SEC_UA), timeout=25) as r:
@@ -123,11 +124,47 @@ def sec_shares(cik):
             return None
         # 가장 최근 날짜 · 그 날짜를 실은 가장 최근 공시만. 보통주가 여러 종류면(같은 공시에 값 여러 개) 합친다
         last = f[-1]["end"]
+        if days and (datetime.now() - datetime.strptime(last, "%Y-%m-%d")).days > days:
+            return None
         cur = [x for x in f if x["end"] == last]
         fl = max(x.get("filed", "") for x in cur)
         return sum(x["val"] for x in cur if x.get("filed", "") == fl and x.get("accn") == next(y["accn"] for y in cur if y.get("filed", "") == fl))
     except Exception:
         return None
+
+
+def refresh_shares(sh, need, cik, now):
+    """나스닥이 막힌 동안 오래된 주식 수를 SEC 보고서 표지 값으로(2026-12-31 — 473곳이 11/6·12/8 값에 멈춰 있었음). 7일에 한 번.
+    표지 값이 200일 안의 것이고 전에 받은 수의 0.7~1.4배일 때만 바꾼다. 그 밖은 주식 종류가 여럿이거나(표지에 한 종류만 잡힘)
+    예탁증권(1주 ≠ 보통주 1주)·분할이라 자동으로 안 바꾸고 out 에 SEC 값을 적어 둔다"""
+    today = now.strftime("%Y-%m-%d")
+    old = (now - timedelta(days=7)).strftime("%Y-%m-%d")
+    todo = [t for t in need if sh[t].get("at", "") < old and sh[t].get("chk", "") < old and cik.get(t)]
+    if not todo:
+        return
+    with ThreadPoolExecutor(4) as ex:
+        def one(t):
+            time.sleep(0.45)           # 넷이 나눠 초당 9건 아래(SEC 는 10건까지)
+            v = sec_shares(cik[t], 200)
+            if not v:                  # 주식 종류가 여럿 — 보고서 표지에서 종류별로 더함
+                try:
+                    v = us_gap.cover(cik[t])[0]
+                except Exception:
+                    v = None
+            return t, v
+        got = dict(ex.map(one, todo))
+    n = k = 0
+    for t, v in got.items():
+        x = sh[t]
+        x["chk"] = today
+        x.pop("out", None)
+        if v and 0.7 <= v / x["n"] <= 1.4:
+            x.update(n=v, at=today, src="sec")
+            n += 1
+        elif v:
+            x["out"] = v
+            k += 1
+    print(f"주식 수 SEC 로 새로 {n}곳 · 차이가 커서 그대로 {k}곳 · 표지 값 없음 {len(todo) - n - k}곳", flush=True)
 
 
 def sic_sector(sic):
@@ -277,6 +314,7 @@ def main():
     univ += [t for t in scr if t not in univ]
     add = {t: (SCR.get("items") or {}).get(t) or {} for t in ADD if t not in univ}   # 사용자가 따로 넣어 달라고 한 회사
     univ += list(add)
+    univ = [t for t in univ if t not in BOND]
     now = datetime.now(KST)
     D, src, tv, src_at = fresh_dates(D, ed.get("updated"), ec, univ, now)
     if cal_only:
@@ -304,6 +342,9 @@ def main():
         time.sleep(0.12)
         if n and n * bars[t][-1][1] >= 1e6:   # 시총 100만 달러 미만이 나오면 단위·종류 오류로 보고 버림
             sh[t] = {"n": n, "sec": None, "at": now.strftime("%Y-%m-%d"), "src": "sec"}
+    refresh_shares(sh, [t for t in need if t in sh and t not in NO_SEC], {**{t: o.get("cik") for t, o in (SCR.get("items") or {}).items()}, **{t: o.get("cik") for t, o in add.items()}}, now)
+    for t in BOND:
+        sh.pop(t, None)
     json.dump(sh, open(SHARES, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
 
     rows = []

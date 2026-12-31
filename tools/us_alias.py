@@ -9,7 +9,8 @@
            화면은 docs/quote.js 의 ALT, docs/app.js 의 바깥 링크가 같은 표를 따로 갖고 있다
 """
 ADR = {"ASM": "ASMIY"}      # 사이트 티커 → 주가를 받을 티커
-NO_SEC = set(ADR)           # 같은 티커의 SEC 회사가 다른 회사
+BOND = {"EAI"}              # 주식이 아니라 채권 티커(엔터지 아칸소 채권, 액면 25달러) — 모회사 엔터지의 실적·주식 수가 잘못 붙어 있었다. 목록에서 뺌(2026-12-31)
+NO_SEC = set(ADR) | BOND    # 같은 티커의 SEC 회사가 다른 회사
 
 
 def sym(t):

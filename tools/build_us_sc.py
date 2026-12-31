@@ -35,6 +35,7 @@ from datetime import date, datetime, timedelta, timezone
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import us_6k  # noqa: E402
+import us_gap  # noqa: E402  집계에 빠진 최근 보고서
 from us_alias import NO_SEC, sym  # noqa: E402
 from build_px import judge  # noqa: E402  (일본 판정 규칙 그대로)
 from us_screen import quarters, REV_TAGS, COST_TAGS, PRE_TAGS  # noqa: E402
@@ -99,7 +100,7 @@ def sec_get(url):
         time.sleep(0.02)
     d = fetch(url, SEC_UA, timeout=90)
     m = re.search(r"companyfacts/CIK(\d+)\.json", url)
-    return unshift(us_6k.apply(d, m.group(1))) if m else d      # 10-Q 를 안 내는 외국 회사(SILC)는 보도자료 분기 값을 끼워 넣음
+    return unshift(us_6k.apply(us_gap.apply(d, m.group(1)), m.group(1))) if m else d      # 10-Q 를 안 내는 외국 회사(SILC)는 보도자료 분기 값을 끼워 넣음
 
 
 SHIFT = {"매출": REV_TAGS + ["RevenuesNetOfInterestExpense"], "순이익": ["NetIncomeLoss", "ProfitLoss"], "매출총이익": ["GrossProfit"], "영업이익": ["OperatingIncomeLoss"]}
