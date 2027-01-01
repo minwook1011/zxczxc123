@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>오늘의 테마 스캔 2027-01-01</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+/* 테마 스캔: 회색 바탕·검정 띠·진한 노랑 강조(시황 타임라인과 같은 팔레트) */
+:root{color-scheme:light dark;
+--bg:light-dark(#e9e9e6,#121212);--panel:light-dark(#f6f6f4,#1b1b1b);--ink:light-dark(#111111,#ececec);
+--ink2:light-dark(#3a3a3a,#c9c9c9);--mute:light-dark(#6b6b6b,#9a9a9a);--line:light-dark(#cfcfcb,#333333);
+--head:light-dark(#111111,#000000);--headink:#f2f2f2;--yel:light-dark(#d99a00,#f2c200);--yelsoft:light-dark(#ffe58a,#3a3000);
+--yelink:light-dark(#111111,#ffe58a);--rule:light-dark(#111111,#e6e6e6);--up:light-dark(#c62828,#ff6b6b);
+--f-body:"Noto Sans KR",system-ui,-apple-system,"Malgun Gothic",sans-serif;--f-num:"IBM Plex Mono",ui-monospace,Consolas,monospace}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--f-body);overflow-x:clip}
+a{color:inherit}
+.wrap{max-width:1020px;margin:0 auto}
+.top{background:var(--head);color:var(--headink);padding:26px max(5vw,16px) 0}
+.top h1{margin:0;font-size:clamp(28px,4.2vw,40px);line-height:1.1;letter-spacing:-.02em;font-weight:900}
+.top h1 b{color:var(--yel)}
+.meta{margin:8px 0 0;color:#bdbdbd;font-size:14px}
+.tabs{display:flex;gap:4px;margin-top:18px;overflow-x:auto;scrollbar-width:none}
+.tabs button{flex:none;font:700 15px var(--f-body);min-height:46px;padding:0 20px;border:0;border-radius:8px 8px 0 0;background:#2a2a2a;color:#cfcfcf;cursor:pointer;display:flex;gap:8px;align-items:center}
+.tabs button small{font:600 12px var(--f-num);color:#9a9a9a}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+.tabs button[aria-selected=true] small{color:var(--mute)}
+.tabs button:focus-visible,.th a:focus-visible,summary:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+main{padding:18px max(5vw,16px) 40px}
+.cond{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:14px;color:var(--ink2)}
+.cond b{font-family:var(--f-num);font-weight:600;color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin-left:auto}
+.bd{display:inline-block;font:600 12px var(--f-num);padding:1px 7px;border-radius:4px;white-space:nowrap;border:1.5px solid transparent;line-height:1.6}
+.bd.p20{background:var(--yel);color:#111;border-color:var(--yel)}
+.bd.p10{border-color:var(--yel);color:var(--ink)}
+.bd.jmp{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.bd.new{border:1.5px dashed var(--ink2);color:var(--ink2)}
+.sum{margin:14px 0 0;background:var(--yelsoft);color:var(--yelink);padding:14px 16px;border-radius:8px}
+.sum h2{margin:0 0 6px;font-size:14px;font-weight:900;letter-spacing:.02em}
+.sum ul{margin:0;padding-left:18px}
+.sum li{font-weight:600;font-size:15.5px;margin:3px 0}
+.th{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0 4px}
+.th a{text-decoration:none;font-size:13.5px;padding:5px 11px;border:1px solid var(--line);border-radius:999px;background:var(--panel)}
+.th a span{font-family:var(--f-num);color:var(--mute);margin-left:5px;font-size:12px}
+section.theme{padding:24px 0 26px}
+.par{font-size:13px;color:var(--mute);font-weight:500}
+.theme h3{margin:3px 0 0;font-size:clamp(21px,3vw,27px);line-height:1.2;letter-spacing:-.02em;font-weight:900}
+.theme h3 .cnt{font:600 13px var(--f-num);color:var(--mute);margin-left:8px;letter-spacing:0;vertical-align:middle}
+.hl{margin:8px 0 0;font-weight:700;font-size:16.5px}
+.hl span{background:linear-gradient(transparent 58%,var(--yelsoft) 58%);-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.why{margin:8px 0 0;color:var(--ink2);font-size:15.5px;max-width:68ch}
+.lk{margin-top:6px;font-size:13px;color:var(--mute);display:flex;flex-wrap:wrap;gap:4px 12px}
+.lk a{text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.lk a:hover{text-decoration-color:var(--yel)}
+.uv{font:600 11.5px var(--f-body);padding:1px 7px;border-radius:4px;border:1px dashed var(--mute);color:var(--mute);margin-left:6px;vertical-align:2px}
+.tbl{margin-top:12px;overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:14.5px;min-width:560px}
+th{font:600 12px var(--f-body);color:var(--mute);text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:9px 12px;border-bottom:1px dashed var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td.n{font-family:var(--f-num);text-align:right;white-space:nowrap}
+th.n{text-align:right}
+td.pct{color:var(--up);font-weight:600}
+.nm b{font-weight:700}
+.nm code{font:500 12px var(--f-num);color:var(--mute);margin-left:6px}
+.nm .bds{display:inline-flex;gap:4px;margin-left:6px;vertical-align:1px;flex-wrap:wrap}
+.note{display:block;color:var(--ink2);font-size:13.5px;margin-top:2px}
+hr.cut{border:0;height:6px;background:var(--rule);margin:0;position:relative}
+hr.cut::after{content:"";position:absolute;left:0;top:0;width:64px;height:6px;background:var(--yel)}
+.singles h3{font-size:22px}
+.sg{margin:12px 0 0;display:grid;gap:10px}
+.sg>div{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.sg .t{font-weight:700}
+.sg .t .pct{font-family:var(--f-num);color:var(--up);margin-left:8px}
+.sg p{margin:4px 0 0;color:var(--ink2);font-size:15px}
+.empty{color:var(--mute);padding:20px 0}
+footer{padding:20px max(5vw,16px) 36px;color:var(--mute);font-size:13px;border-top:1px solid var(--line)}
+footer p{margin:4px 0}
+.voices{margin-top:10px;border-left:3px solid var(--yel);padding:2px 0 2px 12px}
+.voices h4{margin:0 0 4px;font-size:12.5px;color:var(--mute);font-weight:700}
+.voices ul{list-style:none;margin:0;padding:0;display:grid;gap:5px}
+.voices li{font-size:14.5px;color:var(--ink2);line-height:1.55}
+.voices li b{color:var(--ink);font-weight:700;margin-right:4px}
+.voices li a{text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.vs{display:inline-block;font:600 11px var(--f-body);padding:0 6px;border-radius:4px;background:var(--ink);color:var(--bg);margin-right:6px;vertical-align:1px}
+/* 사이트 안에 넣을 때(?embed=1): 머리 띠 축소, 사이트 다크 톤 */
+html.embed .top{padding-top:14px}
+html.embed .top h1{font-size:22px}
+[hidden]{display:none!important}
+@media(max-width:600px){.legend{margin-left:0}.top{padding-top:20px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+<h1>오늘의 <b>테마</b> 스캔 2027-01-01</h1>
+<p class="meta">미국 2026-12-31 16:57 ET</p>
+<div class="tabs" role="tablist"><button role="tab" data-t="US" aria-selected="false">미국<small>8</small></button></div>
+</div></header>
+<main><div class="wrap">
+<div id="p-US" role="tabpanel"><div class="cond"><span>전 거래일 · 거래대금 상위 200 · +5% 이상</span><span>기준 <b>2026-12-31 16:57 ET</b></span><span><b>8</b>종목 (+10%↑ 3 · +20%↑ 1 · 순위 ▲30↑ 5)</span><span class="legend"><span class="bd p20">+20%↑</span><span class="bd p10">+10%↑</span><span class="bd jmp">순위 ▲30↑</span><span class="bd new">신규 진입</span></span></div><div class="sum"><h2>오늘의 큰 흐름</h2><ul><li>미국 12월 31일(목) 종가 기준이다. S&amp;P500 7,265.61(-0.90%), 나스닥 24,493.17(-0.96%), 다우 49,520.78(-0.88%)로 나흘째 내렸고 S&amp;P500은 넉 달 연속 월간 하락했다(2026년 연간 +6.14%). 한국·일본은 1월 1일 휴장이라 이번 판은 미국만 싣는다.</li><li>오른 곳은 구리였다. 트럼프 대통령이 30일 정제 구리 수입에 1월 1일부터 15%, 2028년 1월 1일부터 30% 관세를 매기기로 하면서 뉴욕 구리 선물이 10.06% 뛰어 파운드당 6.031달러가 됐고 프리포트맥모란 12.53%, 트레코 24.18%, 허드베이 13.05% 올랐다.</li><li>조건에 맞은 종목은 8개뿐이다. 미국의 이란 공격 검토 보도로 브렌트유가 7.13% 올라 90.33달러, 미국 10년물 금리가 5.06%에서 5.21%로 뛰어 11개 업종 ETF 중 에너지(+0.11%)만 올랐다.</li></ul></div><nav class="th"><a href="#us-t0">구리 — 광산·제련<span>4</span></a><a href="#us-sg">개별 이슈<span>4</span></a><a href="#us-ex">그 밖의 이슈<span>3</span></a></nav><section class="theme" id="us-t0"><div class="par">에너지·소재</div><h3>구리 — 광산·제련<span class="cnt">4종목</span></h3><p class="hl"><span>정제 구리 15% 관세에 미국 생산업체 급등</span></p><p class="why">트럼프 대통령이 30일 무역확장법 232조로 정제 구리에 1월 1일부터 15%, 2028년부터 30% 관세를 매기는 포고문에 서명했다. 광석·정광·스크랩은 빠지므로 미국 안에서 순도 높은 구리판(캐소드)까지 만드는 회사가 가장 유리하다. 31일 뉴욕 구리는 10.06% 올랐지만 런던은 장중 9%까지 뛰었다가 2%대로 줄어, 세계 수요가 아니라 미국 안 가격만 비싸진 움직임이다. 부담은 재고다. CRU에 따르면 미국에 쌓인 정제 구리가 약 170만 톤으로 1년 치 소비량이고, ING는 이 재고가 당분간 수입 수요를 누를 수 있다고 봤다.</p><div class="lk"><a href="https://www.stocktitan.net/articles/stock-market-today-live-december-31-2026" target="_blank" rel="noopener">StockTitan</a><a href="https://stockanalysis.com/news/us-tariff-refined-copper-imports/" target="_blank" rel="noopener">Stock Analysis</a><a href="https://www.benzinga.com/markets/commodities/26/12/64524958/freeport-mcmoran-soars-what-makes-it-a-potential-winner-from-trumps-tariffs" target="_blank" rel="noopener">Benzinga</a></div><div class="voices"><h4>시장 반응</h4><ul><li><span class="vs">섭스택</span><b><a href="https://thedarksideoftheboom.substack.com/p/copper-hot-take-trump-throws-another" target="_blank" rel="noopener">The Dark Side of the Boom (원자재·매크로 뉴스레터)</a></b> 회의론이다. 관세는 구리를 한 톤도 더 만들지 못하고 재고가 놓이는 나라만 바꾼다고 봤다. 연말의 얇은 거래와 공매도 되사기가 급등을 키웠고, 전선·변압기·냉각 설비에 구리를 쓰는 AI 데이터센터의 비용은 오른다고 지적했다.</li><li><span class="vs">섭스택</span><b><a href="https://commoditymerchant.substack.com/p/refined-copper-pays-15-at-the-us" target="_blank" rel="noopener">Commodity Merchant (실물 원자재 거래 뉴스레터)</a></b> 다음에 볼 것은 상무부가 몇 주 안에 낼 구리 파생제품 추가안과 나라별 협상이다. 재수출 때 관세를 돌려받는 길은 한국·일본·EU·영국·멕시코·캐나다 등에서 제련·주조한 구리로 만든 제품에만 열려 있다고 정리했다.</li><li><span class="vs">X</span><b><a href="https://x.com/5280Theta/status/2138769676964381014" target="_blank" rel="noopener">@5280Theta (개인 트레이더)</a></b> 2025년 7월에도 관세 소식에 구리가 하루 10%대 올랐다가 3주 뒤 하루 만에 22% 떨어졌다고 상기시켰다. 그때는 정제 구리가 관세에서 빠졌지만 이번에는 들어갔다는 점이 다르다.</li></ul></div><div class="tbl"><table><thead><tr><th>종목</th><th class="n">등락</th><th class="n">거래대금 순위</th><th class="n">순위 변화</th><th class="n">거래대금(백만$)</th></tr></thead><tbody><tr><td class="nm"><b>Trekor Metals Limited</b><code>TGB</code><span class="bds"><span class="bd p20">+20%↑</span><span class="bd jmp">순위 ▲99</span></span><span class="note">옛 타세코마인스로, 애리조나 플로렌스 광산에서 관세 대상인 캐소드를 이미 생산한다. 3분기 생산량이 700만 파운드로 2분기 520만에서 늘었다. 시가총액이 26억 달러로 작은 데다 미국 생산이 늘어나는 중이라 구리주 가운데 가장 크게 올랐다.</span></td><td class="n pct">+24.18%</td><td class="n">450</td><td class="n">▲99</td><td class="n">163</td></tr><tr><td class="nm"><b>Hudbay Minerals Inc.</b><code>HBM</code><span class="bds"><span class="bd p10">+10%↑</span><span class="bd jmp">순위 ▲208</span></span><span class="note">캐나다 구리·금 광산업체로, 12월 8일 애리조나 코퍼월드 광산을 착공했다. 다만 첫 생산 목표가 2029년 하반기이고 설계상 제품은 관세에서 빠진 정광이며, 캐소드로 만드는 설비는 아직 검토 단계다. 지금 실적보다 미국 안 구리 자산의 값이 오른다는 기대로 산 것으로 풀이된다.</span></td><td class="n pct">+13.05%</td><td class="n">335</td><td class="n">▲208</td><td class="n">220</td></tr><tr><td class="nm"><b>Freeport-McMoRan, Inc.</b><code>FCX</code><span class="bds"><span class="bd p10">+10%↑</span><span class="bd jmp">순위 ▲158</span></span><span class="note">미국 정제 구리의 약 70%를 만드는 최대 구리 회사로, 미국에 둘뿐인 1차 제련소 중 하나를 갖고 있어 관세의 첫 수혜주로 꼽혔다. 미국 광산 물량은 뉴욕 가격을 기준으로 팔지만 그 비중은 3분기 판매량의 44%(7억4,900만 파운드 중 3억3,300만)이고, 남미·인도네시아 물량은 대체로 런던 가격을 따른다. 거래대금 순위가 185위에서 27위로 뛰었다.</span></td><td class="n pct">+12.53%</td><td class="n">27</td><td class="n">▲158</td><td class="n">2,392</td></tr><tr><td class="nm"><b>Southern Copper Corporation</b><code>SCCO</code><span class="bds"><span class="bd jmp">순위 ▲297</span></span><span class="note">페루·멕시코에서 주로 캐는 구리 회사다. 미국으로 들여오는 정제 구리에는 관세가 붙는 쪽이라 직접 수혜가 작고, 세계 구리값 상승에 따라 올랐다. 개장 전 6.85%였던 상승폭이 종가에는 4.53%로 줄었다.</span></td><td class="n pct">+4.53%</td><td class="n">217</td><td class="n">▲297</td><td class="n">361</td></tr></tbody></table></div></section><hr class="cut"><section class="theme singles" id="us-sg"><div class="par">테마로 묶이지 않는 종목</div><h3>개별 이슈</h3><div class="sg"><div><div class="t">C.H. Robinson Worldwide, Inc. <code>CHRW</code><span class="pct">+3.31%</span> <span class="bds"><span class="bd jmp">순위 ▲258</span></span></div><p><b>2027년 보험료 증가가 예상의 절반 이하</b> 화주와 트럭 회사를 이어 주는 미국 최대급 화물 중개업체다. 31일 2027년 보험료가 1,500만 달러 늘어난다고 밝혔는데, 뱅크오브아메리카가 예상한 3,000만~4,000만 달러보다 훨씬 적다. 올해 대법원이 사고 때 중개업체도 소송할 수 있게 판결하고 별도 사고 재판에서 7억 달러가 넘는 배상 책임을 지게 되면서 보험료 급증이 가장 큰 걱정이었다.</p><div class="lk"><a href="https://www.freightwaves.com/news/c-h-robinson-2027-insurance-increases-limited-despite-courtroom-setbacks" target="_blank" rel="noopener">FreightWaves</a></div><div class="voices"><h4>시장 반응</h4><ul><li><span class="vs">뉴스</span><b><a href="https://www.freightwaves.com/news/c-h-robinson-2027-insurance-increases-limited-despite-courtroom-setbacks" target="_blank" rel="noopener">FreightWaves (John Kingston 기자, 물류 전문지)</a></b> 씨티는 상위 중개업체의 보험료 부담이 감당할 만하다는 신호라며 업계 전체에도 긍정적이라고 봤다. 주가는 판결 전날인 7월 22일 210.33달러에서 10월 30일 122.21달러까지 내려간 뒤 회복하는 중이다.</li></ul></div></div><div><div class="t">Coeur Mining, Inc. <code>CDE</code><span class="pct">+3.30%</span> <span class="bds"></span><span class=uv>미확인</span></div><p><b>은값 반등에 은 광산주 동반 상승</b> 북미에서 은과 금을 캐는 광산업체다. 31일 금 선물이 약 1.5% 오르고 은은 오전에 3.7% 올라 41.93달러가 되면서 팬아메리칸실버(+2.5%) 등과 함께 올랐다(시세는 SNS 기준). 이란 긴장과 구리 급등이 귀금속으로 번진 것으로 풀이되며, 주간으로는 아직 7.1% 내린 상태다.</p><div class="lk"><a href="https://x.com/volfrontier/status/2138703957841113425" target="_blank" rel="noopener">volFront(X)</a><a href="https://x.com/CTKCapitalIntel/status/2138746951789334778" target="_blank" rel="noopener">CTK Capital(X)</a></div><div class="voices"><h4>시장 반응</h4><ul><li><span class="vs">X</span><b><a href="https://x.com/AnindyaB2026/status/2138524650649034945" target="_blank" rel="noopener">@AnindyaB2026 (Anindya Banerjee, 원자재·환율 해설)</a></b> 관세는 구리에 붙었는데 은·백금까지 오른 것은 연말 장부 정리와 공매도 되사기라고 봤다. 골드만삭스 추정으로는 1월 8~15일 원자재 지수 재조정 때 은 29억5,000만 달러, 금 40억8,000만 달러 매수가 예상된다고 전했다.</li></ul></div></div><div><div class="t">Sea Limited <code>SE</code><span class="pct">+3.01%</span> <span class="bds"></span><span class=uv>미확인</span></div><p><b>새 재료 없이 3% 반등, 원인 확인 안 됨</b> 동남아 1위 쇼핑 앱 쇼피와 금융·게임 사업을 가진 싱가포르 회사다. 원인 확인 안 됨. 최근 2주간 실적·경영 관련 공시가 없었고, 태국이 1월 1일부터 해외 직구 소포 관세를 올려 테무보다 쇼피가 덜 불리하다는 해석이 있으나 주가와의 연결은 확인되지 않았다(SNS 기준).</p><div class="lk"><a href="https://x.com/Morpheu5Watcher/status/2138767903965261884" target="_blank" rel="noopener">Morpheu5(X)</a></div><div class="voices"><h4>시장 반응</h4><ul><li><span class="vs">X</span><b><a href="https://x.com/vigery/status/2138785374273249533" target="_blank" rel="noopener">@vigery (중국어권 개인 투자자, 보유자)</a></b> 2027년 최선호 5종목에 넣었다. 3분기 쇼피 광고 매출이 55% 넘게 늘었다는 점을 근거로 들었고, 위험으로는 대출 잔액이 60% 늘 때 손실 충당금이 82% 늘어난 금융 자회사를 꼽았다.</li></ul></div></div><div><div class="t">Rubrik, Inc. <code>RBRK</code><span class="pct">+2.03%</span> <span class="bds"></span></div><p><b>보안주 차익실현 속 혼자 최고가</b> 해킹을 당해도 데이터를 되살리는 백업·복구 소프트웨어 회사다. 구글의 AI 모델 코드 도난 신고(29일) 뒤 이어진 보안주 매수로 주간 18.9% 올라 52주 신고가를 냈다. 31일에는 팔로알토 -1.67%, 옥타 -2.00%로 보안주가 쉬어 갔는데도 2.03% 올랐고, 당일 회사의 새 공시는 없었다.</p><div class="lk"><a href="https://www.stocktitan.net/articles/stock-market-today-live-december-31-2026" target="_blank" rel="noopener">StockTitan</a></div><div class="voices"><h4>시장 반응</h4><ul><li><span class="vs">X</span><b><a href="https://x.com/YahooFinance/status/2138755943638724680" target="_blank" rel="noopener">@YahooFinance (루브릭 CEO 비풀 신하 인터뷰)</a></b> 신하 CEO는 AI 때문에 지난 20~30년의 예방·탐지 도구가 쓸모없어졌다고 주장했다. 막기보다 복구가 중요하다는 자사 사업 논리와 맞닿은 말이라 걸러 들을 필요가 있다.</li><li><span class="vs">X</span><b><a href="https://x.com/TradeThesis365/status/2138789226737016908" target="_blank" rel="noopener">@TradeThesis365 (시황 정리 계정)</a></b> 퀄리스·옥타·테너블이 장중 3~4% 내린 것은 급등 뒤 차익실현이며, 루브릭만 상승을 지켰다고 짚었다.</li></ul></div></div></div></section><hr class="cut"><section class="theme singles" id="us-ex"><div class="par">테마 밖이지만 오늘·다음 장에 볼 만한 산업 이슈</div><h3>그 밖의 이슈</h3><div class="sg"><div><div class="t">구리 관세, 한국·일본은 1월 4일 첫 거래에서 반영</div><p>31일 상하이 구리는 하루 상승 한도인 9%까지 올랐다. 관세가 미국 안 가격만 올리는 구조라 미국 밖 제련·전선 회사에는 수혜가 똑같이 번지지 않을 수 있고, 미국으로 재고가 더 몰리면 다른 지역의 공급이 빠듯해진다는 것이 CRU의 시각이다.</p><div class="lk"><a href="https://stockanalysis.com/news/us-tariff-refined-copper-imports/" target="_blank" rel="noopener">Stock Analysis</a></div></div><div><div class="t">장 마감 뒤 자동차 관세 포고문 2건</div><p>캐나다산 승용차 관세를 25%에서 35%로 올린다(시행일 미정). 캐나다에서 만드는 도요타 RAV4·혼다 시빅 일부가 걸린다. 반대로 미국 생산을 늘리는 회사에는 일정 물량을 10% 관세로 들여오게 하는 제도도 만들기로 했는데, 한국·일본·EU산 승용차의 현재 관세는 15%다.</p><div class="lk"><a href="https://www.stocktitan.net/articles/stock-market-today-live-december-31-2026" target="_blank" rel="noopener">StockTitan</a></div></div><div><div class="t">유가 7% 급등과 금리 5.21%가 다음 장의 부담</div><p>유가가 뛰자 제트블루 -13.13%, 유나이티드항공 -4.21%, 카니발 -4.00%로 연료비가 큰 업종이 급락했다. 10년물 금리 5.21%는 연말 기준 1999년 이후 가장 높다.</p><div class="lk"><a href="https://www.stocktitan.net/articles/stock-market-today-live-december-31-2026" target="_blank" rel="noopener">StockTitan</a></div></div></div></section></div>
+</div></main>
+<footer><div class="wrap">
+<p>조건: 거래대금 상위 200위 안 + 등락률 +5% 이상(ETF·ETN 제외). +10%·+20% 이상은 노랑 표시. 「순위 ▲N」은 전 거래일 거래대금 순위보다 N계단 이상(30 이상) 오른 종목, 「신규 진입」은 전일 후보군 밖에서 들어온 종목이다.</p><p>한국·일본은 장중 스팟(누적 거래대금) 기준이고 전일 순위는 전일 하루 거래대금으로 매긴다. 미국은 전 거래일 종가 기준이다.</p><p>자료: 네이버 금융(한국), 야후 재팬(일본), 야후 파이낸스(미국) 시세 · 원인은 각 나라 현지 언론·공시. 「미확인」은 SNS에만 있는 내용이다.</p>
+</div></footer>
+<script>
+{
+const q=new URLSearchParams(location.search);
+if(q.get('theme')) document.documentElement.dataset.theme=q.get('theme');
+if(q.get('embed')) document.documentElement.classList.add('embed');
+const tabs=[...document.querySelectorAll('.tabs button')];
+function show(id,push){tabs.forEach(b=>{const on=b.dataset.t===id;b.setAttribute('aria-selected',on);document.getElementById('p-'+b.dataset.t).hidden=!on;});if(push)history.replaceState(null,'','#'+id);}
+tabs.forEach(b=>b.addEventListener('click',()=>show(b.dataset.t,true)));
+const h=location.hash.slice(1);show(tabs.some(b=>b.dataset.t===h)?h:tabs[0].dataset.t,false);
+document.querySelectorAll('.th a').forEach(a=>a.addEventListener('click',e=>{const s=document.getElementById(a.getAttribute('href').slice(1));if(!s)return;e.preventDefault();s.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});}));
+}
+</script>
+</body>
+</html>
