@@ -1,7 +1,7 @@
 {
-"updated": "2026-12-31T18:15+09:00",
+"updated": "2027-01-01T09:27+09:00",
 "n": 1669,
-"late": 68,
+"late": 65,
 "items": [
 {
 "key": "i:7090:r1",
@@ -24,7 +24,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 28
+"days": 29
 },
 {
 "key": "i:7791:r8",
@@ -47,7 +47,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 28
+"days": 29
 },
 {
 "key": "i:7782:r2",
@@ -70,7 +70,7 @@
 "last": "2026-08",
 "next": "2027-01-03",
 "late": true,
-"days": 28
+"days": 29
 },
 {
 "key": "i:7792:x0",
@@ -93,7 +93,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 28
+"days": 29
 },
 {
 "key": "i:9564:r0",
@@ -116,7 +116,7 @@
 "last": "2026-10",
 "next": "2027-01-03",
 "late": true,
-"days": 28
+"days": 29
 },
 {
 "key": "i:9831:r4",
@@ -139,7 +139,7 @@
 "last": "2026-10",
 "next": "2027-01-06",
 "late": true,
-"days": 28
+"days": 29
 },
 {
 "key": "i:9831:mo",
@@ -162,7 +162,7 @@
 "last": "2026-09",
 "next": "2027-01-06",
 "late": true,
-"days": 28
+"days": 29
 },
 {
 "key": "i:9706:mo",
@@ -185,7 +185,7 @@
 "last": "2026-09",
 "next": "2027-01-06",
 "late": true,
-"days": 28
+"days": 29
 },
 {
 "key": "i:7043:mo",
@@ -208,7 +208,7 @@
 "last": "2026-09",
 "next": "2027-01-06",
 "late": true,
-"days": 28
+"days": 29
 },
 {
 "key": "i:9831:r2",
@@ -231,7 +231,7 @@
 "last": "2026-10",
 "next": "2027-01-06",
 "late": true,
-"days": 28
+"days": 29
 },
 {
 "key": "i:6098:x1",
@@ -254,7 +254,7 @@
 "last": "2026-10",
 "next": "2027-01-04",
 "late": true,
-"days": 27
+"days": 28
 },
 {
 "key": "i:6098:r4",
@@ -277,7 +277,7 @@
 "last": "2026-10",
 "next": "2027-01-07",
 "late": true,
-"days": 24
+"days": 25
 },
 {
 "key": "i:6098:r8",
@@ -300,7 +300,7 @@
 "last": "2026-10",
 "next": "2027-01-07",
 "late": true,
-"days": 24
+"days": 25
 },
 {
 "key": "m:us_retail_auto_parts.json",
@@ -323,7 +323,7 @@
 "last": "2026-10",
 "next": "2027-01-15",
 "late": true,
-"days": 16
+"days": 17
 },
 {
 "key": "i:7219:x0",
@@ -346,7 +346,7 @@
 "last": "2026-10",
 "next": "2027-01-15",
 "late": true,
-"days": 16
+"days": 17
 },
 {
 "key": "m:moj_japanese_departures.json",
@@ -370,7 +370,7 @@
 "last": "2026-10",
 "next": "2027-01-15",
 "late": true,
-"days": 16
+"days": 17
 },
 {
 "key": "m:moj_haneda_immigration.json",
@@ -392,7 +392,7 @@
 "last": "2026-10",
 "next": "2027-01-15",
 "late": true,
-"days": 16
+"days": 17
 },
 {
 "key": "i:7048:r3",
@@ -415,7 +415,7 @@
 "last": "2026-10",
 "next": "2027-01-15",
 "late": true,
-"days": 16
+"days": 17
 },
 {
 "key": "i:2264:r8",
@@ -438,7 +438,7 @@
 "last": "2026-09",
 "next": "2027-01-18",
 "late": true,
-"days": 15
+"days": 16
 },
 {
 "key": "i:2264:r10",
@@ -461,7 +461,7 @@
 "last": "2026-09",
 "next": "2027-01-18",
 "late": true,
-"days": 15
+"days": 16
 },
 {
 "key": "i:7309:r6",
@@ -484,7 +484,7 @@
 "last": "2026-09",
 "next": "2027-01-18",
 "late": true,
-"days": 15
+"days": 16
 },
 {
 "key": "i:7309:r8",
@@ -507,7 +507,7 @@
 "last": "2026-09",
 "next": "2027-01-18",
 "late": true,
-"days": 15
+"days": 16
 },
 {
 "key": "i:7309:r10",
@@ -530,7 +530,7 @@
 "last": "2026-09",
 "next": "2027-01-18",
 "late": true,
-"days": 15
+"days": 16
 },
 {
 "key": "m:jcma_densen.json",
@@ -553,7 +553,7 @@
 "last": "2026-10",
 "next": "2027-01-21",
 "late": true,
-"days": 8
+"days": 9
 },
 {
 "key": "m:jdsa_dept_sales.json",
@@ -578,7 +578,7 @@
 "last": "2026-08",
 "next": "2027-01-25",
 "late": true,
-"days": 8
+"days": 9
 },
 {
 "key": "m:mlit_rail_kanto.json",
@@ -602,7 +602,7 @@
 "last": "2026-08",
 "next": "2027-01-25",
 "late": true,
-"days": 6
+"days": 7
 },
 {
 "key": "m:mlit_rail_kinki.json",
@@ -625,7 +625,7 @@
 "last": "2026-08",
 "next": "2027-01-25",
 "late": true,
-"days": 6
+"days": 7
 },
 {
 "key": "i:2938:s2",
@@ -648,7 +648,7 @@
 "last": "2026-06",
 "next": "2027-01-26",
 "late": true,
-"days": 6
+"days": 7
 },
 {
 "key": "i:285A:r0",
@@ -671,7 +671,7 @@
 "last": "2026-11",
 "next": "2027-01-29",
 "late": true,
-"days": 3
+"days": 4
 },
 {
 "key": "i:2795:x0",
@@ -694,7 +694,7 @@
 "last": "2026-10",
 "next": "2027-01-29",
 "late": true,
-"days": 3
+"days": 4
 },
 {
 "key": "i:5038:x0",
@@ -717,7 +717,7 @@
 "last": "2026-08",
 "next": "2027-01-29",
 "late": true,
-"days": 3
+"days": 4
 },
 {
 "key": "m:meti_rubber_belt.json",
@@ -740,7 +740,7 @@
 "last": "2026-10",
 "next": "2027-01-29",
 "late": true,
-"days": 3
+"days": 4
 },
 {
 "key": "i:9699:x1",
@@ -763,7 +763,7 @@
 "last": "2026-10",
 "next": "2027-01-29",
 "late": true,
-"days": 3
+"days": 4
 },
 {
 "key": "i:9699:x0",
@@ -786,7 +786,7 @@
 "last": "2026-10",
 "next": "2027-01-29",
 "late": true,
-"days": 3
+"days": 4
 },
 {
 "key": "m:mlit_bizhotel_occ_pref.json",
@@ -809,7 +809,7 @@
 "last": "2026-10",
 "next": "2027-01-29",
 "late": true,
-"days": 3
+"days": 4
 },
 {
 "key": "m:mlit_hotel_guests_pref.json",
@@ -835,7 +835,7 @@
 "last": "2026-10",
 "next": "2027-01-29",
 "late": true,
-"days": 3
+"days": 4
 },
 {
 "key": "m:mlit_hotel_occ_city_pref.json",
@@ -857,7 +857,7 @@
 "last": "2026-10",
 "next": "2027-01-29",
 "late": true,
-"days": 3
+"days": 4
 },
 {
 "key": "m:mlit_foreign_guests_pref.json",
@@ -880,7 +880,7 @@
 "last": "2026-10",
 "next": "2027-01-29",
 "late": true,
-"days": 3
+"days": 4
 },
 {
 "key": "m:mkt_memory_contract.json",
@@ -905,7 +905,7 @@
 "last": "2026-11",
 "next": "2027-01-29",
 "late": true,
-"days": 3
+"days": 4
 },
 {
 "key": "i:6547:x0",
@@ -928,7 +928,7 @@
 "last": "2026-10",
 "next": "2027-01-29",
 "late": true,
-"days": 3
+"days": 4
 },
 {
 "key": "i:8920:x0",
@@ -951,7 +951,7 @@
 "last": "2026-10",
 "next": "2027-01-29",
 "late": true,
-"days": 3
+"days": 4
 },
 {
 "key": "i:3437:x0",
@@ -974,7 +974,7 @@
 "last": "2026-10",
 "next": "2027-01-29",
 "late": true,
-"days": 3
+"days": 4
 },
 {
 "key": "m:jraia_pac.json",
@@ -996,7 +996,7 @@
 "last": "2026-06",
 "next": "2027-01-28",
 "late": true,
-"days": 3
+"days": 4
 },
 {
 "key": "i:9271:x0",
@@ -1019,7 +1019,7 @@
 "last": "2026-10",
 "next": "2027-01-29",
 "late": true,
-"days": 3
+"days": 4
 },
 {
 "key": "i:3064:r2",
@@ -1042,30 +1042,7 @@
 "last": "2026-10",
 "next": "2027-01-29",
 "late": true,
-"days": 3
-},
-{
-"key": "i:7048:r5",
-"type": "원장",
-"own": true,
-"n": "일본발(항공)",
-"cos": [
-"7048"
-],
-"file": "docs/data/jp/lead/7048.json",
-"item": "r5",
-"src": "Hawaii DBEDT Monthly Visitor Statistics — Market Highlights 「Japan」 TOTAL VISITORS(2026P 잠정, 2025·2024 확정)",
-"url": "",
-"rule": "Hawaii DBEDT",
-"slot": 10,
-"at": "05:00",
-"pub": "hawaii",
-"rel": "2026-12-28",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-29",
-"late": true,
-"days": 3
+"days": 4
 },
 {
 "key": "i:5888:r7",
@@ -1088,7 +1065,7 @@
 "last": "2026-10",
 "next": "2027-01-29",
 "late": true,
-"days": 3
+"days": 4
 },
 {
 "key": "i:6943:x2",
@@ -1111,7 +1088,7 @@
 "last": "2026-10",
 "next": "2027-01-29",
 "late": true,
-"days": 3
+"days": 4
 },
 {
 "key": "m:meti_conveyor_belt.json",
@@ -1133,30 +1110,7 @@
 "last": "2026-10",
 "next": "2027-01-29",
 "late": true,
-"days": 3
-},
-{
-"key": "i:3068:r4",
-"type": "원장",
-"own": true,
-"n": "하와이 방문객 수(일본발)",
-"cos": [
-"3068"
-],
-"file": "docs/data/jp/lead/3068.json",
-"item": "r4",
-"src": "Hawaii DBEDT Monthly Visitor Statistics — Japan market TOTAL VISITORS (2026은 잠정)",
-"url": "",
-"rule": "Hawaii DBEDT",
-"slot": 10,
-"at": "05:00",
-"pub": "hawaii",
-"rel": "2026-12-28",
-"want": "2026-11",
-"last": "2026-10",
-"next": "2027-01-29",
-"late": true,
-"days": 3
+"days": 4
 },
 {
 "key": "i:7506:r5",
@@ -1179,7 +1133,7 @@
 "last": "2026-10",
 "next": "2027-01-29",
 "late": true,
-"days": 3
+"days": 4
 },
 {
 "key": "i:3452:x0",
@@ -1202,7 +1156,7 @@
 "last": "2026-10",
 "next": "2027-01-29",
 "late": true,
-"days": 3
+"days": 4
 },
 {
 "key": "i:5032:x0",
@@ -1225,32 +1179,7 @@
 "last": "2026-10",
 "next": "2027-01-31",
 "late": true,
-"days": 0
-},
-{
-"key": "m:px_dram_ddr4.json",
-"type": "공용",
-"own": true,
-"n": "DRAM 현물가(DDR4 8Gb, 월평균)",
-"cos": [
-"6730",
-"6750",
-"6855",
-"6871"
-],
-"file": "docs/data/jp/lead/macro/px_dram_ddr4.json",
-"src": "DRAMeXchange 현물가(market_series dram ddr4_8g) 월평균",
-"url": "https://www.dramexchange.com/",
-"rule": "TrendForce DRAM 계약가 — 그 달 마지막 영업일 · next 2026-12-31(12월 평균)",
-"slot": 14,
-"at": "15:00",
-"pub": "dram",
-"rel": "2026-12-31",
-"want": "2026-12",
-"last": "2026-11",
-"next": "2027-01-29",
-"late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "i:7309:x0",
@@ -1273,7 +1202,7 @@
 "last": "2026-10",
 "next": "2027-01-31",
 "late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "i:7803:r1",
@@ -1296,7 +1225,7 @@
 "last": "2026-10",
 "next": "2027-01-31",
 "late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "i:0325:us_toy_cn",
@@ -1319,7 +1248,7 @@
 "last": "2026-10",
 "next": "2027-01-31",
 "late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "i:6284:r0",
@@ -1342,7 +1271,7 @@
 "last": "2026-08",
 "next": "2027-01-31",
 "late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "i:6284:r2",
@@ -1365,29 +1294,7 @@
 "last": "2026-08",
 "next": "2027-01-31",
 "late": true,
-"days": 0
-},
-{
-"key": "m:px_silver.json",
-"type": "공용",
-"own": true,
-"n": "은 가격(월말)",
-"cos": [
-"4125"
-],
-"file": "docs/data/jp/lead/macro/px_silver.json",
-"src": "COMEX 은 선물(SI=F) 월말 종가(야후)",
-"url": "https://finance.yahoo.com/quote/SI=F",
-"rule": "IMF 원자재(FRED) — FRED 반영이 불규칙 — 몇 주 늦을 수 있음 · next 2026-12-31(12월말)",
-"slot": 10,
-"at": "09:00",
-"pub": "fred_imf",
-"rel": "2026-12-31",
-"want": "2026-12",
-"last": "2026-11",
-"next": "2027-02-05",
-"late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "i:6229:r4",
@@ -1410,7 +1317,7 @@
 "last": "2025-06",
 "next": "2027-01-31",
 "late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "i:6229:r6",
@@ -1433,7 +1340,7 @@
 "last": "2025-06",
 "next": "2027-01-31",
 "late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "i:5121:x0",
@@ -1456,7 +1363,7 @@
 "last": "2026-10",
 "next": "2027-01-31",
 "late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "i:4650:r0",
@@ -1479,7 +1386,7 @@
 "last": "2026-08",
 "next": "2027-01-31",
 "late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "i:5258:r3",
@@ -1502,7 +1409,7 @@
 "last": "2026-06",
 "next": "2027-01-31",
 "late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "i:6284:r4",
@@ -1525,7 +1432,7 @@
 "last": "2026-08",
 "next": "2027-01-31",
 "late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "i:2424:ord",
@@ -1548,7 +1455,7 @@
 "last": "2026-10",
 "next": "2027-01-31",
 "late": true,
-"days": 0
+"days": 1
 },
 {
 "key": "i:184A:cls",
@@ -1570,6 +1477,28 @@
 "want": "2026-11",
 "last": "2026-04",
 "next": "2027-01-31",
+"late": true,
+"days": 1
+},
+{
+"key": "m:kr_exports_semi.json",
+"type": "공용",
+"own": true,
+"n": "한국 반도체 수출(산업부 속보)",
+"cos": [
+"4004"
+],
+"file": "docs/data/jp/lead/macro/kr_exports_semi.json",
+"src": "韓国 産業通商資源部 輸出入動向(market_series kr_exports_flash 반도체)",
+"url": "https://www.motie.go.kr/",
+"rule": "한국 수출(산업부·관세청) — 산업부 1일 09:00, 관세청 확정 15일 무렵 · next 2027-01-01(12월분)",
+"slot": 10,
+"at": "09:00",
+"pub": "kr_flash",
+"rel": "2027-01-01",
+"want": "2026-12",
+"last": "2026-11",
+"next": "2027-02-01",
 "late": true,
 "days": 0
 }
