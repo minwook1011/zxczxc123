@@ -1040,12 +1040,21 @@ def one(tk, meta, dic):
     fm = int(fye[-1][5:7]) if fye else None
     doc = {"c": tk, "m": "us", "n": meta.get("name") or tk, "asof": datetime.now(KST).strftime("%Y-%m-%d"), "latest": lq or "연간", "unit": "금액 억달러",
             "annual_src": ("회사 발표 자료" if alien else "연간 보고서(SEC)") + (f" · {int(xq(fye[-1])[2][5:7])}월 결산" if fye else ""), "tables": T, "charts": C}
+    if tk in MERGED:                      # 합병 회사 — 그래프마다 어느 회사 숫자인지 출처에 적는다
+        fin, biz = MERGED[tk]
+        for c in C:
+            if c["d"] in ("q", "y"):
+                c["src"] = c["src"] + " · " + fin
+            elif c["d"] == "kpi":
+                c["src"] = biz + " " + c["src"]
     doc = plus0(doc)
     if cur != "USD":
         doc = json.loads(json.dumps(doc, ensure_ascii=False).replace("억달러", CUR.get(cur, "억" + cur)))
     return doc
 
 
+# 재무 숫자를 이어받은 회사, 사업 지표를 낸 회사(tools/us_gap.py 의 HIST 와 짝). 합병 뒤 회사가 새 지표를 내면 둘째 값을 고친다
+MERGED = {"VMRK": ("2026년 8월 합병 전은 아발론베이", "합병 전 에쿼티 레지덴셜")}
 LESS = {"판관비율", "매출채권", "자기자본", "자기자본(연말)", "감가상각비", "연간 감가상각비", "주식보상비용", "영업현금흐름", "연간 영업현금흐름"}
 
 
