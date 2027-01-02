@@ -9,6 +9,7 @@
                                                                       HTML 을 docs/room/<코드>/ 로 복사(검색 노출 안 함 표시)
   python tools/room.py list
 """
+from html import unescape
 import json
 import os
 import re
@@ -100,7 +101,7 @@ def doc(c, kind, html, summary, name=None, ann=None):
         import build_xlsx
         out = build_xlsx.add_button(out, c)
     open(dst, "w", encoding="utf-8").write(out)
-    title = (re.search(r"<title>([^<]*)", src) or [None, ""])[1].strip()
+    title = unescape((re.search(r"<title>([^<]*)", src) or [None, ""])[1]).strip()      # 「AB&amp;컴퍼니」가 화면에 그대로 나오던 것
     name = name or next((x.get("n") for x in d["watch"] if x["c"] == c), None) or lookup(c).get("n") or c
     d["docs"] = [x for x in d["docs"] if x.get("html") != rel]
     row = {"c": c, "n": name, "kind": kind, "date": now(), "title": title, "sum": summary, "html": rel}

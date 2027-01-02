@@ -9,6 +9,7 @@
   리서치 전문은 claude.ai 아티팩트로 게시하고(공유: 링크가 있는 사람 보기) 그 링크를 넘기면 사이트에 '리서치 전문 보기' 버튼이 생긴다
 """
 import html
+from html import unescape
 import json
 import os
 import re
@@ -284,7 +285,7 @@ def put(c, st, src, verdict, rid=None):
     rel =f"research/{c}/stage{st}.html"
     os.makedirs(os.path.join(DATA, "..", "..", "research", c), exist_ok=True)
     open(os.path.join(DATA, "..", "..", rel), "w", encoding="utf-8").write(src)
-    title = (re.search(r"<title>([^<]*)", src) or [None, ""])[1].strip()
+    title = unescape((re.search(r"<title>([^<]*)", src) or [None, ""])[1]).strip()      # 「AB&amp;컴퍼니」가 화면에 그대로 나오던 것
     idx = load_idx()
     idx["items"].setdefault(c, {})[str(st)] = {"status": "완료", "written": now(), "kind": sk(st),
                                                "html": rel, "title": title, "verdict": verdict}
