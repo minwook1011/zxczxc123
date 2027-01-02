@@ -73,6 +73,10 @@ ITEMS = [
 SEC_TITLE = {"PL": "손익계산서", "BS": "재무상태표(분기 말)", "CF": "현금흐름표"}
 
 
+# 합병 회사 — 어느 회사 숫자인지 둘째 줄에 덧붙인다(tools/us_gap.py 의 HIST 와 짝)
+NOTE = {"VMRK": " · 2026년 8월 합병 전은 아발론베이 숫자"}
+
+
 def facts(cik):
     os.makedirs(CACHE, exist_ok=True)
     p = os.path.join(CACHE, f"CIK{cik}.json")
@@ -80,7 +84,8 @@ def facts(cik):
         req = urllib.request.Request(f"https://data.sec.gov/api/xbrl/companyfacts/CIK{cik}.json", headers={"User-Agent": UA})
         open(p, "wb").write(urllib.request.urlopen(req, timeout=60).read())
     import us_6k
-    return us_6k.apply(json.load(open(p, encoding="utf-8")), cik)["facts"].get("us-gaap", {})
+    import us_gap      # SEC 모음 자료에 최신 분기가 빠진 회사 — 보고서 원본에서 채움
+    return us_6k.apply(us_gap.apply(json.load(open(p, encoding="utf-8")), int(cik)), cik)["facts"].get("us-gaap", {})
 
 
 def d(s):
@@ -240,7 +245,7 @@ def build(tk):
     def sheet(ws, cols, getv, title, collab):
         ws.sheet_view.showGridLines = False
         ws["A1"] = f"{co['name']} ({tk}) — {title}"; ws["A1"].font = Font(bold=True, size=13)
-        ws["A2"] = "단위: 백만 달러(EPS 달러, 주식수 백만 주) · 자료: SEC XBRL(" + doc + ") · 회색 글씨 = 누계 차감 계산값, 주황 = 보도자료 값"
+        ws["A2"] = "단위: 백만 달러(EPS 달러, 주식수 백만 주) · 자료: SEC XBRL(" + doc + ") · 회색 글씨 = 누계 차감 계산값, 주황 = 보도자료 값" + NOTE.get(tk, "")
         ws["A2"].font = Font(size=9, color="666666")
         r = 4
         ws.cell(r, 1, "항목").fill = H; ws.cell(r, 1).font = HF
