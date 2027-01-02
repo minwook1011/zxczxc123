@@ -1,5 +1,5 @@
 {
-"updated": "2026-12-29 16:06",
+"updated": "2027-01-02 16:05",
 "items": {
 "1301": {
 "via": "tdnet",
@@ -5095,6 +5095,9 @@
 "lib": "https://www.colowide.co.jp/ir/library/presentation/",
 "ok": false,
 "note": "설명회 페이지 200이나 PDF 0(JS)"
+},
+"7624": {
+"via": "none"
 },
 "7628": {
 "via": "none",
